@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SpiderHead MSI (WiX v4). Builds only on Windows:  cargo xtask package windows
+  Needs the `wix` .NET tool. Parameters: BinDir (folder with the .exe files), Version.
+  Puts spiderhead and spiderhead-mcp on PATH.
+  UNTESTED (no Windows host): verify on the first Windows build.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="SpiderHead" Manufacturer="SpiderHead" Version="$(Version)"
+           UpgradeCode="6f1d2c5e-8a4b-4d1e-9c3a-5b7e2f0a1d44" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version is installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="SpiderHead" />
+    </StandardDirectory>
+
+    <Feature Id="Cli" Title="Command line and MCP server" Level="1">
+      <ComponentGroupRef Id="Components" />
+    </Feature>
+
+    <ComponentGroup Id="Components" Directory="INSTALLFOLDER">
+      <Component Id="CliExe"><File Source="$(BinDir)\spiderhead.exe" /></Component>
+      <Component Id="McpExe"><File Source="$(BinDir)\spiderhead-mcp.exe" /></Component>
+      <Component Id="PathEntry" Guid="0b2f6a31-5d8c-4e7a-a1b9-3c4d5e6f7a80">
+        <Environment Id="Path" Name="PATH" Value="[INSTALLFOLDER]" Action="set" Part="last" System="yes" Permanent="no" />
+      </Component>
+    </ComponentGroup>
+  </Package>
+</Wix>
