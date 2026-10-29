@@ -1,29 +1,66 @@
-# SpiderHead
 
+<p align="center">
+<img src="https://img.shields.io/badge/Rust-stable-1565C0">
+<img src="https://img.shields.io/badge/version-0.9.0-0B4A94">
+<img src="https://img.shields.io/badge/MCP-local%20stdio-151A25">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1565C0"></a>
+<img src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-supported-0B4A94">
+<img src="https://img.shields.io/badge/Windows-in%20progress-lightgrey">
+</p>
+
+<p align="center">
+<a href="https://github.com/PavloSEO/spiderhead"><b>GitHub</b></a> &nbsp;·&nbsp;
+<a href="https://spiderhead.dev"><b>Website</b></a> &nbsp;·&nbsp;
+<a href="docs/COMPONENTS.md"><b>Docs</b></a> &nbsp;·&nbsp;
+<a href="ROADMAP.md"><b>Roadmap</b></a> &nbsp;·&nbsp;
+<a href="CHANGELOG.md"><b>Changelog</b></a> &nbsp;·&nbsp;
+<a href="CONTRIBUTING.md"><b>Contributing</b></a>
+</p>
+
+**SpiderHead is a working environment for an SEO specialist and their AI agent.** Analyse server
+logs, crawl a site, parse pages and keep the results in a project on your own machine — from the
+
+  Rust core and the same projects.
+- **Projects, not one-off runs.** Results live next to your site in a `seo/` folder, so the next
+  session starts where the last one ended.
+- **Local-first.** No hosted account, no telemetry; paid providers run only with your key and your
+  confirmation.
+
+> **Status: 0.9, first public snapshot.** The command line is the primary, working surface. The MCP
+> See [ROADMAP.md](ROADMAP.md).
 
 
 ## What works today
 
 | Surface | State |
 |---|---|
-| `spiderhead` CLI | Primary and working. 250+ commands: **log analysis** (`logs-import`, `logs-summary`, `logs-bots` with IP-range, reverse-DNS and ASN verification of search and AI bots), **crawling** (`crawl-site`), **page parsing** (`parse`), **projects**, **data sources**, semantics, audits and reports |
+| `spiderhead` CLI | Primary and working. 250+ commands: **log analysis** (`logs-import`, `logs-summary`, `logs-bots` with IP-range, reverse-DNS and ASN verification of search and AI bots), **crawling** (`crawl-site`), **page parsing** (`parse`), **projects** (`seo/` autodiscovery, `spiderhead init`), data sources, semantics, audits and reports |
 | MCP server | `spiderhead mcp` serves the same tools over stdio (`spiderhead-mcp` is kept as an alias) |
 
-Not finished yet (see the roadmap): some comparison commands, content and image tools, the Cloudflare Logpush / Instant Logs importers, and a Windows build of every component.
+Not finished yet (see the roadmap): some comparison commands, content and image tools, the
+Cloudflare Logpush / Instant Logs importers, and a Windows build of every component.
+
+<p align="center"><img src="docs/assets/cli-bots.svg" alt="Terminal: spiderhead logs-bots --help, showing bot verification options" width="100%"></p>
 
 ## Install
 
-There are no signed releases yet. Build from source:
+There are no signed releases or prebuilt binaries yet. Build from source with the Rust toolchain
+pinned in `rust-toolchain.toml`:
 
 ```sh
+git clone https://github.com/PavloSEO/spiderhead.git
+cd spiderhead
 cargo build --release
 ```
 
+`cargo xtask dist` and `cargo xtask package macos|linux|windows` produce profile archives and
+*Install command in terminal* (links the bundled `spiderhead` into a user-writable `PATH`
+directory) and *Connect to Claude* (copies the MCP config snippet; it never edits client
+configuration files).
 
 ## Quick start
 
 ```sh
-spiderhead --version
 spiderhead --help
 
 # analyse server logs
@@ -31,10 +68,21 @@ spiderhead logs-import --help
 spiderhead logs-summary --help
 spiderhead logs-bots --help
 
-# use it from an AI client: add to the client's MCP settings
-#   { "mcpServers": { "spiderhead": { "command": "spiderhead", "args": ["mcp"] } } }
-spiderhead mcp
+# crawl a site (read-only, polite by default)
+spiderhead crawl-site --help
 ```
+
+Use it from an AI client: add the server to the client's MCP settings.
+
+```json
+{
+  "mcpServers": {
+    "spiderhead": { "command": "spiderhead", "args": ["mcp"] }
+  }
+}
+```
+
+With Claude Code: `claude mcp add spiderhead -- spiderhead mcp`.
 
 ## Project model
 
@@ -52,9 +100,13 @@ my-site/
 - `spiderhead init [--site URL]` creates `seo/` in the current directory. Without `--site` the directory name is used if it looks like a host name.
 - `project.json` carries a `schema_version`; manifests written before it existed load as version 1 and are migrated in memory.
 
-## Build and test
+## Roadmap
 
-Requires the Rust toolchain pinned in `rust-toolchain.toml`.
+Milestones and epics are in [ROADMAP.md](ROADMAP.md) and on the
+[milestones page](https://github.com/PavloSEO/spiderhead/milestones). Recent changes:
+[CHANGELOG.md](CHANGELOG.md).
+
+## Build and test
 
 ```sh
 cargo build --release
@@ -64,6 +116,13 @@ cargo xtask layers    # crate layering check
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workspace layout and quality gates.
 
-## License
+## Contributing, security, license
 
-MIT. See [LICENSE](LICENSE).
+- [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Report vulnerabilities privately: [SECURITY.md](SECURITY.md).
+- Cite: [CITATION.cff](CITATION.cff).
+- MIT. See [LICENSE](LICENSE).
+
+---
+
+<p align="center"><sub><img src="docs/assets/spiderhead-mark.svg" alt="" width="20" height="20" align="absmiddle"> Made with SpiderHead</sub></p>
