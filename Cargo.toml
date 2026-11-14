@@ -63,7 +63,6 @@ spiderhead-recon = { path = "spiderhead/recon" }
 spiderhead-mcp = { path = "spiderhead/mcp" }
 spiderhead-log-analyzer = { path = "spiderhead/log-analyzer" }
 spiderhead-tui = { path = "spiderhead/tui" }
-spiderhead-remote = { path = "spiderhead/remote" }
 spiderhead-oracle-diff = { path = "oracle/diff" }
 spiderhead-oracle-testkit = { path = "oracle/testkit" }
 tempfile = "3.27"
