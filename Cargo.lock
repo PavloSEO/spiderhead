@@ -2963,7 +2963,7 @@ dependencies = [
  "spiderhead-core",
  "spiderhead-fetch",
  "spiderhead-formats",
- "spiderhead-oracle-diff",
+ "spiderhead-golden",
  "spiderhead-parse",
  "spiderhead-sources",
  "spiderhead-store",
@@ -2984,12 +2984,12 @@ dependencies = [
  "sha2",
  "spiderhead-core",
  "spiderhead-crawl",
+ "spiderhead-golden",
  "spiderhead-mcp",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
  "spiderhead-projects",
  "spiderhead-semantics",
  "spiderhead-store",
+ "spiderhead-testkit",
  "tempfile",
  "thiserror 2.0.21",
 ]
@@ -3008,7 +3008,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "spiderhead-oracle-diff",
+ "spiderhead-golden",
  "tempfile",
  "thiserror 2.0.21",
  "url",
@@ -3034,11 +3034,11 @@ dependencies = [
  "spiderhead-checks",
  "spiderhead-core",
  "spiderhead-fetch",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
+ "spiderhead-golden",
  "spiderhead-parse",
  "spiderhead-render",
  "spiderhead-store",
+ "spiderhead-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
@@ -3069,6 +3069,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "spiderhead-golden"
+version = "0.9.1"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "toml",
+ "zstd",
+]
+
+[[package]]
 name = "spiderhead-log-analyzer"
 version = "0.9.1"
 dependencies = [
@@ -3082,9 +3093,9 @@ dependencies = [
  "serde_json",
  "sha2",
  "spiderhead-core",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
+ "spiderhead-golden",
  "spiderhead-store",
+ "spiderhead-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "unicode-general-category",
@@ -3112,9 +3123,8 @@ dependencies = [
  "spiderhead-core",
  "spiderhead-crawl",
  "spiderhead-fetch",
+ "spiderhead-golden",
  "spiderhead-log-analyzer",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
  "spiderhead-parse",
  "spiderhead-projects",
  "spiderhead-recon",
@@ -3124,33 +3134,12 @@ dependencies = [
  "spiderhead-sf-import",
  "spiderhead-sources",
  "spiderhead-store",
+ "spiderhead-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "url",
  "uuid",
-]
-
-[[package]]
-name = "spiderhead-oracle-diff"
-version = "0.9.1"
-dependencies = [
- "regex",
- "serde",
- "serde_json",
- "toml",
- "zstd",
-]
-
-[[package]]
-name = "spiderhead-oracle-testkit"
-version = "0.9.1"
-dependencies = [
- "indexmap",
- "serde",
- "serde_json",
- "toml",
- "zstd",
 ]
 
 [[package]]
@@ -3169,7 +3158,7 @@ dependencies = [
  "sha1",
  "sha2",
  "spiderhead-core",
- "spiderhead-oracle-testkit",
+ "spiderhead-testkit",
  "thiserror 2.0.21",
  "unicode-general-category",
  "url",
@@ -3194,11 +3183,11 @@ dependencies = [
  "spiderhead-checks",
  "spiderhead-core",
  "spiderhead-formats",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
+ "spiderhead-golden",
  "spiderhead-parse",
  "spiderhead-reports",
  "spiderhead-store",
+ "spiderhead-testkit",
  "thiserror 2.0.21",
  "uuid",
  "windows-sys 0.59.0",
@@ -3234,7 +3223,7 @@ dependencies = [
  "futures",
  "serde_json",
  "spiderhead-core",
- "spiderhead-oracle-testkit",
+ "spiderhead-testkit",
  "tokio",
 ]
 
@@ -3260,10 +3249,10 @@ dependencies = [
  "spiderhead-checks",
  "spiderhead-core",
  "spiderhead-formats",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
+ "spiderhead-golden",
  "spiderhead-projects",
  "spiderhead-store",
+ "spiderhead-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
@@ -3289,7 +3278,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spiderhead-core",
- "spiderhead-oracle-diff",
+ "spiderhead-golden",
  "thiserror 2.0.21",
 ]
 
@@ -3312,7 +3301,7 @@ dependencies = [
  "sha2",
  "spiderhead-core",
  "spiderhead-formats",
- "spiderhead-oracle-diff",
+ "spiderhead-golden",
  "spiderhead-parse",
  "spiderhead-store",
  "tempfile",
@@ -3339,9 +3328,9 @@ dependencies = [
  "serde_json",
  "sha2",
  "spiderhead-core",
- "spiderhead-oracle-testkit",
  "spiderhead-parse",
  "spiderhead-store",
+ "spiderhead-testkit",
  "thiserror 2.0.21",
  "tokio",
  "unicode-general-category",
@@ -3372,14 +3361,25 @@ dependencies = [
  "sha2",
  "spiderhead-core",
  "spiderhead-formats",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
+ "spiderhead-golden",
  "spiderhead-parse",
+ "spiderhead-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "unicode-general-category",
  "url",
  "uuid",
+]
+
+[[package]]
+name = "spiderhead-testkit"
+version = "0.9.1"
+dependencies = [
+ "indexmap",
+ "serde",
+ "serde_json",
+ "toml",
+ "zstd",
 ]
 
 [[package]]
@@ -3390,9 +3390,9 @@ dependencies = [
  "serde",
  "serde_json",
  "spiderhead-core",
- "spiderhead-oracle-diff",
- "spiderhead-oracle-testkit",
+ "spiderhead-golden",
  "spiderhead-projects",
+ "spiderhead-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "unicode-general-category",
@@ -4563,7 +4563,7 @@ version = "0.9.1"
 dependencies = [
  "serde_json",
  "sha2",
- "spiderhead-oracle-diff",
+ "spiderhead-golden",
  "toml",
  "zstd",
 ]
