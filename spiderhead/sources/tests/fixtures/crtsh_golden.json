@@ -434,8 +434,48 @@
   "clear_env": [],
   "env": {},
   "expect": {
-   "pauses": [],
+   "pauses": [
+    1.0,
+    2.0,
+    4.0
+   ],
    "requests": [
+    {
+     "body": "",
+     "headers": [
+      [
+       "user-agent",
+       "Mozilla/5.0 (compatible; SEOHEAD-Tools/3.0; +https://seohead.tech/seotools)"
+      ]
+     ],
+     "method": "GET",
+     "timeout": 30,
+     "url": "https://crt.sh/?q=%25.example.com&output=json"
+    },
+    {
+     "body": "",
+     "headers": [
+      [
+       "user-agent",
+       "Mozilla/5.0 (compatible; SEOHEAD-Tools/3.0; +https://seohead.tech/seotools)"
+      ]
+     ],
+     "method": "GET",
+     "timeout": 30,
+     "url": "https://crt.sh/?q=%25.example.com&output=json"
+    },
+    {
+     "body": "",
+     "headers": [
+      [
+       "user-agent",
+       "Mozilla/5.0 (compatible; SEOHEAD-Tools/3.0; +https://seohead.tech/seotools)"
+      ]
+     ],
+     "method": "GET",
+     "timeout": 30,
+     "url": "https://crt.sh/?q=%25.example.com&output=json"
+    },
     {
      "body": "",
      "headers": [
@@ -456,8 +496,23 @@
    }
   },
   "isolate_config": false,
-  "name": "http 503 message",
+  "name": "http 503 message after the retry cap",
   "responses": [
+   {
+    "body": "busy",
+    "headers": {},
+    "status": 503
+   },
+   {
+    "body": "busy",
+    "headers": {},
+    "status": 503
+   },
+   {
+    "body": "busy",
+    "headers": {},
+    "status": 503
+   },
    {
     "body": "busy",
     "headers": {},

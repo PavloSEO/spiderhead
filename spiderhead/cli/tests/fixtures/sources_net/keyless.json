@@ -229,6 +229,30 @@
        "query": "url=https%3A%2F%2Fexample.test%2Fa&output=json",
        "body": "",
        "headers": {}
+      },
+      {
+       "host": "web.archive.org",
+       "method": "GET",
+       "path": "/cdx/search/cdx",
+       "query": "url=https%3A%2F%2Fexample.test%2Fa&output=json",
+       "body": "",
+       "headers": {}
+      },
+      {
+       "host": "web.archive.org",
+       "method": "GET",
+       "path": "/cdx/search/cdx",
+       "query": "url=https%3A%2F%2Fexample.test%2Fa&output=json",
+       "body": "",
+       "headers": {}
+      },
+      {
+       "host": "web.archive.org",
+       "method": "GET",
+       "path": "/cdx/search/cdx",
+       "query": "url=https%3A%2F%2Fexample.test%2Fa&output=json",
+       "body": "",
+       "headers": {}
       }
      ]
     }
@@ -757,7 +781,7 @@
    "expect": {
     "cli": {
      "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"operation\": \"projects\",\n  \"limit\": 100,\n  \"offset\": 0,\n  \"page_only\": true,\n  \"result\": [\n    {\n      \"id\": 1,\n      \"name\": \"demo\"\n    }\n  ],\n  \"nextOffset\": 100,\n  \"total\": 150\n}\n",
+     "stdout": "{\n  \"ok\": true,\n  \"operation\": \"projects\",\n  \"limit\": 100,\n  \"offset\": 0,\n  \"pages\": 2,\n  \"truncated\": true,\n  \"result\": [\n    {\n      \"id\": 1,\n      \"name\": \"demo\"\n    },\n    {\n      \"id\": 1,\n      \"name\": \"demo\"\n    }\n  ],\n  \"total\": 150,\n  \"nextOffset\": 100,\n  \"stopped\": \"provider nextOffset did not advance\"\n}\n",
      "stderr": "spiderhead: topvisor-read\n",
      "requests": [
       {
@@ -770,12 +794,23 @@
         "authorization": "bearer test-token",
         "content-type": "application/json"
        }
+      },
+      {
+       "host": "api.topvisor.com",
+       "method": "POST",
+       "path": "/v2/json/get/projects_2/projects",
+       "query": "",
+       "body": "{\"limit\": 100, \"offset\": 100}",
+       "headers": {
+        "authorization": "bearer test-token",
+        "content-type": "application/json"
+       }
       }
      ]
     },
     "mcp": {
      "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"operation\": \"projects\",\n  \"limit\": 5,\n  \"offset\": 0,\n  \"page_only\": true,\n  \"result\": [\n    {\n      \"id\": 1,\n      \"name\": \"demo\"\n    }\n  ],\n  \"nextOffset\": 100,\n  \"total\": 150\n}",
+     "text": "{\n  \"ok\": true,\n  \"operation\": \"projects\",\n  \"limit\": 5,\n  \"offset\": 0,\n  \"pages\": 2,\n  \"truncated\": true,\n  \"result\": [\n    {\n      \"id\": 1,\n      \"name\": \"demo\"\n    },\n    {\n      \"id\": 1,\n      \"name\": \"demo\"\n    }\n  ],\n  \"total\": 150,\n  \"nextOffset\": 100,\n  \"stopped\": \"provider nextOffset did not advance\"\n}",
      "requests": [
       {
        "host": "api.topvisor.com",
@@ -783,6 +818,17 @@
        "path": "/v2/json/get/projects_2/projects",
        "query": "",
        "body": "{\"limit\": 5, \"offset\": 0}",
+       "headers": {
+        "authorization": "bearer test-token",
+        "content-type": "application/json"
+       }
+      },
+      {
+       "host": "api.topvisor.com",
+       "method": "POST",
+       "path": "/v2/json/get/projects_2/projects",
+       "query": "",
+       "body": "{\"limit\": 5, \"offset\": 100}",
        "headers": {
         "authorization": "bearer test-token",
         "content-type": "application/json"
@@ -892,6 +938,39 @@
      "stdout": "{\n  \"ok\": false,\n  \"error\": \"Topvisor HTTP 500; response body omitted\"\n}\n",
      "stderr": "spiderhead: topvisor-read\n",
      "requests": [
+      {
+       "host": "api.topvisor.com",
+       "method": "POST",
+       "path": "/v2/json/get/projects_2/projects",
+       "query": "",
+       "body": "{\"limit\": 100, \"offset\": 0}",
+       "headers": {
+        "authorization": "bearer test-token",
+        "content-type": "application/json"
+       }
+      },
+      {
+       "host": "api.topvisor.com",
+       "method": "POST",
+       "path": "/v2/json/get/projects_2/projects",
+       "query": "",
+       "body": "{\"limit\": 100, \"offset\": 0}",
+       "headers": {
+        "authorization": "bearer test-token",
+        "content-type": "application/json"
+       }
+      },
+      {
+       "host": "api.topvisor.com",
+       "method": "POST",
+       "path": "/v2/json/get/projects_2/projects",
+       "query": "",
+       "body": "{\"limit\": 100, \"offset\": 0}",
+       "headers": {
+        "authorization": "bearer test-token",
+        "content-type": "application/json"
+       }
+      },
       {
        "host": "api.topvisor.com",
        "method": "POST",

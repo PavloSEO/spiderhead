@@ -5,6 +5,7 @@
 mod common;
 
 use common::{assert_scenario, load_fixture, scenario_host, StubTransport};
+use spiderhead_sources::http::Sleeper;
 use spiderhead_sources::topvisor;
 
 // test_fetch_defaults_to_projects_with_central_credentials,
@@ -27,9 +28,11 @@ async fn golden_topvisor() {
             .and_then(serde_json::Value::as_str)
             .unwrap_or("projects");
         let params = args.get("params").and_then(|v| v.as_object());
-        let actual = topvisor::fetch(&host, &root, &transport, operation, params)
+        let (sleeper, pauses) = Sleeper::recording();
+        let actual = topvisor::fetch_with(&host, &root, &transport, &sleeper, operation, params)
             .await
             .map_err(|e| (e.error_class().to_owned(), e.to_string()));
-        assert_scenario(&scenario, &transport, &[], actual);
+        let pauses = pauses.lock().unwrap().clone();
+        assert_scenario(&scenario, &transport, &pauses, actual);
     }
 }
