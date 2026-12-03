@@ -1,5 +1,9 @@
-//! Yandex Wordstat, Yandex SERP and Arsenkin exact-frequency handlers
-//! (the reference suite).
+//! Yandex Wordstat, Yandex SERP and Arsenkin exact-frequency handlers.
+//!
+//! Every handler here is paid. Each one validates its input, then passes the
+//! shared spend gate ([`paid_gate`]) before it reads credentials or touches the
+//! network: without `confirm_paid=true` it answers with the estimate and spends
+//! nothing, and an optional `max_units` refuses a call that would exceed it.
 
 use serde_json::{json, Map, Value};
 
@@ -7,15 +11,53 @@ use spiderhead_sources::arsenkin::{
     parse_wordstat, sanitize_wordstat_query, wordstat_payload, ArsEnv, ArsError, Client,
     ClientArgs, WORDSTAT_TOOL,
 };
+use spiderhead_sources::spend_gate::confirmation_required;
 use spiderhead_sources::text_rules;
 use spiderhead_sources::yandex_cloud::{Cloud, CloudArgs, CloudEnv, CloudError};
 
 use crate::error::ToolError;
 
 use super::sources_net::{environment, fail, present, run, str_list, transport};
-use super::{kwargs, opt, opt_bool, opt_str};
+use super::{kwargs, opt, opt_bool, opt_int, opt_str};
 
-/// the reference `RuntimeError` family at this boundary: the handler reports these
+/// The handlers this module gates, with the MCP tool each one backs.
+pub const PAID_TOOLS: [&str; 4] = [
+    "seo_keywords_expand",
+    "seo_keywords_seasonality",
+    "seo_serp_fetch",
+    "seo_keywords_exact",
+];
+
+/// The spend gate for one paid call that will consume `units` of `unit`.
+///
+/// Returns the refusal document to answer with, or `None` when the call may
+/// proceed: `max_units` is checked first, then `confirm_paid`.
+fn paid_gate(
+    args: &Map<String, Value>,
+    operation: &str,
+    unit: &str,
+    units: usize,
+) -> Option<Value> {
+    let estimate = json!({"unit": unit, "units": units});
+    if let Some(max_units) = opt_int(args, "max_units") {
+        if i64::try_from(units).map_or(true, |units| units > max_units) {
+            return Some(json!({
+                "ok": false,
+                "state": "ceiling_exceeded",
+                "operation": operation,
+                "error": format!("{operation} needs {units} {unit}, above max_units={max_units}"),
+                "estimate": estimate,
+            }));
+        }
+    }
+    confirmation_required(
+        opt_bool(args, "confirm_paid") == Some(true),
+        operation,
+        Some(&estimate),
+    )
+}
+
+/// Credential, ambiguous-network and runtime errors: the handler reports these
 /// as an `ok: false` document instead of failing the call.
 fn is_runtime(error: &CloudError) -> bool {
     matches!(
@@ -37,6 +79,9 @@ pub fn keywords_expand(args: &Value) -> Result<Value, ToolError> {
     let Some(phrase) = present(&args, "phrase") else {
         return Err(fail("phrase required"));
     };
+    if let Some(refusal) = paid_gate(&args, "keywords-expand", "requests", 1) {
+        return Ok(refusal);
+    }
     let (host, root) = environment();
     let transport = transport()?;
     let env = CloudEnv::live(&host, &root, &transport);
@@ -94,6 +139,9 @@ pub fn keywords_seasonality(args: &Value) -> Result<Value, ToolError> {
     let (Some(phrase), Some(from_date), Some(to_date)) = (phrase, from_date, to_date) else {
         return Err(fail("phrase, from_date and to_date required"));
     };
+    if let Some(refusal) = paid_gate(&args, "keywords-seasonality", "requests", 1) {
+        return Ok(refusal);
+    }
     let (host, root) = environment();
     let transport = transport()?;
     let env = CloudEnv::live(&host, &root, &transport);
@@ -135,6 +183,9 @@ pub fn serp_fetch(args: &Value) -> Result<Value, ToolError> {
         if !unique.contains(&target) {
             unique.push(target);
         }
+    }
+    if let Some(refusal) = paid_gate(&args, "serp-fetch", "requests", unique.len()) {
+        return Ok(refusal);
     }
     let region = opt_str(&args, "region").unwrap_or("225");
     let top = opt(&args, "top").cloned().unwrap_or(json!(10));
@@ -245,6 +296,9 @@ pub fn keywords_exact(args: &Value) -> Result<Value, ToolError> {
         }
         Err(error) => return Err(fail(error)),
     };
+    if let Some(refusal) = paid_gate(&args, "keywords-exact", "keywords", keywords.len()) {
+        return Ok(refusal);
+    }
     let (host, root) = environment();
     let transport = transport()?;
     let env = ArsEnv::live(&host, &root, &transport);
@@ -292,8 +346,8 @@ pub fn keywords_exact(args: &Value) -> Result<Value, ToolError> {
     }
 }
 
-/// the reference `except MissingCredential` / `except ArsenkinError` arms; any other
-/// failure propagates to the CLI boundary.
+/// A missing credential or a provider error becomes an `ok: false` document; any
+/// other failure propagates to the CLI boundary.
 fn arsenkin_failure(error: ArsError, task: Option<&Value>) -> Result<Value, ToolError> {
     match &error {
         ArsError::MissingCredential(message) => Ok(json!({"ok": false, "error": message})),

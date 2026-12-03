@@ -6007,13 +6007,32 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Expand a seed phrase via Yandex Wordstat: refinements (left column) plus similar\nqueries (right column), each with its base frequency. Frequency here is BASE, not\nexact \u2014 the API has no !/+/[] operators and base runs roughly 9x higher than exact;\ngood enough for a first cut, then top up exact via seo_keywords_exact. A\nmulti-region request SUMS frequency, so query regions one at a time. Paid and\nquota-bound: 100 Wordstat requests per hour.",
+   "description": "Expand a seed phrase via Yandex Wordstat: refinements (left column) plus similar\nqueries (right column), each with its base frequency. Frequency here is BASE, not\nexact \u2014 the API has no !/+/[] operators and base runs roughly 9x higher than exact;\ngood enough for a first cut, then top up exact via seo_keywords_exact. A\nmulti-region request SUMS frequency, so query regions one at a time. Paid and\nquota-bound: 100 Wordstat requests per hour.\n\nPaid: without confirm_paid=true the call returns state=confirmation_required\nwith the estimate (unit and units) and sends nothing; max_units caps the estimate.",
    "inputSchema": {
     "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
      "limit": {
       "default": 300,
       "title": "Limit",
       "type": "integer"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
      },
      "phrase": {
       "title": "Phrase",
@@ -6055,12 +6074,31 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Demand over time for one phrase (Yandex Wordstat dynamics). Dates are RFC3339,\ne.g. 2026-01-01T00:00:00Z. Use it to tell a dead query from a seasonal one before\ndeciding a page is not worth building.",
+   "description": "Demand over time for one phrase (Yandex Wordstat dynamics). Dates are RFC3339,\ne.g. 2026-01-01T00:00:00Z. Use it to tell a dead query from a seasonal one before\ndeciding a page is not worth building.\n\nPaid: without confirm_paid=true the call returns state=confirmation_required\nwith the estimate (unit and units) and sends nothing; max_units caps the estimate.",
    "inputSchema": {
     "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
      "from_date": {
       "title": "From Date",
       "type": "string"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
      },
      "period": {
       "default": "PERIOD_MONTHLY",
@@ -6113,15 +6151,34 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Exact frequency (!W) for a list of phrases via Arsenkin \u2014 the number Wordstat's\nAPI will not give you. Paid, spends account limits. The charge and task_id are\njournaled the moment the task is created, so a paid result is never lost: pass\nwait=false to get the task_id and collect the result later for free.\n\nOn success with wait=true: ok, task_id, cost, region, frequencies, result (the raw\nprovider payload). frequencies maps each phrase to {\"base\": N, \"overal\": N} \u2014\noveral is Arsenkin's field for !W (!WS, exact wordform); quoted is the \"WS\" phrase\noperator and exact is the [!WS] strict-order operator, so neither appears here as\n!W. A phrase with no data for the requested region is omitted and named in\nwarnings instead of borrowing another region's number; an absent frequency field\nstays null rather than becoming zero. cleaned lists phrases whose punctuation was\nstripped because the provider rejects them; those phrases are measured in their\nrewritten form. With wait=false the task is only created: the reply is ok,\ntask_id, cost, region, cleaned, and a recovery note \u2014 no frequencies.",
+   "description": "Exact frequency (!W) for a list of phrases via Arsenkin \u2014 the number Wordstat's\nAPI will not give you. Paid, spends account limits. The charge and task_id are\njournaled the moment the task is created, so a paid result is never lost: pass\nwait=false to get the task_id and collect the result later for free.\n\nOn success with wait=true: ok, task_id, cost, region, frequencies, result (the raw\nprovider payload). frequencies maps each phrase to {\"base\": N, \"overal\": N} \u2014\noveral is Arsenkin's field for !W (!WS, exact wordform); quoted is the \"WS\" phrase\noperator and exact is the [!WS] strict-order operator, so neither appears here as\n!W. A phrase with no data for the requested region is omitted and named in\nwarnings instead of borrowing another region's number; an absent frequency field\nstays null rather than becoming zero. cleaned lists phrases whose punctuation was\nstripped because the provider rejects them; those phrases are measured in their\nrewritten form. With wait=false the task is only created: the reply is ok,\ntask_id, cost, region, cleaned, and a recovery note \u2014 no frequencies.\n\nPaid: without confirm_paid=true the call returns state=confirmation_required\nwith the estimate (unit and units) and sends nothing; max_units caps the estimate.",
    "inputSchema": {
     "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
      "keywords": {
       "items": {
        "type": "string"
       },
       "title": "Keywords",
       "type": "array"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
      },
      "region": {
       "default": 225,
@@ -6154,9 +6211,28 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Yandex search results for one query or a batch. Async only: the synchronous endpoint\nis materially more expensive and deliberately absent. A batch launches all operations\nat once and polls them together, so N queries take one batch's time, not N times\none. Use it to see who actually ranks before promising a client a position.",
+   "description": "Yandex search results for one query or a batch. Async only: the synchronous endpoint\nis materially more expensive and deliberately absent. A batch launches all operations\nat once and polls them together, so N queries take one batch's time, not N times\none. Use it to see who actually ranks before promising a client a position.\n\nPaid: without confirm_paid=true the call returns state=confirmation_required\nwith the estimate (unit and units) and sends nothing; max_units caps the estimate.",
    "inputSchema": {
     "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
      "queries": {
       "anyOf": [
        {

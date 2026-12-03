@@ -11,13 +11,15 @@
      "--limit",
      "50",
      "--regions",
-     "213,2"
+     "213,2",
+     "--confirm-paid"
     ]
    },
    "mcp": {
     "tool": "seo_keywords_expand",
     "arguments": {
-     "phrase": "seo audit"
+     "phrase": "seo audit",
+     "confirm_paid": true
     }
    },
    "seed": [
@@ -116,7 +118,8 @@
     "argv": [
      "keywords-expand",
      "--phrase",
-     "seo"
+     "seo",
+     "--confirm-paid"
     ]
    },
    "seed": [
@@ -172,7 +175,8 @@
     "argv": [
      "keywords-expand",
      "--phrase",
-     "seo"
+     "seo",
+     "--confirm-paid"
     ]
    },
    "expect": {
@@ -212,7 +216,8 @@
      "--from-date",
      "2026-01-01T00:00:00Z",
      "--to-date",
-     "2026-03-01T00:00:00Z"
+     "2026-03-01T00:00:00Z",
+     "--confirm-paid"
     ]
    },
    "mcp": {
@@ -224,7 +229,8 @@
      "period": "PERIOD_WEEKLY",
      "regions": [
       "213"
-     ]
+     ],
+     "confirm_paid": true
     }
    },
    "seed": [
@@ -332,7 +338,8 @@
      "--from-date",
      "a",
      "--to-date",
-     "b"
+     "b",
+     "--confirm-paid"
     ]
    },
    "seed": [
@@ -396,7 +403,8 @@
      "--region",
      "213",
      "--top",
-     "5"
+     "5",
+     "--confirm-paid"
     ]
    },
    "mcp": {
@@ -405,7 +413,8 @@
      "queries": [
       "one",
       "two"
-     ]
+     ],
+     "confirm_paid": true
     }
    },
    "seed": [
@@ -639,7 +648,8 @@
     "argv": [
      "serp-fetch",
      "--query",
-     "seo"
+     "seo",
+     "--confirm-paid"
     ]
    },
    "expect": {
@@ -659,7 +669,8 @@
      "--keywords",
      "seo audit,site (audit)!",
      "--region",
-     "213"
+     "213",
+     "--confirm-paid"
     ]
    },
    "mcp": {
@@ -667,7 +678,8 @@
     "arguments": {
      "keywords": [
       "seo audit"
-     ]
+     ],
+     "confirm_paid": true
     }
    },
    "seed": [
@@ -834,7 +846,8 @@
      "keywords-exact",
      "--keywords",
      "seo",
-     "--no-wait"
+     "--no-wait",
+     "--confirm-paid"
     ]
    },
    "seed": [
@@ -890,7 +903,8 @@
     "argv": [
      "keywords-exact",
      "--keywords",
-     "seo"
+     "seo",
+     "--confirm-paid"
     ]
    },
    "seed": [
@@ -973,7 +987,8 @@
     "argv": [
      "keywords-exact",
      "--keywords",
-     "seo"
+     "seo",
+     "--confirm-paid"
     ]
    },
    "seed": [
@@ -1047,7 +1062,8 @@
     "argv": [
      "keywords-exact",
      "--keywords",
-     "seo"
+     "seo",
+     "--confirm-paid"
     ]
    },
    "expect": {
@@ -1071,6 +1087,103 @@
      "exit": 1,
      "stdout": "",
      "stderr": "spiderhead: keywords-exact\nerror: keywords required\n",
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "expand-needs-confirm",
+   "cli": {
+    "argv": [
+     "keywords-expand",
+     "--phrase",
+     "seo"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "stdout": "{\n  \"ok\": false,\n  \"state\": \"confirmation_required\",\n  \"operation\": \"keywords-expand\",\n  \"error\": \"keywords-expand is paid and requires confirm_paid=true\",\n  \"estimate\": {\n    \"unit\": \"requests\",\n    \"units\": 1\n  }\n}\n",
+     "stderr": "spiderhead: keywords-expand\n",
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "seasonality-needs-confirm",
+   "cli": {
+    "argv": [
+     "keywords-seasonality",
+     "--phrase",
+     "seo",
+     "--from-date",
+     "2026-01-01T00:00:00Z",
+     "--to-date",
+     "2026-03-01T00:00:00Z"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "stdout": "{\n  \"ok\": false,\n  \"state\": \"confirmation_required\",\n  \"operation\": \"keywords-seasonality\",\n  \"error\": \"keywords-seasonality is paid and requires confirm_paid=true\",\n  \"estimate\": {\n    \"unit\": \"requests\",\n    \"units\": 1\n  }\n}\n",
+     "stderr": "spiderhead: keywords-seasonality\n",
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "serp-fetch-needs-confirm",
+   "cli": {
+    "argv": [
+     "serp-fetch",
+     "--queries",
+     "one,two,one"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "stdout": "{\n  \"ok\": false,\n  \"state\": \"confirmation_required\",\n  \"operation\": \"serp-fetch\",\n  \"error\": \"serp-fetch is paid and requires confirm_paid=true\",\n  \"estimate\": {\n    \"unit\": \"requests\",\n    \"units\": 2\n  }\n}\n",
+     "stderr": "spiderhead: serp-fetch\n",
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "exact-needs-confirm",
+   "cli": {
+    "argv": [
+     "keywords-exact",
+     "--keywords",
+     "seo,audit,site"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "stdout": "{\n  \"ok\": false,\n  \"state\": \"confirmation_required\",\n  \"operation\": \"keywords-exact\",\n  \"error\": \"keywords-exact is paid and requires confirm_paid=true\",\n  \"estimate\": {\n    \"unit\": \"keywords\",\n    \"units\": 3\n  }\n}\n",
+     "stderr": "spiderhead: keywords-exact\n",
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "serp-fetch-over-ceiling",
+   "cli": {
+    "argv": [
+     "serp-fetch",
+     "--queries",
+     "one,two,three",
+     "--max-units",
+     "2",
+     "--confirm-paid"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "stdout": "{\n  \"ok\": false,\n  \"state\": \"ceiling_exceeded\",\n  \"operation\": \"serp-fetch\",\n  \"error\": \"serp-fetch needs 3 requests, above max_units=2\",\n  \"estimate\": {\n    \"unit\": \"requests\",\n    \"units\": 3\n  }\n}\n",
+     "stderr": "spiderhead: serp-fetch\n",
      "requests": []
     }
    }
