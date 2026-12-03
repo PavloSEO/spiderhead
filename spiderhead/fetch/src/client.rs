@@ -139,12 +139,9 @@ async fn get_once(
             )
         })
         .collect();
-    let body = match response.bytes().await {
-        Ok(bytes) => bytes.to_vec(),
-        // A body cut short by a dropped connection must not pass as a complete page.
-        Err(e) if is_dropped_connection(&e) => return Err(e),
-        Err(_) => Vec::new(),
-    };
+    // A body that could not be read in full (dropped connection, timeout mid-body,
+    // broken content encoding) is a failed request, never a complete empty page.
+    let body = response.bytes().await?.to_vec();
     Ok(RawResponse {
         status: Some(status),
         headers,

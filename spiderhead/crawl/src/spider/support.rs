@@ -132,14 +132,18 @@ pub(super) fn runtime_state(
     runtime
 }
 
-/// The robots.txt fetch: same-origin redirects followed by hand, up to 5 hops.
-/// `text/plain` is required after a redirect. The fetch takes a pacing slot but is never stored as a response row.
+/// The robots.txt fetch for one origin (`scheme://host[:port]`).
+///
+/// Redirects are followed by hand, up to [`ROBOTS_MAX_REDIRECTS`] hops and across
+/// origins (http→https, www), as RFC 9309 §2.3.1.2 allows. More hops, a redirect
+/// without `Location`, or a redirect that ends on non-`text/plain` content means
+/// "no robots.txt": unrestricted. Every hop takes a pacing slot; none is stored
+/// as a response row.
 pub(super) async fn fetch_robots(
-    scan: &mut NativeScan,
+    origin: &str,
     options: &CrawlOptions,
     throttle: &mut Throttle,
 ) -> RobotsState {
-    let _ = scan;
     if options.robots_policy == "ignore" {
         return RobotsState {
             groups: Vec::new(),
@@ -154,24 +158,47 @@ pub(super) async fn fetch_robots(
             note: "robots.txt not fetched (policy: ignore)".to_owned(),
         };
     }
-    let origin = match url::Url::parse(&options.start_url) {
-        Ok(parsed) => format!("{}://{}", parsed.scheme(), {
-            match parsed.port() {
-                Some(port) => format!("{}:{port}", parsed.host_str().unwrap_or("")),
-                None => parsed.host_str().unwrap_or("").to_string(),
+    let mut robots_url = format!("{origin}/robots.txt");
+    let mut hops = 0;
+    let response = loop {
+        throttle.wait().await;
+        let response = spiderhead_fetch::client::get(
+            &options.client,
+            &robots_url,
+            &options.user_agent,
+            options.timeout_seconds,
+        )
+        .await;
+        let Some(status) = response.status.filter(|status| (300..400).contains(status)) else {
+            break response;
+        };
+        let target = header_value(&response.headers, "location")
+            .and_then(|location| url::Url::parse(&robots_url).ok()?.join(location).ok());
+        let note = match target {
+            None => format!("robots.txt returned {status} without a usable Location"),
+            Some(_) if hops == ROBOTS_MAX_REDIRECTS => {
+                format!("robots.txt redirected more than {ROBOTS_MAX_REDIRECTS} times")
             }
-        }),
-        Err(_) => String::new(),
+            Some(target) => {
+                robots_url = target.to_string();
+                hops += 1;
+                continue;
+            }
+        };
+        return unrestricted(options, &note);
     };
-    let robots_url = format!("{origin}/robots.txt");
-    throttle.wait().await;
-    let response = spiderhead_fetch::client::get(
-        &options.client,
-        &robots_url,
-        &options.user_agent,
-        options.timeout_seconds,
-    )
-    .await;
+    let text_plain = header_value(&response.headers, "content-type").is_some_and(|value| {
+        value
+            .split(';')
+            .next()
+            .is_some_and(|mime| mime.trim().eq_ignore_ascii_case("text/plain"))
+    });
+    if hops > 0 && response.status.is_some_and(|status| status < 300) && !text_plain {
+        return unrestricted(
+            options,
+            "robots.txt redirect ended on non-text/plain content",
+        );
+    }
     // Any 4xx means no robots.txt: unrestricted, with a synthesized allow-all group.
     if let Some(status) = response.status {
         if (400..500).contains(&status) {
@@ -232,6 +259,48 @@ pub(super) async fn fetch_robots(
         summary: Some(summary),
         fetch_state: "fetched".to_owned(),
         note: String::new(),
+    }
+}
+
+/// The `scheme://host[:port]` origin robots.txt belongs to ("" for an unparsable URL).
+pub(super) fn origin_of(url: &str) -> String {
+    url::Url::parse(url)
+        .map(|parsed| {
+            let host = parsed.host_str().unwrap_or("");
+            match parsed.port() {
+                Some(port) => format!("{}://{host}:{port}", parsed.scheme()),
+                None => format!("{}://{host}", parsed.scheme()),
+            }
+        })
+        .unwrap_or_default()
+}
+
+/// Redirect hops followed for robots.txt before it counts as absent (RFC 9309).
+pub(super) const ROBOTS_MAX_REDIRECTS: usize = 5;
+
+/// A header's value by lowercase name.
+fn header_value<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
+    headers
+        .iter()
+        .find(|(key, _)| key == name)
+        .map(|(_, value)| value.as_str())
+}
+
+/// "No robots.txt": the synthesized allow-all group, fetched, with a note.
+fn unrestricted(options: &CrawlOptions, note: &str) -> RobotsState {
+    let groups = vec![allow_all_group()];
+    let summary = robots_summary(
+        "fetched",
+        &groups_value(&groups, &[]),
+        note,
+        &options.robots_policy,
+        &options.robots_token,
+    );
+    RobotsState {
+        groups,
+        summary: Some(summary),
+        fetch_state: "fetched".to_owned(),
+        note: note.to_owned(),
     }
 }
 
