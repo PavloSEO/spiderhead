@@ -15,12 +15,10 @@ async fn golden_wayback() {
             .cloned()
             .unwrap_or_default();
         let transport = StubTransport::new(&responses);
-        let (sleeper, pauses) = spiderhead_sources::http::Sleeper::recording();
         let args = scenario.get("args").cloned().unwrap_or_default();
         let url = args.get("url").and_then(Value::as_str).unwrap_or_default();
-        let actual = wayback::history_with(
+        let actual = wayback::history(
             &transport,
-            &sleeper,
             url,
             args.get("limit"),
             args.get("from_date").and_then(Value::as_str),
@@ -28,7 +26,6 @@ async fn golden_wayback() {
         )
         .await
         .map_err(|e| (e.error_class().to_owned(), e.to_string()));
-        let pauses = pauses.lock().unwrap().clone();
-        assert_scenario(&scenario, &transport, &pauses, actual);
+        assert_scenario(&scenario, &transport, &[], actual);
     }
 }

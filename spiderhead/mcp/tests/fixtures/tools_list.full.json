@@ -14222,10 +14222,6 @@
       "title": "Max Seeds",
       "type": "integer"
      },
-     "max_units": {
-      "title": "Max Units",
-      "type": "integer"
-     },
      "method": {
       "default": "serp",
       "title": "Method",

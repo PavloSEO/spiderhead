@@ -132,9 +132,54 @@ pub fn backlinks_disavow(args: &Value) -> Result<Value, ToolError> {
     .map_err(fail)
 }
 
+/// Free provider sources a profile may collect itself; paid providers stay explicit
+/// (`seo_provider_collect` behind its spend gate, then passed as `evidence`).
+const FREE_SOURCES: [&str; 2] = ["yandex_webmaster", "bing_webmaster"];
+const MAX_FREE_SOURCES: usize = 4;
+
+/// Collect each `sources[]` entry (`{source, ...request}`) from its free provider and
+/// return the evidence items. A provider that cannot answer yields an `ok: false` result,
+/// which the profile reports as unavailable coverage instead of failing the whole call.
+fn collect_free_sources(domain: &str, sources: Option<&[Value]>) -> Result<Vec<Value>, ToolError> {
+    let sources = sources.unwrap_or_default();
+    if sources.len() > MAX_FREE_SOURCES {
+        return Err(fail(format!(
+            "sources accepts at most {MAX_FREE_SOURCES} entries"
+        )));
+    }
+    let mut items = Vec::new();
+    for entry in sources {
+        let source = entry.get("source").and_then(Value::as_str).unwrap_or("");
+        if !FREE_SOURCES.contains(&source) {
+            return Err(fail(
+                "sources[] entries must name yandex_webmaster or bing_webmaster; pass paid providers as evidence",
+            ));
+        }
+        let (operation, kwargs) =
+            spiderhead_recon::backlink_profile::backlink_source_request(source, domain, entry)
+                .map_err(fail)?;
+        let route = format!("{source}.collect");
+        let request = json!({"operation": operation, "kwargs": kwargs});
+        let result = match super::sources_providers::live_dispatch(&route, Some(&request)) {
+            Ok(result) => result,
+            Err(error) => json!({
+                "ok": false,
+                "state": if error.missing_credential { "not_configured" } else { "failed" },
+                "error": error.message,
+            }),
+        };
+        items.push(
+            spiderhead_recon::backlink_profile::backlink_source_evidence(
+                source, operation, &kwargs, result,
+            ),
+        );
+    }
+    Ok(items)
+}
+
 /// `backlinks_profile`: merge explicit backlink evidence into one profile and
-/// optionally retain a private history snapshot. Provider `sources` entries are
-/// not collected here; evidence and imports supplied by the caller are.
+/// optionally retain a private history snapshot. Free `sources` entries (Yandex
+/// Webmaster, Bing Webmaster) are collected live; other evidence is caller-supplied.
 pub fn backlinks_profile(args: &Value) -> Result<Value, ToolError> {
     let args = kwargs(args);
     let Some(domain) = present(&args, "domain") else {
@@ -157,14 +202,13 @@ pub fn backlinks_profile(args: &Value) -> Result<Value, ToolError> {
     if opt_str(&args, "db").is_some() && opt_str(&args, "project").is_some() {
         return Err(fail("pass db or project, not both"));
     }
-    if opt(&args, "sources").is_some_and(|v| v.as_array().is_some_and(|a| !a.is_empty())) {
-        return Err(fail(
-            "backlinks-profile sources[] collection is not available in this build",
-        ));
-    }
     let list = |name: &str| opt(&args, name).and_then(Value::as_array).cloned();
+    let collected = collect_free_sources(&normalized, list("sources").as_deref())?;
     let imports = list("imports");
-    let evidence = list("evidence");
+    let evidence = match (list("evidence"), collected) {
+        (supplied, collected) if collected.is_empty() => supplied,
+        (supplied, collected) => Some(supplied.into_iter().flatten().chain(collected).collect()),
+    };
     let failure: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     let sink = |host: &str,
                 rows: &[Value],

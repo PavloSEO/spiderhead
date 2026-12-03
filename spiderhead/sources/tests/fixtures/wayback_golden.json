@@ -1050,48 +1050,8 @@
   "clear_env": [],
   "env": {},
   "expect": {
-   "pauses": [
-    1.0,
-    2.0,
-    4.0
-   ],
+   "pauses": [],
    "requests": [
-    {
-     "body": "",
-     "headers": [
-      [
-       "user-agent",
-       "Mozilla/5.0 (compatible; SEOHEAD-Tools/3.0; +https://seohead.tech/seotools)"
-      ]
-     ],
-     "method": "GET",
-     "timeout": 20,
-     "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fx%2F&output=json"
-    },
-    {
-     "body": "",
-     "headers": [
-      [
-       "user-agent",
-       "Mozilla/5.0 (compatible; SEOHEAD-Tools/3.0; +https://seohead.tech/seotools)"
-      ]
-     ],
-     "method": "GET",
-     "timeout": 20,
-     "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fx%2F&output=json"
-    },
-    {
-     "body": "",
-     "headers": [
-      [
-       "user-agent",
-       "Mozilla/5.0 (compatible; SEOHEAD-Tools/3.0; +https://seohead.tech/seotools)"
-      ]
-     ],
-     "method": "GET",
-     "timeout": 20,
-     "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fx%2F&output=json"
-    },
     {
      "body": "",
      "headers": [
@@ -1112,23 +1072,8 @@
    }
   },
   "isolate_config": false,
-  "name": "http 503 inside error text after the retry cap",
+  "name": "http 503 inside error text",
   "responses": [
-   {
-    "body": "slow down",
-    "headers": {},
-    "status": 503
-   },
-   {
-    "body": "slow down",
-    "headers": {},
-    "status": 503
-   },
-   {
-    "body": "slow down",
-    "headers": {},
-    "status": 503
-   },
    {
     "body": "slow down",
     "headers": {},

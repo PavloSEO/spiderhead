@@ -154,8 +154,8 @@ impl std::fmt::Display for TransportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             TransportError::Http(r) => write!(f, "HTTP {}", r.status),
-            TransportError::Connect(msg) => write!(f, "{msg}"),
-            TransportError::InvalidRequest(msg) => write!(f, "{msg}"),
+            TransportError::Connect(msg) => write!(f, "{}", redact_query_secrets(msg)),
+            TransportError::InvalidRequest(msg) => write!(f, "{}", redact_query_secrets(msg)),
         }
     }
 }
@@ -194,6 +194,69 @@ impl ReqwestTransport {
     }
 }
 
+/// A transport failure without the request URL: reqwest renders the URL (and so any
+/// `apikey=` query parameter) into its error text, so it is stripped and the remainder
+/// is scrubbed again.
+fn connect_error(error: reqwest::Error) -> TransportError {
+    TransportError::Connect(redact_query_secrets(&error.without_url().to_string()))
+}
+
+/// Query parameter names whose values are credentials, longest spelling first.
+const SECRET_PARAMS: [&str; 14] = [
+    "authorization",
+    "access_token",
+    "client_secret",
+    "signature",
+    "password",
+    "api_key",
+    "api-key",
+    "apikey",
+    "passwd",
+    "secret",
+    "token",
+    "auth",
+    "key",
+    "sig",
+];
+
+/// Replace the value of every credential-looking `name=value` pair in `text` with
+/// `REDACTED`, so URLs inside error messages never carry an API key.
+pub fn redact_query_secrets(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let lower = text.to_ascii_lowercase();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let boundary = i == 0
+            || !(bytes[i - 1].is_ascii_alphanumeric() || matches!(bytes[i - 1], b'_' | b'-'));
+        let name = boundary
+            .then(|| {
+                SECRET_PARAMS
+                    .iter()
+                    .find(|n| lower[i..].starts_with(**n) && bytes.get(i + n.len()) == Some(&b'='))
+            })
+            .flatten();
+        if let Some(name) = name {
+            out.push_str(&text[i..i + name.len() + 1]);
+            out.push_str("REDACTED");
+            i += name.len() + 1;
+            while i < bytes.len()
+                && !matches!(
+                    bytes[i],
+                    b'&' | b' ' | b'\t' | b'\n' | b'\r' | b'"' | b'\'' | b')' | b'#' | b'<' | b'>'
+                )
+            {
+                i += 1;
+            }
+            continue;
+        }
+        let ch = text[i..].chars().next().unwrap_or_default();
+        out.push(ch);
+        i += ch.len_utf8().max(1);
+    }
+    out
+}
+
 impl Transport for ReqwestTransport {
     async fn send(&self, request: &Request) -> Result<Response, TransportError> {
         let client = match request.redirects {
@@ -215,10 +278,7 @@ impl Transport for ReqwestTransport {
         if !request.body.is_empty() {
             builder = builder.body(request.body.clone());
         }
-        let response = builder
-            .send()
-            .await
-            .map_err(|e| TransportError::Connect(e.to_string()))?;
+        let response = builder.send().await.map_err(connect_error)?;
         let status = response.status().as_u16();
         let headers = response
             .headers()
@@ -230,11 +290,7 @@ impl Transport for ReqwestTransport {
                 )
             })
             .collect();
-        let body = response
-            .bytes()
-            .await
-            .map_err(|e| TransportError::Connect(e.to_string()))?
-            .to_vec();
+        let body = response.bytes().await.map_err(connect_error)?.to_vec();
         let answer = Response {
             status,
             headers,
@@ -279,79 +335,16 @@ pub fn linear_pause(attempt: usize, step: f64) -> f64 {
     step * (attempt as f64 + 1.0)
 }
 
-/// Seconds to wait after a 429/5xx: the server's `Retry-After` (delta-seconds or an HTTP date) when it
-/// exceeds the local `2**attempt` backoff, capped at 30 seconds.
+/// Seconds to wait after a 429/5xx: the server's `Retry-After` when it exceeds the local
+/// `2**attempt` backoff, capped at 30 seconds.
 pub fn retry_after_pause(headers: &[(String, String)], attempt: usize) -> f64 {
-    retry_after_pause_at(headers, attempt, crate::datetime::now_seconds())
-}
-
-/// [`retry_after_pause`] with an explicit clock (`now`, Unix seconds) for date-valued headers.
-pub fn retry_after_pause_at(headers: &[(String, String)], attempt: usize, now: i64) -> f64 {
     let raw = headers
         .iter()
         .find(|(k, _)| k.eq_ignore_ascii_case("retry-after"))
         .map(|(_, v)| v.as_str())
         .filter(|v| !v.is_empty());
-    let wait = raw
-        .and_then(|v| {
-            crate::json_wire::float_parse(v)
-                .or_else(|| http_date_seconds(v).map(|at| (at - now).max(0) as f64))
-        })
-        .unwrap_or(0.0);
+    let wait = raw.and_then(crate::json_wire::float_parse).unwrap_or(0.0);
     wait.max(2f64.powi(attempt as i32)).min(30.0)
-}
-
-/// Unix seconds of an IMF-fixdate such as `Sun, 06 Nov 1994 08:49:37 GMT`.
-pub fn http_date_seconds(text: &str) -> Option<i64> {
-    const MONTHS: [&str; 12] = [
-        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
-    ];
-    let parts: Vec<&str> = text.split_whitespace().collect();
-    let [_, day, month, year, clock, zone] = parts.as_slice() else {
-        return None;
-    };
-    if !zone.eq_ignore_ascii_case("gmt") {
-        return None;
-    }
-    let month = MONTHS
-        .iter()
-        .position(|m| month.to_ascii_lowercase().starts_with(m))? as i64
-        + 1;
-    let mut hms = clock.split(':').map(|n| n.parse::<i64>().ok());
-    let (h, m, s) = (hms.next()??, hms.next()??, hms.next()??);
-    let days = crate::datetime::days_from_civil(year.parse().ok()?, month, day.parse().ok()?);
-    Some(days * 86_400 + h * 3_600 + m * 60 + s)
-}
-
-/// Attempts [`send_with_retry`] callers use unless a provider needs another bound.
-pub const DEFAULT_ATTEMPTS: usize = 4;
-
-/// Whether an HTTP status is worth another attempt (rate limit or server-side failure).
-pub fn retryable_status(status: u16) -> bool {
-    status == 429 || matches!(status, 500 | 502 | 503 | 504)
-}
-
-/// Send `request`, retrying 429/5xx answers up to `attempts` times in total. Pauses honor
-/// `Retry-After` (see [`retry_after_pause`]); other failures are returned at once.
-pub async fn send_with_retry<T: Transport>(
-    transport: &T,
-    request: &Request,
-    sleeper: &Sleeper,
-    attempts: usize,
-) -> Result<Response, TransportError> {
-    for slot in retry_slots(attempts.max(1)) {
-        match transport.send(request).await {
-            Err(TransportError::Http(response))
-                if slot.has_next && retryable_status(response.status) =>
-            {
-                sleeper
-                    .pause(retry_after_pause(&response.headers, slot.index))
-                    .await;
-            }
-            other => return other,
-        }
-    }
-    Err(TransportError::Connect("no attempts made".to_owned()))
 }
 
 /// Form-encode key/value pairs: space becomes `+`, unreserved
@@ -483,6 +476,44 @@ mod tests {
     }
 
     #[test]
+    fn redact_query_secrets_masks_credential_values() {
+        let text = "error sending request for url (https://ssl.bing.com/x/GetUserSites?apikey=SECRET123&siteUrl=https%3A%2F%2Fa.com%2F)";
+        let clean = redact_query_secrets(text);
+        assert!(!clean.contains("SECRET123"), "{clean}");
+        assert!(clean.contains("apikey=REDACTED&siteUrl="), "{clean}");
+        assert_eq!(
+            redact_query_secrets("https://h/p?a=1&Key=abc#f"),
+            "https://h/p?a=1&Key=REDACTED#f"
+        );
+        assert_eq!(
+            redact_query_secrets("monkey=1 tokens=2"),
+            "monkey=1 tokens=2"
+        );
+        assert_eq!(
+            redact_query_secrets("тест apikey=ключ"),
+            "тест apikey=REDACTED"
+        );
+    }
+
+    #[test]
+    fn transport_error_display_never_carries_the_key() {
+        let error = TransportError::Connect("failed https://h/p?apikey=SECRET123".to_owned());
+        assert!(!error.to_string().contains("SECRET123"));
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn reqwest_connect_failure_omits_the_query_key() {
+        let transport = ReqwestTransport::new().expect("transport");
+        let request = Request::get("http://127.0.0.1:1/GetUserSites?apikey=SECRET123").timeout(2.0);
+        let error = transport.send(&request).await.expect_err("nothing listens");
+        let TransportError::Connect(message) = &error else {
+            panic!("expected a connect failure, got {error:?}");
+        };
+        assert!(!message.contains("SECRET123"), "{message}");
+        assert!(!error.to_string().contains("SECRET123"));
+    }
+
+    #[test]
     fn urlencode_matches_reference() {
         assert_eq!(
             urlencode(&[
@@ -493,82 +524,5 @@ mod tests {
             "a+b=x%2By&k=%D1%82%D0%B5%D1%81%D1%82&tilde=~ok"
         );
         assert_eq!(urlencode(&[]), "");
-    }
-
-    #[test]
-    fn retry_after_accepts_http_date() {
-        // 1994-11-06 08:49:37 GMT is 784111777.
-        assert_eq!(
-            http_date_seconds("Sun, 06 Nov 1994 08:49:37 GMT"),
-            Some(784_111_777)
-        );
-        let header = |v: &str| vec![("retry-after".to_string(), v.to_string())];
-        let date = header("Sun, 06 Nov 1994 08:49:37 GMT");
-        assert_eq!(retry_after_pause_at(&date, 0, 784_111_777 - 12), 12.0);
-        // A date in the past falls back to the local backoff; a far one is capped.
-        assert_eq!(retry_after_pause_at(&date, 1, 784_111_777 + 60), 2.0);
-        assert_eq!(retry_after_pause_at(&date, 0, 784_111_777 - 3_600), 30.0);
-        assert_eq!(http_date_seconds("soon"), None);
-    }
-
-    struct Scripted(Mutex<Vec<Result<Response, TransportError>>>, Mutex<usize>);
-
-    impl Transport for Scripted {
-        async fn send(&self, _: &Request) -> Result<Response, TransportError> {
-            *self.1.lock().unwrap() += 1;
-            self.0.lock().unwrap().remove(0)
-        }
-    }
-
-    fn answer(status: u16, retry_after: Option<&str>) -> Result<Response, TransportError> {
-        let headers = retry_after
-            .map(|v| vec![("retry-after".to_string(), v.to_string())])
-            .unwrap_or_default();
-        let response = Response {
-            status,
-            headers,
-            body: b"x".to_vec(),
-        };
-        if status < 300 {
-            Ok(response)
-        } else {
-            Err(TransportError::Http(response))
-        }
-    }
-
-    #[tokio::test]
-    async fn send_with_retry_waits_then_succeeds() {
-        let transport = Scripted(
-            Mutex::new(vec![answer(429, Some("7")), answer(200, None)]),
-            Mutex::new(0),
-        );
-        let (sleeper, pauses) = Sleeper::recording();
-        let request = Request::new("GET", "https://example.test/");
-        let out = send_with_retry(&transport, &request, &sleeper, DEFAULT_ATTEMPTS).await;
-        assert_eq!(out.unwrap().status, 200);
-        assert_eq!(*pauses.lock().unwrap(), vec![7.0]);
-    }
-
-    #[tokio::test]
-    async fn send_with_retry_caps_attempts_and_skips_client_errors() {
-        let (sleeper, pauses) = Sleeper::recording();
-        let request = Request::new("GET", "https://example.test/");
-        let transport = Scripted(
-            Mutex::new(vec![
-                answer(503, None),
-                answer(503, None),
-                answer(503, None),
-            ]),
-            Mutex::new(0),
-        );
-        let out = send_with_retry(&transport, &request, &sleeper, 3).await;
-        assert_eq!(out.unwrap_err().status(), Some(503));
-        assert_eq!(*transport.1.lock().unwrap(), 3);
-        assert_eq!(pauses.lock().unwrap().len(), 2);
-        let transport = Scripted(Mutex::new(vec![answer(403, None)]), Mutex::new(0));
-        assert!(send_with_retry(&transport, &request, &sleeper, 3)
-            .await
-            .is_err());
-        assert_eq!(*transport.1.lock().unwrap(), 1);
     }
 }
