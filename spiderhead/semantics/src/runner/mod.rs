@@ -2,9 +2,9 @@
 //! paid preflights, stage execution with the stage
 //! journal, automatic pool exports, and the quiet MCP wrapper.
 //!
-//! Paid stages run their offline estimate here; an actual billed run needs a
-//! provider seam this build does not wire, so `confirm_paid` refuses with an
-//! honest message instead of approximating.
+//! Paid stages run their offline estimate here. With `confirm_paid` they run
+//! through the live Yandex Cloud / Arsenkin clients (or an injected
+//! [`Provider`] in tests), capped by `max_units`.
 
 use std::path::{Path, PathBuf};
 
@@ -16,6 +16,8 @@ use crate::read_model;
 use crate::store::Store;
 use crate::Error;
 
+mod paid;
+pub use paid::Provider;
 mod regions_int;
 pub use regions_int::*;
 
@@ -105,6 +107,9 @@ pub struct Options {
     pub dry_run: bool,
     /// `--confirm-paid`.
     pub confirm_paid: bool,
+    /// `--max-units`: ceiling on provider units (requests, or Arsenkin tasks
+    /// for `exact`) a confirmed paid run may consume; `None` is unbounded.
+    pub max_units: Option<i64>,
     /// `--resume` (collect).
     pub resume: bool,
     /// `--max-seeds` (collect).
@@ -165,6 +170,7 @@ impl Options {
             json: false,
             dry_run: false,
             confirm_paid: false,
+            max_units: None,
             resume: false,
             max_seeds: 0,
             max_phrases: 100_000,
@@ -590,6 +596,12 @@ pub fn paid_estimate(stage: &str, project: &str, options: &Options) -> Result<Va
         request_estimate.insert("maximum".into(), json!(maximum));
         request_estimate.insert("kind".into(), json!("bounded_range"));
     }
+    let upper_units = if stage == "collect" {
+        maximum
+    } else {
+        tasks.as_i64().unwrap_or(item_count)
+    };
+    let money = paid::money_estimate(&cfg, provider, unit, upper_units);
     Ok(json!({
         "contract": "spiderhead.semantics.operation.v1",
         "mode": "estimate",
@@ -605,9 +617,10 @@ pub fn paid_estimate(stage: &str, project: &str, options: &Options) -> Result<Va
             "query_source": {"selected": query_source,
                              "available": ["seeds_file", "synonyms_file", "kept_phrases"]},
         },
-        "money_estimate": Value::Null,
-        "money_unavailable_reason": "provider pricing is not available from this offline preflight",
+        "money_estimate": money.0,
+        "money_unavailable_reason": money.1,
         "paid_calls_made": 0,
+        "max_units": options.max_units,
         "estimate_kind": "upper_bound",
         "blocked_items": blocked_items,
         "blocked_reason": blocked_reason,

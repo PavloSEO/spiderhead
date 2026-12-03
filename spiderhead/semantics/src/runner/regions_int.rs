@@ -27,7 +27,27 @@ pub(super) fn engine_available(stage: &str) -> Value {
 
 /// Run one registered stage and return its document plus captured stdout
 /// Printed lines are rebuilt from the stage results with fixed wording.
+/// Confirmed paid stages (and `mine`) build their live provider here.
 pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Execution, Error> {
+    execute_inner(stage, project, options, None)
+}
+
+/// [`execute`] against an injected provider (recorded fakes in tests).
+pub fn execute_with(
+    stage: &str,
+    project: &str,
+    options: &Options,
+    provider: Provider<'_>,
+) -> Result<Execution, Error> {
+    execute_inner(stage, project, options, Some(provider))
+}
+
+fn execute_inner(
+    stage: &str,
+    project: &str,
+    options: &Options,
+    provider: Option<Provider<'_>>,
+) -> Result<Execution, Error> {
     if !STAGES.contains(&stage) {
         return Err(Error::Config(format!(
             "stage must be one of: {}",
@@ -52,14 +72,26 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
                 logs: Vec::new(),
             });
         }
-        return Err(Error::Config(format!(
-            "{stage} paid execution is not yet available in this build"
-        )));
+        // `collect` is capped while it runs (its request count is a range);
+        // the other stages have a known upper bound, checked before any call.
+        if let (Some(cap), Some(units)) = (
+            options.max_units,
+            estimate["request_estimate"]["count"].as_i64(),
+        ) {
+            if units > cap {
+                return Err(Error::Config(format!(
+                    "{stage} needs {units} {}, above max_units={cap}; nothing was sent",
+                    estimate["request_estimate"]["unit"]
+                        .as_str()
+                        .unwrap_or("units")
+                )));
+            }
+        }
     }
-    if stage == "mine" {
-        return Err(Error::Config(
-            "mine is not yet available in this build".to_owned(),
-        ));
+    if provider.is_none() && (PAID_STAGES.contains(&stage) || stage == "mine") {
+        return paid::with_live(stage, |live| {
+            execute_inner(stage, project, options, Some(live))
+        });
     }
     if stage == "insights" || stage == "insights-tasks" {
         return Err(Error::Config(format!(
@@ -336,9 +368,14 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
             let run_id = store
                 .start_stage(stage, estimate.as_ref())
                 .map_err(|e| Error::Config(e.to_string()))?;
-            let summary = run_stage(stage, &store, &cfg, &out, options, project);
-            match summary {
-                Ok(summary) => {
+            let outcome = match provider {
+                Some(provider) => paid::run(stage, project, &store, &cfg, &out, options, provider)
+                    .map(|(summary, calls)| (summary, Some(calls))),
+                None => run_stage(stage, &store, &cfg, &out, options, project)
+                    .map(|summary| (summary, None)),
+            };
+            match outcome {
+                Ok((summary, calls)) => {
                     store
                         .finish_stage(run_id, "done", Some(&summary), None)
                         .map_err(|e| Error::Config(e.to_string()))?;
@@ -359,6 +396,8 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
                             "stage": stage,
                             "result": summary,
                             "estimate": estimate,
+                            "paid_calls_made": calls,
+                            "max_units": options.max_units,
                             "counts": store.counts().map_err(|e| Error::Config(e.to_string()))
                                 .map(|c| Value::Object(
                                     c.iter().map(|(k, v)| (k.clone(), json!(v))).collect()
@@ -498,12 +537,14 @@ pub fn run_quiet(
         options.max_phrases = 100_000;
     }
     options.confirm_paid = confirm_paid;
-    match execute(stage, project, &options) {
+    // The stages print progress with println!; keep it off an MCP stdio stream.
+    let (executed, printed) = paid::capture_stdout(|| execute(stage, project, &options));
+    match executed {
         Ok(execution) => json!({
             "ok": true,
             "result": execution.result,
             // The raw stream is captured: each line already ends with \n.
-            "logs": execution.logs.concat(),
+            "logs": format!("{}{printed}", execution.logs.concat()),
         }),
         Err(error) => json!({
             "ok": false,
