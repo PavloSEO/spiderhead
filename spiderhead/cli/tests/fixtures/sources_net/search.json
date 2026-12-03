@@ -72,7 +72,7 @@
    "expect": {
     "cli": {
      "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-28\",\n  \"count\": 2,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    },\n    {\n      \"keys\": [\n        \"sitemap check\"\n      ],\n      \"clicks\": 3,\n      \"impressions\": 90,\n      \"ctr\": 0.0333,\n      \"position\": 8.7\n    }\n  ]\n}\n",
+     "stdout": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-28\",\n  \"count\": 2,\n  \"truncated\": false,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    },\n    {\n      \"keys\": [\n        \"sitemap check\"\n      ],\n      \"clicks\": 3,\n      \"impressions\": 90,\n      \"ctr\": 0.0333,\n      \"position\": 8.7\n    }\n  ]\n}\n",
      "stderr": "spiderhead: gsc-query\n",
      "requests": [
       {
@@ -90,7 +90,7 @@
     },
     "mcp": {
      "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-02\",\n  \"count\": 2,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    },\n    {\n      \"keys\": [\n        \"sitemap check\"\n      ],\n      \"clicks\": 3,\n      \"impressions\": 90,\n      \"ctr\": 0.0333,\n      \"position\": 8.7\n    }\n  ]\n}",
+     "text": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-02\",\n  \"count\": 2,\n  \"truncated\": false,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    },\n    {\n      \"keys\": [\n        \"sitemap check\"\n      ],\n      \"clicks\": 3,\n      \"impressions\": 90,\n      \"ctr\": 0.0333,\n      \"position\": 8.7\n    }\n  ]\n}",
      "requests": [
       {
        "host": "www.googleapis.com",
@@ -184,7 +184,7 @@
    "expect": {
     "cli": {
      "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-28\",\n  \"count\": 1,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    }\n  ]\n}\n",
+     "stdout": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-28\",\n  \"count\": 1,\n  \"truncated\": false,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    }\n  ]\n}\n",
      "stderr": "spiderhead: gsc-query\n",
      "requests": [
       {
@@ -202,7 +202,7 @@
     },
     "mcp": {
      "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-28\",\n  \"count\": 1,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    }\n  ]\n}",
+     "text": "{\n  \"ok\": true,\n  \"site_url\": \"sc-domain:example.test\",\n  \"period\": \"2026-01-01..2026-01-28\",\n  \"count\": 1,\n  \"truncated\": false,\n  \"rows\": [\n    {\n      \"keys\": [\n        \"seo audit\"\n      ],\n      \"clicks\": 12,\n      \"impressions\": 340,\n      \"ctr\": 0.0353,\n      \"position\": 4.2\n    }\n  ]\n}",
      "requests": [
       {
        "host": "www.googleapis.com",
