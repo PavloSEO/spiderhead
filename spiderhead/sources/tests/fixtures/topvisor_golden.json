@@ -34,28 +34,53 @@
      "method": "POST",
      "timeout": 30,
      "url": "https://api.topvisor.com/v2/json/get/projects_2/projects"
+    },
+    {
+     "body": "{\"limit\": 1, \"offset\": 1}",
+     "headers": [
+      [
+       "content-type",
+       "application/json"
+      ],
+      [
+       "user-id",
+       "123"
+      ],
+      [
+       "authorization",
+       "bearer test-token-123"
+      ]
+     ],
+     "method": "POST",
+     "timeout": 30,
+     "url": "https://api.topvisor.com/v2/json/get/projects_2/projects"
     }
    ],
    "result": {
     "limit": 1,
     "limitedBy": 1,
-    "nextOffset": 1,
     "offset": 0,
     "ok": true,
     "operation": "projects",
-    "page_only": true,
+    "pages": 2,
     "result": [
      {
       "id": 11,
       "name": "Example",
       "url": "example.com"
+     },
+     {
+      "id": 12,
+      "name": "Second",
+      "url": "second.example"
      }
     ],
-    "total": 2
+    "total": 2,
+    "truncated": false
    }
   },
   "isolate_config": false,
-  "name": "projects page with paging metadata",
+  "name": "projects follows nextOffset to the last page",
   "responses": [
    {
     "body": {
@@ -66,6 +91,22 @@
        "id": 11,
        "name": "Example",
        "url": "example.com"
+      }
+     ],
+     "total": 2
+    },
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "status": 200
+   },
+   {
+    "body": {
+     "result": [
+      {
+       "id": 12,
+       "name": "Second",
+       "url": "second.example"
       }
      ],
      "total": 2
@@ -115,9 +156,10 @@
     "offset": 0,
     "ok": true,
     "operation": "projects",
-    "page_only": true,
+    "pages": 1,
     "result": [],
-    "total": 0
+    "total": 0,
+    "truncated": false
    }
   },
   "isolate_config": false,
@@ -176,7 +218,7 @@
     "offset": 0,
     "ok": true,
     "operation": "history",
-    "page_only": true,
+    "pages": 1,
     "result": {
      "keywords": [
       {
@@ -191,7 +233,8 @@
       }
      ]
     },
-    "total": 1
+    "total": 1,
+    "truncated": false
    }
   },
   "isolate_config": false,
@@ -261,14 +304,15 @@
     "offset": 0,
     "ok": true,
     "operation": "summary",
-    "page_only": true,
+    "pages": 1,
     "result": {
      "keywords": {
       "tops": {
        "1_3": 2
       }
      }
-    }
+    },
+    "truncated": false
    }
   },
   "isolate_config": false,

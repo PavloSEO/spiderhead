@@ -77,7 +77,7 @@
    "expect": {
     "cli": {
      "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"phrase\": \"seo audit\",\n  \"found\": 4,\n  \"total_count\": \"5400\",\n  \"from_results\": 3,\n  \"from_associations\": 2,\n  \"keywords\": [\n    {\n      \"phrase\": \"seo audit\",\n      \"base_frequency\": 5400,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"site audit\",\n      \"base_frequency\": 900,\n      \"origin\": \"associations\"\n    },\n    {\n      \"phrase\": \"seo audit price\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"seo audit tool\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    }\n  ]\n}\n",
+     "stdout": "{\n  \"ok\": true,\n  \"phrase\": \"seo audit\",\n  \"found\": 4,\n  \"total_count\": \"5400\",\n  \"truncated\": false,\n  \"from_results\": 3,\n  \"from_associations\": 2,\n  \"keywords\": [\n    {\n      \"phrase\": \"seo audit\",\n      \"base_frequency\": 5400,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"site audit\",\n      \"base_frequency\": 900,\n      \"origin\": \"associations\"\n    },\n    {\n      \"phrase\": \"seo audit price\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"seo audit tool\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    }\n  ]\n}\n",
      "stderr": "spiderhead: keywords-expand\n",
      "requests": [
       {
@@ -95,7 +95,7 @@
     },
     "mcp": {
      "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"phrase\": \"seo audit\",\n  \"found\": 4,\n  \"total_count\": \"5400\",\n  \"from_results\": 3,\n  \"from_associations\": 2,\n  \"keywords\": [\n    {\n      \"phrase\": \"seo audit\",\n      \"base_frequency\": 5400,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"site audit\",\n      \"base_frequency\": 900,\n      \"origin\": \"associations\"\n    },\n    {\n      \"phrase\": \"seo audit price\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"seo audit tool\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    }\n  ]\n}",
+     "text": "{\n  \"ok\": true,\n  \"phrase\": \"seo audit\",\n  \"found\": 4,\n  \"total_count\": \"5400\",\n  \"truncated\": false,\n  \"from_results\": 3,\n  \"from_associations\": 2,\n  \"keywords\": [\n    {\n      \"phrase\": \"seo audit\",\n      \"base_frequency\": 5400,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"site audit\",\n      \"base_frequency\": 900,\n      \"origin\": \"associations\"\n    },\n    {\n      \"phrase\": \"seo audit price\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    },\n    {\n      \"phrase\": \"seo audit tool\",\n      \"base_frequency\": 320,\n      \"origin\": \"results\"\n    }\n  ]\n}",
      "requests": [
       {
        "host": "searchapi.api.cloud.yandex.net",
