@@ -67,7 +67,7 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
     ("external_checks.max_requests", "HTTP attempts the external check may spend, including redirect hops and retries; 0 means no phase-specific cap. Separate from limits.max_requests."),
     ("external_checks.max_depth", "Hops of same-host links followed on external pages that answered; 0 checks recorded destinations only. Off-host links are never followed."),
     ("external_checks.max_redirects", "Redirect hops followed per external destination before the chain is recorded unresolved; hard ceiling is 10."),
-    ("fetch.retry_server_errors", "Retry a page-level 5xx response up to this many times (0-3); each retry is a real request against limits.max_requests and the pacing delay, the throttle's server-error back-off applies between attempts, and only the final response is recorded as the page."),
+    ("fetch.retry_server_errors", "Retry a page-level 5xx or 429 response up to this many times (0-3); each retry is a real request against limits.max_requests and the pacing delay, the throttle's back-off (and a 429's Retry-After) applies between attempts, and only the final response is recorded as the page."),
     ("http.timeout_seconds", "Per-request timeout in seconds."),
     ("http.user_agent", "Request User-Agent string; empty uses the toolkit's identifiable default."),
     ("http.headers", "Extra request headers to send with every fetch. With --set, pass a JSON object."),

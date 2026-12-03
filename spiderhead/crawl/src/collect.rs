@@ -355,14 +355,22 @@ async fn raw_with_retries(
         response = dispatch(client, throttle, url, user_agent, timeout_seconds).await;
         *attempts += 1;
     }
-    // 5xx retries are real requests at the widened delay; only the last response is the page.
-    while response
+    // 5xx and 429 retries are real requests at the widened delay (429 also honours
+    // Retry-After); only the last response is the page.
+    while let Some(code) = response
         .status
-        .is_some_and(|code| (500..600).contains(&code))
-        && *attempts <= retry_server_errors
+        .filter(|code| *code == 429 || (500..600).contains(code))
     {
+        if *attempts > retry_server_errors {
+            break;
+        }
+        let outcome = if code == 429 {
+            Outcome::RateLimited
+        } else {
+            Outcome::ServerError
+        };
         let retry_after = retry_after_of(&response);
-        shared(throttle).record(Outcome::ServerError, response.response_time, retry_after);
+        shared(throttle).record(outcome, response.response_time, retry_after);
         response = dispatch(client, throttle, url, user_agent, timeout_seconds).await;
         *attempts += 1;
     }
@@ -379,13 +387,25 @@ async fn raw_with_retries(
     response
 }
 
-/// Numeric `Retry-After` in seconds; negative values clamp to zero.
+/// `Retry-After` in seconds, as delay-seconds or an HTTP-date; a past date or a
+/// negative value clamps to zero.
 fn retry_after_of(response: &RawResponse) -> Option<f64> {
-    let value = header(&response.headers, "retry-after").trim();
+    retry_after_seconds(
+        header(&response.headers, "retry-after"),
+        jiff::Timestamp::now(),
+    )
+}
+
+fn retry_after_seconds(value: &str, now: jiff::Timestamp) -> Option<f64> {
+    let value = value.trim();
     if value.is_empty() {
         return None;
     }
-    value.parse::<f64>().ok().map(|seconds| seconds.max(0.0))
+    if let Ok(seconds) = value.parse::<f64>() {
+        return Some(seconds.max(0.0));
+    }
+    let date = jiff::fmt::rfc2822::parse(value).ok()?.timestamp();
+    Some(date.duration_since(now).as_secs_f64().max(0.0))
 }
 
 /// The throttle shared by the requests of one batch. A poisoned lock still
@@ -678,5 +698,27 @@ mod tests {
             "http://127.0.0.1:1/final.html"
         );
         assert_eq!(redirect_target("http://127.0.0.1:1/x", ""), "");
+    }
+}
+
+#[cfg(test)]
+mod retry_after_tests {
+    use super::retry_after_seconds;
+
+    #[test]
+    fn delay_seconds_and_http_dates_both_parse() {
+        let now: jiff::Timestamp = "2026-12-03T12:00:00Z".parse().unwrap();
+        assert_eq!(retry_after_seconds("120", now), Some(120.0));
+        assert_eq!(retry_after_seconds("-5", now), Some(0.0));
+        assert_eq!(
+            retry_after_seconds("Thu, 03 Dec 2026 12:01:30 GMT", now),
+            Some(90.0)
+        );
+        assert_eq!(
+            retry_after_seconds("Thu, 03 Dec 2026 11:00:00 GMT", now),
+            Some(0.0)
+        );
+        assert_eq!(retry_after_seconds("soon", now), None);
+        assert_eq!(retry_after_seconds("", now), None);
     }
 }
