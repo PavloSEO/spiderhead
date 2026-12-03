@@ -16,7 +16,7 @@
   "steps": [
    {
     "is_error": true,
-    "text": "Error executing tool seo_cloudflare_logpush_import: 2 validation errors for seo_cloudflare_logpush_importArguments\ninput_path\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nproject\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+    "text": "Error executing tool seo_cloudflare_logpush_import: 2 validation errors for seo_cloudflare_logpush_importArguments\ninput_path\n  Field required [type=missing, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nproject\n  Field required [type=missing, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
    }
   ]
  }

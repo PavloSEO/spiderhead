@@ -75,6 +75,18 @@ pub fn validate_arguments(schema: &Value, arguments: &Value) -> Result<Value, St
 
     let mut issues = Vec::new();
     let mut coerced = object.clone();
+    // Argument names only: echoing the dict would leak secret values.
+    let given_names = Value::Array(
+        object
+            .keys()
+            .map(|key| Value::String(key.clone()))
+            .collect(),
+    );
+    let unknown: Vec<&str> = object
+        .keys()
+        .filter(|key| !properties.contains_key(key.as_str()))
+        .map(String::as_str)
+        .collect();
     for (name, prop_schema) in properties {
         match object.get(name) {
             None if required.contains(&name.as_str()) => {
@@ -82,7 +94,7 @@ pub fn validate_arguments(schema: &Value, arguments: &Value) -> Result<Value, St
                     name.clone(),
                     "Field required",
                     "missing",
-                    arguments,
+                    &given_names,
                 ));
             }
             None => {}
@@ -94,10 +106,26 @@ pub fn validate_arguments(schema: &Value, arguments: &Value) -> Result<Value, St
             },
         }
     }
-    if issues.is_empty() {
+    if issues.is_empty() && unknown.is_empty() {
         return Ok(Value::Object(coerced));
     }
-    Err(render_issues(&issues, title))
+    let mut message = String::new();
+    if !unknown.is_empty() {
+        let accepted: Vec<&str> = properties.keys().map(String::as_str).collect();
+        message = format!(
+            "Unknown argument{} for {title}: {}. Accepted arguments: {}.",
+            if unknown.len() == 1 { "" } else { "s" },
+            unknown.join(", "),
+            accepted.join(", ")
+        );
+    }
+    if !issues.is_empty() {
+        if !message.is_empty() {
+            message.push('\n');
+        }
+        message.push_str(&render_issues(&issues, title));
+    }
+    Err(message)
 }
 
 /// Render the pydantic block: header plus one `<loc> / message / docs link`
@@ -533,7 +561,7 @@ mod tests {
         let error = validate_arguments(&schema(), &json!({})).unwrap_err();
         assert_eq!(
             error,
-            "1 validation error for xArguments\nurl\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+            "1 validation error for xArguments\nurl\n  Field required [type=missing, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
         );
     }
 
@@ -603,11 +631,39 @@ mod tests {
     }
 
     #[test]
-    fn extra_keys_pass_through_and_order_is_schema_order() {
-        let out =
-            validate_arguments(&schema(), &json!({"limit": "7", "extra": 1, "url": "u"})).unwrap();
+    fn coercion_applies_to_declared_keys() {
+        let out = validate_arguments(&schema(), &json!({"limit": "7", "url": "u"})).unwrap();
         assert_eq!(out["limit"], json!(7));
-        assert_eq!(out["extra"], json!(1));
         assert_eq!(out["url"], json!("u"));
+    }
+
+    #[test]
+    fn unknown_arguments_are_rejected_naming_them_and_the_accepted_ones() {
+        let error = validate_arguments(
+            &schema(),
+            &json!({"url": "u", "extra": 1, "api_keyy": "s3cret"}),
+        )
+        .unwrap_err();
+        assert!(
+            error.contains("Unknown arguments for xArguments: extra, api_keyy"),
+            "{error}"
+        );
+        assert!(
+            error.contains("Accepted arguments: url, pinned, limit"),
+            "{error}"
+        );
+        assert!(!error.contains("s3cret"), "{error}");
+    }
+
+    #[test]
+    fn missing_field_error_never_echoes_argument_values() {
+        let error =
+            validate_arguments(&schema(), &json!({"pinned": true, "limit": 1})).unwrap_err();
+        assert!(error.contains("input_value=['pinned', 'limit']"), "{error}");
+        let mut schema = schema();
+        schema["properties"]["api_key"] = json!({"type": "string"});
+        let error = validate_arguments(&schema, &json!({"api_key": "s3cret"})).unwrap_err();
+        assert!(!error.contains("s3cret"), "{error}");
+        assert!(error.contains("api_key"), "{error}");
     }
 }
