@@ -253,10 +253,19 @@ impl Server {
             .and_then(|meta| meta.get("progressToken"))
             .cloned();
         let ctx = CallContext::new(token, progress_tx);
-        let result = match self.registry.get(name) {
-            Some(handler) => handler.call(name, arguments, &ctx),
-            None => NotYetAvailable.call(name, arguments, &ctx),
-        };
+        // A handler panic must not take the server down: it becomes an isError
+        // result naming the tool (the panic text itself may carry argument data).
+        let call = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            match self.registry.get(name) {
+                Some(handler) => handler.call(name, arguments, &ctx),
+                None => NotYetAvailable.call(name, arguments, &ctx),
+            }
+        }));
+        let result = call.unwrap_or_else(|_| {
+            Err(crate::error::ToolError::Failed(
+                "the tool handler panicked; the server is still running".to_owned(),
+            ))
+        });
         // Progress queued during the call goes out first, wire order preserved.
         while let Ok(notification) = progress_rx.try_recv() {
             out.push(notification);
@@ -528,6 +537,71 @@ mod tests {
                 "{name}: unexpected text {text:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_handler_panic_becomes_an_error_result_and_the_server_survives() {
+        struct Boom;
+        impl ToolHandler for Boom {
+            fn call(
+                &self,
+                _name: &str,
+                _args: Value,
+                _ctx: &CallContext,
+            ) -> Result<Value, ToolError> {
+                panic!("boom");
+            }
+        }
+        let mut registry = Registry::new();
+        registry.register("seo_redirects_generate", Box::new(Boom));
+        let server = Server::with_registry(Profile::Full, registry);
+        let call = json!({
+            "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+            "params": {"name": "seo_redirects_generate", "arguments": {"redirects": []}}
+        });
+        let out = responses(&server, &[call.clone(), call]);
+        assert_eq!(out.len(), 2, "the second call must still be answered");
+        for response in &out {
+            assert_eq!(response["result"]["isError"], true);
+            let text = response["result"]["content"][0]["text"].as_str().unwrap();
+            assert!(
+                text.starts_with("Error executing tool seo_redirects_generate: "),
+                "{text}"
+            );
+            assert!(text.contains("panicked"), "{text}");
+        }
+    }
+
+    #[test]
+    fn unknown_arguments_are_rejected_before_the_handler_runs() {
+        struct Unreachable;
+        impl ToolHandler for Unreachable {
+            fn call(
+                &self,
+                _name: &str,
+                _args: Value,
+                _ctx: &CallContext,
+            ) -> Result<Value, ToolError> {
+                panic!("handler must not run");
+            }
+        }
+        let mut registry = Registry::new();
+        registry.register("seo_redirects_generate", Box::new(Unreachable));
+        let server = Server::with_registry(Profile::Full, registry);
+        let out = responses(
+            &server,
+            &[json!({
+                "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+                "params": {"name": "seo_redirects_generate",
+                           "arguments": {"redirects": [], "api_keyy": "s3cret"}}
+            })],
+        );
+        assert_eq!(out[0]["result"]["isError"], true);
+        let text = out[0]["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("Unknown argument for"), "{text}");
+        assert!(text.contains("api_keyy"), "{text}");
+        assert!(text.contains("Accepted arguments:"), "{text}");
+        assert!(!text.contains("s3cret"), "{text}");
     }
 
     #[test]

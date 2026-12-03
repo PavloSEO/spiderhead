@@ -29,6 +29,15 @@ const NOTICE_TOOLS: &[&str] = &[
     "seo_project_prepare",
     "seo_project_start",
     "seo_project_task_comment",
+    "seo_workflow_start",
+    "seo_workflow_checkpoint",
+    "seo_workflow_status",
+    "seo_workflow_execute",
+    "seo_workflow_resume",
+    "seo_monitor_configure",
+    "seo_monitor_run",
+    "seo_monitor_schedule",
+    "seo_monitor_status",
     "seo_schedule_show",
     "seo_schedule_set",
     "seo_schedule_run_due",
@@ -126,4 +135,46 @@ pub fn attach_notice(
         object.insert("inbox_unread".into(), unread);
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::Catalog;
+    use crate::profile::Profile;
+
+    /// Every tool that declares `consumer` for the notice must be wired to it,
+    /// except the ones whose handler consumes the argument itself.
+    #[test]
+    fn declared_consumer_is_wired_unless_the_handler_owns_it() {
+        const HANDLER_OWNED: &[&str] = &[
+            "seo_project_status",
+            "seo_project_progress",
+            "seo_project_observe",
+            "seo_project_inbox_list",
+            "seo_project_inbox_read",
+            "seo_project_inbox_acknowledge",
+            "seo_project_inbox_unread",
+        ];
+        let catalog = Catalog::global();
+        let mut orphaned = Vec::new();
+        for spec in catalog.specs_for_profile(Profile::Full) {
+            let name = spec["name"].as_str().unwrap();
+            let declares = spec["inputSchema"]["properties"].get("consumer").is_some();
+            if declares && !NOTICE_TOOLS.contains(&name) && !HANDLER_OWNED.contains(&name) {
+                orphaned.push(name.to_owned());
+            }
+        }
+        assert!(orphaned.is_empty(), "consumer ignored on: {orphaned:?}");
+    }
+
+    #[test]
+    fn notice_consumer_is_taken_from_workflow_and_monitor_tools() {
+        let mut args = serde_json::json!({"directory": "d", "consumer": "agent"});
+        assert_eq!(
+            take_notice_consumer("seo_workflow_status", &mut args).as_deref(),
+            Some("agent")
+        );
+        assert!(args.get("consumer").is_none());
+    }
 }
