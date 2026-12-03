@@ -241,11 +241,15 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT)),
         c("keywords-expand", "Expand a seed phrase with Yandex Wordstat refinements and related queries.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(sw("confirm_paid", "--confirm-paid", "explicitly confirm the paid call; without it only the estimate is returned"))
+        .arg(v("max_units", "--max-units", "refuse before any request when the estimate exceeds this many units", Py::INT))
         .arg(v("phrase", "--phrase", "seed phrase", Py::TEXT))
         .arg(v("limit", "--limit", "maximum refinements to return (default 300)", Py::INT))
         .arg(v("regions", "--regions", "comma-separated Yandex region IDs (225 is Russia)", Py::TEXT)),
         c("keywords-seasonality", "Return Yandex Wordstat demand dynamics; dates use RFC3339, e.g. ``2026-01-01T00:00:00Z``")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(sw("confirm_paid", "--confirm-paid", "explicitly confirm the paid call; without it only the estimate is returned"))
+        .arg(v("max_units", "--max-units", "refuse before any request when the estimate exceeds this many units", Py::INT))
         .arg(v("phrase", "--phrase", "query phrase", Py::TEXT))
         .arg(v("from_date", "--from-date", "period start in RFC3339 form, e.g. 2026-01-01T00:00:00Z", Py::TEXT))
         .arg(v("to_date", "--to-date", "period end in RFC3339 form", Py::TEXT))
@@ -253,11 +257,15 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("regions", "--regions", "comma-separated Yandex region IDs", Py::TEXT)),
         c("keywords-exact", "Fetch exact ``!W`` frequency through Arsenkin, which Wordstat's API does not expose.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(sw("confirm_paid", "--confirm-paid", "explicitly confirm the paid call; without it only the estimate is returned"))
+        .arg(v("max_units", "--max-units", "refuse before any request when the estimate exceeds this many units", Py::INT))
         .arg(v("keywords", "--keywords", "comma-separated phrases", Py::TEXT))
         .arg(v("region", "--region", "Yandex region ID (default 225)", Py::INT))
         .arg(sw("no_wait", "--no-wait", "create the paid task and exit; retrieve its result later by task_id")),
         c("serp-fetch", "Fetch Yandex results for one query or a batch through the asynchronous API only.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(sw("confirm_paid", "--confirm-paid", "explicitly confirm the paid call; without it only the estimate is returned"))
+        .arg(v("max_units", "--max-units", "refuse before any request when the estimate exceeds this many units", Py::INT))
         .arg(v("query", "--query", "single search query", Py::TEXT))
         .arg(v("queries", "--queries", "comma-separated batch of search queries", Py::TEXT))
         .arg(v("region", "--region", "Yandex region ID (default 225)", Py::TEXT))

@@ -4172,6 +4172,16 @@
     "name": "regions",
     "type": "list[str] | None",
     "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
    }
   ],
   "network": true,
@@ -4212,6 +4222,16 @@
     "name": "regions",
     "type": "list[str] | None",
     "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
    }
   ],
   "network": true,
@@ -4242,6 +4262,16 @@
     "name": "wait",
     "type": "bool",
     "default": "True"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
    }
   ],
   "network": true,
@@ -4277,6 +4307,16 @@
     "name": "top",
     "type": "int",
     "default": "10"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
    }
   ],
   "network": true,

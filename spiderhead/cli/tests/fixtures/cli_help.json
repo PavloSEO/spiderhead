@@ -575,7 +575,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Fetch exact ``!W`` frequency through Arsenkin, which Wordstat's API does not expose.\n\nUsage: spiderhead keywords-exact [OPTIONS]\n\nOptions:\n      --input <input>        JSON object mapped onto the handler arguments\n      --keywords <keywords>  comma-separated phrases\n      --region <region>      Yandex region ID (default 225)\n      --no-wait              create the paid task and exit; retrieve its result later by task_id\n  -h, --help                 Print help\n"
+  "stdout": "Fetch exact ``!W`` frequency through Arsenkin, which Wordstat's API does not expose.\n\nUsage: spiderhead keywords-exact [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --confirm-paid           explicitly confirm the paid call; without it only the estimate is returned\n      --max-units <max_units>  refuse before any request when the estimate exceeds this many units\n      --keywords <keywords>    comma-separated phrases\n      --region <region>        Yandex region ID (default 225)\n      --no-wait                create the paid task and exit; retrieve its result later by task_id\n  -h, --help                   Print help\n"
  },
  "keywords-expand": {
   "argv": [
@@ -584,7 +584,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Expand a seed phrase with Yandex Wordstat refinements and related queries.\n\nUsage: spiderhead keywords-expand [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --phrase <phrase>    seed phrase\n      --limit <limit>      maximum refinements to return (default 300)\n      --regions <regions>  comma-separated Yandex region IDs (225 is Russia)\n  -h, --help               Print help\n"
+  "stdout": "Expand a seed phrase with Yandex Wordstat refinements and related queries.\n\nUsage: spiderhead keywords-expand [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --confirm-paid           explicitly confirm the paid call; without it only the estimate is returned\n      --max-units <max_units>  refuse before any request when the estimate exceeds this many units\n      --phrase <phrase>        seed phrase\n      --limit <limit>          maximum refinements to return (default 300)\n      --regions <regions>      comma-separated Yandex region IDs (225 is Russia)\n  -h, --help                   Print help\n"
  },
  "keywords-seasonality": {
   "argv": [
@@ -593,7 +593,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Return Yandex Wordstat demand dynamics; dates use RFC3339, e.g. ``2026-01-01T00:00:00Z``\n\nUsage: spiderhead keywords-seasonality [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --phrase <phrase>        query phrase\n      --from-date <from_date>  period start in RFC3339 form, e.g. 2026-01-01T00:00:00Z\n      --to-date <to_date>      period end in RFC3339 form\n      --period <period>        PERIOD_MONTHLY | PERIOD_WEEKLY | PERIOD_DAILY\n      --regions <regions>      comma-separated Yandex region IDs\n  -h, --help                   Print help\n"
+  "stdout": "Return Yandex Wordstat demand dynamics; dates use RFC3339, e.g. ``2026-01-01T00:00:00Z``\n\nUsage: spiderhead keywords-seasonality [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --confirm-paid           explicitly confirm the paid call; without it only the estimate is returned\n      --max-units <max_units>  refuse before any request when the estimate exceeds this many units\n      --phrase <phrase>        query phrase\n      --from-date <from_date>  period start in RFC3339 form, e.g. 2026-01-01T00:00:00Z\n      --to-date <to_date>      period end in RFC3339 form\n      --period <period>        PERIOD_MONTHLY | PERIOD_WEEKLY | PERIOD_DAILY\n      --regions <regions>      comma-separated Yandex region IDs\n  -h, --help                   Print help\n"
  },
  "links-check": {
   "argv": [
@@ -3015,7 +3015,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Fetch Yandex results for one query or a batch through the asynchronous API only.\n\nUsage: spiderhead serp-fetch [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --query <query>      single search query\n      --queries <queries>  comma-separated batch of search queries\n      --region <region>    Yandex region ID (default 225)\n      --top <top>          number of result positions (default 10)\n  -h, --help               Print help\n"
+  "stdout": "Fetch Yandex results for one query or a batch through the asynchronous API only.\n\nUsage: spiderhead serp-fetch [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --confirm-paid           explicitly confirm the paid call; without it only the estimate is returned\n      --max-units <max_units>  refuse before any request when the estimate exceeds this many units\n      --query <query>          single search query\n      --queries <queries>      comma-separated batch of search queries\n      --region <region>        Yandex region ID (default 225)\n      --top <top>              number of result positions (default 10)\n  -h, --help                   Print help\n"
  },
  "sf": {
   "argv": [
