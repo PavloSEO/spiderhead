@@ -104,6 +104,7 @@ fn live_dispatch(route: &str, request: Option<&Value>) -> Result<Value, Dispatch
                 token: None,
                 now: None,
                 service_account: None,
+                sleeper: None,
             };
             go_(gsc::search_analytics_pages(
                 &host,

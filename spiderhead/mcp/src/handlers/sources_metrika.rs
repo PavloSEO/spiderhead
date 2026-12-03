@@ -381,6 +381,7 @@ pub fn metrika_traffic_pdf(args: &Value) -> Result<Value, ToolError> {
                             token: None,
                             now: None,
                             service_account: None,
+                            sleeper: None,
                         };
                         block_on(gsc::search_analytics_pages(
                             &host, &root, &site, &page_args, &transport,

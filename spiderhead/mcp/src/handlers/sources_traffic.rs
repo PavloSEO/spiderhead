@@ -46,6 +46,8 @@ pub fn gsc_query(args: &Value) -> Result<Value, ToolError> {
         dimensions: opt(&args, "dimensions").cloned(),
         dimension_filter_groups: opt(&args, "dimension_filter_groups").cloned(),
         row_limit: opt(&args, "row_limit").cloned().unwrap_or(json!(1000)),
+        max_rows: opt(&args, "max_rows").and_then(Value::as_i64),
+        sleeper: None,
         token: None,
         now: None,
         service_account: None,

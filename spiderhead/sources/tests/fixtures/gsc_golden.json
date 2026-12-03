@@ -69,6 +69,7 @@
     "site_url": "https://example.com/",
     "period": "2026-10-01..2026-10-07",
     "count": 2,
+    "truncated": false,
     "rows": [
      {
       "keys": [
@@ -159,6 +160,7 @@
     "site_url": "https://example.com/",
     "period": "2026-09-29..2026-10-26",
     "count": 2,
+    "truncated": false,
     "rows": [
      {
       "keys": [
@@ -232,6 +234,7 @@
     "site_url": "https://example.com/",
     "period": "2026-09-29..2026-10-26",
     "count": 0,
+    "truncated": false,
     "rows": []
    }
   },
@@ -284,6 +287,7 @@
     "site_url": "https://example.com/",
     "period": "2026-10-01..2026-10-07",
     "count": 0,
+    "truncated": false,
     "rows": []
    }
   },
@@ -338,6 +342,7 @@
     "site_url": "https://example.com/",
     "period": "2026-10-01..2026-10-07",
     "count": 0,
+    "truncated": false,
     "rows": []
    }
   },
@@ -393,6 +398,7 @@
     "site_url": "https://example.com/",
     "period": "2026-10-01..2026-10-07",
     "count": 0,
+    "truncated": false,
     "rows": []
    }
   },
@@ -448,6 +454,7 @@
     "site_url": "https://example.com/",
     "period": "2026-10-01..2026-10-07",
     "count": 0,
+    "truncated": false,
     "rows": []
    }
   },
@@ -504,6 +511,7 @@
     "site_url": "https://example.com/",
     "period": "2026-10-01..2026-10-07",
     "count": 0,
+    "truncated": false,
     "rows": []
    }
   },
@@ -793,9 +801,61 @@
      ],
      "body": "{\"startDate\": \"2026-10-01\", \"endDate\": \"2026-10-07\", \"dimensions\": [\"query\"], \"rowLimit\": 1000}",
      "timeout": 30
+    },
+    {
+     "method": "POST",
+     "url": "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fexample.com%2F/searchAnalytics/query",
+     "headers": [
+      [
+       "authorization",
+       "Bearer test-token-123"
+      ],
+      [
+       "content-type",
+       "application/json"
+      ]
+     ],
+     "body": "{\"startDate\": \"2026-10-01\", \"endDate\": \"2026-10-07\", \"dimensions\": [\"query\"], \"rowLimit\": 1000}",
+     "timeout": 30
+    },
+    {
+     "method": "POST",
+     "url": "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fexample.com%2F/searchAnalytics/query",
+     "headers": [
+      [
+       "authorization",
+       "Bearer test-token-123"
+      ],
+      [
+       "content-type",
+       "application/json"
+      ]
+     ],
+     "body": "{\"startDate\": \"2026-10-01\", \"endDate\": \"2026-10-07\", \"dimensions\": [\"query\"], \"rowLimit\": 1000}",
+     "timeout": 30
+    },
+    {
+     "method": "POST",
+     "url": "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fexample.com%2F/searchAnalytics/query",
+     "headers": [
+      [
+       "authorization",
+       "Bearer test-token-123"
+      ],
+      [
+       "content-type",
+       "application/json"
+      ]
+     ],
+     "body": "{\"startDate\": \"2026-10-01\", \"endDate\": \"2026-10-07\", \"dimensions\": [\"query\"], \"rowLimit\": 1000}",
+     "timeout": 30
     }
    ],
-   "pauses": [],
+   "pauses": [
+    1.0,
+    2.0,
+    4.0
+   ],
    "result": {
     "ok": false,
     "error": "Internal Server Error",
@@ -1355,6 +1415,7 @@
     "site_url": "https://example.com/",
     "period": "2026-10-01..2026-10-07",
     "count": 1,
+    "truncated": false,
     "rows": [
      {
       "keys": [

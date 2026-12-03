@@ -7,8 +7,8 @@ use std::path::Path;
 
 use super::{
     acquire_token, analytics_endpoint, py_truthy, resolve_date_range, response_object, send,
-    transport_text, validate_date_range, Fetch, GscError, ServiceAccount, AGGREGATION_TYPES,
-    ARCHIVE_DIMENSIONS, MAX_ANALYTICS_ROWS, MAX_START_ROW, SEARCH_TYPES,
+    send_retry, transport_text, validate_date_range, Fetch, GscError, ServiceAccount,
+    AGGREGATION_TYPES, ARCHIVE_DIMENSIONS, MAX_ANALYTICS_ROWS, MAX_START_ROW, SEARCH_TYPES,
 };
 use crate::http::Transport;
 use crate::{datetime, error_text, text_rules};
@@ -65,7 +65,16 @@ pub async fn search_analytics_pages<T: Transport>(
             "rowLimit": row_limit,
             "startRow": offset,
         });
-        let body = match send(transport, "POST", &endpoint, Some(&payload), &bearer).await {
+        let body = match send_retry(
+            transport,
+            args.sleeper,
+            "POST",
+            &endpoint,
+            Some(&payload),
+            &bearer,
+        )
+        .await
+        {
             Fetch::Body(text) => response_object(&text),
             Fetch::Http(response) => {
                 return Ok(json!({
@@ -145,6 +154,8 @@ pub struct PagesArgs<'a> {
     pub now: Option<i64>,
     /// Injected replacement for the service-account token exchange.
     pub service_account: ServiceAccount<'a>,
+    /// Retry pause sink for 429/5xx backoff (`None` sleeps for real).
+    pub sleeper: Option<&'a crate::http::Sleeper>,
 }
 
 /// `search_analytics_page` — one archive page with no implicit pagination or retries.

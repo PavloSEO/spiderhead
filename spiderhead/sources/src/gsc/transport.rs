@@ -48,6 +48,40 @@ pub(crate) async fn send<T: Transport>(
     }
 }
 
+/// Extra attempts after the first for a throttled (429) or failing (5xx) request.
+pub(crate) const RETRIES: usize = 3;
+
+/// [`send`] with the shared retry loop: 429 and 5xx answers are retried after the
+/// `Retry-After`-aware backoff of [`crate::http::retry_after_pause`]; anything else, and the
+/// last attempt, is returned as-is.
+pub(crate) async fn send_retry<T: Transport>(
+    transport: &T,
+    sleeper: Option<&Sleeper>,
+    method: &str,
+    url: &str,
+    payload: Option<&Value>,
+    bearer: &str,
+) -> Fetch {
+    let real = Sleeper::Real;
+    let sleeper = sleeper.unwrap_or(&real);
+    let mut last = Fetch::Connect("retries exhausted".to_owned());
+    for slot in retry_slots(RETRIES + 1) {
+        let fetched = send(transport, method, url, payload, bearer).await;
+        match &fetched {
+            Fetch::Http(response)
+                if (response.status == 429 || response.status >= 500) && slot.has_next =>
+            {
+                sleeper
+                    .pause(retry_after_pause(&response.headers, slot.index))
+                    .await;
+                last = fetched;
+            }
+            _ => return fetched,
+        }
+    }
+    last
+}
+
 /// Message text for transport failures that providers put in `error` fields.
 pub(crate) fn transport_text(kind: &str) -> String {
     error_text::url_error(kind)
