@@ -35,6 +35,7 @@ pub mod scan_pages;
 pub mod semantics;
 pub mod sf;
 pub mod sources;
+pub mod sources_arsenkin;
 pub mod sources_cloudflare;
 pub mod sources_dfs;
 pub mod sources_evidence;
@@ -354,6 +355,21 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("keywords_seasonality", sources_yandex::keywords_seasonality),
         ("serp_fetch", sources_yandex::serp_fetch),
         ("keywords_exact", sources_yandex::keywords_exact),
+        ("arsenkin_clustering", sources_arsenkin::arsenkin_clustering),
+        ("arsenkin_check_top", sources_arsenkin::arsenkin_check_top),
+        ("arsenkin_positions", sources_arsenkin::arsenkin_positions),
+        ("arsenkin_commerce", sources_arsenkin::arsenkin_commerce),
+        (
+            "arsenkin_relevant_url",
+            sources_arsenkin::arsenkin_relevant_url,
+        ),
+        ("arsenkin_suggest", sources_arsenkin::arsenkin_suggest),
+        ("arsenkin_check_h", sources_arsenkin::arsenkin_check_h),
+        ("arsenkin_ai_serp", sources_arsenkin::arsenkin_ai_serp),
+        ("arsenkin_paa", sources_arsenkin::arsenkin_paa),
+        ("arsenkin_iks", sources_arsenkin::arsenkin_iks),
+        ("arsenkin_whois", sources_arsenkin::arsenkin_whois),
+        ("arsenkin_result", sources_arsenkin::arsenkin_result),
         ("metrika_counters", sources_metrika::metrika_counters),
         ("metrika_setup", sources_metrika::metrika_setup),
         ("metrika_report", sources_metrika::metrika_report),
