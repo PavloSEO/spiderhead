@@ -13,7 +13,9 @@ use spiderhead_core::host::Host;
 use std::path::Path;
 
 use crate::credentials::{self, CredentialError};
-use crate::http::{quote, Request, Transport, TransportError};
+use crate::http::{
+    quote, retry_after_pause, retry_slots, Request, Sleeper, Transport, TransportError,
+};
 use crate::oauth::{self, OAuthError};
 use crate::{datetime, error_text, json_wire, text_rules};
 
@@ -226,69 +228,96 @@ pub async fn search_analytics<T: Transport>(
     let Some(bearer) = bearer else {
         return Ok(json!({"ok": false, "error": token_error}));
     };
-    let payload = json!({
-        "startDate": start_date,
-        "endDate": end_date,
-        // Any falsy dimensions value means the default `query` dimension.
-        "dimensions": match args.dimensions.as_ref().filter(|d| py_truthy(d)) {
-            Some(dims) => dims.clone(),
-            None => json!(["query"]),
-        },
-        "rowLimit": args.row_limit,
-    });
-    let payload = match &args.dimension_filter_groups {
-        Some(groups) => {
-            let mut payload = payload;
-            if let Some(member) = payload.as_object_mut() {
+    let dimensions = match args.dimensions.as_ref().filter(|d| py_truthy(d)) {
+        Some(dims) => dims.clone(),
+        None => json!(["query"]),
+    };
+    let max_rows = args.max_rows.unwrap_or(MAX_ANALYTICS_ROWS).max(1);
+    // Only a positive integer page size can be paginated; anything else goes out once, as-is.
+    let page_size = args.row_limit.as_i64().filter(|n| *n > 0);
+    let endpoint = analytics_endpoint(site_url);
+    let mut rows: Vec<Value> = Vec::new();
+    let mut offset: i64 = 0;
+    let mut truncated_reason: Option<String> = None;
+    loop {
+        let limit = match page_size {
+            Some(size) => json!(size.min(max_rows - offset)),
+            None => args.row_limit.clone(),
+        };
+        let mut payload = json!({
+            "startDate": start_date,
+            "endDate": end_date,
+            "dimensions": dimensions,
+            "rowLimit": limit,
+        });
+        if let Some(member) = payload.as_object_mut() {
+            if offset > 0 {
+                member.insert("startRow".to_owned(), json!(offset));
+            }
+            if let Some(groups) = &args.dimension_filter_groups {
                 member.insert("dimensionFilterGroups".to_owned(), groups.clone());
             }
-            payload
         }
-        None => payload,
-    };
-    let raw = match send(
-        transport,
-        "POST",
-        &analytics_endpoint(site_url),
-        Some(&payload),
-        &bearer,
-    )
-    .await
-    {
-        Fetch::Body(text) => text,
-        Fetch::Http(response) => {
-            return Ok(json!({
-                "ok": false,
-                "error": api_error(&response, &bearer)?,
-                "status": response.status,
-            }))
+        let raw = match send_retry(
+            transport,
+            args.sleeper,
+            "POST",
+            &endpoint,
+            Some(&payload),
+            &bearer,
+        )
+        .await
+        {
+            Fetch::Body(text) => text,
+            Fetch::Http(response) => {
+                return Ok(json!({
+                    "ok": false,
+                    "error": api_error(&response, &bearer)?,
+                    "status": response.status,
+                }))
+            }
+            Fetch::TooLarge => {
+                return Ok(json!({
+                    "ok": false,
+                    "error": "Search Console response exceeded the 8 MiB limit",
+                    "state": "response_too_large",
+                }))
+            }
+            Fetch::Connect(kind) => {
+                return Ok(json!({
+                    "ok": false,
+                    "error": format!("Search Console request failed: {}", transport_text(&kind)),
+                }))
+            }
+            Fetch::Decode(message) => {
+                return Err(GscError::Wrapped("UnicodeDecodeError", message));
+            }
+        };
+        let Some(body) = response_object(&raw) else {
+            return Ok(json!({"ok": false, "error": "Search Console malformed response"}));
+        };
+        let batch = match body.get("rows") {
+            None => Vec::new(),
+            Some(Value::Array(rows)) if rows.iter().all(Value::is_object) => rows.clone(),
+            Some(_) => {
+                return Ok(json!({"ok": false, "error": "Search Console malformed response"}))
+            }
+        };
+        let batch_len = batch.len() as i64;
+        rows.extend(batch);
+        let Some(size) = page_size else { break };
+        if batch_len < size.min(max_rows - offset) {
+            break;
         }
-        Fetch::TooLarge => {
-            return Ok(json!({
-                "ok": false,
-                "error": "Search Console response exceeded the 8 MiB limit",
-                "state": "response_too_large",
-            }))
+        offset += batch_len;
+        if offset >= max_rows {
+            truncated_reason = Some(format!(
+                "stopped at the max_rows cap of {max_rows}; Search Console may hold more rows"
+            ));
+            break;
         }
-        Fetch::Connect(kind) => {
-            return Ok(json!({
-                "ok": false,
-                "error": format!("Search Console request failed: {}", transport_text(&kind)),
-            }))
-        }
-        Fetch::Decode(message) => {
-            return Err(GscError::Wrapped("UnicodeDecodeError", message));
-        }
-    };
-    let Some(body) = response_object(&raw) else {
-        return Ok(json!({"ok": false, "error": "Search Console malformed response"}));
-    };
-    let rows_valid = match body.get("rows") {
-        None => Vec::new(),
-        Some(Value::Array(rows)) if rows.iter().all(Value::is_object) => rows.clone(),
-        Some(_) => return Ok(json!({"ok": false, "error": "Search Console malformed response"})),
-    };
-    let rows: Vec<Value> = rows_valid
+    }
+    let rows: Vec<Value> = rows
         .iter()
         .map(|row| {
             json!({
@@ -300,13 +329,18 @@ pub async fn search_analytics<T: Transport>(
             })
         })
         .collect();
-    Ok(json!({
+    let mut out = json!({
         "ok": true,
         "site_url": site_url,
         "period": format!("{}..{}", start_date.unwrap_or_default(), end_date.unwrap_or_default()),
         "count": rows.len(),
+        "truncated": truncated_reason.is_some(),
         "rows": rows,
-    }))
+    });
+    if let (Some(reason), Some(member)) = (truncated_reason, out.as_object_mut()) {
+        member.insert("truncated_reason".to_owned(), json!(reason));
+    }
+    Ok(out)
 }
 
 /// The keyword arguments of `search_analytics`.
@@ -319,8 +353,13 @@ pub struct Analytics<'a> {
     pub dimensions: Option<Value>,
     /// `dimension_filter_groups` — GSC `dimensionFilterGroups`, sent through as-is.
     pub dimension_filter_groups: Option<Value>,
-    /// `row_limit` — sent through as-is; this function performs no range check.
+    /// `row_limit` — page size, sent through as-is; this function performs no range check.
+    /// A positive integer enables pagination; any other value sends a single request.
     pub row_limit: Value,
+    /// `max_rows` — total row cap across pages (`None` means [`MAX_ANALYTICS_ROWS`]).
+    pub max_rows: Option<i64>,
+    /// Retry pause sink (`None` sleeps for real).
+    pub sleeper: Option<&'a Sleeper>,
     /// `token` — an explicit bearer that skips credential lookup.
     pub token: Option<&'a Value>,
     /// Fixed clock for the default date window, as epoch microseconds.

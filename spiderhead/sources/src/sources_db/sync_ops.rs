@@ -58,6 +58,7 @@ async fn fetch_gsc<T: Transport>(
         token: None,
         now: None,
         service_account: None,
+        sleeper: None,
     };
     let result = gsc::search_analytics_pages(host, root, resource, &args, transport)
         .await
