@@ -57,7 +57,7 @@ pub async fn collect<T: Transport>(
             collect_inner(operation, args, env, &mut call).await
         }
         None => {
-            let mut call = LiveWmCall(env.transport);
+            let mut call = LiveWmCall(env.transport, env.sleeper);
             collect_inner(operation, args, env, &mut call).await
         }
     }

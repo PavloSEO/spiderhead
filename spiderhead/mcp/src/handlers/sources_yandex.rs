@@ -113,11 +113,19 @@ pub fn keywords_expand(args: &Value) -> Result<Value, ToolError> {
         .map(|(phrase, count)| (phrase, count.as_i64().unwrap_or(0)))
         .collect();
     ranked.sort_by_key(|(_, count)| -count);
+    // `totalCount` is the phrase's own demand (searches), not a row count, so it cannot show a cut-off.
+    // The `numPhrases` limit can: a list that filled it was cut off and more refinements exist.
+    let cap = limit
+        .as_i64()
+        .or_else(|| limit.as_str().and_then(|t| t.trim().parse().ok()));
+    let filled = |key: &str| matches!((meta[key].as_i64(), cap), (Some(n), Some(cap)) if n >= cap);
+    let truncated = filled("results") || filled("associations");
     Ok(json!({
         "ok": true,
         "phrase": phrase,
         "found": ranked.len(),
         "total_count": meta["totalCount"],
+        "truncated": truncated,
         "from_results": meta["results"],
         "from_associations": meta["associations"],
         "keywords": ranked.iter().map(|(phrase, count)| json!({
