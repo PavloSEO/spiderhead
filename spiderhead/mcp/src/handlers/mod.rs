@@ -358,6 +358,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("metrika_setup", sources_metrika::metrika_setup),
         ("metrika_report", sources_metrika::metrika_report),
         ("metrika_traffic_pdf", sources_metrika::metrika_traffic_pdf),
+        ("metrika_logs", sources_metrika::metrika_logs),
         ("gsc_query", sources_traffic::gsc_query),
         (
             "webmaster_url_queries",

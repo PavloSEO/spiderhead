@@ -34,6 +34,9 @@ pub(super) const COMMANDS: &[CommandContract] = &[
     command("metrika-report", Some("metrika_report"), &[
         form(InputKind::ProviderQuery, &["counter_id"], ""),
     ], ""),
+    command("metrika-logs", Some("metrika_logs"), &[
+        form(InputKind::ProviderQuery, &["counter_id"], ""),
+    ], ""),
     command("metrika-traffic-pdf", Some("metrika_traffic_pdf"), &[
         form_req(InputKind::ProviderQuery, &["counter_id"], "", &["date1", "date2", "out_dir"]),
         form_req(InputKind::LocalFile, &["document"], "Renders an existing traffic document offline; no Metrika request.", &["out_dir"]),
