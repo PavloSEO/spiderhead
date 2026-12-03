@@ -15994,6 +15994,10 @@
               "default": false,
               "title": "Yes",
               "type": "boolean"
+            },
+            "max_units": {
+              "title": "Max Units",
+              "type": "integer"
             }
           },
           "required": [

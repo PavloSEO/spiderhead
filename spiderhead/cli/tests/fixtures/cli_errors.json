@@ -11562,7 +11562,7 @@
    "--m"
   ],
   "code": 2,
-  "stderr": "error: unexpected argument '--m' found\n\n  tip: a similar argument exists: '--max-seeds'\n\nUsage: spiderhead semantics collect --project <project> --max-seeds <max_seeds>\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unexpected argument '--m' found\n\n  tip: a similar argument exists: '--max-units'\n\nUsage: spiderhead semantics collect --project <project> --max-units <max_units>\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "semantics collect::bad_type": {
