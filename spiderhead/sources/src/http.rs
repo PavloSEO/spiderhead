@@ -427,6 +427,55 @@ impl Sleeper {
     }
 }
 
+/// A transport that retries 429 and 5xx answers with backoff, for provider clients whose
+/// endpoints rate-limit bursts (PageSpeed, CrUX). Transport-level failures and every other
+/// status are returned at once; the last answer is returned when attempts run out.
+#[derive(Debug)]
+pub struct RetryTransport<'a, T: Transport> {
+    inner: &'a T,
+    sleeper: Sleeper,
+    attempts: usize,
+}
+
+impl<'a, T: Transport> RetryTransport<'a, T> {
+    /// Total tries per request (the first send plus two retries).
+    pub const ATTEMPTS: usize = 3;
+
+    /// Wrap `inner`; tests pass [`Sleeper::recording`] so backoff costs no time.
+    pub fn new(inner: &'a T, sleeper: Sleeper) -> Self {
+        Self {
+            inner,
+            sleeper,
+            attempts: Self::ATTEMPTS,
+        }
+    }
+}
+
+/// Whether an HTTP status is worth another try.
+pub fn retryable_status(status: u16) -> bool {
+    status == 429 || (500..600).contains(&status)
+}
+
+impl<T: Transport> Transport for RetryTransport<'_, T> {
+    async fn send(&self, request: &Request) -> Result<Response, TransportError> {
+        let mut last = None;
+        for slot in retry_slots(self.attempts.max(1)) {
+            match self.inner.send(request).await {
+                Err(TransportError::Http(response))
+                    if retryable_status(response.status) && slot.has_next =>
+                {
+                    self.sleeper
+                        .pause(retry_after_pause(&response.headers, slot.index))
+                        .await;
+                    last = Some(TransportError::Http(response));
+                }
+                other => return other,
+            }
+        }
+        Err(last.unwrap_or_else(|| TransportError::Connect("no attempt was made".to_owned())))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
