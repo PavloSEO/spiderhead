@@ -840,6 +840,20 @@ fn finalize(
     }
     conservation.insert("state".into(), json!("complete"));
     result.insert("conservation".into(), Value::Object(conservation));
+    // Repeated finding keys fold into one indexed row, so the source rows that
+    // were folded away are the source count minus the distinct keys kept.
+    let folded = |source: &AuditSource<'_>, kept: i64| {
+        collection_count(source, "issues")
+            .map(|rows| (rows - kept).max(0))
+            .unwrap_or_default()
+    };
+    result.insert(
+        "duplicate_keys".into(),
+        json!({
+            "before": folded(before, before_issues),
+            "after": folded(after, after_issues),
+        }),
+    );
     result.insert(
         "segment_breakdown".into(),
         json!(segment_breakdown(
@@ -851,7 +865,7 @@ fn finalize(
     );
     result.insert("policies".into(), json!({
         "identity": "exact check and target URL; declared correspondence only",
-        "duplicates": "reject duplicate page URLs, finding keys, and correspondence collisions",
+        "duplicates": "reject duplicate page URLs and correspondence collisions; fold repeated finding keys into one row (worst severity, summed occurrences) and count them in duplicate_keys",
         "suppression": "all retained findings, including suppressed rows; no view filtering",
         "unchanged": "same finding key; both evidence rows retained, not an evidence-equality assertion",
         "partial": "partial or incompatible observations remain warned deltas, not verified fixes",

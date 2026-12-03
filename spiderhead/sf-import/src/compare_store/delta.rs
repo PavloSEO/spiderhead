@@ -29,9 +29,13 @@ fn severity_of(issue: Option<&Obj>) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// Findings keyed by (check, target URL), plus how many repeats were folded.
+type FindingIndex = (HashMap<(String, String), Obj>, i64);
+
 /// Key one finding by check name and target URL (the empty URL for audit-wide).
-fn index_findings(findings: &[Value]) -> Result<HashMap<(String, String), Obj>, CompareError> {
+fn index_findings(findings: &[Value]) -> Result<FindingIndex, CompareError> {
     let mut index = HashMap::new();
+    let mut duplicates = 0i64;
     for issue in findings {
         let Some(issue) = issue.as_object() else {
             return Err(CompareError(
@@ -47,11 +51,12 @@ fn index_findings(findings: &[Value]) -> Result<HashMap<(String, String), Obj>, 
         let key = key_of(issue);
         if let Some(hit) = index.get_mut(&key) {
             crate::compare::base::merge_issue_hit(hit, issue);
+            duplicates += 1;
         } else {
             index.insert(key, issue.clone());
         }
     }
-    Ok(index)
+    Ok((index, duplicates))
 }
 
 /// Which direction this key moved between the runs, or none when unchanged.
@@ -91,8 +96,8 @@ fn direction(
 /// repeat a key fold into one hit (worst severity, summed occurrences), so a
 /// page-level finding set never undercounts.
 pub fn findings_delta(before: &[Value], after: &[Value]) -> Result<Obj, CompareError> {
-    let before_index = index_findings(before)?;
-    let after_index = index_findings(after)?;
+    let (before_index, before_duplicates) = index_findings(before)?;
+    let (after_index, after_duplicates) = index_findings(after)?;
     let keys: BTreeSet<(String, String)> = before_index
         .keys()
         .chain(after_index.keys())
@@ -166,6 +171,12 @@ pub fn findings_delta(before: &[Value], after: &[Value]) -> Result<Obj, CompareE
     result.insert("by_check".into(), Value::Object(by_check_json));
     result.insert("changed".into(), Value::Array(changed));
     result.insert("totals".into(), Value::Object(totals_json));
+    // Repeats folded away per side, so `before`/`after` totals (raw rows)
+    // reconcile with the keys actually compared.
+    result.insert(
+        "duplicate_keys".into(),
+        json!({"before": before_duplicates, "after": after_duplicates}),
+    );
     Ok(result)
 }
 
@@ -266,5 +277,6 @@ mod tests {
         assert_eq!(changed.len(), 1);
         assert_eq!(changed[0]["direction"], json!("improved"));
         assert_eq!(changed[0]["severity_before"], json!("critical"));
+        assert_eq!(result["duplicate_keys"], json!({"before": 1, "after": 0}));
     }
 }

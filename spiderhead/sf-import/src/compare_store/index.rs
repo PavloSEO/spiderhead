@@ -9,7 +9,6 @@ use spiderhead_parse::strings::repr;
 
 use crate::compare::base::{iter_rows, key_of, mapped_url, AuditSource, CompareError};
 use crate::segments::Segment;
-use crate::value_text::loads;
 
 use super::checkpoint::{commit_txn, set_state, state_value_or};
 use super::export::INDEX_BATCH;
@@ -192,36 +191,34 @@ pub(crate) fn index_collection(
             if let Err(error) = insert {
                 if integrity_error(&error) {
                     // A repeated (check, target) key is another page-level hit
-                    // on the same target: fold it into the indexed row rather
-                    // than refusing the comparison.
-                    let existing: Option<Option<String>> = match con.query_row(
-                        "SELECT document FROM issues WHERE side=?1 AND check_key=?2 AND url=?3",
-                        rusqlite::params![side, check, url],
-                        |row| row.get(0),
-                    ) {
-                        Ok(document) => Some(document),
-                        Err(rusqlite::Error::QueryReturnedNoRows) => None,
-                        Err(error) => return Err(CompareError(error.to_string())),
-                    };
-                    if let (Some(prev), Some(next)) = (existing.flatten(), Some(document.as_str()))
-                    {
-                        if let (Ok(mut hit), Ok(incoming)) = (loads(&prev), loads(next)) {
-                            if let (Some(hit), Some(incoming)) =
-                                (hit.as_object_mut(), incoming.as_object())
-                            {
-                                crate::compare::base::merge_issue_hit(hit, incoming);
-                                let merged = serde_json::Value::Object(hit.clone());
-                                if let Err(error) = con.execute(
-                                    "UPDATE issues SET document=?4 WHERE side=?1 AND check_key=?2 AND url=?3",
-                                    rusqlite::params![side, check, url, json_text(&merged)],
-                                ) {
-                                    return Err(CompareError(error.to_string()));
-                                }
-                            }
+                    // on the same target: fold it into the indexed row (worst
+                    // severity, summed occurrences) in both source modes, so a
+                    // source-backed repeat is never dropped. The merged
+                    // document is retained in the index; reads prefer it.
+                    let (prev_ordinal, prev_document): (i64, Option<String>) = con
+                        .query_row(
+                            "SELECT ordinal, document FROM issues WHERE side=?1 AND check_key=?2 AND url=?3",
+                            rusqlite::params![side, check, url],
+                            |row| Ok((row.get(0)?, row.get(1)?)),
+                        )
+                        .map_err(|e| CompareError(e.to_string()))?;
+                    let mut hit = match prev_document {
+                        Some(prev) => {
+                            serde_json::from_str(&prev).map_err(|e| CompareError(e.to_string()))?
                         }
-                    }
-                    // Source-backed rows keep their document in the audit
-                    // source; the indexed row already covers the key.
+                        None => super::source::row(source, name, prev_ordinal, None)?,
+                    };
+                    let Some(hit_obj) = hit.as_object_mut() else {
+                        return Err(CompareError(
+                            "comparison finding must contain a nonempty check".into(),
+                        ));
+                    };
+                    crate::compare::base::merge_issue_hit(hit_obj, record);
+                    con.execute(
+                        "UPDATE issues SET document=?4 WHERE side=?1 AND check_key=?2 AND url=?3",
+                        rusqlite::params![side, check, url, json_text(&hit)],
+                    )
+                    .map_err(|e| CompareError(e.to_string()))?;
                 } else {
                     return Err(CompareError(error.to_string()));
                 }
