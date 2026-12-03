@@ -7506,6 +7506,578 @@
         "full"
       ],
       "spec": {
+        "name": "seo_google_ranked_keywords",
+        "description": "DataForSEO Labs: the Google keywords a domain ranks for, with position, ranking URL,\nvolume, difficulty and estimated traffic (ETV). target is a bare domain; limit 1-1000;\nfilters is a provider filter array. Russia and Belarus are not covered. Default environment is sandbox; prod needs confirm_paid.",
+        "inputSchema": {
+          "properties": {
+            "target": {
+              "title": "Target",
+              "type": "string"
+            },
+            "location_code": {
+              "default": 2840,
+              "title": "Location Code",
+              "type": "integer"
+            },
+            "language": {
+              "default": "en",
+              "title": "Language",
+              "type": "string"
+            },
+            "limit": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "filters": {
+              "anyOf": [
+                {
+                  "items": {},
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Filters"
+            },
+            "order_by": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Order By"
+            },
+            "country": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Country"
+            },
+            "confirm_paid": {
+              "default": false,
+              "title": "Confirm Paid",
+              "type": "boolean"
+            },
+            "env": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Env"
+            },
+            "spend_ceiling_usd": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Spend Ceiling Usd"
+            },
+            "prices": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prices"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "title": "seo_google_ranked_keywordsArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_google_ranked_keywordsDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    },
+    {
+      "group": "sources",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
+        "name": "seo_google_relevant_pages",
+        "description": "DataForSEO Labs: the pages of a domain that carry its Google organic traffic (ETV and\nranking keyword count per URL). target is a bare domain; limit 1-1000; filters is a\nprovider filter array. Russia and Belarus are not covered. Default environment is sandbox; prod needs confirm_paid.",
+        "inputSchema": {
+          "properties": {
+            "target": {
+              "title": "Target",
+              "type": "string"
+            },
+            "location_code": {
+              "default": 2840,
+              "title": "Location Code",
+              "type": "integer"
+            },
+            "language": {
+              "default": "en",
+              "title": "Language",
+              "type": "string"
+            },
+            "limit": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "filters": {
+              "anyOf": [
+                {
+                  "items": {},
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Filters"
+            },
+            "order_by": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Order By"
+            },
+            "country": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Country"
+            },
+            "confirm_paid": {
+              "default": false,
+              "title": "Confirm Paid",
+              "type": "boolean"
+            },
+            "env": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Env"
+            },
+            "spend_ceiling_usd": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Spend Ceiling Usd"
+            },
+            "prices": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prices"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "title": "seo_google_relevant_pagesArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_google_relevant_pagesDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    },
+    {
+      "group": "sources",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
+        "name": "seo_google_competitors",
+        "description": "DataForSEO Labs: domains that rank for the same Google keywords as the target (shared\nkeywords, average position, ETV). target is a bare domain; limit 1-1000; filters is a\nprovider filter array. Russia and Belarus are not covered. Default environment is sandbox; prod needs confirm_paid.",
+        "inputSchema": {
+          "properties": {
+            "target": {
+              "title": "Target",
+              "type": "string"
+            },
+            "location_code": {
+              "default": 2840,
+              "title": "Location Code",
+              "type": "integer"
+            },
+            "language": {
+              "default": "en",
+              "title": "Language",
+              "type": "string"
+            },
+            "limit": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "filters": {
+              "anyOf": [
+                {
+                  "items": {},
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Filters"
+            },
+            "order_by": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Order By"
+            },
+            "country": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Country"
+            },
+            "confirm_paid": {
+              "default": false,
+              "title": "Confirm Paid",
+              "type": "boolean"
+            },
+            "env": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Env"
+            },
+            "spend_ceiling_usd": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Spend Ceiling Usd"
+            },
+            "prices": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prices"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "title": "seo_google_competitorsArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_google_competitorsDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    },
+    {
+      "group": "sources",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
+        "name": "seo_onpage_instant_pages",
+        "description": "DataForSEO OnPage instant audit of one URL (no crawl task): status, title, description,\ncanonical, headings, timing and on-page checks. Default environment is sandbox; prod\nneeds confirm_paid.",
+        "inputSchema": {
+          "properties": {
+            "url": {
+              "title": "Url",
+              "type": "string"
+            },
+            "confirm_paid": {
+              "default": false,
+              "title": "Confirm Paid",
+              "type": "boolean"
+            },
+            "env": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Env"
+            },
+            "spend_ceiling_usd": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Spend Ceiling Usd"
+            },
+            "prices": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prices"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "title": "seo_onpage_instant_pagesArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_onpage_instant_pagesDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    },
+    {
+      "group": "sources",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
+        "name": "seo_onpage_lighthouse",
+        "description": "DataForSEO live Lighthouse run for one URL: category scores and lab metrics (FCP, LCP,\nTBT, CLS, speed index). for_mobile defaults to the provider's mobile profile. Default\nenvironment is sandbox; prod needs confirm_paid.",
+        "inputSchema": {
+          "properties": {
+            "url": {
+              "title": "Url",
+              "type": "string"
+            },
+            "for_mobile": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "For Mobile"
+            },
+            "categories": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Categories"
+            },
+            "confirm_paid": {
+              "default": false,
+              "title": "Confirm Paid",
+              "type": "boolean"
+            },
+            "env": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Env"
+            },
+            "spend_ceiling_usd": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Spend Ceiling Usd"
+            },
+            "prices": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prices"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "title": "seo_onpage_lighthouseArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_onpage_lighthouseDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    },
+    {
+      "group": "sources",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
         "name": "seo_topvisor_read",
         "description": "Read existing Topvisor projects, competitors, groups, keywords, history or summary.\nUses topvisor/access_token and topvisor/user_id under the central credential root\n(or TOPVISOR_TOKEN and TOPVISOR_USER_ID). One page only: limit defaults to 100,\nmaximum 1000; the continuation signal is the provider's nextOffset — present on\nnon-final pages, absent on the last — not len(result) == limit. Provider total\nand limitedBy pass through when sent, separate from the echoed request limit/offset.\nprojects/competitors/groups/keywords return arrays; history and summary return\nobjects (history rows at result.keywords; summary covers the two requested dates).\nNon-project operations require project_id. History regions_indexes are project\nregion indexes (projects with show_searchers_and_regions:2), not geographic region\nkeys; summary takes the singular region_index. In positionsData, position is an\ninteger ordinal rank; \"--\" means the query had no position inside the checked\ndepth — unavailable, not rank 0 or 100 — and a requested date without an entry is\na missing observation. headers.dates lists dates actually returned; topsByDepth is\npercent of queries in Top N; visitors, dynamics and tops are counts; avgs is an\naverage rank. Does not launch checks, add/edit/delete records, or authorize paid\noperations. Transport redirects are refused and provider errors are redacted.",
         "inputSchema": {

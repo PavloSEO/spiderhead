@@ -23,5 +23,7 @@ mod run;
 pub use run::*;
 mod keywords;
 pub use keywords::*;
+mod labs;
+pub use labs::*;
 mod backlinks;
 pub use backlinks::*;

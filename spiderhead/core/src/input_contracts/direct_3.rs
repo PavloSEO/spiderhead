@@ -60,6 +60,21 @@ pub(super) const COMMANDS: &[CommandContract] = &[
     command("google-serp", Some("google_serp"), &[
         form(InputKind::ProviderQuery, &["query"], ""),
     ], ""),
+    command("google-ranked-keywords", Some("google_ranked_keywords"), &[
+        form(InputKind::ProviderQuery, &["target"], ""),
+    ], ""),
+    command("google-relevant-pages", Some("google_relevant_pages"), &[
+        form(InputKind::ProviderQuery, &["target"], ""),
+    ], ""),
+    command("google-competitors", Some("google_competitors"), &[
+        form(InputKind::ProviderQuery, &["target"], ""),
+    ], ""),
+    command("onpage-instant-pages", Some("onpage_instant_pages"), &[
+        form(InputKind::ProviderQuery, &["url"], ""),
+    ], ""),
+    command("onpage-lighthouse", Some("onpage_lighthouse"), &[
+        form(InputKind::ProviderQuery, &["url"], ""),
+    ], ""),
     command("wayback-history", Some("wayback_history"), &[
         form(InputKind::LiveUrl, &["url"], ""),
     ], ""),
