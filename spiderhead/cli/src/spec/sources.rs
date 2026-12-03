@@ -320,7 +320,9 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("filters", "--filters", "filter expression in Metrika API notation", Py::TEXT))
         .arg(v("sort", "--sort", "sort expression, e.g. -ym:s:visits", Py::TEXT))
         .arg(v("limit", "--limit", "rows per API page (default 100)", Py::INT))
-        .arg(sw("paginate", "--paginate", "collect all API pages, capped at 100,000 rows")),
+        .arg(sw("paginate", "--paginate", "collect all API pages, capped at 100,000 rows"))
+        .arg(v("offset", "--offset", "first row to return, 1-based (default 1); with --paginate, pages start here", Py::INT))
+        .arg(v("accuracy", "--accuracy", "sampling accuracy: low, medium, high, full (default) or a number from 0 to 1", Py::TEXT)),
         c("metrika-traffic-pdf", "Collect a Metrika traffic document and render it as a dashboard-style HTML/PDF report.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("counter", "--counter", "Yandex Metrika counter ID(s), comma-separated", Py::TEXT))
