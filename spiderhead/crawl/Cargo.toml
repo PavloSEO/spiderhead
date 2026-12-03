@@ -6,6 +6,7 @@ license.workspace = true
 description = "crawl/ (crawler, resume, scheduling)"
 
 [dependencies]
+jiff = { workspace = true }
 spiderhead-core.workspace = true
 spiderhead-fetch.workspace = true
 spiderhead-render.workspace = true

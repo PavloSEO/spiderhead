@@ -2,6 +2,7 @@
 //! scope decisions with their stored reason strings, per-page commits, limits and breakers,
 //! robots summary context and finalization.
 
+use std::collections::HashMap;
 use std::time::Instant;
 
 use serde_json::{json, Map, Value};
@@ -314,7 +315,12 @@ pub async fn crawl_site(
     } else if seeded {
         return Err("resumable native scan is missing its robots summary".to_owned());
     } else {
-        fetch_robots(scan, options, &mut throttle).await
+        fetch_robots(
+            &support::origin_of(&options.start_url),
+            options,
+            &mut throttle,
+        )
+        .await
     };
     if saved_robots.is_none() {
         if let Some(summary) = &robots_state.summary {
@@ -403,6 +409,7 @@ pub async fn crawl_site(
         throttle,
         start_instant,
         enforcement_group,
+        &robots_token,
         sitemap_only || list_mode,
     )
     .await?;
@@ -655,8 +662,21 @@ async fn crawl_loop(
     mut throttle: Throttle,
     start_instant: Instant,
     enforcement_group: robots::RobotsGroup,
+    robots_token: &str,
     no_discovery: bool,
 ) -> Result<CrawlOutcome, String> {
+    // robots.txt is per origin: the start origin's rules come from the run's
+    // robots summary; any other in-scope origin (a subdomain, the other scheme)
+    // fetches its own robots.txt the first time one of its URLs is leased.
+    let start_origin = support::origin_of(&options.start_url);
+    let unavailable_blocks = options.robots_policy == "respect"
+        && options
+            .config
+            .get("robots")
+            .and_then(|r| r.get("unavailable_means_stop"))
+            .and_then(Value::as_bool)
+            .unwrap_or(true);
+    let mut origin_rules: HashMap<String, Option<robots::RobotsGroup>> = HashMap::new();
     let mut robots_blocked: Vec<String> = Vec::new();
     let mut robots_blocked_reasons: Map<String, Value> = Map::new();
     let mut max_depth_reached: i64 = 0;
@@ -769,10 +789,36 @@ async fn crawl_loop(
 
             // The robots gate runs before the fetch.
             let path = robots::match_path(&lease.url);
-            if options.robots_policy != "ignore" && !robots::is_allowed(&enforcement_group, &path) {
-                if let Some(rule) = robots::blocking_rule(&enforcement_group, &path) {
+            let origin = support::origin_of(&lease.url);
+            if options.robots_policy != "ignore"
+                && origin != start_origin
+                && !origin_rules.contains_key(&origin)
+            {
+                let state = fetch_robots(&origin, options, &mut throttle).await;
+                let rules = (state.fetch_state != "unavailable")
+                    .then(|| robots::rules_for(&state.groups, robots_token));
+                origin_rules.insert(origin.clone(), rules);
+            }
+            let rules = if origin == start_origin {
+                Some(&enforcement_group)
+            } else {
+                origin_rules.get(&origin).and_then(Option::as_ref)
+            };
+            let blocked = options.robots_policy != "ignore"
+                && rules.map_or(unavailable_blocks, |rules| {
+                    !robots::is_allowed(rules, &path)
+                });
+            if blocked {
+                // An origin whose robots.txt is unavailable is not crawled under
+                // `respect` with `unavailable_means_stop` (RFC 9309 §2.3.1.4:
+                // assume complete disallow), matching the start origin's stop.
+                let reason = match rules {
+                    Some(rules) => robots::blocking_rule(rules, &path).map(|rule| json!(rule)),
+                    None => Some(json!(format!("robots.txt unavailable for {origin}"))),
+                };
+                if let Some(reason) = reason {
                     robots_blocked.push(lease.url.clone());
-                    robots_blocked_reasons.insert(lease.url.clone(), json!(rule));
+                    robots_blocked_reasons.insert(lease.url.clone(), reason);
                 }
                 scan.exclude_lease(
                     &lease,
