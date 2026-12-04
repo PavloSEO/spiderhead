@@ -292,6 +292,13 @@ fn cached_cell_text(app: &DesktopApp, key: &str, col: &str) -> String {
         .unwrap_or_default()
 }
 
+/// An address as the table shows it: without `http://` or `https://`.
+fn display_url(url: &str) -> &str {
+    url.strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .unwrap_or(url)
+}
+
 /// Draw one cell by column; numbers right-aligned, `—` faint.
 fn cell_ui(ui: &mut egui::Ui, p: &Palette, id: &str, kind: Kind, cell: Option<&Value>) {
     let none = || RichText::new("—").color(p.faint);
@@ -307,9 +314,10 @@ fn cell_ui(ui: &mut egui::Ui, p: &Palette, id: &str, kind: Kind, cell: Option<&V
     } else {
         None
     };
-    // Figures and addresses render in the bundled monospace face.
+    // Figures render in the body face: its digits are tabular, so columns
+    // stay aligned without the monospace face's slashed zeros (canvas).
     fn mono<S: Into<String>>(t: S) -> RichText {
-        RichText::new(t).monospace()
+        RichText::new(t).size(ty::BODY)
     }
     match (id, kind) {
         ("status_code", _) => {
@@ -368,9 +376,12 @@ fn cell_ui(ui: &mut egui::Ui, p: &Palette, id: &str, kind: Kind, cell: Option<&V
             ui.label(none());
         }
         _ if col_is_url(id) => {
-            let text = format_cell(v);
-            // A truncated label already shows its full text on hover.
-            ui.add(egui::Label::new(mono(text)).truncate());
+            let full = format_cell(v);
+            // The scheme repeats on every row; the path is what tells rows
+            // apart, so it gets the width. Hover shows the full address.
+            let shown = display_url(&full);
+            ui.add(egui::Label::new(mono(shown)).truncate())
+                .on_hover_text(full);
         }
         _ => {
             let text = format_cell(v);
@@ -919,6 +930,13 @@ fn open_in_browser(url: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn addresses_drop_the_scheme_only() {
+        assert_eq!(display_url("https://a.test/x"), "a.test/x");
+        assert_eq!(display_url("http://a.test/"), "a.test/");
+        assert_eq!(display_url("ftp://a.test/"), "ftp://a.test/");
+    }
 
     #[test]
     fn pretty_url_decodes_percent_escapes() {

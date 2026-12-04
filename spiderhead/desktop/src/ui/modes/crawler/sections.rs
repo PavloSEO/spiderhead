@@ -333,7 +333,7 @@ fn row(
         ui.painter().rect_filled(rect, 0.0, p.hover);
     }
     let font = FontId::new(ty::CAPTION, egui::FontFamily::Proportional);
-    let mono = FontId::new(ty::CAPTION, egui::FontFamily::Monospace);
+    let mono = FontId::new(ty::CAPTION, egui::FontFamily::Proportional);
     let pct_x = rect.right() - space::XS;
     let num_x = pct_x - 52.0;
     // The caption is clipped before the counters so the two never overlap.
@@ -345,7 +345,18 @@ fn row(
         font,
         if on { p.accent } else { p.text },
     );
-    if let Some(n) = n {
+    let Some(n) = n else {
+        // No counter in this scan for the filter: say so instead of a blank.
+        ui.painter().text(
+            egui::pos2(num_x, rect.center().y),
+            Align2::RIGHT_CENTER,
+            "—",
+            mono.clone(),
+            p.faint,
+        );
+        return response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    };
+    {
         let pct = n
             .trim_end_matches('+')
             .parse::<f64>()

@@ -61,14 +61,7 @@ fn pill(
 pub fn status_badge(ui: &mut Ui, p: &Palette, code: Option<i64>) -> Response {
     let color = super::status_color(p, code);
     let text = code.map_or_else(|| "—".to_owned(), |c| c.to_string());
-    pill(
-        ui,
-        Palette::tint(color, 36),
-        color,
-        None,
-        &text,
-        FontFamily::Monospace,
-    )
+    pill(ui, Palette::tint(color, 36), color, None, &text, semibold())
 }
 
 /// A tone-coloured pill with a glyph and a label.
