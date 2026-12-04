@@ -152,11 +152,11 @@ fn start_url(app: &mut DesktopApp) -> Option<String> {
     url
 }
 
-/// Read-only target field: globe icon + monospace address.
+/// Read-only target field: globe icon + address.
 fn target_field(ui: &mut egui::Ui, p: &Palette, url: &str) {
     // The address is the one stretching element (min 160): it shows the
     // whole URL whenever the bar has room for it.
-    let font = FontId::new(ty::CAPTION, egui::FontFamily::Monospace);
+    let font = FontId::new(ty::CAPTION, egui::FontFamily::Proportional);
     let galley = ui.painter().layout_no_wrap(url.to_owned(), font, p.text);
     let text_w = galley.size().x;
     let width = (text_w + 48.0).min(ui.available_width()).max(160.0);

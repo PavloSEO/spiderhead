@@ -346,7 +346,14 @@ pub const SIMPLE_OPEN_TABLE: &str = "Показать в таблице";
 /// Crawler page: heading (profile-menu target).
 pub const CRAWLER_TITLE: &str = "Новый краул без проекта";
 /// Crawler page: the engine is a later slice.
-pub const CRAWLER_PENDING: &str = "Краул пока недоступен. Откройте готовый скан.";
+pub const CRAWLER_PENDING: &str =
+    "Запуск краула из окна появится позже; сейчас краул — `spiderhead crawl-site`, а здесь открывается готовый скан.";
+/// Crawler page: a scan is already open (followed by its file name).
+pub const CRAWLER_OPENED: &str = "Открыт скан:";
+/// Crawler page: go back to the URL table of the open scan.
+pub const CRAWLER_TO_TABLE: &str = "К таблице URL";
+/// Crawler page: field caption when a scan is open.
+pub const CRAWLER_OPEN_OTHER: &str = "Открыть другой scan.sqlite";
 /// Crawler page: scan-path field label.
 pub const CRAWLER_OPEN_LABEL: &str = "Путь к scan.sqlite";
 /// Crawler page: open button.
@@ -686,9 +693,9 @@ pub const SAVE_AS_PROJECT: &str = "Сохранить как проект";
 pub const COLLAPSE_NAV: &str = "Свернуть навигацию";
 /// Top bar tooltip: unfold the navigation.
 pub const EXPAND_NAV: &str = "Развернуть навигацию";
-/// Top bar state chip: scan is open and ready.
+/// Top bar state chip: scan is open; counts URLs, not HTTP 200 answers.
 pub fn scan_ready(n: i64) -> String {
-    format!("Готово · {n} URL")
+    format!("Просканировано: {n} URL")
 }
 /// Top bar state chip: nothing open.
 pub const SCAN_NONE: &str = "Скан не открыт";
