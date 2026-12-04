@@ -38,7 +38,17 @@ pub fn scan_status(args: &Value) -> Result<Value, ToolError> {
 
 /// `scan_url_query`: filter, sort and paginate one scan's page table.
 pub fn scan_url_query(args: &Value) -> Result<Value, ToolError> {
-    let args = super::kwargs(args);
+    let mut args = super::kwargs(args);
+    // The CLI passes `--columns a,b,c` as one string; accept it as the list.
+    if let Some(Value::String(text)) = args.get("columns") {
+        let items: Vec<Value> = text
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| json!(s))
+            .collect();
+        args.insert("columns".into(), Value::Array(items));
+    }
     let input_path = need_str(&args, "input_path", "scan-url-query", &QUERY_PARAMS)?;
     if let Some(export) = opt(&args, "export") {
         let export_args = ExportArgs {

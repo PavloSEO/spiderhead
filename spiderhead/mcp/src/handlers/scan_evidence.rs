@@ -172,9 +172,10 @@ pub fn scan_extract(args: &Value) -> Result<Value, ToolError> {
     use spiderhead_parse::types::ParseOptions;
     use spiderhead_store::bodies::read_document;
 
-    const ACCEPTED: [&str; 6] = [
+    const ACCEPTED: [&str; 7] = [
         "input_path",
         "rules",
+        "preset",
         "url",
         "representation",
         "limit",
@@ -182,9 +183,30 @@ pub fn scan_extract(args: &Value) -> Result<Value, ToolError> {
     ];
     const OUTPUT_LIMIT: usize = 8 * 1024 * 1024;
     let args = super::kwargs(args);
+    if super::opt_bool(&args, "list_presets") == Some(true) {
+        return super::scan_ops::extraction_presets(&json!({}));
+    }
     let input = need_str(&args, "input_path", "scan-extract", &ACCEPTED)?;
-    let Some(rules) = opt(&args, "rules") else {
-        return Err(super::missing_option("scan-extract", "rules", &ACCEPTED));
+    let preset_rules;
+    let rules = match (opt(&args, "rules"), opt_str(&args, "preset")) {
+        (Some(_), Some(_)) => {
+            return Err(ToolError::Failed(
+                "pass either rules or preset, not both".into(),
+            ))
+        }
+        (Some(rules), None) => rules,
+        (None, Some(name)) => {
+            preset_rules = spiderhead_parse::extraction_library::rules(name).ok_or_else(|| {
+                ToolError::Failed(format!(
+                    "unknown preset {name}; available: {}",
+                    spiderhead_parse::extraction_library::names().join(", ")
+                ))
+            })?;
+            &preset_rules
+        }
+        (None, None) => {
+            return Err(super::missing_option("scan-extract", "rules", &ACCEPTED));
+        }
     };
     let representation = opt_str(&args, "representation").unwrap_or("static");
     let limit = opt(&args, "limit").map_or(Some(100), Value::as_i64);

@@ -268,6 +268,17 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("representation", "--representation", "", Py::TEXT.ch(&["static", "rendered", "legacy_fragment"])))
         .arg(v("limit", "--limit", "", Py::INT))
         .arg(v("offset", "--offset", "first page of results to return; continue with next_offset", Py::INT)),
+        c("scan-pages", "One row per retained page: title, description, H1-H6, heading outline, canonical, robots; offline.")
+        .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(v("scan", "--scan", "scan SQLite file", Py::TEXT).id_("input_path").vm("FILE"))
+        .arg(v("fields", "--fields", "comma-separated fields (default: url,status_code,title,title_length,description,description_length,h1,h1_count,h2,h3,headings_outline,canonical,robots,word_count); also h4,h5,h6,h2_count,description_count,lang,og_title,og_description", Py::TEXT))
+        .arg(v("rules", "--rules", "JSON list of extraction rules; each adds a rule:<id> column", Py::JSON))
+        .arg(v("url", "--url", "optional exact logical URL", Py::TEXT))
+        .arg(v("representation", "--representation", "", Py::TEXT.ch(&["static", "rendered"])))
+        .arg(v("out", "--out", "write every page to this new CSV or XLSX file instead of printing a page", Py::TEXT).vm("PATH"))
+        .arg(v("format", "--format", "output file format (default: from the --out extension)", Py::TEXT.ch(&["csv", "xlsx"])))
+        .arg(v("limit", "--limit", "page size, 1..1000 (page through with --offset)", Py::INT))
+        .arg(v("offset", "--offset", "", Py::INT)),
         c("scan-fragment-links", "Scan fragment links.").after_help("Measures only retained complete HTML/DOM from the saved scan; missing, truncated or otherwise incomplete evidence stays skipped/unavailable and is never reported as a broken fragment. No network access.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("scan", "--scan", "existing SQLite artifact", Py::TEXT).id_("input_path"))
