@@ -10,7 +10,7 @@
 
 use super::xml::Element;
 use quick_xml::events::{BytesStart, BytesText, Event};
-use quick_xml::{Decoder, Reader, XmlVersion};
+use quick_xml::{Reader, XmlVersion};
 
 /// What the validation pass decided about one decoded document.
 pub(super) enum StreamScan {
@@ -69,8 +69,8 @@ pub(super) fn validate_document(text: &str) -> StreamScan {
                     return StreamScan::Malformed;
                 }
             }
-            Ok(Event::CData(e)) => {
-                if depth == 0 || e.decode().is_err() {
+            Ok(Event::CData(_)) => {
+                if depth == 0 {
                     return StreamScan::Malformed;
                 }
             }
@@ -78,13 +78,11 @@ pub(super) fn validate_document(text: &str) -> StreamScan {
                 if depth == 0 {
                     return StreamScan::Malformed;
                 }
-                let Ok(raw) = e.decode() else {
-                    return StreamScan::Malformed;
-                };
+                let raw: &str = &e;
                 let resolved = match e.resolve_char_ref() {
                     Ok(Some(ch)) => Some(ch.to_string()),
                     Ok(None) => {
-                        quick_xml::escape::resolve_predefined_entity(&raw).map(str::to_owned)
+                        quick_xml::escape::resolve_predefined_entity(raw).map(str::to_owned)
                     }
                     Err(_) => None,
                 };
@@ -136,7 +134,7 @@ pub(super) fn stream_elements(text: &str, on_event: &mut dyn FnMut(StreamEvent))
                 stack.push(Open {
                     element: Element {
                         name: local_name(e.name().as_ref()),
-                        attrs: attributes(&e, reader.decoder()),
+                        attrs: attributes(&e),
                         text: None,
                         children: Vec::new(),
                     },
@@ -148,7 +146,7 @@ pub(super) fn stream_elements(text: &str, on_event: &mut dyn FnMut(StreamEvent))
             Ok(Event::Empty(e)) => {
                 let name = local_name(e.name().as_ref());
                 let element = Element {
-                    attrs: attributes(&e, reader.decoder()),
+                    attrs: attributes(&e),
                     name,
                     text: None,
                     children: Vec::new(),
@@ -168,15 +166,13 @@ pub(super) fn stream_elements(text: &str, on_event: &mut dyn FnMut(StreamEvent))
                 }
             }
             Ok(Event::CData(e)) => {
-                if let Ok(text) = e.decode() {
-                    append_text(&mut stack, &text);
-                }
+                append_text(&mut stack, &e);
             }
             Ok(Event::GeneralRef(e)) => {
-                let resolved = e.decode().ok().and_then(|raw| match e.resolve_char_ref() {
+                let resolved = Some(&*e).and_then(|raw| match e.resolve_char_ref() {
                     Ok(Some(ch)) => Some(ch.to_string()),
                     Ok(None) => {
-                        quick_xml::escape::resolve_predefined_entity(&raw).map(str::to_owned)
+                        quick_xml::escape::resolve_predefined_entity(raw).map(str::to_owned)
                     }
                     Err(_) => None,
                 });
@@ -254,17 +250,17 @@ fn finish_top(stack: &mut Vec<Open>, on_event: &mut dyn FnMut(StreamEvent)) {
 /// Resolved text of a Text event; `None` on an undefined entity (the
 /// validator has already routed such documents to the fallback).
 fn decode_text(e: &BytesText) -> Option<String> {
-    let decoded = e.xml_content(XmlVersion::Explicit1_0).ok()?;
+    let decoded = e.xml_content(XmlVersion::Explicit1_0);
     quick_xml::escape::unescape(&decoded)
         .ok()
         .map(|text| text.into_owned())
 }
 
-fn attributes(e: &BytesStart, decoder: Decoder) -> Vec<(String, String)> {
+fn attributes(e: &BytesStart) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for attribute in e.attributes().flatten() {
         let value = attribute
-            .decoded_and_normalized_value(XmlVersion::Explicit1_0, decoder)
+            .normalized_value(XmlVersion::Explicit1_0)
             .map(|value| value.into_owned())
             .unwrap_or_default();
         out.push((local_name(attribute.key.as_ref()), value));
@@ -273,14 +269,13 @@ fn attributes(e: &BytesStart, decoder: Decoder) -> Vec<(String, String)> {
 }
 
 /// The tag/attribute local name: everything after the last `}` or `:`.
-fn local_name(raw: &[u8]) -> String {
-    let name = String::from_utf8_lossy(raw);
+fn local_name(name: &str) -> String {
     name.rsplit('}')
         .next()
-        .unwrap_or(&name)
+        .unwrap_or(name)
         .rsplit(':')
         .next()
-        .unwrap_or(&name)
+        .unwrap_or(name)
         .to_owned()
 }
 #[cfg(test)]
