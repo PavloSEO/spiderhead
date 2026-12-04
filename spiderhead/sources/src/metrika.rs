@@ -470,9 +470,11 @@ impl<'e, T: Transport> MetrikaClient<'e, T> {
         let mut rows: Vec<Value> = Vec::new();
         let mut cursor = offset;
         let mut pages = 0i64;
-        let mut collected = offset - 1;
+        // Rows already downloaded; the cap counts these, not the absolute row
+        // position, so a user offset does not eat into the budget.
+        let mut downloaded = 0i64;
         loop {
-            let page_limit = page_size.min(budget - collected);
+            let page_limit = page_size.min(budget - downloaded);
             if page_limit <= 0 {
                 break;
             }
@@ -520,15 +522,17 @@ impl<'e, T: Transport> MetrikaClient<'e, T> {
             };
             let chunk_len = chunk.len() as i64;
             rows.extend(chunk);
-            collected = offset - 1 + rows.len() as i64;
+            downloaded = rows.len() as i64;
+            // 1-based offset: rows before it were skipped, not downloaded.
+            let position = offset - 1 + downloaded;
             if chunk_len < page_limit {
                 break;
             }
-            if collected >= budget {
+            if downloaded >= budget {
                 break;
             }
             let total = or_get(first.as_ref().unwrap_or(&Value::Null), "total_rows")?;
-            if text_rules::truthy(total) && py_ge_i64(collected, total.unwrap_or(&Value::Null))? {
+            if text_rules::truthy(total) && py_ge_i64(position, total.unwrap_or(&Value::Null))? {
                 break;
             }
             cursor += page_limit;
@@ -564,9 +568,9 @@ impl<'e, T: Transport> MetrikaClient<'e, T> {
         query_echo.insert("offset".to_owned(), json!(offset));
         result.insert("query".to_owned(), Value::Object(query_echo));
         let total = or_get(&first, "total_rows")?;
-        let capped = collected >= budget
+        let capped = downloaded >= budget
             && match total {
-                Some(total) if is_number(total) => !py_ge_i64(collected, total)?,
+                Some(total) if is_number(total) => !py_ge_i64(offset - 1 + downloaded, total)?,
                 _ => true,
             };
         result.insert("capped".to_owned(), json!(capped));

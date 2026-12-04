@@ -91,6 +91,7 @@ fn truthy_keys(command: &str) -> &'static [&'static str] {
             "filters",
             "sort",
             "paginate",
+            "accuracy",
         ],
         "metrika-traffic-pdf" => &[
             "counter",

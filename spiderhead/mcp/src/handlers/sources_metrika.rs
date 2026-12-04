@@ -102,6 +102,50 @@ pub fn metrika_setup(args: &Value) -> Result<Value, ToolError> {
     }))
 }
 
+/// First row to return, 1-based as in the Reporting API; default 1.
+fn report_offset(args: &Map<String, Value>) -> Result<i64, ToolError> {
+    let Some(value) = opt(args, "offset") else {
+        return Ok(1);
+    };
+    let parsed = match value {
+        Value::String(text) => text.trim().parse::<i64>().ok(),
+        other => other.as_i64(),
+    };
+    match parsed {
+        Some(offset) if offset >= 1 => Ok(offset),
+        _ => Err(fail(
+            "offset must be an integer >= 1: the Reporting API numbers report rows from 1",
+        )),
+    }
+}
+
+/// Sampling accuracy: `low|medium|high|full` or a share from 0 to 1.
+/// `None` keeps the client default (`full`).
+fn report_accuracy(args: &Map<String, Value>) -> Result<Option<Value>, ToolError> {
+    let bad = || fail("accuracy must be low, medium, high, full or a number from 0 to 1");
+    let share = |number: f64| {
+        if (0.0..=1.0).contains(&number) {
+            Ok(Some(json!(number)))
+        } else {
+            Err(bad())
+        }
+    };
+    match opt(args, "accuracy") {
+        None => Ok(None),
+        Some(Value::String(text)) if text.trim().is_empty() => Ok(None),
+        Some(Value::String(text)) => {
+            let word = text.trim().to_ascii_lowercase();
+            if ["low", "medium", "high", "full"].contains(&word.as_str()) {
+                Ok(Some(json!(word)))
+            } else {
+                share(word.parse::<f64>().map_err(|_| bad())?)
+            }
+        }
+        Some(Value::Number(number)) => share(number.as_f64().unwrap_or(f64::NAN)),
+        Some(_) => Err(bad()),
+    }
+}
+
 /// `metrika_report`: one Reporting API query as flat JSON records.
 pub fn metrika_report(args: &Value) -> Result<Value, ToolError> {
     let args = kwargs(args);
@@ -122,13 +166,17 @@ pub fn metrika_report(args: &Value) -> Result<Value, ToolError> {
             params.insert(key.to_owned(), json!(value));
         }
     }
+    let offset = report_offset(&args)?;
+    if let Some(accuracy) = report_accuracy(&args)? {
+        params.insert("accuracy".to_owned(), accuracy);
+    }
     let (host, root) = environment();
     let transport = transport()?;
     let env = MetrikaEnv::live(&host, &root, &transport);
     let paginate = opt_bool(&args, "paginate").unwrap_or(false);
     let limit = opt_int(&args, "limit").unwrap_or(100);
     let body = match MetrikaClient::new(&env, None) {
-        Ok(client) => run(client.report(&Value::Object(params), paginate, limit, 1))?,
+        Ok(client) => run(client.report(&Value::Object(params), paginate, limit, offset))?,
         Err(error) => Err(error),
     };
     let body = match body {
