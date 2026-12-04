@@ -257,7 +257,17 @@ pub fn parse_sitemap(xml_bytes: &[u8], base_url: &str) -> Value {
         .skip_while(|b| b.is_ascii_whitespace())
         .take(512)
         .collect();
-    if !head.is_empty() && !head.contains(&b'<') {
+    if head.is_empty() {
+        // An empty or whitespace-only body is not a sitemap with zero URLs (issue #107).
+        return json!({
+            "ok": false,
+            "error": "XML parse error: empty document",
+            "type": "unknown",
+            "sitemaps": [],
+            "urls": [],
+        });
+    }
+    if !head.contains(&b'<') {
         return parse_text_sitemap(xml_bytes, base_url);
     }
 
