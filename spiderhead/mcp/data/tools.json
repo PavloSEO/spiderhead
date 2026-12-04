@@ -10192,7 +10192,7 @@
       ],
       "spec": {
         "name": "seo_gsc_query",
-        "description": "Google Search Console: search performance for a verified property\n(mode=search_analytics: clicks, impressions, position, CTR) or Google's own indexing\nverdict for one URL (mode=inspect_url).\n\nRequires an OAuth2 bearer token for an own, verified property — see seo_sources_doctor\nand docs/SETUP.md for how to obtain one. A missing token returns an explicit failure\nnaming what to configure; it never fabricates a result.",
+        "description": "Google Search Console: search performance for a verified property\n(mode=search_analytics: clicks, impressions, position, CTR) or Google's own indexing\nverdict for one URL (mode=inspect_url).\n\nmode=per_page takes urls (or a local urls_file, one URL per line) and sends one\ndimensions=[query] call per URL with a page-equals filter: multi-dimension page,query\nslices hide the long tail, a single-page call does not. The answer counts knocked and\nerrored URLs (gsc_per_url_knock: true); at most 5000 URLs per run.\n\nRequires an OAuth2 bearer token for an own, verified property — see seo_sources_doctor\nand docs/SETUP.md for how to obtain one. A missing token returns an explicit failure\nnaming what to configure; it never fabricates a result.",
         "inputSchema": {
           "properties": {
             "site_url": {
@@ -10249,6 +10249,18 @@
               "title": "Row Limit",
               "type": "integer"
             },
+            "max_rows": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Rows"
+            },
             "inspection_url": {
               "anyOf": [
                 {
@@ -10260,6 +10272,33 @@
               ],
               "default": null,
               "title": "Inspection Url"
+            },
+            "urls": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Urls"
+            },
+            "urls_file": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Urls File"
             }
           },
           "required": [

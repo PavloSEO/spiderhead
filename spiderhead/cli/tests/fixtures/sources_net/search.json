@@ -457,7 +457,7 @@
     "cli": {
      "exit": 2,
      "stdout": "",
-     "stderr": "error: invalid value \"nope\" for --mode <mode>: choose from \"search_analytics\", \"inspect_url\"\n",
+     "stderr": "error: invalid value \"nope\" for --mode <mode>: choose from \"search_analytics\", \"per_page\", \"inspect_url\"\n",
      "requests": []
     }
    }

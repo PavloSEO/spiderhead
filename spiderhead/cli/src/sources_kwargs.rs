@@ -29,7 +29,7 @@ fn split_keys(command: &str) -> &'static [&'static str] {
         c if arsenkin_task(c) => &["queries"],
         "backlinks-disavow" => &["domains", "urls"],
         "backlinks-check" => &["donors"],
-        "gsc-query" => &["dimensions"],
+        "gsc-query" => &["dimensions", "urls"],
         _ => &[],
     }
 }
@@ -109,6 +109,9 @@ fn truthy_keys(command: &str) -> &'static [&'static str] {
             "inspection_url",
             "dimensions",
             "row_limit",
+            "max_rows",
+            "urls",
+            "urls_file",
             "filter_groups",
         ],
         "metrika-setup" => &["counter"],
