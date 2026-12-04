@@ -13,6 +13,8 @@ use crate::{CliError, ExitCode, Output, ParsedCommand};
 /// Register the terminal-shape commands over the shared handlers.
 pub fn register(registry: &mut Registry) {
     registry.register("doctor", Box::new(Doctor));
+    // `sf doctor` takes the same --config / --sf-cli and reports the same checks.
+    registry.register("sf doctor", Box::new(Doctor));
     registry.register("version", Box::new(Version));
     registry.register("update-check", Box::new(Update("update_check")));
     registry.register("update-download", Box::new(Update("update_download")));

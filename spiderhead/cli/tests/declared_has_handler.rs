@@ -19,7 +19,6 @@ const KNOWN_UNWIRED: [&str; 12] = [
     "images-optimize",
     "mcp",
     "scan-structured-blocks",
-    "sf doctor",
     "sf import",
     "sf save-config",
     "tui",
