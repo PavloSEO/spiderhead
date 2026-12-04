@@ -1969,7 +1969,7 @@
    "zz-bad-choice"
   ],
   "code": 2,
-  "stderr": "error: invalid value \"zz-bad-choice\" for --mode <mode>: choose from \"search_analytics\", \"inspect_url\"\n",
+  "stderr": "error: invalid value \"zz-bad-choice\" for --mode <mode>: choose from \"search_analytics\", \"per_page\", \"inspect_url\"\n",
   "stdout": ""
  },
  "gsc-query::bad_type": {

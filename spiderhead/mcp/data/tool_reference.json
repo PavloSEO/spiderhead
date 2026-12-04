@@ -6062,7 +6062,7 @@
  {
   "name": "seo_gsc_query",
   "command": "gsc-query",
-  "summary": "Google Search Console: search performance for a verified property (mode=search_analytics: clicks, impressions, position, CTR) or Google's own indexing verdict for one URL (mode=inspect_url).",
+  "summary": "Google Search Console: search performance for a verified property (mode=search_analytics: clicks, impressions, position, CTR) or Google's own indexing verdict for one URL (mode=inspect_url); mode=per_page knocks one filtered call per URL.",
   "notes": "Requires an OAuth2 bearer token for an own, verified property — see seo_sources_doctor\nand docs/SETUP.md for how to obtain one. A missing token returns an explicit failure\nnaming what to configure; it never fabricates a result.",
   "arguments": [
    {
@@ -6103,6 +6103,21 @@
    {
     "name": "dimension_filter_groups",
     "type": "list[dict] | None",
+    "default": "None"
+   },
+   {
+    "name": "max_rows",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "urls",
+    "type": "list[str] | None",
+    "default": "None"
+   },
+   {
+    "name": "urls_file",
+    "type": "str | None",
     "default": "None"
    }
   ],
