@@ -149,12 +149,12 @@ fn non_object_arguments_fail_request_validation() {
 fn valid_arguments_answer_not_yet_available() {
     let mut client = Client::spawn("full");
     client.initialize();
-    let reply = client.call_tool("seo_render_check", json!({"url": "http://127.0.0.1:9/"}));
+    let reply = client.call_tool("seo_images_optimize", json!({}));
     let result = &reply["result"];
     assert_eq!(result["isError"], json!(true));
     assert_eq!(
         result["content"][0]["text"],
-        json!("seo_render_check is not yet available in this build")
+        json!("seo_images_optimize is not yet available in this build")
     );
     assert!(
         result.get("structuredContent").is_none(),
