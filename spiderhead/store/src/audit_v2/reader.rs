@@ -779,7 +779,7 @@ fn register_casefold(con: &rusqlite::Connection) -> rusqlite::Result<()> {
             let text = match ctx.get_raw(0) {
                 ValueRef::Null | ValueRef::Integer(0) => String::new(),
                 ValueRef::Integer(number) => number.to_string(),
-                ValueRef::Real(number) if number == 0.0 => String::new(),
+                ValueRef::Real(0.0) => String::new(),
                 ValueRef::Real(number) => format!("{number:?}"),
                 ValueRef::Text(bytes) | ValueRef::Blob(bytes) => {
                     String::from_utf8_lossy(bytes).into_owned()
