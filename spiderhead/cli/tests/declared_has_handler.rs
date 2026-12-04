@@ -11,10 +11,7 @@ use serde_json::Map;
 use spiderhead_cli::{registry, ParsedCommand};
 
 /// Leaf command paths (words joined by spaces) with no handler today.
-const KNOWN_UNWIRED: [&str; 11] = [
-    "crawl-profile delete",
-    "crawl-profile list",
-    "crawl-profile show",
+const KNOWN_UNWIRED: [&str; 8] = [
     "gsc-archive",
     "images-optimize",
     "mcp",
