@@ -413,7 +413,7 @@ pub(super) fn run_stage(
                 .dir
                 .as_deref()
                 .ok_or_else(|| Error::Config("import-dataforseo requires --dir".to_owned()))?;
-            crate::google::import_dataforseo(store, Path::new(dir))
+            crate::google::import_dataforseo(store, Path::new(dir), options.dry_run)
         }
         "import-google-csv" => {
             let file = options

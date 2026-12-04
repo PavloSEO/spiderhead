@@ -148,3 +148,22 @@ fn heading_outline_is_callable_on_its_own_tree() {
     let outline = heading_outline(&soup, None, None).expect("heading_outline");
     assert_eq!(outline.len(), 7);
 }
+
+/// React streaming SSR sends resolved content in `<div hidden id="S:n">` and
+/// moves it into place with a script: it is page content (redduck.io services
+/// pages lost 31 of 32 headings to this).
+#[test]
+fn streamed_ssr_segments_stay_in_the_outline() {
+    let html = "<html><body><main><h1>Page</h1>
+    <div hidden id=\"S:0\"><h2>Streamed section</h2><h3>Streamed detail</h3></div>
+    <div hidden id=\"other\"><h2>Really hidden</h2></div>
+    </main></body></html>";
+    assert_eq!(
+        levels_texts(&parse(html, "https://example.com/x").heading_outline),
+        vec![
+            pair(1, "Page"),
+            pair(2, "Streamed section"),
+            pair(3, "Streamed detail")
+        ]
+    );
+}

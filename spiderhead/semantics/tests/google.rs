@@ -152,7 +152,7 @@ fn n(store: &Store, sql: &str) -> i64 {
 fn imports_every_endpoint_and_is_idempotent() {
     let dir = fixture_dir("endpoints");
     let store = Store::open_memory().unwrap();
-    let doc = import_dataforseo(&store, &dir).unwrap();
+    let doc = import_dataforseo(&store, &dir, false).unwrap();
     assert_eq!(doc["tasks_imported"], 9);
     assert_eq!(doc["files_not_responses"], 1);
     assert_eq!(doc["cost_usd"], 4.5);
@@ -195,7 +195,7 @@ fn imports_every_endpoint_and_is_idempotent() {
     assert_eq!(n(&store, "SELECT COUNT(*) FROM g_serp_features WHERE ai_overview=1 AND cited_json LIKE '%cite.test%' AND paa_json LIKE '%Frage%'"), 1);
     assert_eq!(n(&store, "SELECT COUNT(*) FROM provider_runs"), 9);
 
-    let again = import_dataforseo(&store, &dir).unwrap();
+    let again = import_dataforseo(&store, &dir, false).unwrap();
     assert_eq!(again["tasks_imported"], 0);
     assert_eq!(again["tasks_already_imported"], 9);
     assert_eq!(n(&store, "SELECT COUNT(*) FROM g_phrases"), 6);
@@ -203,10 +203,24 @@ fn imports_every_endpoint_and_is_idempotent() {
 }
 
 #[test]
+fn a_dry_run_import_reports_without_writing() {
+    let dir = fixture_dir("dry-run");
+    let store = Store::open_memory().unwrap();
+    let doc = import_dataforseo(&store, &dir, true).unwrap();
+    assert_eq!(doc["mode"], "dry-run");
+    assert_eq!(doc["tasks_imported"], 9);
+    assert_eq!(n(&store, "SELECT COUNT(*) FROM g_phrases"), 0);
+    assert_eq!(n(&store, "SELECT COUNT(*) FROM provider_runs"), 0);
+    let real = import_dataforseo(&store, &dir, false).unwrap();
+    assert_eq!(real["mode"], "write");
+    assert_eq!(real["tasks_imported"], 9);
+}
+
+#[test]
 fn topics_link_engines_and_report_gaps() {
     let dir = fixture_dir("topics");
     let store = Store::open_memory().unwrap();
-    import_dataforseo(&store, &dir).unwrap();
+    import_dataforseo(&store, &dir, false).unwrap();
     store
         .conn
         .execute(

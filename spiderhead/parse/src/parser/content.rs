@@ -86,6 +86,13 @@ pub fn extract_headings(soup: &Soup) -> BTreeMap<String, Vec<String>> {
     headings
 }
 
+/// A React streaming SSR segment (`<div hidden id="S:n">`): the server sends
+/// the resolved content hidden and a script moves it into place, so it is
+/// page content, not hidden content.
+fn is_streamed_boundary(el: &scraper::node::Element) -> bool {
+    el.name() == "div" && el.attr("id").is_some_and(|id| id.starts_with("S:"))
+}
+
 /// Whether `tag` belongs to a subtree hidden by document semantics (hidden, inert, aria-hidden,
 /// closed dialog, explicit display/visibility style).
 fn is_hidden_heading_content(tag: &ElementRef<'_>) -> bool {
@@ -93,7 +100,7 @@ fn is_hidden_heading_content(tag: &ElementRef<'_>) -> bool {
         .chain(tag.ancestors().filter_map(ElementRef::wrap))
         .any(|candidate| {
             let el = candidate.value();
-            el.attr("hidden").is_some()
+            (el.attr("hidden").is_some() && !is_streamed_boundary(el))
                 || el.attr("inert").is_some()
                 || strip(el.attr("aria-hidden").unwrap_or("")).to_lowercase() == "true"
                 || (el.name() == "dialog" && el.attr("open").is_none())
