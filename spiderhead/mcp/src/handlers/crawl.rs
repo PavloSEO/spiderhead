@@ -55,7 +55,7 @@ const ACCEPTED: [&str; 22] = [
 /// silently differ, so the handler refuses instead of approximating.
 /// `observer_run_id` is consumed by the project route only, so it refuses
 /// separately on the plain route.
-const UNCARRIED: [&str; 2] = ["profile", "out_dir"];
+const UNCARRIED: [&str; 1] = ["out_dir"];
 
 /// `crawl_site`: crawl a start URL into a native scan artifact, then audit it.
 ///
@@ -69,6 +69,31 @@ pub fn crawl_site(args: &Value) -> Result<Value, ToolError> {
     // resume never receives a conflicting explicit false.
     if args.get("sitemap_only") == Some(&Value::Bool(false)) {
         args.remove("sitemap_only");
+    }
+    // `--save-profile NAME`: validate the config file and store it; no crawl.
+    if let Some(name) = opt_str(&args, "save_profile") {
+        let Some(path) = opt_str(&args, "config") else {
+            return Err(ToolError::Failed(
+                "--save-profile needs --config: the profile is the validated config file"
+                    .to_owned(),
+            ));
+        };
+        let text = std::fs::read_to_string(path)
+            .map_err(|e| ToolError::Failed(format!("crawl-site config {path}: {e}")))?;
+        return spiderhead_core::crawl_profiles::save(name, path, &text, &SystemHost)
+            .map_err(ToolError::Failed);
+    }
+    // `--profile NAME`: the saved profile stands in for `--config`.
+    if let Some(name) = opt_str(&args, "profile").map(str::to_owned) {
+        if opt_str(&args, "config").is_some() {
+            return Err(ToolError::Failed(
+                "use --profile or --config, not both".to_owned(),
+            ));
+        }
+        let (path, _) =
+            spiderhead_core::crawl_profiles::load(&name, &SystemHost).map_err(ToolError::Failed)?;
+        args.remove("profile");
+        args.insert("config".into(), Value::String(path.display().to_string()));
     }
     for name in UNCARRIED {
         // An unset store_true flag arrives as `false` (the parser leaves it
