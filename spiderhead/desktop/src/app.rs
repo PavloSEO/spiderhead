@@ -483,6 +483,14 @@ impl SearchState {
 
 /// Analyse one access log on this machine: no DNS, no project needed.
 pub fn analyze_access_log(path: &str) -> Value {
+    analyze_access_log_with(path, false)
+}
+
+/// Fresh reverse-DNS lookups one verification run may spend (the core's cap).
+pub const LOGS_MAX_DNS: i64 = 100;
+
+/// [`analyze_access_log`], optionally verifying the busiest bot IPs by reverse DNS.
+pub fn analyze_access_log_with(path: &str, verify: bool) -> Value {
     use spiderhead_log_analyzer::analyze::{analyze_log, AnalyzeOptions};
     use spiderhead_log_analyzer::dns::{SystemClock, Verifier};
     use spiderhead_log_analyzer::system::SystemResolver;
@@ -490,7 +498,12 @@ pub fn analyze_access_log(path: &str) -> Value {
         std::sync::Arc::new(SystemResolver),
         std::sync::Arc::new(SystemClock),
     );
-    match analyze_log(path, &AnalyzeOptions::default(), &verifier) {
+    let options = AnalyzeOptions {
+        verify_bots: verify,
+        max_dns: LOGS_MAX_DNS,
+        ..AnalyzeOptions::default()
+    };
+    match analyze_log(path, &options, &verifier) {
         Ok(report) => report,
         Err(error) => json!({"ok": false, "error": error.to_string()}),
     }
@@ -507,6 +520,25 @@ pub struct LogsState {
     pub family: String,
     /// Path typed into the open field, before `logs.open` runs.
     pub draft: String,
+    /// Analysis running in the background: `(path, verify)` and its answer channel.
+    pub pending: Option<(String, bool, std::sync::mpsc::Receiver<Value>)>,
+}
+
+impl LogsState {
+    /// Analyse `path` on a worker thread; the window keeps drawing meanwhile.
+    pub fn start(&mut self, path: &str, verify: bool) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let owned = path.to_string();
+        std::thread::spawn(move || {
+            let _ = tx.send(analyze_access_log_with(&owned, verify));
+        });
+        self.pending = Some((path.to_string(), verify, rx));
+    }
+
+    /// Whether an analysis is still running.
+    pub fn busy(&self) -> bool {
+        self.pending.is_some()
+    }
 }
 
 /// Scan-comparison screen state (`compare.*`).
@@ -600,7 +632,90 @@ pub struct AppModel {
     pub logs: LogsState,
 }
 
+/// Verdict counts of the DNS-checked bot IPs: `{requested, verified, fake, unchecked, fake_ips}`.
+pub fn logs_verdicts(report: &Value) -> Value {
+    let v = &report["verification"];
+    let checks = v["checks"].as_array().cloned().unwrap_or_default();
+    let count = |want: &str| checks.iter().filter(|c| c["verdict"] == want).count();
+    let fake: Vec<Value> = checks
+        .iter()
+        .filter(|c| c["verdict"] == "fake")
+        .map(|c| json!({"ip": c["ip"], "bot": c["bot"], "visits": c["visits"]}))
+        .collect();
+    json!({
+        "requested": v["requested"].as_bool().unwrap_or(false),
+        "dns_available": v["dns_available"],
+        "verified": count("verified"),
+        "fake": count("fake"),
+        "unchecked": count("unchecked"),
+        "fake_ips": fake,
+    })
+}
+
 impl AppModel {
+    /// Take a finished background analysis, if any. `true` while one still runs.
+    pub fn poll_logs(&mut self) -> bool {
+        let Some((_, _, rx)) = &self.logs.pending else {
+            return false;
+        };
+        match rx.try_recv() {
+            Ok(report) => {
+                let (path, _, _) = self.logs.pending.take().expect("pending");
+                let _ = self.apply_logs(path, report);
+                false
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => true,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.logs.pending = None;
+                self.status = "log analysis stopped unexpectedly".into();
+                false
+            }
+        }
+    }
+
+    /// Wait for the running analysis (control channel `wait: true`).
+    fn finish_logs_blocking(&mut self) -> Outcome {
+        let Some((path, _, rx)) = self.logs.pending.take() else {
+            return Outcome::err_msg("no log analysis is running");
+        };
+        let report = rx
+            .recv()
+            .unwrap_or_else(|_| json!({"ok": false, "error": "log analysis stopped unexpectedly"}));
+        match self.apply_logs(path.clone(), report) {
+            Ok(report) => Outcome::ok(json!({
+                "opened": true,
+                "path": path,
+                "lines": report.get("lines").cloned().unwrap_or(Value::Null),
+                "period": report.get("period").cloned().unwrap_or(Value::Null),
+                "verification": logs_verdicts(&report),
+            })),
+            Err(error) => Outcome::err_msg(error),
+        }
+    }
+
+    /// Store a finished analysis; a failed one goes to the status line.
+    fn apply_logs(&mut self, path: String, report: Value) -> Result<Value, String> {
+        if report.get("ok").and_then(Value::as_bool) != Some(true) {
+            let error = report
+                .get("error")
+                .and_then(Value::as_str)
+                .unwrap_or("the log could not be read")
+                .to_string();
+            self.status = error.clone();
+            return Err(error);
+        }
+        self.status.clear();
+        let family = if path == self.logs.path {
+            std::mem::take(&mut self.logs.family)
+        } else {
+            String::new()
+        };
+        self.logs.path = path;
+        self.logs.family = family;
+        self.logs.report = Some(report.clone());
+        Ok(report)
+    }
+
     /// A fresh model: start-screen chooser, dark theme, no scan; the grid
     /// layout comes back from the settings file.
     pub fn new() -> Self {
@@ -1300,34 +1415,38 @@ impl AppModel {
                     .get("path")
                     .and_then(Value::as_str)
                     .unwrap_or("")
-                    .trim();
+                    .trim()
+                    .to_string();
                 if path.is_empty() {
                     return Outcome::err_msg("logs.open needs {\"path\": \"…/access.log\"}");
                 }
-                let report = analyze_access_log(path);
-                if report.get("ok").and_then(Value::as_bool) != Some(true) {
-                    let error = report
-                        .get("error")
-                        .and_then(Value::as_str)
-                        .unwrap_or("the log could not be read")
-                        .to_string();
-                    self.status = error.clone();
-                    return Outcome::err_msg(error);
-                }
-                self.status.clear();
-                self.logs = LogsState {
-                    path: path.to_string(),
-                    report: Some(report.clone()),
-                    ..LogsState::default()
-                };
+                let wait = params.get("wait").and_then(Value::as_bool).unwrap_or(false);
+                self.logs.start(&path, false);
                 self.nav = Nav::Logs;
-                Outcome::ok(json!({
-                    "opened": true,
-                    "path": path,
-                    "lines": report.get("lines").cloned().unwrap_or(Value::Null),
-                    "period": report.get("period").cloned().unwrap_or(Value::Null),
-                }))
+                if wait {
+                    return self.finish_logs_blocking();
+                }
+                Outcome::ok(json!({"started": true, "path": path}))
             }
+            "logs.verify" => {
+                let Some(path) = self.logs.report.as_ref().map(|_| self.logs.path.clone()) else {
+                    return Outcome::err_msg("logs.verify needs an opened log");
+                };
+                let wait = params.get("wait").and_then(Value::as_bool).unwrap_or(false);
+                self.logs.start(&path, true);
+                if wait {
+                    return self.finish_logs_blocking();
+                }
+                Outcome::ok(json!({"started": true, "path": path, "verify": true}))
+            }
+            "logs.status" => Outcome::ok(json!({
+                "busy": self.logs.busy(),
+                "path": self.logs.path,
+                "opened": self.logs.report.is_some(),
+                "verification": self.logs.report.as_ref()
+                    .map(logs_verdicts)
+                    .unwrap_or(Value::Null),
+            })),
             "logs.close" => {
                 self.logs = LogsState::default();
                 Outcome::ok(json!({"closed": true}))
@@ -2206,6 +2325,39 @@ mod tests {
         let out = app.dispatch("simple.check", &json!({"url": "http://a/"}));
         assert_eq!(out.answer.unwrap()["state"], "no_scan");
         assert!(app.dispatch("simple.check", &json!({})).answer.is_err());
+    }
+
+    #[test]
+    fn logs_open_runs_in_the_background_and_lands_on_poll() {
+        let dir = std::env::temp_dir().join(format!("sh-logs-bg-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let log = dir.join("access.log");
+        let line = "66.249.66.1 - - [01/Dec/2026:10:00:00 +0000] \"GET /a HTTP/1.1\" 200 512 \"-\" \"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)\"\n";
+        std::fs::write(&log, line.repeat(20)).unwrap();
+        let path = log.to_string_lossy().into_owned();
+        let mut app = AppModel::new();
+        let out = app.dispatch("logs.open", &json!({"path": path}));
+        assert_eq!(out.answer.unwrap()["started"], true);
+        assert!(app.logs.busy() && app.logs.report.is_none());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        while app.poll_logs() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "analysis never finished"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let report = app.logs.report.as_ref().expect("report landed");
+        assert_eq!(report["lines"]["parsed"], 20);
+        assert_eq!(logs_verdicts(report)["requested"], false);
+        // A missing file fails into the status line without a report.
+        let out = app.dispatch(
+            "logs.open",
+            &json!({"path": "/no/such/access.log", "wait": true}),
+        );
+        assert!(out.answer.is_err());
+        assert!(!app.status.is_empty() && !app.logs.busy());
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

@@ -2028,7 +2028,7 @@ pub const LOGS_OPEN: &str = "Открыть лог";
 pub const LOGS_OTHER: &str = "Другой лог";
 /// Logs screen: what happens to the file.
 pub const LOGS_OPEN_HINT: &str =
-    "Лог разбирается на этом компьютере, без отправки в сеть и без проверки ботов по DNS.";
+    "Лог разбирается на этом компьютере и никуда не отправляется. Проверка ботов по DNS — отдельной кнопкой после разбора.";
 /// KPI: all requests.
 pub const LOGS_KPI_REQUESTS: &str = "Запросов";
 /// KPI: search-bot requests.
@@ -2062,6 +2062,28 @@ pub const LOGS_UNVERIFIED: &str =
 /// Logs × scan comparison is not in the window yet.
 pub const LOGS_COMPARE_PENDING: &str =
     "Сравнение логов со сканом пока доступно только в CLI: `spiderhead logs-join`.";
+/// The DNS check button.
+pub const LOGS_DNS_RUN: &str = "Проверить ботов по DNS";
+/// Hover of the DNS check button.
+pub const LOGS_DNS_HINT: &str =
+    "Обратный DNS для 100 самых активных IP ботов: подлинный Googlebot резолвится в googlebot.com и обратно. Нужна сеть.";
+/// While the DNS check runs.
+pub const LOGS_DNS_RUNNING: &str = "Проверяю IP ботов по DNS…";
+/// Resolver not reachable.
+pub const LOGS_DNS_UNAVAILABLE: &str =
+    "DNS недоступен — проверка не выполнена. Это не значит, что боты поддельные.";
+/// DNS verdict line.
+pub fn logs_dns_summary(verified: u64, fake: u64, unchecked: u64) -> String {
+    format!("Проверено по DNS: подлинных IP — {verified}, поддельных — {fake}, без проверки — {unchecked} (бот без официального домена или лимит запросов).")
+}
+/// Requests of one fake IP.
+pub fn logs_visits(n: i64) -> String {
+    format!("{n} запросов")
+}
+/// While a log is parsed in the background.
+pub fn logs_reading(path: &str) -> String {
+    format!("Разбираю лог: {path}")
+}
 /// Unparsed lines note.
 pub fn logs_skipped(skipped: i64) -> String {
     format!("Не разобрано строк: {skipped}")
