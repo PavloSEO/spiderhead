@@ -522,6 +522,7 @@ mod tests {
     #[test]
     fn provider_collect_writes_artifact_and_flags_for_all_three_providers() {
         let work = tempfile::tempdir().unwrap();
+        #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             std::fs::set_permissions(work.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
