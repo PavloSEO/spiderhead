@@ -23,6 +23,32 @@ struct Shared {
     name: &'static str,
 }
 
+/// A nested spelling (`scan list`, `sf run`) of a flat command: the parsed
+/// command is handed to the flat handler under its flat path, so every
+/// path-keyed argument rule applies to both spellings.
+struct Grouped {
+    flat: &'static str,
+    inner: Shared,
+}
+
+impl CommandHandler for Grouped {
+    fn run(&self, cmd: &ParsedCommand, out: &mut Output) -> Result<ExitCode, CliError> {
+        let flat = ParsedCommand {
+            path: vec![self.flat.to_owned()],
+            values: cmd.values.clone(),
+        };
+        self.inner.run(&flat, out)
+    }
+}
+
+/// Nested spellings whose flat handler has a different name.
+const GROUPED_RENAMES: [(&str, &str, &str); 4] = [
+    ("sf run", "sf-audit-run", "sf_audit_run"),
+    ("sf tasks", "sf-audit-tasks", "sf_audit_tasks"),
+    ("sf snippet-edits", "sf-snippet-edits", "sf_snippet_edits"),
+    ("scenario list", "scenario-list", "scenario_list"),
+];
+
 impl CommandHandler for Shared {
     fn run(&self, cmd: &ParsedCommand, out: &mut Output) -> Result<ExitCode, CliError> {
         let command = cmd.path.join("-");
@@ -742,6 +768,28 @@ pub fn registry() -> Registry {
             }
         }
         registry.register(&command, Box::new(Shared { name }));
+        // `scan list`, `skill show`, `scenario show` reach the flat handler under its flat path.
+        for group in ["scan", "skill", "scenario"] {
+            if let Some(rest) = command.strip_prefix(&format!("{group}-")) {
+                let flat: &'static str = Box::leak(command.clone().into_boxed_str());
+                registry.register(
+                    &format!("{group} {rest}"),
+                    Box::new(Grouped {
+                        flat,
+                        inner: Shared { name },
+                    }),
+                );
+            }
+        }
+    }
+    for (path, flat, name) in GROUPED_RENAMES {
+        registry.register(
+            path,
+            Box::new(Grouped {
+                flat,
+                inner: Shared { name },
+            }),
+        );
     }
     // doctor and the update commands print their own terminal shape.
     crate::control::register(&mut registry);
