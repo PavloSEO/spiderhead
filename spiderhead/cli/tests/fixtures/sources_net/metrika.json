@@ -676,6 +676,328 @@
    }
   },
   {
+   "cli": {
+    "argv": [
+     "metrika-report",
+     "--counter",
+     "101",
+     "--metrics",
+     "ym:s:visits",
+     "--offset",
+     "51",
+     "--accuracy",
+     "0.5"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 0,
+     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": true,\n  \"sample_share\": 0.5,\n  \"accuracy\": 0.5,\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}\n",
+     "stderr": "spiderhead: metrika-report\n",
+     "requests": [
+      {
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=0.5&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=51",
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       }
+      }
+     ]
+    },
+    "mcp": {
+     "is_error": false,
+     "text": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": true,\n  \"sample_share\": 0.5,\n  \"accuracy\": 0.5,\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}",
+     "requests": [
+      {
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=low&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=51",
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       }
+      }
+     ]
+    }
+   },
+   "mcp": {
+    "arguments": {
+     "accuracy": "low",
+     "counter_id": "101",
+     "metrics": "ym:s:visits",
+     "offset": 51
+    },
+    "tool": "seo_metrika_report"
+   },
+   "name": "report-offset-accuracy",
+   "routes": [
+    {
+     "host": "api-metrika.yandex.net",
+     "method": "GET",
+     "path": "/stat/v1/data",
+     "responses": [
+      {
+       "body": {
+        "data": [
+         {
+          "dimensions": [
+           {
+            "name": "https://example.test/"
+           }
+          ],
+          "metrics": [
+           120,
+           340
+          ]
+         },
+         {
+          "dimensions": [
+           {
+            "name": "https://example.test/a"
+           }
+          ],
+          "metrics": [
+           30,
+           41
+          ]
+         }
+        ],
+        "query": {
+         "accuracy": 0.5,
+         "dimensions": [
+          "ym:s:startURL"
+         ],
+         "metrics": [
+          "ym:s:visits",
+          "ym:s:pageviews"
+         ]
+        },
+        "sample_share": 0.5,
+        "sampled": true,
+        "total_rows": 2,
+        "totals": [
+         150,
+         381
+        ]
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
+      }
+     ]
+    }
+   ],
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
+    }
+   ]
+  },
+  {
+   "cli": {
+    "argv": [
+     "metrika-report",
+     "--counter",
+     "101",
+     "--metrics",
+     "ym:s:visits",
+     "--offset",
+     "0"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "stdout": "",
+     "stderr": "spiderhead: metrika-report\nerror: offset must be an integer >= 1: the Reporting API numbers report rows from 1\n",
+     "requests": []
+    },
+    "mcp": {
+     "is_error": true,
+     "text": "Error executing tool seo_metrika_report: offset must be an integer >= 1: the Reporting API numbers report rows from 1",
+     "requests": []
+    }
+   },
+   "mcp": {
+    "arguments": {
+     "counter_id": "101",
+     "metrics": "ym:s:visits",
+     "offset": 0
+    },
+    "tool": "seo_metrika_report"
+   },
+   "name": "report-bad-offset",
+   "routes": [
+    {
+     "host": "api-metrika.yandex.net",
+     "method": "GET",
+     "path": "/stat/v1/data",
+     "responses": [
+      {
+       "body": {
+        "data": [
+         {
+          "dimensions": [
+           {
+            "name": "https://example.test/"
+           }
+          ],
+          "metrics": [
+           120,
+           340
+          ]
+         },
+         {
+          "dimensions": [
+           {
+            "name": "https://example.test/a"
+           }
+          ],
+          "metrics": [
+           30,
+           41
+          ]
+         }
+        ],
+        "query": {
+         "accuracy": "full",
+         "dimensions": [
+          "ym:s:startURL"
+         ],
+         "metrics": [
+          "ym:s:visits",
+          "ym:s:pageviews"
+         ]
+        },
+        "sample_share": 1.0,
+        "sampled": false,
+        "total_rows": 2,
+        "totals": [
+         150,
+         381
+        ]
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
+      }
+     ]
+    }
+   ],
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
+    }
+   ]
+  },
+  {
+   "cli": {
+    "argv": [
+     "metrika-report",
+     "--counter",
+     "101",
+     "--metrics",
+     "ym:s:visits",
+     "--accuracy",
+     "2"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "stdout": "",
+     "stderr": "spiderhead: metrika-report\nerror: accuracy must be low, medium, high, full or a number from 0 to 1\n",
+     "requests": []
+    },
+    "mcp": {
+     "is_error": true,
+     "text": "Error executing tool seo_metrika_report: accuracy must be low, medium, high, full or a number from 0 to 1",
+     "requests": []
+    }
+   },
+   "mcp": {
+    "arguments": {
+     "accuracy": "best",
+     "counter_id": "101",
+     "metrics": "ym:s:visits"
+    },
+    "tool": "seo_metrika_report"
+   },
+   "name": "report-bad-accuracy",
+   "routes": [
+    {
+     "host": "api-metrika.yandex.net",
+     "method": "GET",
+     "path": "/stat/v1/data",
+     "responses": [
+      {
+       "body": {
+        "data": [
+         {
+          "dimensions": [
+           {
+            "name": "https://example.test/"
+           }
+          ],
+          "metrics": [
+           120,
+           340
+          ]
+         },
+         {
+          "dimensions": [
+           {
+            "name": "https://example.test/a"
+           }
+          ],
+          "metrics": [
+           30,
+           41
+          ]
+         }
+        ],
+        "query": {
+         "accuracy": "full",
+         "dimensions": [
+          "ym:s:startURL"
+         ],
+         "metrics": [
+          "ym:s:visits",
+          "ym:s:pageviews"
+         ]
+        },
+        "sample_share": 1.0,
+        "sampled": false,
+        "total_rows": 2,
+        "totals": [
+         150,
+         381
+        ]
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
+      }
+     ]
+    }
+   ],
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
+    }
+   ]
+  },
+  {
    "name": "report-api-error",
    "cli": {
     "argv": [

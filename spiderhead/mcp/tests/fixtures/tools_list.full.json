@@ -8492,9 +8492,24 @@
     "openWorldHint": true,
     "readOnlyHint": true
    },
-   "description": "What visitors actually did, as flat records. metrics and dimensions are\ncomma-separated in API notation (ym:s:visits, ym:s:startURL); dates accept relative\nforms like 30daysAgo. This is the missing half of an audit: a page can be technically\nperfect and get no visits at all. paginate=true walks every page but stops at\n100 000 rows, and says so via \"capped\". A \"Query is too complicated\" refusal is\nretried month by month and, when a month still refuses, at a sampled accuracy;\n\"split\", \"accuracy\", \"sampled\" and \"sample_share\" in the answer say what was\nactually used \u2014 a null \"sampled\" means the API did not report it, not \"unsampled\".\nOnly count metrics additive over disjoint periods (ym:s:visits, ym:s:pageviews)\ncan be merged \u2014 unique-visitor, ratio or average metrics fail rather than sum\nwrong.",
+   "description": "What visitors actually did, as flat records. metrics and dimensions are\ncomma-separated in API notation (ym:s:visits, ym:s:startURL); dates accept relative\nforms like 30daysAgo. This is the missing half of an audit: a page can be technically\nperfect and get no visits at all. paginate=true walks every page but stops at\n100 000 rows, and says so via \"capped\". offset is the 1-based first row (the cap counts\ndownloaded rows, so paginate=true with an offset continues from there); accuracy is low, medium,\nhigh, full (default) or a number from 0 to 1 \u2014 lower accuracy samples the data. A \"Query is too complicated\" refusal is\nretried month by month and, when a month still refuses, at a sampled accuracy;\n\"split\", \"accuracy\", \"sampled\" and \"sample_share\" in the answer say what was\nactually used \u2014 a null \"sampled\" means the API did not report it, not \"unsampled\".\nOnly count metrics additive over disjoint periods (ym:s:visits, ym:s:pageviews)\ncan be merged \u2014 unique-visitor, ratio or average metrics fail rather than sum\nwrong.",
    "inputSchema": {
     "properties": {
+     "accuracy": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Accuracy"
+     },
      "counter_id": {
       "title": "Counter Id",
       "type": "string"
@@ -8541,6 +8556,11 @@
      "metrics": {
       "title": "Metrics",
       "type": "string"
+     },
+     "offset": {
+      "default": 1,
+      "title": "Offset",
+      "type": "integer"
      },
      "paginate": {
       "default": false,
