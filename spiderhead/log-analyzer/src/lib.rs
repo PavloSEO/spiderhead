@@ -20,6 +20,7 @@ pub mod format_tabular;
 pub mod groups;
 pub mod import;
 pub mod join;
+pub mod nativescan;
 pub mod net;
 pub mod presets;
 pub mod query;
