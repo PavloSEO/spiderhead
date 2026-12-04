@@ -2017,6 +2017,56 @@ pub const GAL_BOTS: [&str; 6] = [
     "Прочие",
 ];
 
+// ---- logs screen -------------------------------------------------------------
+
+/// Logs screen: open field caption.
+pub const LOGS_OPEN_LABEL: &str =
+    "Путь к access-логу (файл или папка; nginx, Apache, IIS, ELB, CDN)";
+/// Logs screen: open button.
+pub const LOGS_OPEN: &str = "Открыть лог";
+/// Logs screen: open another file.
+pub const LOGS_OTHER: &str = "Другой лог";
+/// Logs screen: what happens to the file.
+pub const LOGS_OPEN_HINT: &str =
+    "Лог разбирается на этом компьютере, без отправки в сеть и без проверки ботов по DNS.";
+/// KPI: all requests.
+pub const LOGS_KPI_REQUESTS: &str = "Запросов";
+/// KPI: search-bot requests.
+pub const LOGS_KPI_BOTS: &str = "От поисковых ботов";
+/// KPI: people.
+pub const LOGS_KPI_PEOPLE: &str = "От людей";
+/// KPI: bot requests answered with 4xx/5xx.
+pub const LOGS_KPI_BOT_ERRORS: &str = "Ошибки ботам (4xx/5xx)";
+/// Card: bots table.
+pub const LOGS_BOTS: &str = "Боты";
+/// Card: daily requests.
+pub const LOGS_DAILY: &str = "Запросы по дням";
+/// Card: top URLs.
+pub const LOGS_TOP: &str = "Топ URL";
+/// Card: findings.
+pub const LOGS_FINDINGS: &str = "Выводы";
+/// Bots table headers.
+pub const LOGS_COLS: [&str; 8] = [
+    "Бот",
+    "Запросов",
+    "Доля",
+    "IP",
+    "3xx",
+    "4xx",
+    "5xx",
+    "Трафик",
+];
+/// Note under the bots table: names come from the user agent.
+pub const LOGS_UNVERIFIED: &str =
+    "Бот определён по user-agent; подлинность по DNS не проверялась — поддельные боты учтены как настоящие.";
+/// Logs × scan comparison is not in the window yet.
+pub const LOGS_COMPARE_PENDING: &str =
+    "Сравнение логов со сканом пока доступно только в CLI: `spiderhead logs-join`.";
+/// Unparsed lines note.
+pub fn logs_skipped(skipped: i64) -> String {
+    format!("Не разобрано строк: {skipped}")
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

@@ -122,7 +122,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut DesktopApp) {
         Nav::Compare => crawler::compare::show(ui, app, &p),
         Nav::CompareUrl => crawler::compare_url::show(ui, app, &p),
         Nav::Check => crawler::check::show(ui, app, &p),
-        Nav::Logs | Nav::LogsBots | Nav::LogsCompare => log_analyzer::show(ui, &p),
+        Nav::Logs | Nav::LogsBots | Nav::LogsCompare => log_analyzer::show(ui, app, &p),
         Nav::Work | Nav::Inbox | Nav::Projects => agent::show(ui, app.model.nav, &p),
     }
 }

@@ -481,6 +481,34 @@ impl SearchState {
     }
 }
 
+/// Analyse one access log on this machine: no DNS, no project needed.
+pub fn analyze_access_log(path: &str) -> Value {
+    use spiderhead_log_analyzer::analyze::{analyze_log, AnalyzeOptions};
+    use spiderhead_log_analyzer::dns::{SystemClock, Verifier};
+    use spiderhead_log_analyzer::system::SystemResolver;
+    let verifier = Verifier::new(
+        std::sync::Arc::new(SystemResolver),
+        std::sync::Arc::new(SystemClock),
+    );
+    match analyze_log(path, &AnalyzeOptions::default(), &verifier) {
+        Ok(report) => report,
+        Err(error) => json!({"ok": false, "error": error.to_string()}),
+    }
+}
+
+/// Log-analysis screen state (`logs.*`): the analysed file and its report.
+#[derive(Debug, Default)]
+pub struct LogsState {
+    /// The access log (or directory) last analysed.
+    pub path: String,
+    /// `analyze_log` answer for `path`; `None` until a log is opened.
+    pub report: Option<Value>,
+    /// Bot family whose top URLs are listed (`""` = the busiest family).
+    pub family: String,
+    /// Path typed into the open field, before `logs.open` runs.
+    pub draft: String,
+}
+
 /// Scan-comparison screen state (`compare.*`).
 #[derive(Debug)]
 pub struct CompareState {
@@ -568,6 +596,8 @@ pub struct AppModel {
     pub system_dark: bool,
     /// `ui.find` set this: the URL table focuses its filter field once.
     pub find_focus: bool,
+    /// Log-analysis screen state (`logs.*`).
+    pub logs: LogsState,
 }
 
 impl AppModel {
@@ -633,6 +663,7 @@ impl AppModel {
             settings_provider: None,
             system_dark: false,
             find_focus: false,
+            logs: LogsState::default(),
         }
     }
 
@@ -1263,6 +1294,48 @@ impl AppModel {
                     Ok(v) => Outcome::ok(v),
                     Err(e) => Outcome::err_msg(e),
                 }
+            }
+            "logs.open" => {
+                let path = params
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim();
+                if path.is_empty() {
+                    return Outcome::err_msg("logs.open needs {\"path\": \"…/access.log\"}");
+                }
+                let report = analyze_access_log(path);
+                if report.get("ok").and_then(Value::as_bool) != Some(true) {
+                    let error = report
+                        .get("error")
+                        .and_then(Value::as_str)
+                        .unwrap_or("the log could not be read")
+                        .to_string();
+                    self.status = error.clone();
+                    return Outcome::err_msg(error);
+                }
+                self.status.clear();
+                self.logs = LogsState {
+                    path: path.to_string(),
+                    report: Some(report.clone()),
+                    ..LogsState::default()
+                };
+                self.nav = Nav::Logs;
+                Outcome::ok(json!({
+                    "opened": true,
+                    "path": path,
+                    "lines": report.get("lines").cloned().unwrap_or(Value::Null),
+                    "period": report.get("period").cloned().unwrap_or(Value::Null),
+                }))
+            }
+            "logs.close" => {
+                self.logs = LogsState::default();
+                Outcome::ok(json!({"closed": true}))
+            }
+            "logs.family" => {
+                let family = params.get("family").and_then(Value::as_str).unwrap_or("");
+                self.logs.family = family.to_string();
+                Outcome::ok(json!({"family": family}))
             }
             "sources.spend" => {
                 let since = params.get("since").and_then(Value::as_str);

@@ -343,6 +343,17 @@ pub fn registry(scan_open: bool) -> Vec<CommandInfo> {
                 "action": "set"|"revoke", "value": "…"}"#,
         ),
         cmd(
+            "logs.open",
+            "Analyse an access log (file or directory) and show the logs screen",
+            r#"{"path": "/var/log/nginx/access.log"}"#,
+        ),
+        cmd("logs.close", "Close the analysed log", "{}"),
+        cmd(
+            "logs.family",
+            "Bot family whose top URLs the logs screen lists",
+            r#"{"family": "googlebot"}"#,
+        ),
+        cmd(
             "sources.spend",
             "Paid-API spend report",
             r#"{"since": "2026-10-01"}"#,

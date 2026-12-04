@@ -5541,6 +5541,7 @@ dependencies = [
  "spiderhead-control",
  "spiderhead-core",
  "spiderhead-formats",
+ "spiderhead-log-analyzer",
  "spiderhead-sources",
  "spiderhead-store",
  "thiserror 2.0.21",
