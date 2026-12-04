@@ -41,6 +41,41 @@ impl CommandHandler for Grouped {
     }
 }
 
+#[derive(Clone, Copy)]
+enum ProfileAction {
+    List,
+    Show,
+    Delete,
+}
+
+/// `crawl-profile list|show|delete`: the saved crawl profiles on this machine.
+struct CrawlProfile {
+    action: ProfileAction,
+}
+
+impl CommandHandler for CrawlProfile {
+    fn run(&self, cmd: &ParsedCommand, out: &mut Output) -> Result<ExitCode, CliError> {
+        use spiderhead_core::crawl_profiles;
+        let host = spiderhead_core::host::SystemHost;
+        let name = cmd.values.get("name").and_then(Value::as_str).unwrap_or("");
+        let result = match self.action {
+            ProfileAction::List => crawl_profiles::list(&host),
+            ProfileAction::Show => crawl_profiles::show(name, &host),
+            ProfileAction::Delete => crawl_profiles::delete(name, &host),
+        };
+        match result {
+            Ok(document) => {
+                out.println(&serde_json::to_string_pretty(&document).unwrap_or_default());
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(error) => {
+                out.eprintln(&format!("error: {error}"));
+                Ok(ExitCode::FAILURE)
+            }
+        }
+    }
+}
+
 /// Nested spellings whose flat handler has a different name.
 const GROUPED_RENAMES: [(&str, &str, &str); 4] = [
     ("sf run", "sf-audit-run", "sf_audit_run"),
@@ -811,6 +846,13 @@ pub fn registry() -> Registry {
             name: "project_restore",
         }),
     );
+    for (path, action) in [
+        ("crawl-profile list", ProfileAction::List),
+        ("crawl-profile show", ProfileAction::Show),
+        ("crawl-profile delete", ProfileAction::Delete),
+    ] {
+        registry.register(path, Box::new(CrawlProfile { action }));
+    }
     // The delegated semantics parser owns its stage paths.
     crate::semantics::register(&mut registry);
     // The site audit has CLI-only flag conversions on top of the shared handler.

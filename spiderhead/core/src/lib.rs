@@ -7,6 +7,7 @@ pub mod canonical_policy;
 pub mod command_table;
 pub mod common;
 pub mod core_info;
+pub mod crawl_profiles;
 pub mod crawl_settings;
 pub mod data;
 pub mod doctor;
