@@ -56,9 +56,15 @@ pub async fn fetch_document(
         if !(200..300).contains(&status) {
             return Err(format!("HTTP {status}"));
         }
-        let body = response.bytes().await.map_err(|e| e.to_string())?.to_vec();
-        if body.len() > MAX_XML_BYTES {
-            return Err(TOO_LARGE_MSG.to_owned());
+        // Read chunk by chunk so an over-cap answer stops at the cap instead of
+        // being downloaded whole first (issue #107).
+        let mut response = response;
+        let mut body = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+            if body.len() + chunk.len() > MAX_XML_BYTES {
+                return Err(TOO_LARGE_MSG.to_owned());
+            }
+            body.extend_from_slice(&chunk);
         }
         let final_url = target;
         let body = maybe_gunzip(&final_url, &body);
