@@ -6143,61 +6143,6 @@
         "full"
       ],
       "spec": {
-        "name": "seo_boilerplate_report",
-        "description": "Answer \"is the boilerplate actually the same everywhere?\" across a crawled\ncorpus. Hashes each page's header/nav/footer markup (structure kept, not just\ntext, so a link dropped from a menu still changes the hash), groups pages by\nthat hash, and reports every group that is not the dominant one -- with its\nfraction of the corpus and a sample URL. Catches a nav block that lost links on\none template, a footer never migrated on old pages, or a menu that renders\ndifferently under one language branch. Each page is {\"url\", \"html\"}, or\n{\"url\", \"hash\"} when the hash was already computed upstream. Pass scan\nfor a validated read-only scan.v1 corpus with retained page HTML. The\ncorpus is streamed and only each page's digest is retained, so coverage\ndoes not depend on total HTML size; reaching the 10,000-document or\n16 MiB retained-input bound reports the exact partial coverage.",
-        "inputSchema": {
-          "properties": {
-            "pages": {
-              "anyOf": [
-                {
-                  "items": {
-                    "additionalProperties": true,
-                    "type": "object"
-                  },
-                  "type": "array"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Pages"
-            },
-            "scan": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "title": "Scan"
-            }
-          },
-          "title": "seo_boilerplate_reportArguments",
-          "type": "object"
-        },
-        "outputSchema": {
-          "additionalProperties": true,
-          "title": "seo_boilerplate_reportDictOutput",
-          "type": "object"
-        },
-        "annotations": {
-          "readOnlyHint": true,
-          "destructiveHint": false,
-          "idempotentHint": true,
-          "openWorldHint": false
-        }
-      }
-    },
-    {
-      "group": "content",
-      "profiles": [
-        "full"
-      ],
-      "spec": {
         "name": "seo_semantic_inputs",
         "description": "Build the reproducible normalized-input manifest for semantic\nanalysis over retained page content. Each document entry names the\nretained body hash, the exact decoded input hash, the normalized\noutput hash, the content-area strategy that was applied, and the\nlanguage evidence (the page's own <html lang> declaration plus\nletter-script shares over the normalized text) — the normalized text\nitself is never returned. Pass scan for a validated read-only scan.v1\ncorpus: it streams retained complete bodies offline with no refetch,\nunder the crawl's recorded content_area config, and a missing or\npartial body stays an explicit omission — never an empty clean result.\nOr pass items as a list of {\"url\", \"html\"} to normalize supplied\nmarkup offline under an optional content_area config. The corpus is\ncapped at 10,000 documents and 16 MiB of normalized retained input;\nreaching a bound reports the exact partial coverage.",
         "inputSchema": {

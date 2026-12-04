@@ -907,8 +907,8 @@
  {
   "name": "seo_render_check",
   "command": "render-check",
-  "summary": "Compare the raw server HTML with the DOM after JavaScript runs — the gap between them is what a non-rendering crawler loses. Reports an empty SPA shell (<div id=\"root\"></div> means a robot gets a blank page), the share of text and internal links that appear only after JS, a title/canonical rewritten by script, and Schema.org markup injected client-side. Also returns lab timings (TTFB, FCP, LCP, CLS, load) measured in one Chromium run — these are lab numbers, not field Core Web Vitals from CrUX, and are labelled metrics_lab for that reason. Also returns dual_crawl (schema dualcrawl.v1): per-URL image/link evidence seen by only the raw pass or only the rendered pass, a separate question from the raw/rendered diff above. Requires Playwright; if it is missing the tool says so and gives the install command instead of failing. A render that did not finish — a document with no title, no h1, no canonical and no links, far smaller than the raw response — comes back as ok:false with reason \"incomplete_render\" and both snapshots, never as findings about the site: an unmeasured page is not a defect. A requested wait milestone that times out (networkidle on a site with long-polling scripts) falls back to reading the DOM at domcontentloaded, recorded in wait_reached. `viewport=\"mobile\"` uses a stable smartphone diagnostic identity; user_agent overrides that identity for both requests. `transport_config` opts into an operator-supplied remote Playwright connection using `transport=remote`, `remote_protocol=playwright`, `remote_endpoint_env` and `remote_playwright_version`. It never provisions a server or falls back to local launch after a remote failure.",
-  "notes": "",
+  "summary": "Compare the raw server HTML with the DOM after JavaScript runs, from one local Chromium render: title, canonical, H1, word count, internal links and JSON-LD types for both, plus empty_shell, the JS-only text share, internal links found only after script and client-side changes.",
+  "notes": "Desktop viewport, default identity, read at load; mobile, other wait milestones, user_agent and remote transport are refused by name. An empty render is ok:false incomplete_render, never a finding. Needs a local Chrome (SPIDERHEAD_CHROME overrides discovery).",
   "arguments": [
    {
     "name": "url",
@@ -5764,6 +5764,16 @@
     "name": "paginate",
     "type": "bool",
     "default": "False"
+   },
+   {
+    "name": "offset",
+    "type": "int",
+    "default": "1"
+   },
+   {
+    "name": "accuracy",
+    "type": "str | float | None",
+    "default": "None"
    }
   ],
   "network": true,
@@ -6088,6 +6098,11 @@
    {
     "name": "inspection_url",
     "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "dimension_filter_groups",
+    "type": "list[dict] | None",
     "default": "None"
    }
   ],
@@ -8889,7 +8904,7 @@
     "default": "None"
    },
    {
-    "name": "python",
+    "name": "executable",
     "type": "str | None",
     "default": "None"
    },
