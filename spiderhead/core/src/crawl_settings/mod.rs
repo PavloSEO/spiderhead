@@ -26,9 +26,9 @@ use crate::settings_data::{
 };
 
 pub use report::{
-    describe_settings, effective_request_rate, fingerprint, load_estimate, manifest, rate_fields,
-    rate_warnings, redact_sensitive_headers, request_headers, resolve_credential_headers,
-    RATE_WARN_RPS,
+    describe_settings, effective_request_rate, fingerprint, load_estimate, manifest,
+    outgoing_request_headers, rate_fields, rate_warnings, redact_sensitive_headers,
+    request_headers, resolve_credential_headers, RATE_WARN_RPS,
 };
 pub use validate::{resolve_proxy, validate};
 

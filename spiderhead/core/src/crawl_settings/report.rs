@@ -246,6 +246,60 @@ pub fn resolve_credential_headers(
     resolved
 }
 
+/// Headers added to a crawl request for `host_name`: the explicit `http.headers`,
+/// then the host-bound credentials (`http.credential_headers`, `http.auth` basic).
+/// The flag is true when a credential was attached, so the response records it.
+pub fn outgoing_request_headers(
+    config: &Value,
+    host_name: &str,
+    env: &dyn Host,
+) -> (Vec<(String, String)>, bool) {
+    use base64::Engine as _;
+    let mut headers: Vec<(String, String)> = at(config, "http.headers")
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(name, value)| Some((name.to_lowercase(), value.as_str()?.to_owned())))
+        .collect();
+    let mut credentials = false;
+    if at(config, "http.credentials_acknowledged").as_bool() == Some(true) {
+        let entries = at(config, "http.credential_headers")
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        for (name, value) in resolve_credential_headers(&entries, host_name, env) {
+            headers.push((name.to_lowercase(), value.as_str().unwrap_or("").to_owned()));
+            credentials = true;
+        }
+    }
+    if at(config, "http.auth_acknowledged").as_bool() == Some(true) {
+        let wanted = host_name.to_lowercase();
+        let entry = at(config, "http.auth")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|e| {
+                e.get("host").and_then(Value::as_str) == Some(wanted.as_str())
+                    && e.get("scheme").and_then(Value::as_str) == Some("basic")
+            });
+        if let Some(entry) = entry {
+            let var = |field: &str| {
+                env_ref(entry.get(field).and_then(Value::as_str).unwrap_or(""))
+                    .and_then(|name| env.var(name))
+                    .unwrap_or_default()
+            };
+            let token = base64::engine::general_purpose::STANDARD.encode(format!(
+                "{}:{}",
+                var("username_env"),
+                var("password_env")
+            ));
+            headers.push(("authorization".to_owned(), format!("Basic {token}")));
+            credentials = true;
+        }
+    }
+    (headers, credentials)
+}
+
 /// Explicit non-secret request headers, with opt-in zstd negotiation.
 pub fn request_headers(config: &Value) -> Option<Map<String, Value>> {
     let mut headers = at(config, "http.headers")

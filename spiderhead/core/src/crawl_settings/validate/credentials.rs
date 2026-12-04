@@ -114,10 +114,13 @@ pub(super) fn validate_http_auth(config: &Value, host: &dyn Host) -> Result<(), 
             .and_then(|o| o.get("scheme"))
             .and_then(Value::as_str)
             .unwrap_or("");
-        if scheme != "basic" && scheme != "digest" {
+        if scheme == "digest" {
             return err(format!(
-                "http.auth scheme for {entry_host:?} must be basic or digest"
+                "http.auth scheme digest for {entry_host:?} is not supported yet; use basic, or http.credential_headers with a precomputed Authorization header"
             ));
+        }
+        if scheme != "basic" {
+            return err(format!("http.auth scheme for {entry_host:?} must be basic"));
         }
         for field in ["username_env", "password_env"] {
             let reference = object

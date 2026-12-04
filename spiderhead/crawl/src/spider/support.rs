@@ -162,11 +162,13 @@ pub(super) async fn fetch_robots(
     let mut hops = 0;
     let response = loop {
         throttle.wait().await;
-        let response = spiderhead_fetch::client::get(
+        let extra = crate::collect::RequestExtra::for_url(&options.config, &robots_url);
+        let response = spiderhead_fetch::client::get_with(
             &options.client,
             &robots_url,
             &options.user_agent,
             options.timeout_seconds,
+            &extra.headers,
         )
         .await;
         let Some(status) = response.status.filter(|status| (300..400).contains(status)) else {

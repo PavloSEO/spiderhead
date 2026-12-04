@@ -58,8 +58,62 @@ async fn crawl_one(url: &str) -> spiderhead_crawl::collect::Fetched {
         5_242_880,
         &ParseOptions::default(),
         &|_| None,
+        &spiderhead_crawl::collect::RequestExtra::default(),
     )
     .await
+}
+
+/// Answers 200 only when the request carries `Authorization: Basic dXNlcjpwYXNz`.
+fn serve_protected() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut buf = [0u8; 4096];
+            let n = stream.read(&mut buf).unwrap_or(0);
+            let request = String::from_utf8_lossy(&buf[..n]).to_lowercase();
+            let ok = request.contains("authorization: basic dxnlcjpwyxnz");
+            let (status, body) = if ok {
+                ("200 OK", "<title>in</title>")
+            } else {
+                ("401 Unauthorized", "")
+            };
+            let head = format!(
+                "HTTP/1.1 {status}\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = stream.write_all(head.as_bytes());
+        }
+    });
+    format!("http://{addr}/")
+}
+
+#[tokio::test]
+async fn host_bound_credentials_reach_the_server() {
+    let url = serve_protected();
+    let client = spiderhead_fetch::client::build_client(10.0).expect("client");
+    let throttle = std::sync::Mutex::new(Throttle::new(0.0, 60.0, 1));
+    let extra = spiderhead_crawl::collect::RequestExtra {
+        headers: vec![("authorization".to_owned(), "Basic dXNlcjpwYXNz".to_owned())],
+        credentials_used: true,
+    };
+    let fetched = fetch_one(
+        &client,
+        &throttle,
+        &url,
+        "test-agent",
+        10.0,
+        0,
+        0,
+        5_242_880,
+        5_242_880,
+        &ParseOptions::default(),
+        &|_| None,
+        &extra,
+    )
+    .await;
+    assert_eq!(fetched.record["status_code"], 200);
+    assert!(fetched.capture.credentials_used);
 }
 
 #[tokio::test]
