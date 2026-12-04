@@ -99,13 +99,80 @@ pub(super) fn wat_rows(path: &Path) -> Result<Vec<Json>, String> {
     Ok(rows)
 }
 
-/// Explicit free-source request. The Yandex and Bing Webmaster adapters live in the
-/// data-sources crate; this entry point reports them unavailable rather than skipping them silently.
-pub fn fetch_backlink_source(source: &str, _domain: &str, _request: &Json) -> Result<Json, String> {
-    if !matches!(source, "yandex_webmaster" | "bing_webmaster") {
-        return Err("free backlink source must be yandex_webmaster or bing_webmaster".into());
+/// Provider request for one explicit free backlink source: the `provider_collect`
+/// operation and its keyword arguments. The Yandex and Bing Webmaster adapters live in the
+/// data-sources crate (a sibling layer), so the caller dispatches the request and hands the
+/// result to [`backlink_source_evidence`].
+///
+/// Yandex needs the `host_id` of the verified site (`user_id`, `paginate` and `max_rows` pass
+/// through). Bing reads the links to one URL: `link` defaults to the site root, `site_url`
+/// to `https://<domain>/`, and `page` selects the result page.
+pub fn backlink_source_request(
+    source: &str,
+    domain: &str,
+    request: &Json,
+) -> Result<(&'static str, Json), String> {
+    let text = |key: &str| request[key].as_str().filter(|v| !v.is_empty());
+    match source {
+        "yandex_webmaster" => {
+            let host_id = text("host_id")
+                .ok_or_else(|| "yandex_webmaster source requires host_id".to_string())?;
+            let mut kwargs = Map::new();
+            kwargs.insert("host_id".to_string(), json!(host_id));
+            kwargs.insert(
+                "paginate".to_string(),
+                json!(request["paginate"] != json!(false)),
+            );
+            for key in ["user_id", "max_rows"] {
+                if let Some(value) = request.get(key).filter(|v| !v.is_null()) {
+                    kwargs.insert(key.to_string(), value.clone());
+                }
+            }
+            Ok(("external_links_samples", Json::Object(kwargs)))
+        }
+        "bing_webmaster" => {
+            let site = text("site_url")
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("https://{}/", normalize_domain(domain)));
+            let link = text("link")
+                .map(str::to_string)
+                .unwrap_or_else(|| site.clone());
+            let mut kwargs = Map::new();
+            kwargs.insert("site_url".to_string(), json!(site));
+            kwargs.insert("link".to_string(), json!(link));
+            if let Some(page) = request.get("page").filter(|v| !v.is_null()) {
+                kwargs.insert("page".to_string(), page.clone());
+            }
+            Ok(("url_links", Json::Object(kwargs)))
+        }
+        _ => Err("free backlink source must be yandex_webmaster or bing_webmaster".to_string()),
     }
-    Err("backlink provider adapters are not yet available in this build".to_string())
+}
+
+/// The evidence item for a collected free-source result. Bing's link rows name only the
+/// donor, so each row is stamped with the requested `link` as its target.
+pub fn backlink_source_evidence(
+    source: &str,
+    operation: &str,
+    kwargs: &Json,
+    result: Json,
+) -> Json {
+    let mut result = result;
+    if source == "bing_webmaster" {
+        let target = kwargs["link"].clone();
+        if let Some(rows) = result.get_mut("rows").and_then(Json::as_array_mut) {
+            for row in rows.iter_mut().filter_map(Json::as_object_mut) {
+                row.entry("target_url".to_string())
+                    .or_insert(target.clone());
+            }
+        }
+    }
+    json!({
+        "source": source,
+        "operation": operation,
+        "scope": "free provider sample",
+        "result": result,
+    })
 }
 
 /// Extract URL-pair rows from a supplied result object.

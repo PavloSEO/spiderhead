@@ -4,7 +4,7 @@
 //! response is `ok: false`, never "zero subdomains". `name_value` may hold several SANs on
 //! separate lines; `*.example.com` folds back to its base domain.
 
-use crate::http::{send_with_retry, Request, Sleeper, Transport, TransportError, DEFAULT_ATTEMPTS};
+use crate::http::{Request, Transport, TransportError};
 use crate::{error_text, text_rules};
 use serde_json::{json, Value};
 use spiderhead_core::user_agents::RECON_USER_AGENT;
@@ -67,15 +67,6 @@ fn decode_error(body: &[u8], err: std::str::Utf8Error) -> CrtshError {
 /// Return every distinct hostname under `domain` named in a logged certificate
 /// `domain` is stripped and lowercased before use.
 pub async fn subdomains<T: Transport>(transport: &T, domain: &str) -> Result<Value, CrtshError> {
-    subdomains_with(transport, &Sleeper::Real, domain).await
-}
-
-/// [`subdomains`] with an injectable retry sleeper; 429/5xx answers are retried honoring `Retry-After`.
-pub async fn subdomains_with<T: Transport>(
-    transport: &T,
-    sleeper: &Sleeper,
-    domain: &str,
-) -> Result<Value, CrtshError> {
     if domain.is_empty() {
         return raise("ValueError", "domain required");
     }
@@ -87,7 +78,7 @@ pub async fn subdomains_with<T: Transport>(
     let request = Request::following("GET", format!("{HOST}?{query}"))
         .header("User-Agent", RECON_USER_AGENT)
         .timeout(TIMEOUT);
-    let raw = match send_with_retry(transport, &request, sleeper, DEFAULT_ATTEMPTS).await {
+    let raw = match transport.send(&request).await {
         Ok(response) => match std::str::from_utf8(&response.body) {
             Ok(text) => text.to_owned(),
             Err(e) => return Err(decode_error(&response.body, e)),

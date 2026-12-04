@@ -7,7 +7,9 @@ use serde_json::{Map, Value};
 
 use spiderhead_core::host::SystemHost;
 use spiderhead_sources::credentials;
-use spiderhead_sources::dataforseo::{Client as DfsClient, ClientArgs as DfsArgs, DfsEnv};
+use spiderhead_sources::dataforseo::{
+    BacklinkArgs as DfsBacklinkArgs, Client as DfsClient, ClientArgs as DfsArgs, DfsEnv,
+};
 use spiderhead_sources::gsc;
 use spiderhead_sources::oauth;
 use spiderhead_sources::providers::{self, DispatchError, ProviderEnv};
@@ -54,10 +56,60 @@ fn checked_kwargs(
     Ok(kwargs)
 }
 
+/// Keyword arguments of `dataforseo.backlink_call`; `max_units` is enforced here, the rest
+/// by the DataForSEO spend gate (`confirm_paid`, estimate, `spend_ceiling_usd`).
+const BACKLINK_KWARGS: &[&str] = &[
+    "target",
+    "limit",
+    "offset",
+    "enabled",
+    "account_eligible",
+    "production_approved",
+    "cost_approved",
+    "confirm_paid",
+    "spend_ceiling_usd",
+    "cache_key",
+    "env",
+    "prices",
+    "date_from",
+    "date_to",
+    "max_units",
+];
+
+/// The optional `max_units` ceiling for a backlink call, checked before the spend gate: a
+/// call consumes one row for the two summary operations and `limit` rows otherwise.
+fn backlink_units_gate(operation: &Value, kw: &Map<String, Value>) -> Option<Value> {
+    let max_units = kw.get("max_units").and_then(Value::as_i64)?;
+    let units = match operation.as_str()? {
+        "backlinks_summary" | "domain_pages_summary" => 1,
+        _ => kw.get("limit").map_or(Some(100), Value::as_i64)?,
+    };
+    (units > max_units).then(|| {
+        serde_json::json!({
+            "ok": false,
+            "state": "ceiling_exceeded",
+            "operation": operation,
+            "error": format!("{} needs {units} rows, above max_units={max_units}", operation.as_str().unwrap_or("")),
+            "estimate": {"unit": "rows", "units": units},
+        })
+    })
+}
+
+/// Expose a result list under `rows`, which is where the evidence envelope counts returned
+/// rows; without it the DataForSEO `items` and GSC `urls` would report zero rows.
+fn with_rows(mut result: Value, list: &str) -> Value {
+    if let Some(items) = result.get(list).filter(|v| v.is_array()).cloned() {
+        if result.get("rows").is_none() {
+            result["rows"] = items;
+        }
+    }
+    result
+}
+
 /// The live provider-function dispatch: route name and request document in,
 /// provider result out. Routes without a client in this build answer a plain
 /// error rather than a guess.
-fn live_dispatch(route: &str, request: Option<&Value>) -> Result<Value, DispatchError> {
+pub(super) fn live_dispatch(route: &str, request: Option<&Value>) -> Result<Value, DispatchError> {
     let (host, root) = environment();
     let transport = ProviderTransport::new()
         .map_err(|error| dispatch_error("RuntimeError", error.to_string()))?;
@@ -113,6 +165,68 @@ fn live_dispatch(route: &str, request: Option<&Value>) -> Result<Value, Dispatch
                 &args,
                 &transport,
             ))?
+            .map_err(|e| dispatch_error(e.error_class(), e.to_string()))
+        }
+        "gsc.inspect_urls" => {
+            let kw = checked_kwargs(request, "inspect_urls", &["site_url", "urls"])?;
+            go_(gsc::inspect_urls(
+                &host,
+                &root,
+                kw.get("site_url").and_then(Value::as_str).unwrap_or(""),
+                kw.get("urls").and_then(Value::as_array).map(Vec::as_slice),
+                None,
+                None,
+                &transport,
+            ))?
+            .map(|result| with_rows(result, "urls"))
+            .map_err(|e| dispatch_error(e.error_class(), e.to_string()))
+        }
+        "bing_webmaster.collect" => {
+            // `api_key` is deliberately not accepted: the stored credential is the only source.
+            let kw = checked_kwargs(request, "collect", &["site_url", "page", "link"])?;
+            let operation = arg("operation").and_then(Value::as_str).unwrap_or("");
+            go_(spiderhead_sources::bing_webmaster::collect(
+                &host,
+                &root,
+                &transport,
+                operation,
+                spiderhead_sources::bing_webmaster::Call {
+                    site_url: kw.get("site_url").and_then(Value::as_str).unwrap_or(""),
+                    page: kw.get("page"),
+                    link: kw.get("link").and_then(Value::as_str),
+                    api_key: None,
+                },
+            ))?
+            .map_err(|e| dispatch_error(e.error_class(), e.to_string()))
+        }
+        "dataforseo.backlink_call" => {
+            let kw = checked_kwargs(request, "backlink_call", BACKLINK_KWARGS)?;
+            let operation = arg("operation").cloned().unwrap_or(Value::Null);
+            if let Some(refusal) = backlink_units_gate(&operation, &kw) {
+                return Ok(refusal);
+            }
+            let env = DfsEnv::live(&host, &root, &transport);
+            let args = DfsBacklinkArgs {
+                limit: kw.get("limit"),
+                offset: kw.get("offset"),
+                enabled: kw.get("enabled"),
+                account_eligible: kw.get("account_eligible"),
+                production_approved: kw.get("production_approved"),
+                cost_approved: kw.get("cost_approved"),
+                confirm_paid: kw.get("confirm_paid"),
+                spend_ceiling_usd: kw.get("spend_ceiling_usd"),
+                cache_key: kw.get("cache_key"),
+                env: kw.get("env"),
+                prices: kw.get("prices"),
+                client: None,
+                date_from: kw.get("date_from"),
+                date_to: kw.get("date_to"),
+            };
+            let target = kw.get("target").cloned().unwrap_or(Value::Null);
+            go_(spiderhead_sources::dataforseo::backlink_call(
+                &env, &operation, &target, &args,
+            ))?
+            .map(|result| with_rows(result, "items"))
             .map_err(|e| dispatch_error(e.error_class(), e.to_string()))
         }
         "yandex_webmaster.collect" => {

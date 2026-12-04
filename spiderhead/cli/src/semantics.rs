@@ -56,7 +56,6 @@ impl crate::registry::CommandHandler for Semantics {
         options.json = flag(&cmd.values, "json");
         options.dry_run = flag(&cmd.values, "dry_run");
         options.confirm_paid = flag(&cmd.values, "confirm_paid");
-        options.max_units = cmd.values.get("max_units").and_then(Value::as_i64);
         options.resume = flag(&cmd.values, "resume");
         options.max_seeds = int_or(&cmd.values, "max_seeds", 0);
         options.max_phrases = int_or(&cmd.values, "max_phrases", 100_000);

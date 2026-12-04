@@ -52,7 +52,7 @@ pub fn semantics_run(args: &Value) -> Result<Value, ToolError> {
     checked(run_quiet_value(stage, project, &ALLOWED, false, &options))
 }
 
-/// `seo_semantics_paid`: the offline estimate, or the confirmed run (capped by `max_units`).
+/// `seo_semantics_paid`: the offline estimate, or a refusal on a real run.
 pub fn semantics_paid(args: &Value) -> Result<Value, ToolError> {
     let args = kwargs(args);
     let Some(stage) = args.get("stage").and_then(Value::as_str) else {
@@ -71,7 +71,6 @@ pub fn semantics_paid(args: &Value) -> Result<Value, ToolError> {
         .unwrap_or(100_000);
     options.limit = args.get("limit").and_then(Value::as_i64).unwrap_or(0);
     options.yes = opt_bool(&args, "yes").unwrap_or(false);
-    options.max_units = args.get("max_units").and_then(Value::as_i64);
     options.method = opt_str(&args, "method").unwrap_or("serp").to_owned();
     let confirm_paid = opt_bool(&args, "confirm_paid").unwrap_or(false);
     checked(run_quiet_value(

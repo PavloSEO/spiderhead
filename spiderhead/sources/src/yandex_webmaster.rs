@@ -12,8 +12,7 @@ use spiderhead_core::host::Host;
 
 use crate::credentials::{yandex_webmaster_token, CredentialError};
 use crate::http::{
-    exponential_pause, quote, retry_slots, send_with_retry, Request, Sleeper, Transport,
-    TransportError, DEFAULT_ATTEMPTS,
+    exponential_pause, quote, retry_slots, Request, Sleeper, Transport, TransportError,
 };
 use crate::{datetime, error_text, json_wire, text_rules};
 
@@ -130,9 +129,8 @@ impl WmCall for SyncWmCall<'_> {
     }
 }
 
-/// Live send over the shared HTTP client, without following redirects. GET reads retry 429/5xx through
-/// the shared helper; POST analytics queries keep their own bounded loop in `query_analytics_request`.
-pub struct LiveWmCall<'x, T: Transport>(pub &'x T, pub &'x Sleeper);
+/// Live send over the shared HTTP client, without following redirects.
+pub struct LiveWmCall<'x, T: Transport>(pub &'x T);
 
 impl<T: Transport> WmCall for LiveWmCall<'_, T> {
     fn send<'s>(
@@ -150,12 +148,7 @@ impl<T: Transport> WmCall for LiveWmCall<'_, T> {
             if let Some(payload) = payload {
                 request = request.body(json_wire::dumps(payload).into_bytes());
             }
-            let sent = if method == "GET" {
-                send_with_retry(self.0, &request, self.1, DEFAULT_ATTEMPTS).await
-            } else {
-                self.0.send(&request).await
-            };
-            match sent {
+            match self.0.send(&request).await {
                 Ok(response) => match text_rules::decode_utf8_strict(&response.body) {
                     Ok(text) => Ok(text),
                     Err(message) => Err(WmError::Value(message)),
@@ -230,7 +223,7 @@ pub async fn url_queries<T: Transport>(
             url_queries_inner(host_id, args, env, &mut call).await
         }
         None => {
-            let mut call = LiveWmCall(env.transport, env.sleeper);
+            let mut call = LiveWmCall(env.transport);
             url_queries_inner(host_id, args, env, &mut call).await
         }
     }
