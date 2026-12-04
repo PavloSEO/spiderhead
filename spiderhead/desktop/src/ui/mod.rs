@@ -218,6 +218,9 @@ impl eframe::App for DesktopApp {
         }
         self.serve_requests();
         self.serve_menu(ctx);
+        if self.model.poll_logs() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
         if !self.fonts_installed {
             // Fonts take effect next frame; styles naming them must wait.
             crate::theme::install_fonts(ctx);

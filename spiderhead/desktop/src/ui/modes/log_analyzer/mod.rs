@@ -59,6 +59,17 @@ fn open_page(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette) {
         ui.add_space(space::XS);
         ui.label(RichText::new(i18n::LOGS_OPEN_HINT).color(p.weak));
         ui.add_space(space::XL);
+        if let Some((path, _, _)) = &app.model.logs.pending {
+            let name = std::path::Path::new(path)
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| path.clone());
+            ui.spinner();
+            ui.add_space(space::SM);
+            ui.label(RichText::new(i18n::logs_reading(&name)).color(p.weak))
+                .on_hover_text(path.as_str());
+            return;
+        }
         kit::card(ui, p, |ui| {
             ui.set_width(620.0);
             ui.label(RichText::new(i18n::LOGS_OPEN_LABEL).color(p.weak));
@@ -90,6 +101,61 @@ fn open_field(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette) {
             app.act("logs.open", json!({"path": path}));
         }
     });
+}
+
+/// Under the bots table: the DNS verdicts, or the note and the button that runs the check.
+fn dns_block(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette, report: &Value) {
+    if app.model.logs.busy() {
+        ui.horizontal(|ui| {
+            ui.spinner();
+            ui.label(RichText::new(i18n::LOGS_DNS_RUNNING).color(p.weak));
+        });
+        return;
+    }
+    let v = crate::app::logs_verdicts(report);
+    let n = |k: &str| v[k].as_u64().unwrap_or(0);
+    if !v["requested"].as_bool().unwrap_or(false) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(
+                RichText::new(i18n::LOGS_UNVERIFIED)
+                    .color(p.faint)
+                    .size(ty::CAPTION),
+            );
+            if ui
+                .button(format!("{}  {}", ph::VERIFIED, i18n::LOGS_DNS_RUN))
+                .on_hover_text(i18n::LOGS_DNS_HINT)
+                .clicked()
+            {
+                app.act("logs.verify", json!({}));
+            }
+        });
+        return;
+    }
+    if v["dns_available"] == json!(false) {
+        ui.label(RichText::new(i18n::LOGS_DNS_UNAVAILABLE).color(p.warning));
+        return;
+    }
+    ui.label(
+        RichText::new(i18n::logs_dns_summary(
+            n("verified"),
+            n("fake"),
+            n("unchecked"),
+        ))
+        .color(if n("fake") > 0 { p.critical } else { p.weak }),
+    );
+    for row in v["fake_ips"].as_array().into_iter().flatten().take(20) {
+        ui.label(
+            RichText::new(format!(
+                "{}  {} · {} · {}",
+                ph::WARNING,
+                row["ip"].as_str().unwrap_or(""),
+                row["bot"].as_str().unwrap_or(""),
+                i18n::logs_visits(row["visits"].as_i64().unwrap_or(0)),
+            ))
+            .color(p.critical)
+            .size(ty::CAPTION),
+        );
+    }
 }
 
 /// One bot row of the table, joined with its family's answer codes.
@@ -328,11 +394,7 @@ fn report_page(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette, report: &Va
                 }
             });
         ui.add_space(space::XS);
-        ui.label(
-            RichText::new(i18n::LOGS_UNVERIFIED)
-                .color(p.faint)
-                .size(ty::CAPTION),
-        );
+        dns_block(ui, app, p, report);
     });
     ui.add_space(space::LG);
 

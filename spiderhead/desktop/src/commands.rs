@@ -344,9 +344,15 @@ pub fn registry(scan_open: bool) -> Vec<CommandInfo> {
         ),
         cmd(
             "logs.open",
-            "Analyse an access log (file or directory) and show the logs screen",
-            r#"{"path": "/var/log/nginx/access.log"}"#,
+            "Analyse an access log (file or directory) in the background and show the logs screen; wait=true returns when done",
+            r#"{"path": "/var/log/nginx/access.log", "wait": false}"#,
         ),
+        cmd(
+            "logs.verify",
+            "Re-analyse the opened log, verifying the busiest bot IPs by reverse DNS (network)",
+            r#"{"wait": false}"#,
+        ),
+        cmd("logs.status", "Whether an analysis runs; DNS verdict counts", "{}"),
         cmd("logs.close", "Close the analysed log", "{}"),
         cmd(
             "logs.family",
