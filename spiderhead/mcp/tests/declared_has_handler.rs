@@ -11,10 +11,9 @@ use spiderhead_mcp::catalog::Catalog;
 use spiderhead_mcp::handlers;
 
 /// Declared tools with no handler today (tool names, `seo_` prefix included).
-const KNOWN_UNWIRED: [&str; 4] = [
+const KNOWN_UNWIRED: [&str; 3] = [
     "seo_gsc_archive",
     "seo_images_optimize",
-    "seo_render_check",
     "seo_scan_structured_blocks",
 ];
 

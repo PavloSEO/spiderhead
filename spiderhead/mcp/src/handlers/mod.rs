@@ -23,6 +23,7 @@ pub mod net;
 pub mod parse;
 pub mod project_ops;
 pub mod projects;
+pub mod render_check;
 pub mod reports;
 pub mod scan;
 pub mod scan_boilerplate;
@@ -95,6 +96,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("boilerplate_report", scan_boilerplate::boilerplate_report),
         ("scan_evidence", scan_evidence::scan_evidence),
         ("scan_extract", scan_evidence::scan_extract),
+        ("render_check", render_check::render_check),
         ("scan_pages", scan_pages::scan_pages),
         ("scan_content_search", scan_content::scan_content_search),
         (
