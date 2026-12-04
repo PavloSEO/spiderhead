@@ -204,3 +204,42 @@ fn a_comma_separated_url_list_crawls_every_url_under_the_cap() {
     }
     let _ = std::fs::remove_dir_all(&work);
 }
+
+/// A list naming URLs on two hosts crawls both (issue #116): the second host
+/// used to be excluded as `outside_host` without a word.
+#[test]
+fn a_url_list_across_two_hosts_crawls_both() {
+    let site = Site::start(vec![
+        (
+            "/robots.txt".to_owned(),
+            "text/plain".to_owned(),
+            ROBOTS.to_owned(),
+        ),
+        (
+            "/a".to_owned(),
+            "text/html".to_owned(),
+            "<html><body>a</body></html>".to_owned(),
+        ),
+        (
+            "/b".to_owned(),
+            "text/html".to_owned(),
+            "<html><body>b</body></html>".to_owned(),
+        ),
+    ]);
+    let other = site.base.replace("127.0.0.1", "localhost");
+    assert_ne!(other, site.base, "fixture serves on 127.0.0.1");
+    let work = scratch("two-hosts");
+    let scan_path = work.join("scan.sqlite");
+    let (code, out) = run_cli(&argv(&[
+        "crawl-site",
+        "--urls",
+        &format!("{}/a,{other}/b", site.base),
+        "--scan-out",
+        &scan_path.to_string_lossy(),
+        "--min-delay",
+        "0",
+    ]));
+    assert_eq!(code, 0, "stderr: {}", out.stderr);
+    let document: Value = serde_json::from_str(&out.stdout).expect("stdout json");
+    assert_eq!(document["urls_collected"], json!(2), "{document}");
+}

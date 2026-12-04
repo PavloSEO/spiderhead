@@ -257,6 +257,9 @@ pub async fn crawl_site(
         }
     }
     let list_mode = !url_list.is_empty();
+    if list_mode {
+        scope.admit_listed_hosts(&url_list);
+    }
     if list_mode && !selected.is_empty() {
         return Err("sitemap inputs do not combine with the url list mode".to_owned());
     }
