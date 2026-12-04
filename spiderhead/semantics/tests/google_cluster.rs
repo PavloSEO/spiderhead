@@ -73,7 +73,7 @@ fn setup(tag: &str) -> (Store, std::path::PathBuf) {
     std::fs::write(dir.join("posted.jsonl"), "{\"id\": \"t-a\"}\n").unwrap();
     std::fs::write(dir.join("index.json"), "{\"note\": \"helper\"}").unwrap();
     let store = Store::open_memory().unwrap();
-    let doc = import_dataforseo(&store, &dir).unwrap();
+    let doc = import_dataforseo(&store, &dir, false).unwrap();
     assert_eq!(doc["tasks_imported"], 5);
     assert_eq!(doc["files_not_responses"], 1);
     // Volumes decide the cluster name.
@@ -106,7 +106,7 @@ fn project(dir: &std::path::Path) -> String {
 #[test]
 fn task_downloads_import_idempotently_and_skip_pending() {
     let (store, dir) = setup("import");
-    let again = import_dataforseo(&store, &dir).unwrap();
+    let again = import_dataforseo(&store, &dir, false).unwrap();
     assert_eq!(again["tasks_imported"], 0);
     assert_eq!(again["tasks_already_imported"], 5);
     std::fs::write(
@@ -116,7 +116,7 @@ fn task_downloads_import_idempotently_and_skip_pending() {
     )
     .unwrap();
     // A queued task has no result array: not a response at all.
-    let doc = import_dataforseo(&store, &dir).unwrap();
+    let doc = import_dataforseo(&store, &dir, false).unwrap();
     assert_eq!(doc["tasks_imported"], 0);
     let n: i64 = store
         .conn

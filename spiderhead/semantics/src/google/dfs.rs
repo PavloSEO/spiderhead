@@ -447,7 +447,9 @@ fn json_files(dir: &Path) -> Result<Vec<PathBuf>, Error> {
 }
 
 /// Import every response in `dir`; returns the summary document.
-pub fn import_dataforseo(store: &Store, dir: &Path) -> Result<Value, Error> {
+/// With `dry_run` every file is read and counted inside a transaction that is
+/// rolled back, so the report matches a real import and nothing is written.
+pub fn import_dataforseo(store: &Store, dir: &Path, dry_run: bool) -> Result<Value, Error> {
     super::ensure_schema(&store.conn)?;
     let now = zulu_seconds();
     let (mut files, mut tasks, mut known, mut skipped, mut pending) = (0, 0, 0, 0, 0);
@@ -548,11 +550,16 @@ pub fn import_dataforseo(store: &Store, dir: &Path) -> Result<Value, Error> {
             e["tasks"] = json!(e["tasks"].as_i64().unwrap_or(0) + 1);
             e["rows"] = json!(e["rows"].as_i64().unwrap_or(0) + rows);
         }
-        tx.commit().map_err(Error::Db)?;
+        if dry_run {
+            tx.rollback().map_err(Error::Db)?;
+        } else {
+            tx.commit().map_err(Error::Db)?;
+        }
     }
     Ok(json!({
         "contract": "spiderhead.semantics.operation.v1",
         "stage": "import-dataforseo",
+        "mode": if dry_run { "dry-run" } else { "write" },
         "files": files,
         "tasks_imported": tasks,
         "tasks_already_imported": known,
