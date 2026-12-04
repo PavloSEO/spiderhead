@@ -129,3 +129,26 @@ fn a_healthy_project_passes_the_observation_stage() {
     );
     let _ = std::fs::remove_dir_all(&work);
 }
+
+/// `--urls` together with `--project` is refused by name instead of being
+/// replaced by the project's start URL (the list used to be ignored and the
+/// project's site was spidered instead).
+#[test]
+fn a_url_list_with_a_project_is_refused_not_replaced() {
+    let work = scratch("urls-list");
+    let project = fresh_project(&work);
+    let (code, out) = run_cli(&argv(&[
+        "crawl-site",
+        "--project",
+        &project.to_string_lossy(),
+        "--urls",
+        "https://example.org/a,https://example.org/b",
+    ]));
+    assert_ne!(code, 0);
+    assert!(
+        out.stderr
+            .contains("urls is not supported together with project"),
+        "{}",
+        out.stderr
+    );
+}
