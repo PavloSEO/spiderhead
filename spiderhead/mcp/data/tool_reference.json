@@ -1574,6 +1574,66 @@
   "project_aware": false
  },
  {
+  "name": "seo_scan_pages",
+  "command": "scan-pages",
+  "summary": "One row per retained page with its on-page SEO fields, read offline from a saved scan.",
+  "notes": "Default fields: url, status_code, title, title_length, description, description_length, h1,\nh1_count, h2, h3, headings_outline, canonical, robots, word_count; also h4, h5, h6, h2_count,\ndescription_count, lang, og_title, og_description. ``fields`` is a list or a comma-separated\nstring. ``rules`` (extraction rules, as in ``seo_scan_extract``) add one ``rule:<id>`` column each.\nMultiple headings of one level are joined with \" | \"; headings_outline is one H line per heading.\n\nWithout ``out`` the answer pages rows (``limit`` 1..1000, ``offset``, ``next_offset``). With ``out``\nevery page is written to a new CSV or XLSX file (``format`` or the file extension); an existing\nfile is refused.",
+  "arguments": [
+   {
+    "name": "input_path",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "fields",
+    "type": "list[str] | str | None",
+    "default": "None"
+   },
+   {
+    "name": "rules",
+    "type": "list[dict[str, Any]] | None",
+    "default": "None"
+   },
+   {
+    "name": "url",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "representation",
+    "type": "str",
+    "default": "'static'"
+   },
+   {
+    "name": "limit",
+    "type": "int",
+    "default": "200"
+   },
+   {
+    "name": "offset",
+    "type": "int",
+    "default": "0"
+   },
+   {
+    "name": "out",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "format",
+    "type": "str | None",
+    "default": "None"
+   }
+  ],
+  "network": false,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": false,
+  "category": "scan",
+  "project_aware": false
+ },
+ {
   "name": "seo_scan_structured_blocks",
   "command": "scan-structured-blocks",
   "summary": "Read bounded retained structured data and offline Schema.org validation for one exact URL.",

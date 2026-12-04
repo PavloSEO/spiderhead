@@ -59,6 +59,20 @@ const PRESETS: &[(&str, &str)] = &[
     ),
 ];
 
+/// The rule list of one shipped preset, by name.
+pub fn rules(name: &str) -> Option<Value> {
+    PRESETS
+        .iter()
+        .find(|(preset, _)| *preset == name)
+        .and_then(|(_, raw)| serde_json::from_str::<Value>(raw).ok())
+        .map(|payload| payload["rules"].clone())
+}
+
+/// Every shipped preset name.
+pub fn names() -> Vec<&'static str> {
+    PRESETS.iter().map(|(name, _)| *name).collect()
+}
+
 /// Every shipped preset as `{name, description, rules}` (rules is the rule count).
 pub fn available() -> Vec<Value> {
     PRESETS

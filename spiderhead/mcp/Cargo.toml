@@ -8,6 +8,7 @@ description = "SpiderHead mcp (MCP server surface)."
 [dependencies]
 anyhow.workspace = true
 fancy-regex.workspace = true
+csv.workspace = true
 indexmap.workspace = true
 jiff.workspace = true
 rusqlite.workspace = true
