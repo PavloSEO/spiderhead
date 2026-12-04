@@ -4,8 +4,9 @@
 use serde_json::{json, Map, Value};
 
 use spiderhead_sources::dataforseo::{
-    estimate, keyword_difficulty, keyword_ideas, search_volume, serp, Client, ClientArgs, DfsEnv,
-    EstimateArgs, GeoArgs, IdeasArgs, SerpArgs,
+    competitors_domain, estimate, instant_pages, keyword_difficulty, keyword_ideas, lighthouse,
+    ranked_keywords, relevant_pages, search_volume, serp, Client, ClientArgs, DfsEnv, EstimateArgs,
+    GeoArgs, IdeasArgs, LabsArgs, PageArgs, SerpArgs,
 };
 
 use crate::error::ToolError;
@@ -262,6 +263,104 @@ pub fn google_serp(args: &Value) -> Result<Value, ToolError> {
         },
     ))?
     .map_err(fail)
+}
+
+/// A JSON-array argument the CLI passes as JSON text: `--filters '[["etv",">",10]]'`.
+fn json_list(args: &Map<String, Value>, key: &str) -> Result<Option<Value>, ToolError> {
+    match opt(args, key) {
+        Some(Value::String(text)) if !text.trim().is_empty() => {
+            match serde_json::from_str::<Value>(text) {
+                Ok(list) if list.is_array() => Ok(Some(list)),
+                _ => Err(fail(format!("{key} must be a JSON array"))),
+            }
+        }
+        Some(Value::String(_)) | None => Ok(None),
+        Some(value) => Ok(Some(value.clone())),
+    }
+}
+
+/// Shared body of the three Labs tools: `target` plus geo, limit, filters and the gate.
+fn labs(args: &Value, which: &str) -> Result<Value, ToolError> {
+    let args = kwargs(args);
+    let Some(target) = present(&args, "target") else {
+        return Err(fail("target required"));
+    };
+    let filters = json_list(&args, "filters")?;
+    let order_by = json_list(&args, "order_by")?;
+    let (host, root) = environment();
+    let transport = transport()?;
+    let env = DfsEnv::live(&host, &root, &transport);
+    let labs_args = LabsArgs {
+        location_code: opt(&args, "location_code"),
+        language: opt(&args, "language"),
+        limit: opt(&args, "limit"),
+        filters: filters.as_ref(),
+        order_by: order_by.as_ref(),
+        country: opt(&args, "country"),
+        env: opt(&args, "env"),
+        confirm_paid: opt(&args, "confirm_paid"),
+        spend_ceiling_usd: opt(&args, "spend_ceiling_usd"),
+        prices: opt(&args, "prices"),
+    };
+    let target = json!(target);
+    match which {
+        "ranked_keywords" => run(ranked_keywords(&env, &target, &labs_args))?,
+        "relevant_pages" => run(relevant_pages(&env, &target, &labs_args))?,
+        _ => run(competitors_domain(&env, &target, &labs_args))?,
+    }
+    .map_err(fail)
+}
+
+/// `google_ranked_keywords`: Labs keywords a domain ranks for.
+pub fn google_ranked_keywords(args: &Value) -> Result<Value, ToolError> {
+    labs(args, "ranked_keywords")
+}
+
+/// `google_relevant_pages`: Labs pages of a domain that carry organic traffic.
+pub fn google_relevant_pages(args: &Value) -> Result<Value, ToolError> {
+    labs(args, "relevant_pages")
+}
+
+/// `google_competitors`: Labs domains that rank for the same keywords.
+pub fn google_competitors(args: &Value) -> Result<Value, ToolError> {
+    labs(args, "competitors_domain")
+}
+
+/// Shared body of the two single-URL OnPage tools.
+fn onpage(args: &Value, lighthouse_run: bool) -> Result<Value, ToolError> {
+    let args = kwargs(args);
+    let Some(url) = present(&args, "url") else {
+        return Err(fail("url required"));
+    };
+    let categories = json_list(&args, "categories")?;
+    let (host, root) = environment();
+    let transport = transport()?;
+    let env = DfsEnv::live(&host, &root, &transport);
+    let page = PageArgs {
+        for_mobile: opt(&args, "for_mobile"),
+        categories: categories.as_ref(),
+        env: opt(&args, "env"),
+        confirm_paid: opt(&args, "confirm_paid"),
+        spend_ceiling_usd: opt(&args, "spend_ceiling_usd"),
+        prices: opt(&args, "prices"),
+    };
+    let url = json!(url);
+    if lighthouse_run {
+        run(lighthouse(&env, &url, &page))?
+    } else {
+        run(instant_pages(&env, &url, &page))?
+    }
+    .map_err(fail)
+}
+
+/// `onpage_instant_pages`: one-URL OnPage audit.
+pub fn onpage_instant_pages(args: &Value) -> Result<Value, ToolError> {
+    onpage(args, false)
+}
+
+/// `onpage_lighthouse`: one live Lighthouse run.
+pub fn onpage_lighthouse(args: &Value) -> Result<Value, ToolError> {
+    onpage(args, true)
 }
 
 fn truthy(value: &Value) -> bool {

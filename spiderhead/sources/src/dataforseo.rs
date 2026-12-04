@@ -9,9 +9,10 @@
 mod ops;
 
 pub use ops::{
-    backlink_call, backlinks, backlinks_history, backlinks_summary, domain_pages_summary, estimate,
-    keyword_difficulty, keyword_ideas, referring_domains, run, search_volume, serp, BacklinkArgs,
-    Called, EstimateArgs, GeoArgs, IdeasArgs, RunOutcome, SerpArgs,
+    backlink_call, backlinks, backlinks_history, backlinks_summary, competitors_domain,
+    domain_pages_summary, estimate, instant_pages, keyword_difficulty, keyword_ideas, lighthouse,
+    ranked_keywords, referring_domains, relevant_pages, run, search_volume, serp, BacklinkArgs,
+    Called, EstimateArgs, GeoArgs, IdeasArgs, LabsArgs, PageArgs, RunOutcome, SerpArgs,
 };
 
 use serde_json::{json, Map, Value};
@@ -84,6 +85,11 @@ pub fn endpoints(kind: &str) -> Option<&'static str> {
         "keyword_ideas" => Some("v3/dataforseo_labs/google/keyword_ideas/live"),
         "keyword_difficulty" => Some("v3/dataforseo_labs/google/bulk_keyword_difficulty/live"),
         "serp" => Some("v3/serp/google/organic/live/advanced"),
+        "ranked_keywords" => Some("v3/dataforseo_labs/google/ranked_keywords/live"),
+        "relevant_pages" => Some("v3/dataforseo_labs/google/relevant_pages/live"),
+        "competitors_domain" => Some("v3/dataforseo_labs/google/competitors_domain/live"),
+        "instant_pages" => Some("v3/on_page/instant_pages"),
+        "lighthouse" => Some("v3/on_page/lighthouse/live/json"),
         "backlinks_summary" => Some("v3/backlinks/summary/live"),
         "backlinks" => Some("v3/backlinks/backlinks/live"),
         "referring_domains" => Some("v3/backlinks/referring_domains/live"),

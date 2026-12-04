@@ -1,0 +1,256 @@
+{
+ "ranked_keywords": {
+  "version": "0.1.20250526",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "time": "0.2 sec.",
+  "cost": 0.0102,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [
+   {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "cost": 0.0102,
+    "result_count": 1,
+    "result": [
+     {
+      "target": "example.com",
+      "location_code": 2840,
+      "language_code": "en",
+      "total_count": 2,
+      "items_count": 2,
+      "items": [
+       {
+        "keyword_data": {
+         "keyword": "blue widgets",
+         "keyword_info": {
+          "search_volume": 1900
+         },
+         "keyword_properties": {
+          "keyword_difficulty": 31
+         },
+         "search_intent_info": {
+          "main_intent": "commercial"
+         }
+        },
+        "ranked_serp_element": {
+         "serp_item": {
+          "type": "organic",
+          "rank_group": 3,
+          "rank_absolute": 4,
+          "url": "https://example.com/widgets/blue",
+          "etv": 412.5
+         }
+        }
+       },
+       {
+        "keyword_data": {
+         "keyword": "widget repair",
+         "keyword_info": {
+          "search_volume": 210
+         }
+        },
+        "ranked_serp_element": {
+         "serp_item": {
+          "type": "organic",
+          "rank_group": 9,
+          "url": "https://example.com/repair",
+          "etv": 8.1
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "relevant_pages": {
+  "version": "0.1.20250526",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "time": "0.2 sec.",
+  "cost": 0.0102,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [
+   {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "cost": 0.0102,
+    "result_count": 1,
+    "result": [
+     {
+      "target": "example.com",
+      "total_count": 2,
+      "items_count": 2,
+      "items": [
+       {
+        "page_address": "https://example.com/widgets",
+        "metrics": {
+         "organic": {
+          "pos_1": 12,
+          "count": 340,
+          "etv": 5120.7
+         },
+         "paid": {
+          "etv": 0.0
+         }
+        }
+       },
+       {
+        "page_address": "https://example.com/",
+        "metrics": {
+         "organic": {
+          "pos_1": 3,
+          "count": 90,
+          "etv": 770.2
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "competitors_domain": {
+  "version": "0.1.20250526",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "time": "0.2 sec.",
+  "cost": 0.0101,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [
+   {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "cost": 0.0101,
+    "result_count": 1,
+    "result": [
+     {
+      "target": "example.com",
+      "total_count": 1,
+      "items_count": 1,
+      "items": [
+       {
+        "domain": "rival.test",
+        "avg_position": 14.2,
+        "intersections": 57,
+        "metrics": {
+         "organic": {
+          "etv": 9000.1,
+          "count": 1200
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "instant_pages": {
+  "version": "0.1.20250526",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "time": "0.2 sec.",
+  "cost": 0.000125,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [
+   {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "cost": 0.000125,
+    "result_count": 1,
+    "result": [
+     {
+      "crawl_progress": "finished",
+      "items_count": 1,
+      "items": [
+       {
+        "resource_type": "html",
+        "status_code": 200,
+        "url": "https://example.com/widgets",
+        "size": 48210,
+        "onpage_score": 91.4,
+        "meta": {
+         "title": "Widgets",
+         "description": "All widgets",
+         "canonical": "https://example.com/widgets",
+         "htags": {
+          "h1": [
+           "Widgets"
+          ]
+         },
+         "content": {
+          "plain_text_word_count": 640
+         }
+        },
+        "page_timing": {
+         "time_to_interactive": 812,
+         "dom_complete": 1010
+        },
+        "checks": {
+         "no_title": false,
+         "is_https": true
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "lighthouse": {
+  "version": "0.1.20250526",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "time": "0.2 sec.",
+  "cost": 0.00425,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [
+   {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "cost": 0.00425,
+    "result_count": 1,
+    "result": [
+     {
+      "requestedUrl": "https://example.com/widgets",
+      "finalUrl": "https://example.com/widgets",
+      "lighthouseVersion": "12.0.0",
+      "categories": {
+       "performance": {
+        "score": 0.82
+       },
+       "seo": {
+        "score": 0.97
+       }
+      },
+      "audits": {
+       "largest-contentful-paint": {
+        "numericValue": 2310.5
+       },
+       "cumulative-layout-shift": {
+        "numericValue": 0.04
+       },
+       "total-blocking-time": {
+        "numericValue": 120
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

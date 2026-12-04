@@ -116,6 +116,11 @@ and this decision makes no backend migration.
 | `backlinks-profile` | Provider query (`domain`)<br>Inline JSON (`imports, evidence, sources`)<br>Local file (`db`)<br>Project directory (`project`) | — |
 | `backlinks-disavow` | URL list (`urls, domains`)<br>Local file (`output`) | — |
 | `google-serp` | Provider query (`query`) | — |
+| `google-ranked-keywords` | Provider query (`target`) | — |
+| `google-relevant-pages` | Provider query (`target`) | — |
+| `google-competitors` | Provider query (`target`) | — |
+| `onpage-instant-pages` | Provider query (`url`) | — |
+| `onpage-lighthouse` | Provider query (`url`) | — |
 | `wayback-history` | Live URL (`url`) | — |
 | `cloudflare-traffic` | Provider query (`zone`) | — |
 | `crtsh-subdomains` | Domain (`domain`) | — |
