@@ -402,45 +402,54 @@ fn report_page(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette, report: &Va
     kit::caption(ui, p, i18n::LOGS_BOTS);
     ui.add_space(space::XS);
     kit::card(ui, p, |ui| {
-        egui::Grid::new("logs-bots")
-            .num_columns(8)
-            .striped(true)
-            .min_col_width(70.0)
-            .spacing(vec2(space::LG, 6.0))
+        // A narrow window scrolls the table sideways instead of letting it
+        // run past the card.
+        egui::ScrollArea::horizontal()
+            .id_salt("logs-bots-scroll")
             .show(ui, |ui| {
-                for (i, h) in i18n::LOGS_COLS.iter().enumerate() {
-                    let t = RichText::new(*h).color(p.weak).size(ty::CAPTION);
-                    if i == 0 {
-                        ui.label(t);
-                    } else {
-                        cell(ui, t);
-                    }
-                }
-                ui.end_row();
-                let num = |ui: &mut egui::Ui, text: String, color: egui::Color32| {
-                    cell(ui, RichText::new(text).color(color));
-                };
-                for b in &bots {
-                    if ui
-                        .selectable_label(app.model.logs.family == b.family, kit::bold(&b.name))
-                        .clicked()
-                    {
-                        app.act("logs.family", json!({"family": b.family}));
-                    }
-                    num(ui, kit::thousands(b.hits), p.text);
-                    num(
-                        ui,
-                        share(b.hits).trim_start_matches(" · ").to_string(),
-                        p.weak,
-                    );
-                    num(ui, kit::thousands(b.ips), p.text);
-                    num(ui, kit::thousands(b.by_class[1]), p.text);
-                    let warn = |n: i64| if n > 0 { p.critical } else { p.weak };
-                    num(ui, kit::thousands(b.by_class[2]), warn(b.by_class[2]));
-                    num(ui, kit::thousands(b.by_class[3]), warn(b.by_class[3]));
-                    num(ui, kit::human_bytes(b.bytes), p.weak);
-                    ui.end_row();
-                }
+                egui::Grid::new("logs-bots")
+                    .num_columns(8)
+                    .striped(true)
+                    .min_col_width(70.0)
+                    .spacing(vec2(space::LG, 6.0))
+                    .show(ui, |ui| {
+                        for (i, h) in i18n::LOGS_COLS.iter().enumerate() {
+                            let t = RichText::new(*h).color(p.weak).size(ty::CAPTION);
+                            if i == 0 {
+                                ui.label(t);
+                            } else {
+                                cell(ui, t);
+                            }
+                        }
+                        ui.end_row();
+                        let num = |ui: &mut egui::Ui, text: String, color: egui::Color32| {
+                            cell(ui, RichText::new(text).color(color));
+                        };
+                        for b in &bots {
+                            if ui
+                                .selectable_label(
+                                    app.model.logs.family == b.family,
+                                    kit::bold(&b.name),
+                                )
+                                .clicked()
+                            {
+                                app.act("logs.family", json!({"family": b.family}));
+                            }
+                            num(ui, kit::thousands(b.hits), p.text);
+                            num(
+                                ui,
+                                share(b.hits).trim_start_matches(" · ").to_string(),
+                                p.weak,
+                            );
+                            num(ui, kit::thousands(b.ips), p.text);
+                            num(ui, kit::thousands(b.by_class[1]), p.text);
+                            let warn = |n: i64| if n > 0 { p.critical } else { p.weak };
+                            num(ui, kit::thousands(b.by_class[2]), warn(b.by_class[2]));
+                            num(ui, kit::thousands(b.by_class[3]), warn(b.by_class[3]));
+                            num(ui, kit::human_bytes(b.bytes), p.weak);
+                            ui.end_row();
+                        }
+                    });
             });
         ui.add_space(space::XS);
         dns_block(ui, app, p, report);

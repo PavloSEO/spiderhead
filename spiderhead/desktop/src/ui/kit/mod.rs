@@ -274,11 +274,21 @@ pub fn kpi_card(
         FontId::new(18.0, egui::FontFamily::Proportional),
         color,
     );
-    painter.text(
-        rect.left_top() + vec2(58.0, 30.0),
-        Align2::LEFT_CENTER,
-        caption,
-        FontId::new(ty::BODY, egui::FontFamily::Proportional),
+    // The caption is cut with «…» at the card edge instead of spilling out
+    // of a narrow card; the full text stays on hover.
+    let mut job = egui::text::LayoutJob::single_section(
+        caption.to_owned(),
+        egui::TextFormat::simple(
+            FontId::new(ty::BODY, egui::FontFamily::Proportional),
+            p.weak,
+        ),
+    );
+    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.width() - 58.0 - 12.0).max(20.0));
+    let galley = painter.layout_job(job);
+    let elided = galley.elided;
+    painter.galley(
+        rect.left_top() + vec2(58.0, 30.0 - galley.size().y / 2.0),
+        galley,
         p.weak,
     );
     painter.text(
@@ -288,6 +298,11 @@ pub fn kpi_card(
         FontId::new(ty::KPI, semibold()),
         p.text,
     );
+    let response = if elided {
+        response.on_hover_text(caption)
+    } else {
+        response
+    };
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 

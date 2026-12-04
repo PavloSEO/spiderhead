@@ -681,8 +681,6 @@ pub fn preset_label(id: &str) -> &str {
 
 // ---- shell: top bar, side navigation, palette ---------------------------------
 
-/// Top bar chip: crawler mode without a project.
-pub const SHELL_NO_PROJECT: &str = "Краулер · без проекта";
 /// Top bar: command palette field caption.
 pub const PALETTE_FIELD: &str = "Действия и переходы";
 /// Top bar: start a fresh crawl.
@@ -693,12 +691,16 @@ pub const SAVE_AS_PROJECT: &str = "Сохранить как проект";
 pub const COLLAPSE_NAV: &str = "Свернуть навигацию";
 /// Top bar tooltip: unfold the navigation.
 pub const EXPAND_NAV: &str = "Развернуть навигацию";
-/// Top bar state chip: scan is open; counts URLs, not HTTP 200 answers.
-pub fn scan_ready(n: i64) -> String {
-    format!("Просканировано: {n} URL")
-}
-/// Top bar state chip: nothing open.
+/// Top bar breadcrumb: no scan open.
 pub const SCAN_NONE: &str = "Скан не открыт";
+/// Status bar of the log analyser before a log is opened.
+pub const LOGS_NONE_STATUS: &str = "Лог не открыт";
+/// Status bar: parsed log lines.
+pub fn status_lines(n: i64) -> String {
+    format!("{} строк", crate::ui::kit::thousands(n))
+}
+/// Breadcrumb of the log analyser before a log is opened.
+pub const LOGS_NONE: &str = "лог не открыт";
 /// Top bar tooltip of the project chip.
 pub const PROJECTS_TIP: &str = "Краул без проекта · к проектам";
 /// Navigation: work section.
