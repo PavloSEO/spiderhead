@@ -42,6 +42,10 @@ pub struct AnalyzeOptions {
     pub max_tracked_paths: usize,
     /// An nginx `log_format` or Apache `LogFormat` string describing the file's layout.
     pub log_format: Option<String>,
+    /// First UTC day kept, `YYYY-MM-DD` (inclusive); earlier requests are left out.
+    pub date_from: Option<String>,
+    /// Last UTC day kept, `YYYY-MM-DD` (inclusive); later requests are left out.
+    pub date_to: Option<String>,
 }
 
 impl Default for AnalyzeOptions {
@@ -57,6 +61,8 @@ impl Default for AnalyzeOptions {
             ip: None,
             max_tracked_paths: MAX_TRACKED_PATHS,
             log_format: None,
+            date_from: None,
+            date_to: None,
         }
     }
 }
@@ -126,7 +132,38 @@ fn validate(o: &AnalyzeOptions) -> Result<()> {
     check_range("sample_size", o.sample_size, 1, 1000)?;
     check_range("offset", o.offset, 0, 100_000_000)?;
     check_range("limit", o.limit, 1, 500)?;
-    check_range("max_dns", o.max_dns, 0, 100)
+    check_range("max_dns", o.max_dns, 0, 100)?;
+    for (name, day) in [("date_from", &o.date_from), ("date_to", &o.date_to)] {
+        if let Some(day) = day.as_deref().filter(|d| !d.is_empty()) {
+            if !is_day(day) {
+                return Err(LogsError::value(format!("{name} must be YYYY-MM-DD")));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `YYYY-MM-DD` with digits in place; ordering as text matches ordering in time.
+fn is_day(day: &str) -> bool {
+    let b = day.as_bytes();
+    b.len() == 10
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && b.iter()
+            .enumerate()
+            .all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
+}
+
+/// The inclusive day window of `o`, when one is set.
+fn day_window(o: &AnalyzeOptions) -> Option<(String, String)> {
+    let from = o.date_from.clone().filter(|d| !d.is_empty());
+    let to = o.date_to.clone().filter(|d| !d.is_empty());
+    (from.is_some() || to.is_some()).then(|| {
+        (
+            from.unwrap_or_else(|| "0000-00-00".into()),
+            to.unwrap_or_else(|| "9999-99-99".into()),
+        )
+    })
 }
 
 /// Analysis over an already-open line source; `path` is only echoed in the report.
@@ -157,6 +194,8 @@ struct Totals {
     skipped: u64,
     unknown_agent: u64,
     truncated: bool,
+    /// Parsed requests left out by the day window (no timestamp counts as outside).
+    out_of_window: u64,
     first: Option<i64>,
     last: Option<i64>,
 }
@@ -204,6 +243,7 @@ where
     let mut paths_truncated: std::collections::BTreeSet<String> = Default::default();
     let mut daily: std::collections::BTreeMap<String, u64> = Default::default();
 
+    let window = day_window(o);
     let all = sample.into_iter().map(Ok).chain(lines);
     for line in all {
         let line = line?;
@@ -223,6 +263,16 @@ where
             }
             continue;
         };
+        if let Some((from, to)) = &window {
+            let inside = row
+                .time
+                .map(iso_date)
+                .is_some_and(|d| from <= &d && &d <= to);
+            if !inside {
+                t.out_of_window += 1;
+                continue;
+            }
+        }
         t.parsed += 1;
         if row.user_agent.is_none() {
             t.unknown_agent += 1;
@@ -414,6 +464,13 @@ fn finish(
     });
     if !unrecognized.is_empty() {
         result["lines"]["unrecognized_samples"] = unrecognized.to_json();
+    }
+    if day_window(o).is_some() {
+        result["date_filter"] = json!({
+            "from": o.date_from.as_deref().filter(|d| !d.is_empty()),
+            "to": o.date_to.as_deref().filter(|d| !d.is_empty()),
+            "excluded": t.out_of_window,
+        });
     }
     let notes = findings(&result);
     result["findings"] = json!(notes);

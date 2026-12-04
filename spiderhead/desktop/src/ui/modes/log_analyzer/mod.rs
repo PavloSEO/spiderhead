@@ -12,17 +12,12 @@ use crate::theme::{space, ty, Palette};
 use crate::ui::kit;
 use crate::ui::DesktopApp;
 
+mod join;
+
 /// The logs section shown for `nav`.
 pub fn show(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette) {
     if app.model.nav == Nav::LogsCompare {
-        kit::empty_state(
-            ui,
-            p,
-            ph::DESCRIPTION,
-            i18n::LOGS_EMPTY_TITLE,
-            i18n::LOGS_COMPARE_PENDING,
-            None,
-        );
+        join::show(ui, app, p);
         return;
     }
     match app.model.logs.report.clone() {
@@ -101,6 +96,57 @@ fn open_field(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette) {
             app.act("logs.open", json!({"path": path}));
         }
     });
+}
+
+/// The day window: two date fields, apply, reset; what the window left out.
+fn period_bar(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette, report: &Value) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(i18n::LOGS_PERIOD).color(p.weak));
+        let field = |ui: &mut egui::Ui, text: &mut String, hint: &str| {
+            ui.add(
+                egui::TextEdit::singleline(text)
+                    .desired_width(110.0)
+                    .hint_text(hint),
+            )
+        };
+        let from_hint = day(report, "from");
+        let to_hint = day(report, "to");
+        ui.label(RichText::new(i18n::LOGS_PERIOD_FROM).color(p.weak));
+        let a = field(ui, &mut app.model.logs.draft_from, &from_hint);
+        ui.label(RichText::new(i18n::LOGS_PERIOD_TO).color(p.weak));
+        let b = field(ui, &mut app.model.logs.draft_to, &to_hint);
+        let enter =
+            (a.lost_focus() || b.lost_focus()) && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        if ui.button(i18n::LOGS_PERIOD_APPLY).clicked() || enter {
+            let (from, to) = (
+                app.model.logs.draft_from.clone(),
+                app.model.logs.draft_to.clone(),
+            );
+            app.act("logs.dates", json!({"from": from, "to": to}));
+        }
+        let filtered = !app.model.logs.date_from.is_empty() || !app.model.logs.date_to.is_empty();
+        if filtered && ui.button(i18n::LOGS_PERIOD_ALL).clicked() {
+            app.act("logs.dates", json!({"from": "", "to": ""}));
+        }
+        if let Some(n) = report
+            .pointer("/date_filter/excluded")
+            .and_then(Value::as_i64)
+        {
+            ui.label(RichText::new(i18n::logs_excluded(n)).color(p.faint));
+        }
+        if app.model.logs.busy() {
+            ui.spinner();
+        }
+    });
+}
+
+/// `YYYY-MM-DD` of the report period's `from`/`to`.
+fn day(report: &Value, key: &str) -> String {
+    report
+        .pointer(&format!("/period/{key}"))
+        .and_then(Value::as_str)
+        .map(|s| s.get(..10).unwrap_or(s).to_string())
+        .unwrap_or_default()
 }
 
 /// Under the bots table: the DNS verdicts, or the note and the button that runs the check.
@@ -289,6 +335,9 @@ fn report_page(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette, report: &Va
             }
         });
     });
+    ui.add_space(space::MD);
+
+    period_bar(ui, app, p, report);
     ui.add_space(space::MD);
 
     // KPI row.
