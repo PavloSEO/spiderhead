@@ -19,6 +19,8 @@ use crate::{error_text as pyerrs, json_wire, text_rules};
 
 mod errors;
 pub use errors::*;
+mod tools;
+pub use tools::*;
 mod wordstat;
 pub use wordstat::*;
 

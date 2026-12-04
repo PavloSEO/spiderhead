@@ -10,6 +10,11 @@ use serde_json::{Map, Value};
 
 use crate::domain::split_list;
 
+/// The paid Arsenkin task commands (`arsenkin-result` is free and separate).
+fn arsenkin_task(command: &str) -> bool {
+    command.starts_with("arsenkin-") && command != "arsenkin-result"
+}
+
 /// Flags whose comma-separated value becomes a list.
 fn split_keys(command: &str) -> &'static [&'static str] {
     match command {
@@ -18,6 +23,10 @@ fn split_keys(command: &str) -> &'static [&'static str] {
         "keywords-expand" | "keywords-seasonality" => &["regions"],
         "keywords-exact" | "google-keywords" => &["keywords"],
         "serp-fetch" => &["queries"],
+        "arsenkin-clustering" => &["queries", "ws"],
+        "arsenkin-suggest" => &["queries", "check"],
+        "arsenkin-ai-serp" => &["queries", "brands"],
+        c if arsenkin_task(c) => &["queries"],
         "backlinks-disavow" => &["domains", "urls"],
         "backlinks-check" => &["donors"],
         "gsc-query" => &["dimensions"],
@@ -45,6 +54,27 @@ fn truthy_keys(command: &str) -> &'static [&'static str] {
         ],
         "keywords-exact" => &["confirm_paid", "keywords"],
         "serp-fetch" => &["confirm_paid", "query", "queries", "region"],
+        c if arsenkin_task(c) => &[
+            "confirm_paid",
+            "max_units",
+            "queries",
+            "se",
+            "se_type",
+            "region",
+            "group",
+            "count",
+            "depth",
+            "ws",
+            "url",
+            "format",
+            "host",
+            "check",
+            "mode",
+            "brands",
+            "timeout",
+            "extra",
+        ],
+        "arsenkin-result" => &["task_id", "tool"],
         "google-keywords" => &[
             "confirm_paid",
             "keywords",
@@ -193,6 +223,20 @@ pub fn apply(
                 kwargs.insert("wait".to_owned(), Value::Bool(false));
             }
             kwargs.remove("no_wait");
+        }
+        c if arsenkin_task(c) => {
+            if flags.get("no_wait").is_some_and(truthy) {
+                kwargs.insert("wait".to_owned(), Value::Bool(false));
+            }
+            kwargs.remove("no_wait");
+            for key in ["extra", "se"] {
+                let supplied = flags.get(key).filter(|value| truthy(value));
+                if let Some(Value::String(text)) = supplied {
+                    let parsed: Value = serde_json::from_str(text)
+                        .map_err(|error| format!("--{key} must be JSON ({error})"))?;
+                    kwargs.insert(key.to_owned(), parsed);
+                }
+            }
         }
         "serp-fetch" => {
             if let Some(region) = flags.get("region").filter(|value| truthy(value)) {

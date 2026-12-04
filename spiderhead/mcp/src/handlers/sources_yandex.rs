@@ -32,7 +32,7 @@ pub const PAID_TOOLS: [&str; 4] = [
 ///
 /// Returns the refusal document to answer with, or `None` when the call may
 /// proceed: `max_units` is checked first, then `confirm_paid`.
-fn paid_gate(
+pub(super) fn paid_gate(
     args: &Map<String, Value>,
     operation: &str,
     unit: &str,
@@ -348,7 +348,7 @@ pub fn keywords_exact(args: &Value) -> Result<Value, ToolError> {
 
 /// A missing credential or a provider error becomes an `ok: false` document; any
 /// other failure propagates to the CLI boundary.
-fn arsenkin_failure(error: ArsError, task: Option<&Value>) -> Result<Value, ToolError> {
+pub(super) fn arsenkin_failure(error: ArsError, task: Option<&Value>) -> Result<Value, ToolError> {
     match &error {
         ArsError::MissingCredential(message) => Ok(json!({"ok": false, "error": message})),
         ArsError::Provider(_) => {

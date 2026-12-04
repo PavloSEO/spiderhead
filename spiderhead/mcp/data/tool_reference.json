@@ -10386,5 +10386,735 @@
   "paid": false,
   "category": "semantic",
   "project_aware": true
+ },
+ {
+  "name": "seo_arsenkin_clustering",
+  "command": "arsenkin-clustering",
+  "summary": "Cluster queries by search-result overlap through Arsenkin (paid, spends account limits).",
+  "notes": "Parsed form: parsed.clusters[{name, size, queries[{query, ws, ws_strict, agregators, toponim}]}]. group=soft without ws containing base is refused locally (the provider answers 422). Heavy jobs can sit in the queue for hours: use wait=false or a short timeout and collect with arsenkin_result.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "group",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "count",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "depth",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "ws",
+    "type": "list[str] | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_check_top",
+  "command": "arsenkin-check-top",
+  "summary": "Export the search top for queries through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "list[dict]",
+    "default": "required"
+   },
+   {
+    "name": "se_type",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "region",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "depth",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "is_snippet",
+    "type": "bool | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_positions",
+  "command": "arsenkin-positions",
+  "summary": "Check where a URL ranks for queries through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "url",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "list[dict]",
+    "default": "required"
+   },
+   {
+    "name": "se_type",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "region",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "depth",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "format",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_commerce",
+  "command": "arsenkin-commerce",
+  "summary": "Score queries for commercial, geo and localisation intent through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_relevant_url",
+  "command": "arsenkin-relevant-url",
+  "summary": "Find the most relevant URL of a host for each query through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "host",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_suggest",
+  "command": "arsenkin-suggest",
+  "summary": "Collect search suggestions for queries through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "check",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "depth",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_check_h",
+  "command": "arsenkin-check-h",
+  "summary": "Read title, description and headings of the top pages for a query or URL through Arsenkin (paid, spends account limits).",
+  "notes": "The provider accepts exactly one phrase per task: more than one query is refused locally. The raw provider result is returned in result.",
+  "arguments": [
+   {
+    "name": "mode",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "depth",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_ai_serp",
+  "command": "arsenkin-ai-serp",
+  "summary": "Read AI answers, their sources and brand mentions for queries through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "host",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "brands",
+    "type": "list[str] | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_paa",
+  "command": "arsenkin-paa",
+  "summary": "Collect People Also Ask questions for queries through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "depth",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "count",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_iks",
+  "command": "arsenkin-iks",
+  "summary": "Read the site quality index of the top pages for a query or URL through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "mode",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "se",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "region",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "depth",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_whois",
+  "command": "arsenkin-whois",
+  "summary": "Read WHOIS data for up to 500 domains through Arsenkin (paid, spends account limits).",
+  "notes": "The raw provider result is returned in result; its shape is not parsed.",
+  "arguments": [
+   {
+    "name": "queries",
+    "type": "list[str]",
+    "default": "required"
+   },
+   {
+    "name": "wait",
+    "type": "bool",
+    "default": "True"
+   },
+   {
+    "name": "timeout",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "extra",
+    "type": "dict | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm_paid",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "max_units",
+    "type": "int | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": true,
+  "category": "other",
+  "project_aware": false
+ },
+ {
+  "name": "seo_arsenkin_result",
+  "command": "arsenkin-result",
+  "summary": "Collect an already-paid Arsenkin task by task_id. Free: it never creates a task and never spends limits.",
+  "notes": "Returns finished=false with the status while the task is queued or running; once finished, returns the raw result and, when tool names the tool and its shape is documented (clustering), the parsed form.",
+  "arguments": [
+   {
+    "name": "task_id",
+    "type": "int",
+    "default": "required"
+   },
+   {
+    "name": "tool",
+    "type": "str | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": false,
+  "destructive": false,
+  "idempotent": true,
+  "paid": false,
+  "category": "other",
+  "project_aware": false
  }
 ]

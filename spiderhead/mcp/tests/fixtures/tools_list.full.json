@@ -17313,6 +17313,1312 @@
     "title": "sf_audit_runDictOutput",
     "type": "object"
    }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Cluster queries by search-result overlap through Arsenkin (paid, spends account limits).\n\nParsed form: parsed.clusters[{name, size, queries[{query, ws, ws_strict, agregators, toponim}]}]. group=soft without ws containing base is refused locally (the provider answers 422). Heavy jobs can sit in the queue for hours: use wait=false or a short timeout and collect with arsenkin_result.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "top depth: 10, 20 or 30",
+      "title": "Depth"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "group": {
+      "title": "Group",
+      "type": "string"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "title": "Region",
+      "type": "integer"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     },
+     "ws": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "frequency kinds: base, quoted, overal, exact",
+      "title": "Ws"
+     }
+    },
+    "required": [
+     "queries",
+     "se",
+     "region",
+     "group",
+     "count"
+    ],
+    "title": "seo_arsenkin_clusteringArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_clustering",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_clusteringDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Export the search top for queries through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "top depth, 1 to 100",
+      "title": "Depth"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "is_snippet": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "include snippets",
+      "title": "Is Snippet"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "region for the se_type shorthand",
+      "title": "Region"
+     },
+     "se": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Se",
+      "type": "array"
+     },
+     "se_type": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "shorthand for one engine; used with region when se is absent",
+      "title": "Se Type"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries",
+     "se"
+    ],
+    "title": "seo_arsenkin_check_topArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_check_top",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_check_topDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Check where a URL ranks for queries through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "depth for the se_type shorthand",
+      "title": "Depth"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "format": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "0 or 1",
+      "title": "Format"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "region for the se_type shorthand",
+      "title": "Region"
+     },
+     "se": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Se",
+      "type": "array"
+     },
+     "se_type": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "shorthand for one engine; used with region and depth when se is absent",
+      "title": "Se Type"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries",
+     "url",
+     "se"
+    ],
+    "title": "seo_arsenkin_positionsArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_positions",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_positionsDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Score queries for commercial, geo and localisation intent through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "title": "Region",
+      "type": "integer"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries",
+     "se",
+     "region"
+    ],
+    "title": "seo_arsenkin_commerceArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_commerce",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_commerceDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Find the most relevant URL of a host for each query through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "host": {
+      "title": "Host",
+      "type": "string"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "title": "Region",
+      "type": "integer"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries",
+     "host",
+     "se",
+     "region"
+    ],
+    "title": "seo_arsenkin_relevant_urlArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_relevant_url",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_relevant_urlDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Collect search suggestions for queries through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "check": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Check",
+      "type": "array"
+     },
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "1 to 3",
+      "title": "Depth"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "region id",
+      "title": "Region"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries",
+     "se",
+     "check"
+    ],
+    "title": "seo_arsenkin_suggestArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_suggest",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_suggestDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Read title, description and headings of the top pages for a query or URL through Arsenkin (paid, spends account limits).\n\nThe provider accepts exactly one phrase per task: more than one query is refused locally. The raw provider result is returned in result.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "top depth",
+      "title": "Depth"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "mode": {
+      "title": "Mode",
+      "type": "string"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "title": "Region",
+      "type": "integer"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "mode",
+     "queries",
+     "se",
+     "region"
+    ],
+    "title": "seo_arsenkin_check_hArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_check_h",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_check_hDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Read AI answers, their sources and brand mentions for queries through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "brands": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "up to 10 brand names",
+      "title": "Brands"
+     },
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "host": {
+      "title": "Host",
+      "type": "string"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "title": "Region",
+      "type": "integer"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries",
+     "se",
+     "region",
+     "host"
+    ],
+    "title": "seo_arsenkin_ai_serpArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_ai_serp",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_ai_serpDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Collect People Also Ask questions for queries through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "questions per query",
+      "title": "Count"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "2 or 3",
+      "title": "Depth"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "title": "Region",
+      "type": "integer"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries",
+     "se",
+     "region"
+    ],
+    "title": "seo_arsenkin_paaArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_paa",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_paaDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Read the site quality index of the top pages for a query or URL through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "top depth",
+      "title": "Depth"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "mode": {
+      "title": "Mode",
+      "type": "string"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "region": {
+      "title": "Region",
+      "type": "integer"
+     },
+     "se": {
+      "title": "Se",
+      "type": "integer"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "mode",
+     "queries",
+     "se",
+     "region"
+    ],
+    "title": "seo_arsenkin_iksArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_iks",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_iksDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Read WHOIS data for up to 500 domains through Arsenkin (paid, spends account limits).\n\nThe raw provider result is returned in result; its shape is not parsed.\n\nPaid: spends account limits; the estimate is the number of queries. Without confirm_paid=true the call returns state=confirmation_required with the estimate (unit and units) and sends nothing; max_units caps the estimate. The charge and task_id are journaled when the task is created, so a paid result is never lost: wait=false returns the task_id at once and arsenkin_result collects it later for free. timeout (seconds, default 900) bounds the wait. extra is an object of provider fields this tool does not model; it cannot overwrite a validated field.",
+   "inputSchema": {
+    "properties": {
+     "confirm_paid": {
+      "default": false,
+      "description": "Explicitly confirm the paid call; without it the tool returns the estimate and spends nothing.",
+      "title": "Confirm Paid",
+      "type": "boolean"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Provider fields this tool does not model; cannot overwrite validated fields.",
+      "title": "Extra"
+     },
+     "max_units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Refuse before any request when the estimate exceeds this many units.",
+      "title": "Max Units"
+     },
+     "queries": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seconds to wait for the task (default 900); the paid result stays recoverable after a timeout.",
+      "title": "Timeout"
+     },
+     "wait": {
+      "default": true,
+      "title": "Wait",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "queries"
+    ],
+    "title": "seo_arsenkin_whoisArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_whois",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_whoisDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true,
+    "readOnlyHint": true
+   },
+   "description": "Collect an already-paid Arsenkin task by task_id. Free: it never creates a task and never spends limits. Returns finished=false with the status while the task is queued or running; once finished, returns the raw result and, when tool names the tool that made the task and its shape is documented (clustering), the parsed form.",
+   "inputSchema": {
+    "properties": {
+     "task_id": {
+      "title": "Task Id",
+      "type": "integer"
+     },
+     "tool": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Arsenkin tool that created the task, for the parsed form.",
+      "title": "Tool"
+     }
+    },
+    "required": [
+     "task_id"
+    ],
+    "title": "seo_arsenkin_resultArguments",
+    "type": "object"
+   },
+   "name": "seo_arsenkin_result",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_arsenkin_resultDictOutput",
+    "type": "object"
+   }
   }
  ]
 }

@@ -99,6 +99,18 @@ and this decision makes no backend migration.
 | `keywords-expand` | Provider query (`phrase`) | — |
 | `keywords-seasonality` | Provider query (`phrase`) | — |
 | `keywords-exact` | Provider query (`keywords`) | — |
+| `arsenkin-clustering` | Provider query (`queries`) | — |
+| `arsenkin-check-top` | Provider query (`queries`) | — |
+| `arsenkin-positions` | Provider query (`queries`) | — |
+| `arsenkin-commerce` | Provider query (`queries`) | — |
+| `arsenkin-relevant-url` | Provider query (`queries`) | — |
+| `arsenkin-suggest` | Provider query (`queries`) | — |
+| `arsenkin-check-h` | Provider query (`queries`) | — |
+| `arsenkin-ai-serp` | Provider query (`queries`) | — |
+| `arsenkin-paa` | Provider query (`queries`) | — |
+| `arsenkin-iks` | Provider query (`queries`) | — |
+| `arsenkin-whois` | Provider query (`queries`) | — |
+| `arsenkin-result` | Selector (`task_id`) | — |
 | `serp-fetch` | Provider query (`query`)<br>Provider query (`queries`) | — |
 | `spend-report` | Local log | Configured local spend log. |
 | `sources-doctor` | Local configuration | — |

@@ -161,6 +161,42 @@ pub(super) const COMMANDS: &[CommandContract] = &[
     command("keywords-exact", Some("keywords_exact"), &[
         form(InputKind::ProviderQuery, &["keywords"], ""),
     ], ""),
+    command("arsenkin-clustering", Some("arsenkin_clustering"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-check-top", Some("arsenkin_check_top"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-positions", Some("arsenkin_positions"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-commerce", Some("arsenkin_commerce"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-relevant-url", Some("arsenkin_relevant_url"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-suggest", Some("arsenkin_suggest"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-check-h", Some("arsenkin_check_h"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-ai-serp", Some("arsenkin_ai_serp"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-paa", Some("arsenkin_paa"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-iks", Some("arsenkin_iks"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-whois", Some("arsenkin_whois"), &[
+        form(InputKind::ProviderQuery, &["queries"], ""),
+    ], ""),
+    command("arsenkin-result", Some("arsenkin_result"), &[
+        form(InputKind::Selector, &["task_id"], ""),
+    ], ""),
     command("serp-fetch", Some("serp_fetch"), &[
         form(InputKind::ProviderQuery, &["query"], ""),
         form(InputKind::ProviderQuery, &["queries"], ""),
