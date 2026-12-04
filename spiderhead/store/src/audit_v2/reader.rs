@@ -160,6 +160,7 @@ impl AuditV2Reader {
                 "PRAGMA temp_store=FILE",
             ],
         )?;
+        register_casefold(&con)?;
         if let Some(limit) = deadline {
             con.progress_handler(1000, Some(move || Instant::now() >= limit));
         }
@@ -762,4 +763,48 @@ fn nlink(m: &std::fs::Metadata) -> u64 {
 #[cfg(not(unix))]
 fn nlink(_: &std::fs::Metadata) -> u64 {
     1
+}
+
+/// `casefold(x)`: Unicode case folding for the finding filters and sorts
+/// (`instr(casefold(…), ?)`); falsy numbers fold to empty text like the
+/// projection reader's function.
+fn register_casefold(con: &rusqlite::Connection) -> rusqlite::Result<()> {
+    use rusqlite::types::ValueRef;
+    con.create_scalar_function(
+        "casefold",
+        1,
+        rusqlite::functions::FunctionFlags::SQLITE_UTF8
+            | rusqlite::functions::FunctionFlags::SQLITE_DETERMINISTIC,
+        |ctx| {
+            let text = match ctx.get_raw(0) {
+                ValueRef::Null | ValueRef::Integer(0) => String::new(),
+                ValueRef::Integer(number) => number.to_string(),
+                ValueRef::Real(number) if number == 0.0 => String::new(),
+                ValueRef::Real(number) => format!("{number:?}"),
+                ValueRef::Text(bytes) | ValueRef::Blob(bytes) => {
+                    String::from_utf8_lossy(bytes).into_owned()
+                }
+            };
+            Ok(icu_casemap::CaseMapper::new()
+                .fold_string(&text)
+                .to_string())
+        },
+    )
+}
+
+#[cfg(test)]
+mod casefold_tests {
+    #[test]
+    fn the_reader_connection_has_a_casefold_function() {
+        let con = rusqlite::Connection::open_in_memory().unwrap();
+        super::register_casefold(&con).unwrap();
+        let folded: String = con
+            .query_row(
+                "SELECT casefold('Straße ÄB') || casefold(0) || casefold(12)",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(folded, "strasse äb12");
+    }
 }

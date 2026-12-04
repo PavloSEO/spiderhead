@@ -5776,6 +5776,7 @@ dependencies = [
  "encoding_rs",
  "fancy-regex 0.20.2",
  "flate2",
+ "icu_casemap",
  "indexmap",
  "libc",
  "libz-sys",
