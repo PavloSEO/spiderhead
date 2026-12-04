@@ -5708,10 +5708,7 @@ dependencies = [
  "serde_json",
  "spiderhead-core",
  "spiderhead-golden",
- "spiderhead-parse",
- "spiderhead-sources",
  "thiserror 2.0.21",
- "tokio",
 ]
 
 [[package]]

@@ -17,10 +17,7 @@ rust_xlsxwriter.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 spiderhead-core.workspace = true
-spiderhead-parse.workspace = true
-spiderhead-sources.workspace = true
 thiserror.workspace = true
-tokio.workspace = true
 
 [dev-dependencies]
 spiderhead-golden.workspace = true

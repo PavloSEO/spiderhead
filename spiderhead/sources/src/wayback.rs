@@ -3,7 +3,7 @@
 //! No key and no account: one request per call, since the public endpoint self-throttles.
 //! A URL with no snapshot is `ok` with an empty list.
 
-use crate::http::{send_with_retry, Request, Sleeper, Transport, TransportError, DEFAULT_ATTEMPTS};
+use crate::http::{Request, Transport, TransportError};
 use crate::{error_text, text_rules};
 use serde_json::{json, Map, Value};
 use spiderhead_core::user_agents::RECON_USER_AGENT;
@@ -58,18 +58,6 @@ pub async fn history<T: Transport>(
     from_date: Option<&str>,
     to_date: Option<&str>,
 ) -> Result<Value, WaybackError> {
-    history_with(transport, &Sleeper::Real, url, limit, from_date, to_date).await
-}
-
-/// [`history`] with an injectable retry sleeper; 429/5xx answers are retried honoring `Retry-After`.
-pub async fn history_with<T: Transport>(
-    transport: &T,
-    sleeper: &Sleeper,
-    url: &str,
-    limit: Option<&Value>,
-    from_date: Option<&str>,
-    to_date: Option<&str>,
-) -> Result<Value, WaybackError> {
     if url.is_empty() {
         return raise("ValueError", "url required");
     }
@@ -92,7 +80,7 @@ pub async fn history_with<T: Transport>(
     let request = Request::following("GET", &endpoint)
         .header("User-Agent", RECON_USER_AGENT)
         .timeout(TIMEOUT);
-    let raw = match send_with_retry(transport, &request, sleeper, DEFAULT_ATTEMPTS).await {
+    let raw = match transport.send(&request).await {
         Ok(response) => match std::str::from_utf8(&response.body) {
             Ok(text) => text.to_owned(),
             Err(err) => {

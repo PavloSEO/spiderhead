@@ -2806,7 +2806,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "PAID unless cached: SERP clustering (Yandex Search API)\n\nUsage: spiderhead semantics cluster [OPTIONS] --project <project>\n\nOptions:\n      --project <project>      semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json                   \n      --dry-run                \n      --limit <limit>          debugging only [default: 0]\n      --method <method>        [default: serp] [possible values: serp, louvain]\n      --confirm-paid           confirm the paid estimate shown by a prior --dry-run --json\n      --max-units <max_units>  refuse (or stop at) more than this many provider units; requests, or tasks for exact\n  -h, --help                   Print help\n"
+  "stdout": "PAID unless cached: SERP clustering (Yandex Search API)\n\nUsage: spiderhead semantics cluster [OPTIONS] --project <project>\n\nOptions:\n      --project <project>  semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json               \n      --dry-run            \n      --limit <limit>      debugging only [default: 0]\n      --method <method>    [default: serp] [possible values: serp, louvain]\n      --confirm-paid       confirm the paid estimate shown by a prior --dry-run --json\n  -h, --help               Print help\n"
  },
  "semantics cluster-queries": {
   "argv": [
@@ -2846,7 +2846,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "PAID: expand seeds through Yandex Wordstat\n\nUsage: spiderhead semantics collect [OPTIONS] --project <project>\n\nOptions:\n      --project <project>          semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json                       \n      --dry-run                    \n      --resume                     \n      --max-seeds <max_seeds>      [default: 0]\n      --max-phrases <max_phrases>  [default: 100000]\n      --confirm-paid               confirm the paid estimate shown by a prior --dry-run --json\n      --max-units <max_units>      refuse (or stop at) more than this many provider units; requests, or tasks for exact\n  -h, --help                       Print help\n"
+  "stdout": "PAID: expand seeds through Yandex Wordstat\n\nUsage: spiderhead semantics collect [OPTIONS] --project <project>\n\nOptions:\n      --project <project>          semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json                       \n      --dry-run                    \n      --resume                     \n      --max-seeds <max_seeds>      [default: 0]\n      --max-phrases <max_phrases>  [default: 100000]\n      --confirm-paid               confirm the paid estimate shown by a prior --dry-run --json\n  -h, --help                       Print help\n"
  },
  "semantics competitors": {
   "argv": [
@@ -2866,7 +2866,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "PAID: exact !W frequency through Arsenkin, once, at the end\n\nUsage: spiderhead semantics exact [OPTIONS] --project <project>\n\nOptions:\n      --project <project>      semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json                   \n      --dry-run                \n      --limit <limit>          debugging only [default: 0]\n      --yes                    allow the configured batch size\n      --confirm-paid           confirm the paid estimate shown by a prior --dry-run --json\n      --max-units <max_units>  refuse (or stop at) more than this many provider units; requests, or tasks for exact\n  -h, --help                   Print help\n"
+  "stdout": "PAID: exact !W frequency through Arsenkin, once, at the end\n\nUsage: spiderhead semantics exact [OPTIONS] --project <project>\n\nOptions:\n      --project <project>  semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json               \n      --dry-run            \n      --limit <limit>      debugging only [default: 0]\n      --yes                allow the configured batch size\n      --confirm-paid       confirm the paid estimate shown by a prior --dry-run --json\n  -h, --help               Print help\n"
  },
  "semantics excel": {
   "argv": [
@@ -3006,7 +3006,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "PAID: check synonyms.txt candidates in Wordstat\n\nUsage: spiderhead semantics synonyms [OPTIONS] --project <project>\n\nOptions:\n      --project <project>      semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json                   \n      --dry-run                \n      --confirm-paid           confirm the paid estimate shown by a prior --dry-run --json\n      --max-units <max_units>  refuse (or stop at) more than this many provider units; requests, or tasks for exact\n  -h, --help                   Print help\n"
+  "stdout": "PAID: check synonyms.txt candidates in Wordstat\n\nUsage: spiderhead semantics synonyms [OPTIONS] --project <project>\n\nOptions:\n      --project <project>  semantic project directory, or a SEOHEAD project (uses its semantics/)\n      --json               \n      --dry-run            \n      --confirm-paid       confirm the paid estimate shown by a prior --dry-run --json\n  -h, --help               Print help\n"
  },
  "serp-fetch": {
   "argv": [
