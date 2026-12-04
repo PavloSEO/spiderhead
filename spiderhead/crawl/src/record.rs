@@ -22,19 +22,99 @@ fn first_heading(parsed: &ParsedPage, level: &str, index: usize) -> String {
         .unwrap_or_default()
 }
 
-/// Matches script and style blocks, including self-closing ones, and JSON-LD / application/json blocks.
-/// Uses fancy-regex for its backreference support, which the plain `regex` crate lacks.
-fn script_style_blocks_re() -> fancy_regex::Regex {
-    fancy_regex::Regex::new(r"(?is)<(script|style)\b[^>]*/>|<(script|style)\b[^>]*>.*?</\2\s*>")
-        .expect("static regex")
-}
-
 /// Length of the HTML with script and style blocks removed.
 /// `text_ratio` divides visible text by this, so the measurement must match exactly.
+///
+/// Linear scan with the semantics of
+/// `(?is)<(script|style)\b[^>]*/>|<(script|style)\b[^>]*>.*?</\2\s*>`;
+/// a backtracking regex here hit its limit on large pages and panicked.
 pub fn markup_only_bytes(html: &str) -> usize {
-    let re = script_style_blocks_re();
-    let stripped = re.replace_all(html, "");
-    stripped.len()
+    let lower = html.to_ascii_lowercase();
+    let b = lower.as_bytes();
+    let limits = Limits {
+        last_gt: lower.rfind('>'),
+        script: last_closer(&lower, b, "</script"),
+        style: last_closer(&lower, b, "</style"),
+    };
+    let mut removed = 0;
+    let mut pos = 0;
+    while let Some(off) = lower[pos..].find('<') {
+        let start = pos + off;
+        match script_style_block_end(&lower, b, start, &limits) {
+            Some(end) => {
+                removed += end - start;
+                pos = end;
+            }
+            None => pos = start + 1,
+        }
+    }
+    html.len() - removed
+}
+
+/// Last positions that can still complete a match; past them a scan cannot succeed,
+/// which keeps pages full of unclosed tags linear.
+struct Limits {
+    last_gt: Option<usize>,
+    script: Option<usize>,
+    style: Option<usize>,
+}
+
+/// Start of the last `closer` followed by optional whitespace and `>`.
+fn last_closer(lower: &str, b: &[u8], closer: &str) -> Option<usize> {
+    let mut end = lower.len();
+    while let Some(at) = lower[..end].rfind(closer) {
+        if closes_at(b, at + closer.len()).is_some() {
+            return Some(at);
+        }
+        end = at;
+    }
+    None
+}
+
+/// End of `\s*>` starting at `i`.
+fn closes_at(b: &[u8], mut i: usize) -> Option<usize> {
+    while b.get(i).is_some_and(|c| c.is_ascii_whitespace()) {
+        i += 1;
+    }
+    (b.get(i) == Some(&b'>')).then_some(i + 1)
+}
+
+/// End (exclusive) of a script/style block opening at `start`, if one matches.
+fn script_style_block_end(lower: &str, b: &[u8], start: usize, limits: &Limits) -> Option<usize> {
+    let rest = &lower[start + 1..];
+    let name = ["script", "style"]
+        .into_iter()
+        .find(|n| rest.starts_with(n))?;
+    let after = start + 1 + name.len();
+    if b.get(after)
+        .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+    {
+        return None;
+    }
+    if limits.last_gt? < after {
+        return None;
+    }
+    let gt = after + lower[after..].find('>')?;
+    if gt > after && b[gt - 1] == b'/' {
+        return Some(gt + 1);
+    }
+    let last = if name == "script" {
+        limits.script
+    } else {
+        limits.style
+    };
+    if last? < gt + 1 {
+        return None;
+    }
+    let closer = format!("</{name}");
+    let mut from = gt + 1;
+    while let Some(off) = lower[from..].find(&closer) {
+        if let Some(end) = closes_at(b, from + off + closer.len()) {
+            return Some(end);
+        }
+        from += off + 1;
+    }
+    None
 }
 
 /// Body-derived fields, built the same way for every parsed page.
@@ -265,5 +345,25 @@ mod tests {
         let stripped = markup_only_bytes(html);
         assert!(stripped < html.len());
         assert_eq!(stripped, "<html><head></head><body>hi</body></html>".len());
+    }
+
+    #[test]
+    fn markup_only_bytes_handles_edge_shapes() {
+        assert_eq!(markup_only_bytes("a<script src=x/>b"), 2);
+        assert_eq!(markup_only_bytes("a<SCRIPT>x</script >b"), 2);
+        assert_eq!(markup_only_bytes("a<scripts>x</scripts>b"), 22);
+        assert_eq!(markup_only_bytes("a<script>never closed"), 21);
+    }
+
+    #[test]
+    fn markup_only_bytes_survives_huge_pages() {
+        let html = format!("<script>{}", "<script>x".repeat(200_000));
+        assert_eq!(markup_only_bytes(&html), html.len());
+        let html = format!(
+            "<p>{}</p><style>{}</style>",
+            "y".repeat(5_000_000),
+            "z".repeat(5_000_000)
+        );
+        assert_eq!(markup_only_bytes(&html), 5_000_007);
     }
 }
