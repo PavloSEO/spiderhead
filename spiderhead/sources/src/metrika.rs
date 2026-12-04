@@ -742,6 +742,75 @@ impl<'e, T: Transport> MetrikaClient<'e, T> {
         Ok(body.as_str().unwrap_or_default().to_owned())
     }
 
+    /// `evaluate_log_request` — ask whether a `visits`/`hits` export is possible before creating it.
+    /// Returns the `log_request_evaluation` object (`possible`, `max_possible_day_quantity`, ...).
+    pub async fn evaluate_log_request(
+        &self,
+        counter_id: &Value,
+        source: &str,
+        date1: &str,
+        date2: &str,
+        fields: &Value,
+    ) -> Result<Value, MetrikaFail> {
+        let mut joined = Vec::new();
+        for (index, field) in py_iter(fields)?.into_iter().enumerate() {
+            match field {
+                Value::String(text) => joined.push(text),
+                other => {
+                    return Err(MetrikaFail::type_error(format!(
+                        "sequence item {index}: expected str instance, {} found",
+                        text_rules::type_name(&other)
+                    )));
+                }
+            }
+        }
+        let params = Map::from_iter([
+            ("source".to_owned(), json!(source)),
+            ("date1".to_owned(), json!(date1)),
+            ("date2".to_owned(), json!(date2)),
+            ("fields".to_owned(), json!(joined.join(","))),
+        ]);
+        let body = self
+            .request(
+                "GET",
+                &Self::url(
+                    &format!(
+                        "{API_MANAGEMENT}/counter/{}/logrequests/evaluate",
+                        py_str(counter_id)
+                    ),
+                    Some(&params),
+                ),
+                false,
+            )
+            .await?;
+        Ok(or_get(&body, "log_request_evaluation")?
+            .cloned()
+            .unwrap_or(body))
+    }
+
+    /// `clean_log_request` — delete a processed export so it stops counting against the quota.
+    pub async fn clean_log_request(
+        &self,
+        counter_id: &Value,
+        request_id: &Value,
+    ) -> Result<Value, MetrikaFail> {
+        let body = self
+            .request(
+                "POST",
+                &Self::url(
+                    &format!(
+                        "{API_MANAGEMENT}/counter/{}/logrequest/{}/clean",
+                        py_str(counter_id),
+                        py_str(request_id)
+                    ),
+                    None,
+                ),
+                false,
+            )
+            .await?;
+        Ok(or_get(&body, "log_request")?.cloned().unwrap_or(body))
+    }
+
     /// `cancel_log_request` — release one of the limited Logs API request slots.
     pub async fn cancel_log_request(
         &self,

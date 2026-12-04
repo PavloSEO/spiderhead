@@ -5670,6 +5670,51 @@
   "project_aware": false
  },
  {
+  "name": "seo_metrika_logs",
+  "command": "metrika-logs",
+  "summary": "Export raw Yandex Metrika visits or hits (one row per visit or hit, with clientID and visitID) through the Logs API into a new local TSV file, or CSV when out ends in .csv. The export is evaluated first and refused with the API's reason when Metrika cannot build it (period too long, too many fields). It is then created, polled with backoff, every part is streamed into out (one part in memory at a time) and the request is cleaned so it stops counting against the counter's request quota. An identical request that already exists is reused; when the quota is full, the answer lists the existing requests and leaves them untouched. source is visits (default; fields ym:s:*) or hits (fields ym:pv:*); fields is a comma-separated list, default ym:s:clientID, ym:s:visitID, ym:s:dateTime, ym:s:startURL, ym:s:lastTrafficSource. date1/date2 are YYYY-MM-DD. out is never overwritten. Returns rows (header excluded), parts, bytes and path. Raw data holds visitor identifiers: keep it out of version control.",
+  "notes": "",
+  "arguments": [
+   {
+    "name": "counter_id",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "date1",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "date2",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "out",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "source",
+    "type": "str",
+    "default": "'visits'"
+   },
+   {
+    "name": "fields",
+    "type": "str | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": false,
+  "category": "provider",
+  "project_aware": false
+ },
+ {
   "name": "seo_metrika_report",
   "command": "metrika-report",
   "summary": "What visitors actually did, as flat records. metrics and dimensions are comma-separated in API notation (ym:s:visits, ym:s:startURL); dates accept relative forms like 30daysAgo. This is the missing half of an audit: a page can be technically perfect and get no visits at all. paginate=true walks every page but stops at 100 000 rows, and says so via \"capped\". A \"Query is too complicated\" refusal is retried month by month and, when a month still refuses, at a sampled accuracy; \"split\", \"accuracy\", \"sampled\" and \"sample_share\" in the answer say what was actually used — a null \"sampled\" means the API did not report it, not \"unsampled\". Only count metrics additive over disjoint periods (ym:s:visits, ym:s:pageviews) can be merged — unique-visitor, ratio or average metrics fail rather than sum wrong.",

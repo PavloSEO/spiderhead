@@ -8596,6 +8596,66 @@
   },
   {
    "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Export raw Yandex Metrika visits or hits (one row per visit or hit, with clientID and\nvisitID) through the Logs API into a new local TSV file, or CSV when out ends in .csv.\nThe export is evaluated first and refused with the API's reason when Metrika cannot build\nit (period too long, too many fields). It is then created, polled with backoff, every part\nis streamed into out (one part in memory at a time) and the request is cleaned so it stops\ncounting against the counter's request quota. An identical request that already exists is\nreused; when the quota is full, the answer lists the existing requests and leaves them\nuntouched. source is visits (default; fields ym:s:*) or hits (fields ym:pv:*); fields is a\ncomma-separated list, default ym:s:clientID, ym:s:visitID, ym:s:dateTime, ym:s:startURL,\nym:s:lastTrafficSource. date1/date2 are YYYY-MM-DD. out is never overwritten. Returns rows\n(header excluded), parts, bytes and path. Raw data holds visitor identifiers: keep it out of\nversion control.",
+   "inputSchema": {
+    "properties": {
+     "counter_id": {
+      "title": "Counter Id",
+      "type": "string"
+     },
+     "date1": {
+      "title": "Date1",
+      "type": "string"
+     },
+     "date2": {
+      "title": "Date2",
+      "type": "string"
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Fields"
+     },
+     "out": {
+      "title": "Out",
+      "type": "string"
+     },
+     "source": {
+      "default": "visits",
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "counter_id",
+     "date1",
+     "date2",
+     "out"
+    ],
+    "title": "seo_metrika_logsArguments",
+    "type": "object"
+   },
+   "name": "seo_metrika_logs",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_metrika_logsDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
     "destructiveHint": true,
     "idempotentHint": false,
     "openWorldHint": true,
