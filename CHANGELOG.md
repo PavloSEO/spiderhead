@@ -8,6 +8,8 @@
 - Sources: Microsoft Clarity is available as a provider; `google-keywords` refreshes the price snapshot when a spend ceiling needs it.
 - Semantics: `cluster-google` tools drop Google tracking (goto) tokens from SERP overlap.
 - CLI: `version` command.
+- Logs: `log-analyze` takes `--date-from`/`--date-to` (inclusive UTC days); requests outside the window are counted under `date_filter.excluded`.
+- Desktop: the logs screen runs in the background, verifies bots by reverse DNS, filters by day and joins the log with a finished scan (Логи × скан).
 - CLI: `update` is now a resumable, rollback-capable self-update engine — atomic replace of the running binary with a backup and a probe, automatic rollback and crash recovery; `--feed` accepts a local release feed and `--rollback` returns to the previous binary.
 - Update: prefix installs (`<prefix>/lib/spiderhead/bin`) and AppImage installs update in place — the archive listing is checked before extraction, the inner `SHA256SUMS` is verified and a kept `.prev` generation enables recovery; read-only installs (`.deb`, `.pkg`) are downloaded, verified and reported as manual with the command to run.
 - Release workflow: `SHA256SUMS` covers every release asset, not only the `spiderhead-*` binaries.

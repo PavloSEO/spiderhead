@@ -53,7 +53,9 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("ip", "--ip", "IP address or subnet filter", Py::TEXT))
         .arg(sw("verify_bots", "--verify-bots", "explicit bounded DNS verification against official suffixes; Google: *.googlebot.com (common crawlers), *.google.com (AdsBot, Mediapartners, APIs-Google, Google-InspectionTool), *.gae.googleusercontent.com (user-triggered fetchers only)"))
         .arg(v("max_dns", "--max-dns", "maximum DNS checks, 0..100; plus one canary", Py::INT))
-        .arg(v("log_format", "--log-format", "nginx log_format or Apache LogFormat string describing the file layout", Py::TEXT)),
+        .arg(v("log_format", "--log-format", "nginx log_format or Apache LogFormat string describing the file layout", Py::TEXT))
+        .arg(v("date_from", "--date-from", "first UTC day kept, YYYY-MM-DD (inclusive)", Py::TEXT))
+        .arg(v("date_to", "--date-to", "last UTC day kept, YYYY-MM-DD (inclusive)", Py::TEXT)),
         c("scan-list", "Scan list.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("directory", "--directory", "directory containing scan SQLite files", Py::TEXT))
