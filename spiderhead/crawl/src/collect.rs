@@ -135,7 +135,6 @@ fn redirect_target(url: &str, location: &str) -> String {
 
 /// Fetch, validate, capture and parse one URL. The caller sets `depth` before the call.
 /// Each retry is a real request that takes a pacing turn.
-#[allow(clippy::too_many_arguments)]
 /// Per-request additions resolved from the crawl config for the URL's host.
 #[derive(Debug, Default, Clone)]
 pub struct RequestExtra {
@@ -160,6 +159,7 @@ impl RequestExtra {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub async fn fetch_one(
     client: &reqwest::Client,
     throttle: &Mutex<Throttle>,
