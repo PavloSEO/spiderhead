@@ -127,25 +127,30 @@ pub fn show(ui: &mut egui::Ui, app: &mut DesktopApp, p: &Palette) {
         .resizable(false)
         .frame(egui::Frame::NONE.inner_margin(egui::Margin::symmetric(0, 0)))
         .show_inside(ui, |ui| {
-            ui.add_space(space::SM);
-            ui.horizontal(|ui| {
-                ui.add_space(space::MD);
-                ui.vertical(|ui| {
-                    ui.set_width(308.0);
-                    list(ui, app, p, &v, &rows, selected.as_deref());
-                });
-            });
+            // A margin frame, not `horizontal` + spacer: a horizontal row hands
+            // its children a row-high box, which cut the check list's scroll
+            // area to one line on a short window.
+            egui::Frame::NONE
+                .inner_margin(egui::Margin {
+                    left: space::MD as i8,
+                    right: space::MD as i8,
+                    top: space::SM as i8,
+                    bottom: 0,
+                })
+                .show(ui, |ui| list(ui, app, p, &v, &rows, selected.as_deref()));
         });
-    ui.add_space(space::SM);
-    ui.horizontal(|ui| {
-        ui.add_space(space::MD);
-        ui.vertical(|ui| {
-            ui.set_width(ui.available_width() - space::MD);
+    egui::Frame::NONE
+        .inner_margin(egui::Margin {
+            left: space::MD as i8,
+            right: space::MD as i8,
+            top: space::SM as i8,
+            bottom: 0,
+        })
+        .show(ui, |ui| {
             detail(ui, app, p, row);
             ui.add_space(space::MD);
             url_table(ui, app, p, row, page.as_ref());
         });
-    });
 }
 
 /// Left pane: search box, severity chips, fired checks grouped by category.
@@ -348,35 +353,8 @@ fn check_row(ui: &mut egui::Ui, p: &Palette, r: &Row, selected: bool) -> egui::R
         FontId::new(17.0, egui::FontFamily::Proportional),
         color,
     );
-    let right = if fired { 64.0 } else { 12.0 };
-    let text_rect = Rect::from_min_max(
-        rect.left_top() + vec2(40.0, 6.0),
-        rect.right_bottom() - vec2(right, 6.0),
-    );
-    let info = checks::info(&r.id);
-    let ink = if fired { p.text } else { p.weak };
-    let clip = ui.painter().with_clip_rect(text_rect);
-    clip.text(
-        text_rect.left_top() + vec2(0.0, 1.0),
-        Align2::LEFT_TOP,
-        &info.title,
-        FontId::new(
-            ty::BODY,
-            if selected {
-                semibold()
-            } else {
-                egui::FontFamily::Proportional
-            },
-        ),
-        ink,
-    );
-    clip.text(
-        text_rect.left_top() + vec2(0.0, 21.0),
-        Align2::LEFT_TOP,
-        &r.id,
-        FontId::new(ty::CAPTION - 1.0, egui::FontFamily::Monospace),
-        p.faint,
-    );
+    // The count pill is placed first; the title ends with «…» before it.
+    let mut right = 12.0;
     if fired {
         let text = kit::thousands(r.findings);
         let galley =
@@ -391,7 +369,43 @@ fn check_row(ui: &mut egui::Ui, p: &Palette, r: &Row, selected: bool) -> egui::R
             .rect_filled(pill, CornerRadius::same(10), Palette::tint(color, 38));
         ui.painter()
             .galley(pill.center() - galley.size() / 2.0, galley, color);
+        right = size.x + 20.0;
     }
+    let text_rect = Rect::from_min_max(
+        rect.left_top() + vec2(40.0, 6.0),
+        rect.right_bottom() - vec2(right, 6.0),
+    );
+    let info = checks::info(&r.id);
+    let ink = if fired { p.text } else { p.weak };
+    let font = FontId::new(
+        ty::BODY,
+        if selected {
+            semibold()
+        } else {
+            egui::FontFamily::Proportional
+        },
+    );
+    let mut job = egui::text::LayoutJob::single_section(
+        info.title.to_string(),
+        egui::TextFormat::simple(font, ink),
+    );
+    job.wrap = egui::text::TextWrapping::truncate_at_width(text_rect.width().max(20.0));
+    let title = ui.painter().layout_job(job);
+    let elided = title.elided;
+    ui.painter()
+        .galley(text_rect.left_top() + vec2(0.0, 1.0), title, ink);
+    ui.painter().with_clip_rect(text_rect).text(
+        text_rect.left_top() + vec2(0.0, 21.0),
+        Align2::LEFT_TOP,
+        &r.id,
+        FontId::new(ty::CAPTION - 1.0, egui::FontFamily::Monospace),
+        p.faint,
+    );
+    let response = if elided {
+        response.on_hover_text(info.title.to_string())
+    } else {
+        response
+    };
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
@@ -544,9 +558,9 @@ fn url_table(
                 TableBuilder::new(ui)
                     .striped(true)
                     .max_scroll_height(height)
-                    .column(Column::remainder().at_least(280.0))
-                    .column(Column::initial(72.0))
-                    .column(Column::remainder().at_least(160.0))
+                    .column(Column::remainder().at_least(160.0).clip(true))
+                    .column(Column::exact(56.0))
+                    .column(Column::remainder().at_least(120.0).clip(true))
                     .header(crate::theme::row::HEADER, |mut header| {
                         for label in [i18n::COL_URL, i18n::COL_STATUS, i18n::ISSUES_COL_EVIDENCE] {
                             header.col(|ui| {
@@ -598,13 +612,22 @@ fn url_table(
                             });
                         });
                     });
-                ui.horizontal(|ui| {
-                    ui.label(
-                        RichText::new(i18n::issues_footer(total, &check))
-                            .size(ty::CAPTION)
-                            .color(p.faint),
-                    );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // Pager first (Sides lays the right side out before the left),
+                // so the source note gives way with «…» instead of running
+                // under the arrows on a narrow window.
+                egui::Sides::new().shrink_left().spacing(8.0).show(
+                    ui,
+                    |ui| {
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(i18n::issues_footer(total, &check))
+                                    .size(ty::CAPTION)
+                                    .color(p.faint),
+                            )
+                            .truncate(),
+                        );
+                    },
+                    |ui| {
                         let next = ui
                             .add_enabled(has_more, egui::Button::new(ph::ARROW_FORWARD).small())
                             .on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -622,8 +645,8 @@ fn url_table(
                         if prev.clicked() {
                             app.view.issues_offset = (offset - ISSUE_PAGE).max(0);
                         }
-                    });
-                });
+                    },
+                );
             });
             if let Some(url) = open_url {
                 app.act(

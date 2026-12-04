@@ -34,7 +34,28 @@ pub fn status_bar(ctx: &egui::Context, app: &mut DesktopApp) {
         )
         .show(ctx, |ui| {
             ui.horizontal_centered(|ui| {
+                let logs = app.model.mode == Some(crate::app::Mode::Logs);
+                let log_lines = app
+                    .model
+                    .logs
+                    .report
+                    .as_ref()
+                    .and_then(|r| r.pointer("/lines/parsed"))
+                    .and_then(|v| v.as_i64());
                 match &app.model.scan {
+                    _ if logs => match log_lines {
+                        Some(n) => {
+                            let name = std::path::Path::new(&app.model.logs.path)
+                                .file_name()
+                                .map(|n| n.to_string_lossy().into_owned())
+                                .unwrap_or_default();
+                            ui.label(small(name, p.text));
+                            ui.label(small(format!("·  {}", i18n::status_lines(n)), p.weak));
+                        }
+                        None => {
+                            ui.label(small(i18n::LOGS_NONE_STATUS.into(), p.faint));
+                        }
+                    },
                     Some(scan) => {
                         ui.label(small(
                             format!("{}  {}", ph::LOCK, i18n::STATUS_READONLY),
@@ -61,9 +82,6 @@ pub fn status_bar(ctx: &egui::Context, app: &mut DesktopApp) {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(small(i18n::status_core(env!("CARGO_PKG_VERSION")), p.weak));
-                    let mode =
-                        i18n::mode_label(app.model.mode.map(|m| m.name()).unwrap_or("start"));
-                    ui.label(small(mode.to_string(), p.weak));
                     let icon = match app.model.theme {
                         Theme::Dark => ph::DARK_MODE,
                         _ => ph::PALETTE,
