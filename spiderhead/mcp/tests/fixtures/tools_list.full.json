@@ -2465,6 +2465,119 @@
   {
    "annotations": {
     "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "One row per retained page with its on-page SEO fields, read offline from a saved scan.\n\nDefault fields: url, status_code, title, title_length, description, description_length, h1,\nh1_count, h2, h3, headings_outline, canonical, robots, word_count; also h4, h5, h6, h2_count,\ndescription_count, lang, og_title, og_description. ``fields`` is a list or a comma-separated\nstring. ``rules`` (extraction rules, as in ``seo_scan_extract``) add one ``rule:<id>`` column each.\nMultiple headings of one level are joined with \" | \"; headings_outline is one H line per heading.\n\nWithout ``out`` the answer pages rows (``limit`` 1..1000, ``offset``, ``next_offset``). With ``out``\nevery page is written to a new CSV or XLSX file (``format`` or the file extension); an existing\nfile is refused.\n",
+   "inputSchema": {
+    "properties": {
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Fields"
+     },
+     "format": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Format"
+     },
+     "input_path": {
+      "title": "Input Path",
+      "type": "string"
+     },
+     "limit": {
+      "default": 200,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "offset": {
+      "default": 0,
+      "title": "Offset",
+      "type": "integer"
+     },
+     "out": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Out"
+     },
+     "representation": {
+      "default": "static",
+      "title": "Representation",
+      "type": "string"
+     },
+     "rules": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Rules"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Url"
+     }
+    },
+    "required": [
+     "input_path"
+    ],
+    "title": "seo_scan_pagesArguments",
+    "type": "object"
+   },
+   "name": "seo_scan_pages",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_scan_pagesDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false,
     "readOnlyHint": true

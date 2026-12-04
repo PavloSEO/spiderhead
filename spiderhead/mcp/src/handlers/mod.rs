@@ -31,6 +31,7 @@ pub mod scan_evidence;
 pub mod scan_headers;
 pub mod scan_links;
 pub mod scan_ops;
+pub mod scan_pages;
 pub mod semantics;
 pub mod sf;
 pub mod sources;
@@ -93,6 +94,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("boilerplate_report", scan_boilerplate::boilerplate_report),
         ("scan_evidence", scan_evidence::scan_evidence),
         ("scan_extract", scan_evidence::scan_extract),
+        ("scan_pages", scan_pages::scan_pages),
         ("scan_content_search", scan_content::scan_content_search),
         (
             "scan_content_search_page",

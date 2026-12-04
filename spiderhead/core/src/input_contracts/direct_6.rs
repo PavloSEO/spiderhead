@@ -49,8 +49,16 @@ pub(super) const COMMANDS: &[CommandContract] = &[
         form(InputKind::ScanArtifact, &["input_path"], ""),
         form(InputKind::InlineJson, &["rules"], "Closed declarative rules over retained complete bodies."),
         form(InputKind::Selector, &["url"], "Optional exact logical URL."),
+        form(InputKind::Selector, &["preset"], "A shipped extraction rule set instead of rules."),
         form(InputKind::Selector, &["representation", "limit", "offset"], "limit is the page size; offset continues from next_offset."),
     ], ""),
+    command("scan-pages", Some("scan_pages"), &[
+        form(InputKind::ScanArtifact, &["input_path"], ""),
+        form(InputKind::Selector, &["fields"], "Page fields; default url, status, title, description, H1-H3, outline, canonical, robots, words."),
+        form(InputKind::InlineJson, &["rules"], "Optional extraction rules; each adds a rule:<id> column."),
+        form(InputKind::Selector, &["url", "representation", "limit", "offset"], "Optional exact URL; limit is the page size."),
+        form(InputKind::LocalFile, &["out", "format"], "Optional new CSV or XLSX file with every page; an existing file is refused."),
+    ], "Reads retained bodies only; no network."),
     command("custom-extract-sample", Some("custom_extract_sample"), &[
         form(InputKind::InlineText, &["html"], "Supplied HTML; never fetched."),
         form(InputKind::InlineJson, &["extractors"], "Explicit extractor specifications."),

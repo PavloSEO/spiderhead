@@ -231,11 +231,16 @@ pub fn query(
         for item in list {
             match item.as_str() {
                 Some(n) if all_columns.contains_key(n) => names.push(n.to_string()),
-                _ => {
+                other => {
+                    let known: Vec<&str> = all_columns.keys().map(String::as_str).collect();
                     return Err(QueryError::new(
                         "unknown_column",
-                        "columns names an unavailable column",
-                    ))
+                        format!(
+                            "columns names an unavailable column: {}; available: {}",
+                            other.unwrap_or("<not a string>"),
+                            known.join(", ")
+                        ),
+                    ));
                 }
             }
         }
