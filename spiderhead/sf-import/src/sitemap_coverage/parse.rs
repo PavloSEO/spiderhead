@@ -243,14 +243,13 @@ struct El {
     children: Vec<El>,
 }
 
-fn local_name(raw: &[u8]) -> String {
-    let name = String::from_utf8_lossy(raw);
+fn local_name(name: &str) -> String {
     name.rsplit('}')
         .next()
-        .unwrap_or(&name)
+        .unwrap_or(name)
         .rsplit(':')
         .next()
-        .unwrap_or(&name)
+        .unwrap_or(name)
         .to_owned()
 }
 
@@ -294,7 +293,7 @@ fn parse_xml(data: &[u8]) -> Option<El> {
                             // ElementTree resolves entities in `.text` and raises
                             // on any that are undefined — `unescape` errors the
                             // same way.
-                            let decoded = e.xml_content(quick_xml::XmlVersion::Explicit1_0).ok()?;
+                            let decoded = e.xml_content(quick_xml::XmlVersion::Explicit1_0);
                             let text = quick_xml::escape::unescape(&decoded).ok()?.into_owned();
                             top.text.push_str(&text);
                         }
@@ -302,7 +301,7 @@ fn parse_xml(data: &[u8]) -> Option<El> {
                     None => {
                         // Outside the root element only whitespace is legal —
                         // anything else is "junk after document element".
-                        let decoded = e.xml_content(quick_xml::XmlVersion::Explicit1_0).ok()?;
+                        let decoded = e.xml_content(quick_xml::XmlVersion::Explicit1_0);
                         if !decoded.trim().is_empty() {
                             return None;
                         }
@@ -313,7 +312,7 @@ fn parse_xml(data: &[u8]) -> Option<El> {
                 // CDATA outside the root element is a parse error.
                 let top = stack.last_mut()?;
                 if top.children.is_empty() {
-                    let text = e.decode().ok()?.into_owned();
+                    let text = e.to_string();
                     top.text.push_str(&text);
                 }
             }
@@ -334,11 +333,11 @@ fn parse_xml(data: &[u8]) -> Option<El> {
                 // ElementTree resolves the five predefined entities and numeric
                 // character references inline; anything else is an undefined
                 // entity and raises — the same contract, event by event.
-                let raw = e.decode().ok()?;
+                let raw: &str = &e;
                 let resolved = if let Some(ch) = e.resolve_char_ref().ok().flatten() {
                     Some(ch.to_string())
                 } else {
-                    quick_xml::escape::resolve_predefined_entity(&raw).map(str::to_owned)
+                    quick_xml::escape::resolve_predefined_entity(raw).map(str::to_owned)
                 };
                 match (stack.last_mut(), resolved) {
                     (Some(top), Some(text)) => {

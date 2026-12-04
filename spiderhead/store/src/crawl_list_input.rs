@@ -150,7 +150,7 @@ pub fn xml_values(path: &Path) -> Result<Vec<String>, StoreError> {
                         list_error(format!("could not read XML {}: {err}", path.display()))
                     })?;
                     let decoded = attribute
-                        .decoded_and_normalized_value(XmlVersion::Implicit1_0, reader.decoder())
+                        .normalized_value(XmlVersion::Implicit1_0)
                         .map_err(|err| {
                             list_error(format!("could not read XML {}: {err}", path.display()))
                         })?;
@@ -158,17 +158,11 @@ pub fn xml_values(path: &Path) -> Result<Vec<String>, StoreError> {
                 }
             }
             Event::Text(text_node) => {
-                let decoded = text_node.decode().map_err(|err| {
-                    list_error(format!("could not read XML {}: {err}", path.display()))
-                })?;
-                values.push(decoded.into_owned());
+                values.push(text_node.to_string());
             }
             // CDATA text is kept as element text; nothing between tags is dropped.
             Event::CData(text_node) => {
-                let decoded = text_node.decode().map_err(|err| {
-                    list_error(format!("could not read XML {}: {err}", path.display()))
-                })?;
-                values.push(decoded.into_owned());
+                values.push(text_node.to_string());
             }
             Event::Eof => break,
             _ => {}
