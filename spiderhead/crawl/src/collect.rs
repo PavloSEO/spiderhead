@@ -133,6 +133,30 @@ fn redirect_target(url: &str, location: &str) -> String {
     }
 }
 
+/// Per-request additions resolved from the crawl config for the URL's host.
+#[derive(Debug, Default, Clone)]
+pub struct RequestExtra {
+    /// Extra request headers, credentials included.
+    pub headers: Vec<(String, String)>,
+    /// True when a host-bound credential is among `headers`.
+    pub credentials_used: bool,
+}
+
+impl RequestExtra {
+    /// Resolve the additions for `url` from the effective crawl `config`.
+    pub fn for_url(config: &Value, url: &str) -> Self {
+        let (headers, credentials_used) = spiderhead_core::crawl_settings::outgoing_request_headers(
+            config,
+            &client::host_of(url),
+            &spiderhead_core::host::SystemHost,
+        );
+        Self {
+            headers,
+            credentials_used,
+        }
+    }
+}
+
 /// Fetch, validate, capture and parse one URL. The caller sets `depth` before the call.
 /// Each retry is a real request that takes a pacing turn.
 #[allow(clippy::too_many_arguments)]
@@ -148,6 +172,7 @@ pub async fn fetch_one(
     entity_capture_limit: i64,
     parse_options: &ParseOptions,
     scope_media_rejection: &dyn Fn(&str) -> Option<String>,
+    extra: &RequestExtra,
 ) -> Fetched {
     let mut record = base_record(url);
     let mut attempts: u32 = 0;
@@ -160,6 +185,7 @@ pub async fn fetch_one(
         retry_on_timeout,
         retry_server_errors,
         &mut attempts,
+        &extra.headers,
     )
     .await;
     let requested_at = utc().unwrap_or_default();
@@ -217,6 +243,7 @@ pub async fn fetch_one(
             None,
             "unsupported_media",
             user_agent,
+            extra.credentials_used,
         );
         return finish(record, capture, None, size_bytes, headers, None);
     }
@@ -239,6 +266,7 @@ pub async fn fetch_one(
             None,
             "truncated",
             user_agent,
+            extra.credentials_used,
         );
         return finish(record, capture, None, size_bytes, headers, None);
     }
@@ -314,6 +342,7 @@ pub async fn fetch_one(
         entity,
         "none",
         user_agent,
+        extra.credentials_used,
     );
     finish(record, capture, parsed, size_bytes, headers, html_text)
 }
@@ -346,13 +375,14 @@ async fn raw_with_retries(
     retry_on_timeout: u32,
     retry_server_errors: u32,
     attempts: &mut u32,
+    extra: &[(String, String)],
 ) -> RawResponse {
-    let mut response = dispatch(client, throttle, url, user_agent, timeout_seconds).await;
+    let mut response = dispatch(client, throttle, url, user_agent, timeout_seconds, extra).await;
     *attempts += 1;
     // Timeout retries: only timeout-classified failures, each a paced request.
     while response.error_kind == Some(FetchErrorKind::Timeout) && *attempts <= retry_on_timeout {
         shared(throttle).record(Outcome::Timeout, 0.0, None);
-        response = dispatch(client, throttle, url, user_agent, timeout_seconds).await;
+        response = dispatch(client, throttle, url, user_agent, timeout_seconds, extra).await;
         *attempts += 1;
     }
     // 5xx and 429 retries are real requests at the widened delay (429 also honours
@@ -371,7 +401,7 @@ async fn raw_with_retries(
         };
         let retry_after = retry_after_of(&response);
         shared(throttle).record(outcome, response.response_time, retry_after);
-        response = dispatch(client, throttle, url, user_agent, timeout_seconds).await;
+        response = dispatch(client, throttle, url, user_agent, timeout_seconds, extra).await;
         *attempts += 1;
     }
     let outcome = match (response.status, response.error_kind) {
@@ -422,13 +452,14 @@ async fn dispatch(
     url: &str,
     user_agent: &str,
     timeout_seconds: f64,
+    extra: &[(String, String)],
 ) -> RawResponse {
     let slot = shared(throttle).reserve();
     let now = spiderhead_fetch::clock::now();
     if slot > now {
         spiderhead_fetch::clock::sleep(slot - now).await;
     }
-    client::get(client, url, user_agent, timeout_seconds).await
+    client::get_with(client, url, user_agent, timeout_seconds, extra).await
 }
 
 pub(crate) fn base_record(url: &str) -> Map<String, Value> {
@@ -558,6 +589,7 @@ fn capture_event(
     entity: Option<Vec<u8>>,
     body_reason: &str,
     user_agent: &str,
+    credentials_used: bool,
 ) -> CaptureEvent {
     let complete = entity.is_some() && response.error.is_empty();
     CaptureEvent {
@@ -572,7 +604,7 @@ fn capture_event(
             user_agent,
             &client::host_of(requested_url),
         ),
-        credentials_used: false,
+        credentials_used,
         response_headers: headers.to_vec(),
         content_type: content_type.to_string(),
         content_encoding: header(headers, "content-encoding").to_string(),

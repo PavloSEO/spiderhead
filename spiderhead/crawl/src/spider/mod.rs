@@ -884,6 +884,7 @@ async fn crawl_loop(
                 opts.entity_capture_limit,
                 &opts.parse_options,
                 media_ref,
+                &collect::RequestExtra::for_url(&opts.config, &lease.url),
             )
             .await
         }))

@@ -776,3 +776,36 @@ fn coerce_and_assignment_match_golden_differential_table() {
         bad.join("\n")
     );
 }
+
+#[test]
+fn outgoing_headers_carry_basic_auth_and_bound_headers_for_their_host_only() {
+    let host = host_with_env(&[("U", "user"), ("P", "pass"), ("T", "tok")]);
+    let config = json!({"http": {
+        "headers": {"X-Trace": "1"},
+        "auth": [{"host": "a.example.test", "scheme": "basic", "username_env": "env:U", "password_env": "env:P"}],
+        "auth_acknowledged": true,
+        "credential_headers": [{"host": "b.example.test", "headers": {"Authorization": "env:T"}}],
+        "credentials_acknowledged": true
+    }});
+    let (a, a_creds) = outgoing_request_headers(&config, "a.example.test", &host);
+    assert!(a_creds);
+    assert!(a.contains(&("x-trace".to_owned(), "1".to_owned())));
+    assert!(a.contains(&("authorization".to_owned(), "Basic dXNlcjpwYXNz".to_owned())));
+    let (b, b_creds) = outgoing_request_headers(&config, "b.example.test", &host);
+    assert!(b_creds);
+    assert!(b.contains(&("authorization".to_owned(), "tok".to_owned())));
+    let (c, c_creds) = outgoing_request_headers(&config, "c.example.test", &host);
+    assert!(!c_creds);
+    assert_eq!(c, vec![("x-trace".to_owned(), "1".to_owned())]);
+}
+
+#[test]
+fn digest_auth_is_refused_instead_of_silently_ignored() {
+    let host = host_with_env(&[("U", "user"), ("P", "pass")]);
+    let entry = json!([{"host": "a.example.test", "scheme": "digest", "username_env": "env:U", "password_env": "env:P"}]);
+    let mut config = crate::settings_data::defaults().clone();
+    config["http"]["auth"] = entry;
+    config["http"]["auth_acknowledged"] = json!(true);
+    let error = validate(&config, &host).expect_err("digest refused");
+    assert!(error.0.contains("not supported"), "{}", error.0);
+}
