@@ -8,6 +8,7 @@
 - Sources: Microsoft Clarity is available as a provider; `google-keywords` refreshes the price snapshot when a spend ceiling needs it.
 - Semantics: `cluster-google` tools drop Google tracking (goto) tokens from SERP overlap.
 - CLI: `version` command.
+- Logs: `log-analyze` takes `--date-from`/`--date-to` (inclusive UTC days); requests outside the window are counted under `date_filter.excluded`.
 - CLI: `update` is now a resumable, rollback-capable self-update engine — atomic replace of the running binary with a backup and a probe, automatic rollback and crash recovery; `--feed` accepts a local release feed and `--rollback` returns to the previous binary.
 - Release workflow: `SHA256SUMS` covers every release asset, not only the `spiderhead-*` binaries.
 - CI: fixtures are host-independent; the Linux CI leg gates the build.

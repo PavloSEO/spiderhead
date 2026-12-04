@@ -285,6 +285,32 @@
         "default": null,
         "title": "Log Format",
         "description": "nginx log_format or Apache LogFormat string describing the file layout"
+      },
+      "date_from": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Date From",
+        "description": "first UTC day kept, YYYY-MM-DD (inclusive); earlier requests are left out and counted in date_filter.excluded"
+      },
+      "date_to": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Date To",
+        "description": "last UTC day kept, YYYY-MM-DD (inclusive); later requests are left out and counted in date_filter.excluded"
       }
     }
   },
