@@ -113,7 +113,7 @@ pub fn provider_collect(
         "metrika" => {
             if !matches!(operation, "counters" | "aggregate_report") {
                 return Err(CfError::Value(
-                    "Metrika raw Logs API is intentionally unreachable".to_owned(),
+                    "Metrika raw Logs API is not collected here; use the metrika-logs command (seo_metrika_logs), which writes a file".to_owned(),
                 ));
             }
             match metrika_collect(env, operation, request) {

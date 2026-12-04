@@ -582,3 +582,64 @@ pub fn metrika_traffic_pdf(args: &Value) -> Result<Value, ToolError> {
         },
     }))
 }
+
+/// `metrika_logs`: export raw visits or hits through the Logs API into a new TSV/CSV file.
+pub fn metrika_logs(args: &Value) -> Result<Value, ToolError> {
+    use spiderhead_sources::metrika_logs::{export_logs, LogsFail, LogsRequest};
+
+    let args = kwargs(args);
+    let (Some(counter), Some(out)) = (
+        opt(&args, "counter_id").filter(|v| text_rules::truthy(Some(v))),
+        present(&args, "out"),
+    ) else {
+        return Err(fail("counter_id and out required"));
+    };
+    let source = opt_str(&args, "source").unwrap_or("visits");
+    let (Some(date1), Some(date2)) = (present(&args, "date1"), present(&args, "date2")) else {
+        return Err(fail("date1 and date2 required (YYYY-MM-DD)"));
+    };
+    let fields: Vec<String> = match opt(&args, "fields") {
+        Some(Value::String(text)) => text.split(',').map(str::to_owned).collect(),
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|v| v.as_str().map(str::to_owned))
+            .collect(),
+        _ => Vec::new(),
+    };
+    let (host, root) = environment();
+    let transport = transport()?;
+    let env = MetrikaEnv::live(&host, &root, &transport);
+    let out = Path::new(out);
+    let request = LogsRequest {
+        counter,
+        source,
+        date1,
+        date2,
+        fields,
+        out,
+    };
+    let done = run(async {
+        let client = MetrikaClient::new(&env, None).map_err(LogsFail::from)?;
+        export_logs(&env, &client, &request).await
+    })?;
+    match done {
+        Ok(done) => Ok(json!({
+            "ok": true,
+            "counter_id": counter,
+            "source": source,
+            "period": format!("{date1}..{date2}"),
+            "request_id": done.request_id,
+            "rows": done.rows,
+            "parts": done.parts,
+            "bytes": done.bytes,
+            "format": done.format,
+            "path": out.to_string_lossy(),
+            "fields": done.fields,
+            "reused_request": done.reused,
+            "cleaned": done.cleaned,
+            "clean_error": done.clean_error,
+        })),
+        Err(LogsFail::Refused(reason)) => Ok(json!({"ok": false, "error": reason})),
+        Err(LogsFail::Metrika(error)) => report_failure(error),
+    }
+}

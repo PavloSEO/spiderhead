@@ -37,6 +37,7 @@ pub mod http;
 pub mod indexnow;
 pub mod json_wire;
 pub mod metrika;
+pub mod metrika_logs;
 pub mod metrika_traffic;
 pub mod miratext;
 pub mod oauth;

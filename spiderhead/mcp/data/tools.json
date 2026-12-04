@@ -9701,6 +9701,72 @@
         "full"
       ],
       "spec": {
+        "name": "seo_metrika_logs",
+        "description": "Export raw Yandex Metrika visits or hits (one row per visit or hit, with clientID and\nvisitID) through the Logs API into a new local TSV file, or CSV when out ends in .csv.\nThe export is evaluated first and refused with the API's reason when Metrika cannot build\nit (period too long, too many fields). It is then created, polled with backoff, every part\nis streamed into out (one part in memory at a time) and the request is cleaned so it stops\ncounting against the counter's request quota. An identical request that already exists is\nreused; when the quota is full, the answer lists the existing requests and leaves them\nuntouched. source is visits (default; fields ym:s:*) or hits (fields ym:pv:*); fields is a\ncomma-separated list, default ym:s:clientID, ym:s:visitID, ym:s:dateTime, ym:s:startURL,\nym:s:lastTrafficSource. date1/date2 are YYYY-MM-DD. out is never overwritten. Returns rows\n(header excluded), parts, bytes and path. Raw data holds visitor identifiers: keep it out of\nversion control.",
+        "inputSchema": {
+          "properties": {
+            "counter_id": {
+              "title": "Counter Id",
+              "type": "string"
+            },
+            "date1": {
+              "title": "Date1",
+              "type": "string"
+            },
+            "date2": {
+              "title": "Date2",
+              "type": "string"
+            },
+            "out": {
+              "title": "Out",
+              "type": "string"
+            },
+            "source": {
+              "default": "visits",
+              "title": "Source",
+              "type": "string"
+            },
+            "fields": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Fields"
+            }
+          },
+          "required": [
+            "counter_id",
+            "date1",
+            "date2",
+            "out"
+          ],
+          "title": "seo_metrika_logsArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_metrika_logsDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    },
+    {
+      "group": "traffic",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
         "name": "seo_metrika_traffic_pdf",
         "description": "Static A4-landscape traffic report (HTML + PDF) in the style of an analytics\ndashboard, built from Yandex Metrika: KPI cards with % change, daily dynamics against the\nprevious period and a year earlier, 3/6/12-month windows, search engines, cities,\ncountries, devices, age, gender, top landing pages and search phrases, and all traffic\nchannels.\n\nCollection (counter_id, date1, date2 as YYYY-MM-DD) makes read-only Reporting API calls\n(about 40 requests, free, Metrika quota) and writes metrika-traffic.json; pass an existing\ndocument instead to render offline. Attribution defaults to the last significant source\n(the figures Metrika's own interface shows); last_click is explicit. traffic=organic keeps\nsearch-engine visits; the channels block always covers all traffic. Every block carries\nstatus ok/unavailable/skipped with a reason; missing comparisons are null, never zero.\nOptional Search Console queries come from gsc_rows or gsc_site_url (a Search Console\nrequest). Writes only into out_dir; existing report files are refused unless\noverwrite=true replaces them. The PDF needs an installed Chrome, Edge or Chromium\n(SPIDERHEAD_CHROME, legacy SEOHEAD_CHROME, overrides discovery); without one the HTML is\nstill written and pdf is\nreported as skipped. brand is a JSON object or file: name, accent, ink, card,\ntable_header, positive, negative, font_stack, logo_text.",
         "inputSchema": {

@@ -323,6 +323,14 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(sw("paginate", "--paginate", "collect all API pages, capped at 100,000 rows"))
         .arg(v("offset", "--offset", "first row to return, 1-based (default 1); with --paginate, pages start here", Py::INT))
         .arg(v("accuracy", "--accuracy", "sampling accuracy: low, medium, high, full (default) or a number from 0 to 1", Py::TEXT)),
+        c("metrika-logs", "Export raw Metrika visits or hits through the Logs API into a new TSV/CSV file.")
+        .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(v("counter", "--counter", "Yandex Metrika counter ID", Py::TEXT))
+        .arg(v("date1", "--date1", "period start, YYYY-MM-DD", Py::TEXT))
+        .arg(v("date2", "--date2", "period end, YYYY-MM-DD", Py::TEXT))
+        .arg(v("source", "--source", "visits (default) or hits", Py::TEXT))
+        .arg(v("fields", "--fields", "comma-separated Logs API fields (default: clientID, visitID, dateTime, startURL, lastTrafficSource)", Py::TEXT))
+        .arg(v("out", "--out", "new TSV file, or CSV when the name ends in .csv; never overwrites", Py::TEXT)),
         c("metrika-traffic-pdf", "Collect a Metrika traffic document and render it as a dashboard-style HTML/PDF report.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("counter", "--counter", "Yandex Metrika counter ID(s), comma-separated", Py::TEXT))

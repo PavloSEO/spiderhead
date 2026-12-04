@@ -93,6 +93,7 @@ fn truthy_keys(command: &str) -> &'static [&'static str] {
             "paginate",
             "accuracy",
         ],
+        "metrika-logs" => &["counter", "date1", "date2", "source", "fields", "out"],
         "metrika-traffic-pdf" => &[
             "counter",
             "document",
@@ -219,7 +220,7 @@ pub fn apply(
             }
             kwargs.remove("filter_groups");
         }
-        "metrika-setup" | "metrika-report" | "metrika-traffic-pdf" => {
+        "metrika-setup" | "metrika-report" | "metrika-logs" | "metrika-traffic-pdf" => {
             if let Some(counter) = kwargs.remove("counter") {
                 if flags.get("counter").is_some_and(truthy) {
                     kwargs.insert("counter_id".to_owned(), counter);
