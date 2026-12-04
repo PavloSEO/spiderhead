@@ -26,6 +26,21 @@ pub fn fill_project(cmd: &mut ParsedCommand) {
     {
         return;
     }
+    // A crawl that names its own target, list, config or resume artifact is a
+    // plain-route run: the working-directory project must not take it over
+    // and swap in the project's start URL.
+    let given = |key: &str| {
+        cmd.values
+            .get(key)
+            .is_some_and(|value| !value.is_null() && value.as_bool() != Some(false))
+    };
+    if cmd.path == ["crawl-site"]
+        && ["url", "urls", "urls_file", "config", "sitemap", "resume"]
+            .into_iter()
+            .any(given)
+    {
+        return;
+    }
     let unset = |cmd: &ParsedCommand, key: &str| cmd.values.get(key).is_some_and(Value::is_null);
     let keys: Vec<&str> = ["project", "directory"]
         .into_iter()
@@ -191,5 +206,49 @@ mod tests {
             .unwrap()
             .contains("scans/"));
         assert!(spiderhead_core::project_root::discover(&dir.join("seo")).is_some());
+    }
+
+    /// A crawl naming its own URL keeps the working-directory project out;
+    /// a bare crawl still picks it up.
+    #[test]
+    fn crawl_with_its_own_target_is_not_taken_over_by_the_cwd_project() {
+        let dir = std::env::temp_dir().join(format!("sh-fill-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut out = Output::new(Format::Json);
+        let argv: Vec<String> = ["init", "--site", "https://example.com/", "--directory"]
+            .iter()
+            .map(|s| s.to_string())
+            .chain([dir.to_string_lossy().into_owned()])
+            .collect();
+        assert_eq!(builtin(&argv, &mut out).unwrap(), ExitCode::SUCCESS);
+        std::env::set_current_dir(dir.join("seo")).unwrap();
+        let command = |pairs: &[(&str, Value)]| {
+            let mut values = serde_json::Map::new();
+            for key in [
+                "project",
+                "url",
+                "urls",
+                "urls_file",
+                "config",
+                "sitemap",
+                "resume",
+            ] {
+                values.insert(key.to_owned(), Value::Null);
+            }
+            for (key, value) in pairs {
+                values.insert((*key).to_owned(), value.clone());
+            }
+            ParsedCommand {
+                path: vec!["crawl-site".to_owned()],
+                values,
+            }
+        };
+        let mut listed = command(&[("urls", Value::from("https://a.test/x"))]);
+        fill_project(&mut listed);
+        assert!(listed.values["project"].is_null());
+        let mut bare = command(&[]);
+        fill_project(&mut bare);
+        assert!(bare.values["project"].is_string());
     }
 }

@@ -407,12 +407,14 @@ fn crawl_site_project(args: &Map<String, Value>, project_dir: &Path) -> Result<V
         ("resume", opt(args, "resume")),
         ("config", opt(args, "config")),
         ("sitemap_only", opt(args, "sitemap_only")),
+        ("urls", opt(args, "urls")),
+        ("urls_file", opt(args, "urls_file")),
     ] {
         // A project crawl reads its configuration from the workspace; the
         // resumed and named-config routes are plain-route shapes.
         if requested.is_some_and(|value| !value.is_null() && value.as_bool() != Some(false)) {
             return Err(ToolError::Failed(format!(
-                "crawl-site {name} is not yet available in this build"
+                "crawl-site {name} is not supported together with project; run it without --project (outside the project directory the project is not picked up)"
             )));
         }
     }
