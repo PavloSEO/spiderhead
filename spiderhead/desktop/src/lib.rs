@@ -10,6 +10,7 @@ pub mod commands;
 pub mod data;
 pub mod i18n;
 pub mod integrate;
+pub mod logs_join;
 pub mod menus;
 pub mod sample;
 pub mod settings;

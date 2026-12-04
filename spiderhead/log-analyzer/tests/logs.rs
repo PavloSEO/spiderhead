@@ -705,3 +705,35 @@ fn universal_newlines_reach_the_analysis() {
     let lines: Vec<_> = Lines::new(Box::new(Cursor::new(b"a\r\nb".to_vec()))).collect();
     assert_eq!(lines.len(), 2);
 }
+
+#[test]
+fn day_window_keeps_only_requests_inside_it() {
+    let line = |day: u32| {
+        format!("1.2.3.4 - - [{day:02}/Mar/2024:23:30:00 +0000] \"GET / HTTP/1.1\" 200 1 \"-\" \"Googlebot/2.1\"\n")
+    };
+    let text: String = (17..=21).map(line).collect();
+    let all = analyze(&text, AnalyzeOptions::default());
+    assert!(all.get("date_filter").is_none());
+    assert_eq!(all["lines"]["parsed"], 5);
+    let o = AnalyzeOptions {
+        date_from: Some("2024-03-18".into()),
+        date_to: Some("2024-03-20".into()),
+        ..AnalyzeOptions::default()
+    };
+    let some = analyze(&text, o);
+    assert_eq!(some["lines"]["parsed"], 3);
+    assert_eq!(some["date_filter"]["excluded"], 2);
+    assert_eq!(some["period"]["from"], "2024-03-18T23:30:00+00:00");
+    let open_end = AnalyzeOptions {
+        date_from: Some("2024-03-21".into()),
+        ..AnalyzeOptions::default()
+    };
+    assert_eq!(analyze(&text, open_end)["lines"]["parsed"], 1);
+    let bad = AnalyzeOptions {
+        date_to: Some("20.03.2024".into()),
+        ..AnalyzeOptions::default()
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let v = verifier(Arc::new(FakeResolver::standard()));
+    assert!(analyze_log(&write(&dir, &text), &bad, &v).is_err());
+}

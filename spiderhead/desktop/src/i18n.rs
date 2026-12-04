@@ -2059,9 +2059,56 @@ pub const LOGS_COLS: [&str; 8] = [
 /// Note under the bots table: names come from the user agent.
 pub const LOGS_UNVERIFIED: &str =
     "Бот определён по user-agent; подлинность по DNS не проверялась — поддельные боты учтены как настоящие.";
-/// Logs × scan comparison is not in the window yet.
-pub const LOGS_COMPARE_PENDING: &str =
-    "Сравнение логов со сканом пока доступно только в CLI: `spiderhead logs-join`.";
+/// Day-window bar.
+pub const LOGS_PERIOD: &str = "Период";
+pub const LOGS_PERIOD_FROM: &str = "с";
+pub const LOGS_PERIOD_TO: &str = "по";
+pub const LOGS_PERIOD_APPLY: &str = "Применить";
+pub const LOGS_PERIOD_ALL: &str = "Весь период";
+pub const LOGS_DATE_FORMAT: &str = "Дата — в виде ГГГГ-ММ-ДД, например 2026-12-01.";
+pub const LOGS_DATE_ORDER: &str = "Начало периода позже конца.";
+/// Requests left out by the day window.
+pub fn logs_excluded(n: i64) -> String {
+    format!("вне периода: {n} запросов")
+}
+/// Логи × скан screen.
+pub const LOGS_JOIN_TITLE: &str = "Логи × скан";
+pub const LOGS_JOIN_HINT: &str =
+    "Сопоставляет визиты ботов из лога с законченным сканом того же сайта: какие страницы боты не посещают, что они обходят вне скана, где тратят запросы на редиректы и ошибки.";
+pub const LOGS_JOIN_NEED_LOG: &str = "Сначала откройте лог на вкладке «Логи».";
+pub const LOGS_JOIN_NO_SCAN: &str = "Нужен скан: откройте scan.sqlite в краулере или укажите путь.";
+pub const LOGS_JOIN_SCAN: &str = "Скан (scan.sqlite):";
+pub const LOGS_JOIN_RUN: &str = "Сопоставить";
+pub const LOGS_JOIN_RUNNING: &str = "Импортирую лог и сопоставляю со сканом…";
+pub const LOGS_JOIN_NOTE: &str =
+    "Совпадение — тот же домен, путь и query без нормализации. Бот определён по user-agent. «Боты ходят, в скане нет» — кандидаты на поиск, а не доказанные сироты.";
+/// Join view tabs: (view, label).
+pub const LOGS_JOIN_VIEWS: [(&str, &str); 5] = [
+    ("scan_without_bot_visits", "Без визитов ботов"),
+    ("bot_urls_absent_scan", "Боты ходят, в скане нет"),
+    ("status_waste", "Запросы в 3xx/4xx/5xx"),
+    ("nonindexable", "Неиндексируемые с визитами"),
+    ("sections", "Разделы"),
+];
+/// Join columns: (row key, header), in display order.
+pub const LOGS_JOIN_COLS: [(&str, &str); 12] = [
+    ("url", "URL"),
+    ("section", "Раздел"),
+    ("status", "Код"),
+    ("status_directives_indexable", "Индексируемая"),
+    ("visits", "Визитов"),
+    ("last_visit", "Последний визит"),
+    ("redirects", "3xx"),
+    ("client_errors", "4xx"),
+    ("server_errors", "5xx"),
+    ("scan_urls", "URL в скане"),
+    ("bot_visited_urls", "Посещено ботами"),
+    ("classification", "Класс"),
+];
+/// Shown rows vs total.
+pub fn logs_join_shown(shown: usize, total: i64) -> String {
+    format!("Показано {shown} из {total}")
+}
 /// The DNS check button.
 pub const LOGS_DNS_RUN: &str = "Проверить ботов по DNS";
 /// Hover of the DNS check button.

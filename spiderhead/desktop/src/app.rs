@@ -483,14 +483,15 @@ impl SearchState {
 
 /// Analyse one access log on this machine: no DNS, no project needed.
 pub fn analyze_access_log(path: &str) -> Value {
-    analyze_access_log_with(path, false)
+    analyze_access_log_with(path, false, "", "")
 }
 
 /// Fresh reverse-DNS lookups one verification run may spend (the core's cap).
 pub const LOGS_MAX_DNS: i64 = 100;
 
-/// [`analyze_access_log`], optionally verifying the busiest bot IPs by reverse DNS.
-pub fn analyze_access_log_with(path: &str, verify: bool) -> Value {
+/// [`analyze_access_log`], optionally verifying the busiest bot IPs by reverse DNS and
+/// keeping only the UTC days `from..=to` (`""` = open end).
+pub fn analyze_access_log_with(path: &str, verify: bool, from: &str, to: &str) -> Value {
     use spiderhead_log_analyzer::analyze::{analyze_log, AnalyzeOptions};
     use spiderhead_log_analyzer::dns::{SystemClock, Verifier};
     use spiderhead_log_analyzer::system::SystemResolver;
@@ -501,6 +502,8 @@ pub fn analyze_access_log_with(path: &str, verify: bool) -> Value {
     let options = AnalyzeOptions {
         verify_bots: verify,
         max_dns: LOGS_MAX_DNS,
+        date_from: Some(from.to_string()).filter(|d| !d.is_empty()),
+        date_to: Some(to.to_string()).filter(|d| !d.is_empty()),
         ..AnalyzeOptions::default()
     };
     match analyze_log(path, &options, &verifier) {
@@ -522,6 +525,22 @@ pub struct LogsState {
     pub draft: String,
     /// Analysis running in the background: `(path, verify)` and its answer channel.
     pub pending: Option<(String, bool, std::sync::mpsc::Receiver<Value>)>,
+    /// Applied day window, `YYYY-MM-DD` (`""` = open end).
+    pub date_from: String,
+    pub date_to: String,
+    /// Day window being typed, applied by `logs.dates`.
+    pub draft_from: String,
+    pub draft_to: String,
+    /// Логи × скан: scan path typed or taken from the crawler.
+    pub join_scan: String,
+    /// Last `logs.join` answer (`logs_join::run`).
+    pub join: Option<Value>,
+    /// Join view shown.
+    pub join_view: String,
+    /// Imported log store reused for `(log, scan)`.
+    pub join_store: Option<(String, String, String)>,
+    /// Join running in the background.
+    pub join_pending: Option<std::sync::mpsc::Receiver<Value>>,
 }
 
 impl LogsState {
@@ -529,8 +548,9 @@ impl LogsState {
     pub fn start(&mut self, path: &str, verify: bool) {
         let (tx, rx) = std::sync::mpsc::channel();
         let owned = path.to_string();
+        let (from, to) = (self.date_from.clone(), self.date_to.clone());
         std::thread::spawn(move || {
-            let _ = tx.send(analyze_access_log_with(&owned, verify));
+            let _ = tx.send(analyze_access_log_with(&owned, verify, &from, &to));
         });
         self.pending = Some((path.to_string(), verify, rx));
     }
@@ -538,6 +558,35 @@ impl LogsState {
     /// Whether an analysis is still running.
     pub fn busy(&self) -> bool {
         self.pending.is_some()
+    }
+
+    /// Join the opened log with `scan` on a worker thread, reusing the imported store.
+    pub fn start_join(&mut self, scan: &str) {
+        let log = self.path.clone();
+        let store = self
+            .join_store
+            .as_ref()
+            .filter(|(l, s, _)| *l == log && s == scan)
+            .map(|(_, _, store)| store.clone());
+        let (from, to) = (self.date_from.clone(), self.date_to.clone());
+        let scan_owned = scan.to_string();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(crate::logs_join::run(&log, &scan_owned, store, &from, &to));
+        });
+        self.join_scan = scan.to_string();
+        self.join_pending = Some(rx);
+    }
+
+    /// Store a finished join; remembers the imported store for the next run.
+    fn land_join(&mut self, answer: Value) {
+        if let Some(store) = answer["store"].as_str() {
+            self.join_store = Some((self.path.clone(), self.join_scan.clone(), store.into()));
+        }
+        if self.join_view.is_empty() {
+            self.join_view = crate::logs_join::VIEWS[0].into();
+        }
+        self.join = Some(answer);
     }
 }
 
@@ -653,24 +702,33 @@ pub fn logs_verdicts(report: &Value) -> Value {
 }
 
 impl AppModel {
-    /// Take a finished background analysis, if any. `true` while one still runs.
+    /// Take finished background work (analysis, join), if any. `true` while some runs.
     pub fn poll_logs(&mut self) -> bool {
-        let Some((_, _, rx)) = &self.logs.pending else {
-            return false;
-        };
-        match rx.try_recv() {
-            Ok(report) => {
-                let (path, _, _) = self.logs.pending.take().expect("pending");
-                let _ = self.apply_logs(path, report);
-                false
-            }
-            Err(std::sync::mpsc::TryRecvError::Empty) => true,
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                self.logs.pending = None;
-                self.status = "log analysis stopped unexpectedly".into();
-                false
+        use std::sync::mpsc::TryRecvError;
+        if let Some(rx) = &self.logs.join_pending {
+            match rx.try_recv() {
+                Ok(answer) => {
+                    self.logs.join_pending = None;
+                    self.logs.land_join(answer);
+                }
+                Err(TryRecvError::Empty) => {}
+                Err(TryRecvError::Disconnected) => self.logs.join_pending = None,
             }
         }
+        if let Some((_, _, rx)) = &self.logs.pending {
+            match rx.try_recv() {
+                Ok(report) => {
+                    let (path, _, _) = self.logs.pending.take().expect("pending");
+                    let _ = self.apply_logs(path, report);
+                }
+                Err(TryRecvError::Empty) => {}
+                Err(TryRecvError::Disconnected) => {
+                    self.logs.pending = None;
+                    self.status = "log analysis stopped unexpectedly".into();
+                }
+            }
+        }
+        self.logs.pending.is_some() || self.logs.join_pending.is_some()
     }
 
     /// Wait for the running analysis (control channel `wait: true`).
@@ -1421,6 +1479,11 @@ impl AppModel {
                     return Outcome::err_msg("logs.open needs {\"path\": \"…/access.log\"}");
                 }
                 let wait = params.get("wait").and_then(Value::as_bool).unwrap_or(false);
+                if path != self.logs.path {
+                    self.logs.date_from.clear();
+                    self.logs.date_to.clear();
+                    self.logs.join = None;
+                }
                 self.logs.start(&path, false);
                 self.nav = Nav::Logs;
                 if wait {
@@ -1439,7 +1502,108 @@ impl AppModel {
                 }
                 Outcome::ok(json!({"started": true, "path": path, "verify": true}))
             }
+            "logs.dates" => {
+                if self.logs.report.is_none() {
+                    return Outcome::err_msg("logs.dates needs an opened log");
+                }
+                let day = |k: &str| {
+                    params
+                        .get(k)
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .trim()
+                        .to_string()
+                };
+                let (from, to) = (day("from"), day("to"));
+                for d in [&from, &to] {
+                    let ok = d.is_empty()
+                        || (d.len() == 10
+                            && d.bytes().enumerate().all(|(i, c)| {
+                                if i == 4 || i == 7 {
+                                    c == b'-'
+                                } else {
+                                    c.is_ascii_digit()
+                                }
+                            }));
+                    if !ok {
+                        return Outcome::err_msg(crate::i18n::LOGS_DATE_FORMAT);
+                    }
+                }
+                if !from.is_empty() && !to.is_empty() && from > to {
+                    return Outcome::err_msg(crate::i18n::LOGS_DATE_ORDER);
+                }
+                self.logs.date_from = from.clone();
+                self.logs.date_to = to.clone();
+                self.logs.draft_from = from.clone();
+                self.logs.draft_to = to.clone();
+                let path = self.logs.path.clone();
+                self.logs.start(&path, false);
+                if self.logs.join.is_some() {
+                    let scan = self.logs.join_scan.clone();
+                    self.logs.start_join(&scan);
+                }
+                if params.get("wait").and_then(Value::as_bool).unwrap_or(false) {
+                    return self.finish_logs_blocking();
+                }
+                Outcome::ok(json!({"started": true, "from": from, "to": to}))
+            }
+            "logs.join" => {
+                if self.logs.report.is_none() {
+                    return Outcome::err_msg("logs.join needs an opened log");
+                }
+                let scan = params
+                    .get("scan")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_owned)
+                    .or_else(|| {
+                        self.scan
+                            .as_ref()
+                            .map(|s| s.path.to_string_lossy().into_owned())
+                    });
+                let Some(scan) = scan else {
+                    return Outcome::err_msg(crate::i18n::LOGS_JOIN_NO_SCAN);
+                };
+                self.logs.start_join(&scan);
+                self.nav = Nav::LogsCompare;
+                if params.get("wait").and_then(Value::as_bool).unwrap_or(false) {
+                    let rx = self.logs.join_pending.take().expect("join started");
+                    let answer = rx.recv().unwrap_or_else(
+                        |_| json!({"ok": false, "error": "join stopped unexpectedly"}),
+                    );
+                    self.logs.land_join(answer.clone());
+                    let totals: serde_json::Map<String, Value> = answer["views"]
+                        .as_object()
+                        .into_iter()
+                        .flatten()
+                        .map(|(k, v)| {
+                            (
+                                k.clone(),
+                                v.get("total").cloned().unwrap_or(v["reason"].clone()),
+                            )
+                        })
+                        .collect();
+                    return Outcome::ok(
+                        json!({"ok": answer["ok"], "error": answer["error"], "scan": scan, "totals": totals}),
+                    );
+                }
+                Outcome::ok(json!({"started": true, "scan": scan}))
+            }
+            "logs.join_view" => {
+                let view = params.get("view").and_then(Value::as_str).unwrap_or("");
+                if !crate::logs_join::VIEWS.contains(&view) {
+                    return Outcome::err_msg(format!(
+                        "logs.join_view needs one of {:?}",
+                        crate::logs_join::VIEWS
+                    ));
+                }
+                self.logs.join_view = view.to_string();
+                Outcome::ok(json!({"view": view}))
+            }
             "logs.status" => Outcome::ok(json!({
+                "joining": self.logs.join_pending.is_some(),
+                "dates": [self.logs.date_from, self.logs.date_to],
                 "busy": self.logs.busy(),
                 "path": self.logs.path,
                 "opened": self.logs.report.is_some(),
@@ -2350,6 +2514,29 @@ mod tests {
         let report = app.logs.report.as_ref().expect("report landed");
         assert_eq!(report["lines"]["parsed"], 20);
         assert_eq!(logs_verdicts(report)["requested"], false);
+        // Day window: a bad date is refused, a window outside the log leaves nothing.
+        assert!(app
+            .dispatch("logs.dates", &json!({"from": "01.12.2026"}))
+            .answer
+            .is_err());
+        assert!(app
+            .dispatch(
+                "logs.dates",
+                &json!({"from": "2026-12-05", "to": "2026-12-01"})
+            )
+            .answer
+            .is_err());
+        let out = app.dispatch(
+            "logs.dates",
+            &json!({"from": "2026-12-02", "to": "", "wait": true}),
+        );
+        assert!(out.answer.is_ok());
+        let report = app.logs.report.as_ref().unwrap();
+        assert_eq!(report["lines"]["parsed"], 0);
+        assert_eq!(report["date_filter"]["excluded"], 20);
+        // No scan open and none given: the join says what it needs.
+        let out = app.dispatch("logs.join", &json!({}));
+        assert!(out.answer.is_err());
         // A missing file fails into the status line without a report.
         let out = app.dispatch(
             "logs.open",

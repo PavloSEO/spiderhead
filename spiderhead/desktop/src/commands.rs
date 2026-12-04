@@ -352,6 +352,21 @@ pub fn registry(scan_open: bool) -> Vec<CommandInfo> {
             "Re-analyse the opened log, verifying the busiest bot IPs by reverse DNS (network)",
             r#"{"wait": false}"#,
         ),
+        cmd(
+            "logs.dates",
+            "Re-analyse the opened log for UTC days from..=to (empty = open end)",
+            r#"{"from": "2026-12-01", "to": "2026-12-07", "wait": false}"#,
+        ),
+        cmd(
+            "logs.join",
+            "Join the opened log with a finished scan (default: the open scan) on every view",
+            r#"{"scan": "…/scan.sqlite", "wait": false}"#,
+        ),
+        cmd(
+            "logs.join_view",
+            "Join view shown on the Логи × скан screen",
+            r#"{"view": "scan_without_bot_visits"}"#,
+        ),
         cmd("logs.status", "Whether an analysis runs; DNS verdict counts", "{}"),
         cmd("logs.close", "Close the analysed log", "{}"),
         cmd(
