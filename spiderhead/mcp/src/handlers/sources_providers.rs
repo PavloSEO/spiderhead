@@ -19,6 +19,8 @@ use spiderhead_sources::yandex_webmaster::{collect as wm_collect, CollectArgs, W
 
 use crate::error::ToolError;
 
+mod google;
+
 use super::net::ProviderTransport;
 use super::sources_net::{environment, fail, run, transport};
 use super::{kwargs, opt, opt_bool, opt_str};
@@ -316,10 +318,20 @@ pub(super) fn live_dispatch(route: &str, request: Option<&Value>) -> Result<Valu
                 error
             })
         }
-        other => Err(dispatch_error(
-            "RuntimeError",
-            format!("provider route {other} is not available in this build"),
-        )),
+        other => google::route(
+            other,
+            request,
+            &host,
+            &root,
+            &transport,
+            &spiderhead_sources::http::Sleeper::Real,
+        )
+        .unwrap_or_else(|| {
+            Err(dispatch_error(
+                "RuntimeError",
+                format!("provider route {other} is not available in this build"),
+            ))
+        }),
     }
 }
 
