@@ -22,6 +22,8 @@ pub struct Scope {
     include_patterns: Vec<fancy_regex::Regex>,
     start_folder_only: bool,
     start_folder: Option<String>,
+    /// Hosts of an explicit URL list: in scope like the start host.
+    listed_hosts: Vec<String>,
     exclude_extensions: Vec<String>,
     include_extensions: Vec<String>,
     exclude_media_types: Vec<String>,
@@ -75,6 +77,7 @@ impl Scope {
             include_patterns: compile(&get_list("scope.include_patterns"))?,
             start_folder_only,
             start_folder: None,
+            listed_hosts: Vec::new(),
             exclude_extensions: extension_list("scope.exclude_extensions"),
             include_extensions: extension_list("scope.include_extensions"),
             exclude_media_types: get_list("scope.exclude_media_types")
@@ -122,7 +125,25 @@ impl Scope {
         self.start_host = host.to_ascii_lowercase();
     }
 
+    /// Admit the hosts of an explicit URL list: the caller named those URLs,
+    /// so their hosts are not "outside" (robots and the other gates still apply).
+    pub fn admit_listed_hosts(&mut self, urls: &[String]) {
+        for url in urls {
+            if let Some(host) = url::Url::parse(url)
+                .ok()
+                .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
+            {
+                if !self.listed_hosts.contains(&host) {
+                    self.listed_hosts.push(host);
+                }
+            }
+        }
+    }
+
     fn same_host(&self, host: &str) -> bool {
+        if self.listed_hosts.iter().any(|listed| listed == host) {
+            return true;
+        }
         if self.internal_registrable {
             let a = spiderhead_core::net::registrable_domain(&self.start_host);
             let b = spiderhead_core::net::registrable_domain(host);
