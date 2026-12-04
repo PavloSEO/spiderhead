@@ -65,6 +65,8 @@ pub fn log_analyze(args: &Value) -> Result<Value, ToolError> {
         bot: opt_str(&args, "bot").map(str::to_owned),
         ip: opt_str(&args, "ip").map(str::to_owned),
         log_format: opt_str(&args, "log_format").map(str::to_owned),
+        date_from: opt_str(&args, "date_from").map(str::to_owned),
+        date_to: opt_str(&args, "date_to").map(str::to_owned),
         ..defaults
     };
     analyze_log(path, &options, &verifier()).map_err(failed)
