@@ -36,6 +36,7 @@ spiderhead-core.workspace = true
 spiderhead-sources.workspace = true
 spiderhead-store.workspace = true
 spiderhead-formats.workspace = true
+spiderhead-log-analyzer.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 muda.workspace = true
