@@ -21,6 +21,7 @@ rust_xlsxwriter.workspace = true
 url.workspace = true
 caseless.workspace = true
 unicode-general-category.workspace = true
+icu_casemap.workspace = true
 spiderhead-core.workspace = true
 spiderhead-formats.workspace = true
 encoding_rs.workspace = true

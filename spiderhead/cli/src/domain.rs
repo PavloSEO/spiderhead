@@ -375,10 +375,15 @@ fn derive_findings_project(kwargs: &mut Map<String, Value>) -> Result<(), String
     else {
         return Ok(());
     };
-    if kwargs.contains_key("project") || kwargs.contains_key("scan_uuid") {
+    if kwargs.contains_key("scan_uuid") {
         return Err("use --scan or --project + --scan-uuid, not both".to_owned());
     }
-    let path = std::path::Path::new(&scan_file);
+    // A `project` without a scan UUID is the working-directory project the
+    // CLI filled in; the named scan file decides which project it belongs to.
+    kwargs.remove("project");
+    let absolute = std::path::absolute(&scan_file)
+        .map_err(|error| format!("not a retained scan file: {scan_file}: {error}"))?;
+    let path = absolute.as_path();
     let uuid = read_scan_uuid(path)
         .map_err(|error| format!("not a retained scan file: {}: {error}", path.display()))?;
     let project = path

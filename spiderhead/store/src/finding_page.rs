@@ -329,7 +329,12 @@ fn v2_findings_page(
         .collect::<Result<_, _>>()?;
     let wanted: Vec<String> = selected
         .iter()
-        .filter_map(|(_, issue)| issue["group_id"].as_str().map(str::to_owned))
+        .filter_map(|(_, issue)| {
+            issue
+                .get("group_id")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        })
         .collect();
     let sizes = group_sizes(reader, &wanted);
     Ok((
@@ -482,7 +487,7 @@ pub fn findings_page(
     let items: Vec<Value> = selected
         .iter()
         .map(|(ordinal, issue)| {
-            let group_id = issue["group_id"].as_str();
+            let group_id = issue.get("group_id").and_then(Value::as_str);
             let affected = group_id.and_then(|id| sizes.get(id));
             let via_flag = group_id.is_some_and(|id| via.iter().any(|v| v == id));
             Value::Object(finding_summary(issue, *ordinal, affected, via_flag))
