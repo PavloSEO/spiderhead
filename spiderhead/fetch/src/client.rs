@@ -75,6 +75,18 @@ pub async fn get(
     user_agent: &str,
     timeout_seconds: f64,
 ) -> RawResponse {
+    get_with(client, url, user_agent, timeout_seconds, &[]).await
+}
+
+/// [`get`] with extra request headers (configured headers and host-bound
+/// credentials); an extra header replaces a template header of the same name.
+pub async fn get_with(
+    client: &reqwest::Client,
+    url: &str,
+    user_agent: &str,
+    timeout_seconds: f64,
+    extra: &[(String, String)],
+) -> RawResponse {
     let started = Instant::now();
     let mut attempt = 1;
     // The retry must not check the request out of the same connection pool:
@@ -102,7 +114,7 @@ pub async fn get(
                 }
             })
         };
-        match get_once(once_client, url, user_agent).await {
+        match get_once(once_client, url, user_agent, extra).await {
             Ok(mut response) => {
                 response.response_time = round3(started.elapsed().as_secs_f64());
                 return response;
@@ -119,12 +131,16 @@ async fn get_once(
     client: &reqwest::Client,
     url: &str,
     user_agent: &str,
+    extra: &[(String, String)],
 ) -> Result<RawResponse, reqwest::Error> {
     let mut request = client.get(url);
     for (name, value) in request_header_template(user_agent, &host_of(url)) {
-        if name == "host" {
+        if name == "host" || extra.iter().any(|(n, _)| n.eq_ignore_ascii_case(&name)) {
             continue; // reqwest derives Host from the URL; the pair is only recorded
         }
+        request = request.header(name.as_str(), value.as_str());
+    }
+    for (name, value) in extra {
         request = request.header(name.as_str(), value.as_str());
     }
     let response = request.send().await?;
