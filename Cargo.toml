@@ -74,7 +74,7 @@ spiderhead-tui = { path = "spiderhead/tui" }
 spiderhead-golden = { path = "testdata/golden/diff" }
 spiderhead-testkit = { path = "testdata/golden/testkit" }
 tempfile = "3.27"
-toml = "0.8"
+toml = "1.2"
 calamine = "0.37"
 csv = "1"
 quick-xml = "0.42"
