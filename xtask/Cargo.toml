@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 serde_json.workspace = true
-toml = "0.8"
+toml = "1.2"
 sha2.workspace = true
 spiderhead-golden.workspace = true
 zstd.workspace = true
