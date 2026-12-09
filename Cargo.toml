@@ -21,7 +21,7 @@ flate2 = { version = "1", default-features = false, features = ["zlib"] }
 icu_casemap = "2"
 icu_normalizer = "2"
 idna = "1"
-jiff = "0.2"
+jiff = "1.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 thiserror = "2"
