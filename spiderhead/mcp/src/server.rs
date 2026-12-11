@@ -161,7 +161,21 @@ impl Server {
             "tools/list" => self.tools_list(id, params, out),
             "tools/call" => self.tools_call(id, params, out),
             "ping" => out.push(protocol::response(id, json!({}))),
-            "prompts/list" => out.push(protocol::response(id, json!({"prompts": []}))),
+            "prompts/list" => out.push(protocol::response(
+                id,
+                json!({"prompts": crate::prompts::list()}),
+            )),
+            "prompts/get" => {
+                let name = params
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let arguments = params.get("arguments").cloned().unwrap_or(json!({}));
+                out.push(match crate::prompts::get(name, &arguments) {
+                    Ok(result) => protocol::response(id, result),
+                    Err(message) => protocol::error_response(id, -32602, &message, json!("")),
+                });
+            }
             "resources/list" => out.push(protocol::response(id, json!({"resources": []}))),
             // The reference SDK fails parameter validation for handler-less methods.
             _ => out.push(protocol::invalid_params_response(id)),
@@ -408,7 +422,9 @@ mod tests {
             ],
         );
         assert_eq!(out[0], json!({"jsonrpc": "2.0", "id": 4, "result": {}}));
-        assert_eq!(out[1]["result"], json!({"prompts": []}));
+        assert!(out[1]["result"]["prompts"]
+            .as_array()
+            .is_some_and(|p| !p.is_empty()));
         assert_eq!(out[2]["result"], json!({"resources": []}));
     }
 
