@@ -5714,6 +5714,7 @@ dependencies = [
  "serde_json",
  "spiderhead-checks",
  "spiderhead-core",
+ "spiderhead-formats",
  "spiderhead-parse",
  "thiserror 2.0.21",
  "url",

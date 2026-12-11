@@ -715,6 +715,41 @@
   "project_aware": false
  },
  {
+  "name": "seo_agent_readiness_check",
+  "command": "agent-readiness-check",
+  "summary": "Score a site for AI-agent readiness across discoverability, content, bot access control and capabilities, plus server basics (compression, caching, HTTP/2, TLS, security headers). Checks robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown negotiation, .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, MCP server card and a live MCP initialize/tools/list probe, API catalog, agent skills index, OAuth discovery, search endpoint, WebMCP; x402/UCP/ACP are informational. Returns per-check pass/fail/na with evidence, a 0-100 score per dimension and overall, and a fix hint per failing check. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
+  "notes": "",
+  "arguments": [
+   {
+    "name": "url",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "brand",
+    "type": "str",
+    "default": "''"
+   },
+   {
+    "name": "config",
+    "type": "str",
+    "default": "''"
+   },
+   {
+    "name": "probe_mcp",
+    "type": "bool",
+    "default": "True"
+   }
+  ],
+  "network": true,
+  "writes": false,
+  "destructive": false,
+  "idempotent": true,
+  "paid": false,
+  "category": "content",
+  "project_aware": false
+ },
+ {
   "name": "seo_citability_check",
   "command": "citability-check",
   "summary": "Score how citable a piece of content is for AI answers (GEO/AEO): 0-100 across four dimensions (25 each) — Answer Blocks (self-contained 20-200 word paragraphs), Self-Containment (no context-dependent phrases like 'as mentioned above'), Statistical Density (numbers/percentages/dates + evidence markers per 100 words), and Structure Quality (headings/lists/TL;DR). Pass text to score a fragment exactly as given, or url to fetch the page and score it: fetching scores the resolved content area's Markdown (navigation and footer excluded, headings/lists/paragraph breaks preserved), not the raw whole-document text, since a flat text blob has no structure for the scorer to find. content_area configures that region — see seo_markdown_extract / seo_parse's content_area option for its keys.",

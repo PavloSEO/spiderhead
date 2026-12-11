@@ -107,6 +107,30 @@
    "vendor": "Diffbot",
    "type": "training",
    "purpose": "data extraction for a knowledge graph"
+  },
+  {
+   "token": "Claude-User",
+   "vendor": "Anthropic",
+   "type": "user",
+   "purpose": "fetches requested by a Claude user"
+  },
+  {
+   "token": "Claude-SearchBot",
+   "vendor": "Anthropic",
+   "type": "retrieval",
+   "purpose": "search indexing for Claude answers"
+  },
+  {
+   "token": "DuckAssistBot",
+   "vendor": "DuckDuckGo",
+   "type": "retrieval",
+   "purpose": "retrieval for DuckAssist answers"
+  },
+  {
+   "token": "MistralAI-User",
+   "vendor": "Mistral",
+   "type": "user",
+   "purpose": "fetches requested by a Le Chat user"
   }
  ]
 }
