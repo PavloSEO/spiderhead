@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Agent readiness: `agent-readiness-check` (MCP `seo_agent_readiness_check`) scores a site for AI agents across discoverability, content, bot access control and capabilities, with a server-basics family beside them; each check is pass, fail or na with evidence and a registry fix hint (`AGENT_*` ids). It honours the crawl config's host-bound basic auth for staging and probes a declared MCP endpoint live.
+- AI bots: `ai-bots-check` also knows Claude-User, Claude-SearchBot, DuckAssistBot and MistralAI-User.
+- MCP: `prompts/list` and `prompts/get` serve reusable prompts with arguments (agent readiness, GEO/AEO, citability, llms.txt, AI bot policy, measurement, full audit).
+- Playbooks: new skills `agent-readiness` and `geo-aeo-content`, new scenarios `agent-readiness`, `geo-aeo-audit` and `pre-launch-agent-gate`; existing skills and scenarios use the `spiderhead` command name and drop Python-era instructions.
 - Storage: importing legacy directory runs is removed; scan artifacts of already imported runs (`source_kind = legacy_import`) stay fully supported for reading, filtering, export and reports.
 - Crawl: `crawl-site` takes URL lists through `--urls` and `--urls-file`; `resources.fetch` runs on the native crawl (scan.v2); the external checks phase runs on the native crawl.
 - Reports: the audit PDF is rendered natively; `boilerplate-report` groups a retained corpus by chrome hashes; reports can be pinned.
