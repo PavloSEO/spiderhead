@@ -7,6 +7,7 @@
 - Reports: the audit PDF is rendered natively; `boilerplate-report` groups a retained corpus by chrome hashes; reports can be pinned.
 - Sources: Microsoft Clarity is available as a provider; `google-keywords` refreshes the price snapshot when a spend ceiling needs it.
 - Semantics: `cluster-google` tools drop Google tracking (goto) tokens from SERP overlap.
+- Semantics: `mark-google` / `marks-google` (CLI and MCP `seo_mark_google`, `seo_marks_google`) keep a working status for Google phrases (`new`, `kept`, `review`, `dropped`, `dead`) with label, target page, priority and volume state (`hidden` for an Ads zero, `no_data` for a missing volume). Dropped phrases leave `cluster-google` and the workbook; `v_g_work` is the working core.
 - CLI: `version` command.
 - Logs: `log-analyze` takes `--date-from`/`--date-to` (inclusive UTC days); requests outside the window are counted under `date_filter.excluded`.
 - Desktop: the logs screen runs in the background, verifies bots by reverse DNS, filters by day and joins the log with a finished scan (Логи × скан).

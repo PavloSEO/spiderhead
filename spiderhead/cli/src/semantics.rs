@@ -13,7 +13,7 @@ use crate::exit::result_exit_code;
 use crate::{CliError, ExitCode, Output, ParsedCommand};
 
 /// The stage paths this build wires, in the reference declaration order.
-const STAGES: [&str; 27] = [
+const STAGES: [&str; 29] = [
     "init",
     "import",
     "collect",
@@ -41,6 +41,8 @@ const STAGES: [&str; 27] = [
     "import-google-csv",
     "cluster-google",
     "clusters-google",
+    "mark-google",
+    "marks-google",
 ];
 
 /// Command handler for `semantics <stage>`; registered under every stage path.
@@ -75,6 +77,8 @@ impl crate::registry::CommandHandler for Semantics {
         options.offset = int_or(&cmd.values, "offset", 0);
         options.cluster = str_value(&cmd.values, "cluster").map(str::to_owned);
         options.url = str_value(&cmd.values, "url").map(str::to_owned);
+        options.mark_status = str_value(&cmd.values, "status").map(str::to_owned);
+        options.page = str_value(&cmd.values, "page").map(str::to_owned);
         if let Some(items) = cmd.values.get("mapping").and_then(Value::as_array) {
             let mut mapping = Map::new();
             for item in items {
@@ -125,6 +129,8 @@ impl crate::registry::CommandHandler for Semantics {
                     | "import-google-csv"
                     | "cluster-google"
                     | "clusters-google"
+                    | "mark-google"
+                    | "marks-google"
             );
         match runner::execute(stage, project, &options) {
             Ok(execution) => {

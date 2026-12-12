@@ -16957,6 +16957,117 @@
         "full"
       ],
       "spec": {
+        "name": "seo_mark_google",
+        "description": "Set the working status of Google phrases (new, kept, review, dropped, dead) with label, target page, priority and volume state; audited, dropped phrases leave clustering and the workbook.",
+        "inputSchema": {
+          "properties": {
+            "project": {
+              "title": "Project",
+              "type": "string"
+            },
+            "file": {
+              "title": "File",
+              "type": "string"
+            },
+            "rows": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Rows",
+              "type": "array"
+            },
+            "dry_run": {
+              "title": "Dry run",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "required": [
+            "project"
+          ],
+          "title": "seo_mark_googleArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_mark_googleDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    {
+      "group": "semantics",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
+        "name": "seo_marks_google",
+        "description": "Read Google phrase statuses: counts by status, label and volume state, pages with the most kept demand, and one page of marked phrases.",
+        "inputSchema": {
+          "properties": {
+            "project": {
+              "title": "Project",
+              "type": "string"
+            },
+            "language": {
+              "title": "Language",
+              "type": "string"
+            },
+            "location": {
+              "title": "Location",
+              "type": "integer"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "page": {
+              "title": "Page",
+              "type": "string"
+            },
+            "offset": {
+              "title": "Offset",
+              "type": "integer",
+              "default": 0
+            },
+            "limit": {
+              "title": "Limit",
+              "type": "integer",
+              "default": 50
+            }
+          },
+          "required": [
+            "project"
+          ],
+          "title": "seo_marks_googleArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_marks_googleDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    {
+      "group": "semantics",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
         "name": "seo_semantics_cluster_show",
         "description": "Read one semantic cluster, its phrases aggregate and stored landing candidates.",
         "inputSchema": {

@@ -159,6 +159,26 @@ fn load_serps(conn: &Connection, lang: &str, loc: i64, top: i64) -> Result<Vec<S
     Ok(out)
 }
 
+/// Phrases marked `dropped` or `dead` (mark-google) stay out of clustering.
+fn load_dropped(
+    conn: &Connection,
+    lang: &str,
+    loc: i64,
+) -> Result<std::collections::HashSet<String>, Error> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT norm FROM g_marks WHERE language=?1 AND location_code=?2 \
+             AND status IN ('dropped','dead')",
+        )
+        .map_err(Error::Db)?;
+    let out = stmt
+        .query_map(params![lang, loc], |r| r.get(0))
+        .map_err(Error::Db)?
+        .collect::<Result<_, _>>()
+        .map_err(Error::Db)?;
+    Ok(out)
+}
+
 fn load_meta(conn: &Connection, lang: &str, loc: i64) -> Result<HashMap<String, Meta>, Error> {
     let mut stmt = conn
         .prepare(
@@ -255,7 +275,11 @@ fn cluster_scope(
     top: i64,
     host: Option<&str>,
 ) -> Result<Value, Error> {
-    let serps = load_serps(conn, lang, loc, top)?;
+    let dropped = load_dropped(conn, lang, loc)?;
+    let serps: Vec<Serp> = load_serps(conn, lang, loc, top)?
+        .into_iter()
+        .filter(|s| !dropped.contains(&s.norm))
+        .collect();
     let meta = load_meta(conn, lang, loc)?;
     let ai = load_ai(conn, lang, loc)?;
     let topics = load_topics(conn, lang)?;
