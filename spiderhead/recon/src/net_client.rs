@@ -228,6 +228,20 @@ pub trait ReconClient {
         Ok(response)
     }
 
+    /// POST a JSON `body` to `url` without following redirects. Clients that cannot
+    /// send a body answer [`FetchError::Unavailable`].
+    fn post_json(
+        &self,
+        url: &str,
+        headers: &[(String, String)],
+        body: &str,
+    ) -> Result<Response, FetchError> {
+        let _ = (url, headers, body);
+        Err(FetchError::Unavailable(
+            "POST is not supported by this client".to_owned(),
+        ))
+    }
+
     /// One request with no redirect following — a 3xx response comes back as
     /// is, the way hop-by-hop checkers need it. The default reuses
     /// [`ReconClient::request`], whose canned implementations are already
@@ -295,6 +309,15 @@ impl ReconClient for FakeClient {
         _params: &[(String, String)],
     ) -> Result<Response, FetchError> {
         self.call(method, url)
+    }
+
+    fn post_json(
+        &self,
+        url: &str,
+        _headers: &[(String, String)],
+        _body: &str,
+    ) -> Result<Response, FetchError> {
+        self.call("POST", url)
     }
 }
 
@@ -432,7 +455,18 @@ impl ReconClient for ReqwestReconClient {
         url: &str,
         headers: &[(String, String)],
     ) -> Result<Response, FetchError> {
-        self.send_once(method, url, headers, &[], None)
+        self.send_once(method, url, headers, &[], None, None)
+    }
+
+    fn post_json(
+        &self,
+        url: &str,
+        headers: &[(String, String)],
+        body: &str,
+    ) -> Result<Response, FetchError> {
+        let mut all = headers.to_vec();
+        all.push(("content-type".to_owned(), "application/json".to_owned()));
+        self.send_once("POST", url, &all, &[], None, Some(body))
     }
 
     fn get_into(
@@ -453,6 +487,7 @@ impl ReqwestReconClient {
         headers: &[(String, String)],
         params: &[(String, String)],
         sink: Option<&mut dyn std::io::Write>,
+        body: Option<&str>,
     ) -> Result<Response, FetchError> {
         let env = SystemHost;
         let (key, host, addrs) = pin(url, &env).map_err(FetchError::Invalid)?;
@@ -466,6 +501,9 @@ impl ReqwestReconClient {
         }
         if !params.is_empty() {
             request = request.query(params);
+        }
+        if let Some(body) = body {
+            request = request.body(body.to_owned());
         }
         let started = Instant::now();
         let response = request.send().map_err(|e| FetchError::transport(&e))?;
@@ -525,6 +563,7 @@ impl ReqwestReconClient {
                 headers,
                 params,
                 sink.as_mut().map(|s| &mut **s as &mut dyn std::io::Write),
+                None,
             ) {
                 Ok(resp) => resp,
                 // A refusal past the first hop is about the redirect target,

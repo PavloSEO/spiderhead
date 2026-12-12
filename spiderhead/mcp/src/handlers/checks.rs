@@ -481,6 +481,42 @@ pub fn llms_txt_check(args: &Value) -> Result<Value, ToolError> {
     Ok(spiderhead_recon::llms_txt::check_llms_txt(url, brand, 20.0))
 }
 
+/// `agent_readiness_check`: score a site for AI-agent readiness. An optional
+/// crawl `config` file supplies host-bound credentials (staging basic auth).
+pub fn agent_readiness_check(args: &Value) -> Result<Value, ToolError> {
+    let args = kwargs(args);
+    const ACCEPTED: [&str; 5] = ["url", "brand", "config", "probe_mcp", "no_mcp_probe"];
+    let url = need_str(&args, "url", "agent-readiness-check", &ACCEPTED)?;
+    let brand = opt_str(&args, "brand").filter(|brand| !brand.is_empty());
+    let headers = match opt_str(&args, "config").filter(|path| !path.is_empty()) {
+        Some(path) => {
+            let text = std::fs::read_to_string(path).map_err(|e| {
+                ToolError::Failed(format!("agent-readiness-check config {path}: {e}"))
+            })?;
+            let input = spiderhead_core::crawl_settings::LoadInput {
+                file: Some((path, text.as_str())),
+                overrides: Default::default(),
+                base_overrides: Default::default(),
+            };
+            let host = spiderhead_core::host::SystemHost;
+            let settings = spiderhead_core::crawl_settings::load(&input, &host)
+                .map_err(|e| ToolError::Failed(e.to_string()))?;
+            let target = normalize_url(url);
+            let name = url::Url::parse(&target)
+                .ok()
+                .and_then(|u| u.host_str().map(str::to_owned))
+                .unwrap_or_default();
+            spiderhead_core::crawl_settings::outgoing_request_headers(&settings, &name, &host).0
+        }
+        None => Vec::new(),
+    };
+    let probe_mcp = opt_bool(&args, "probe_mcp").unwrap_or(true)
+        && !opt_bool(&args, "no_mcp_probe").unwrap_or(false);
+    Ok(spiderhead_recon::agent_readiness::check_agent_readiness(
+        url, brand, headers, probe_mcp, 15.0,
+    ))
+}
+
 /// The URL path of `ai_bots_check`: rules text plus the fetched-provenance
 /// fields, or the ready refusal document.
 enum RobotsOutcome {

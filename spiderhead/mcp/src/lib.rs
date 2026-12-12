@@ -17,6 +17,7 @@ pub mod error;
 pub mod handler;
 pub mod handlers;
 pub mod profile;
+pub mod prompts;
 pub mod protocol;
 pub mod server;
 pub mod stdio;

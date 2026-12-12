@@ -4,6 +4,50 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": true,
+    "openWorldHint": true,
+    "readOnlyHint": true
+   },
+   "description": "Score a site for AI-agent readiness across discoverability, content, bot access control and capabilities, plus server basics (compression, caching, HTTP/2, TLS, security headers). Checks robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown negotiation, .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, MCP server card and a live MCP initialize/tools/list probe, API catalog, agent skills index, OAuth discovery, search endpoint, WebMCP; x402/UCP/ACP are informational. Returns per-check pass/fail/na with evidence, a 0-100 score per dimension and overall, and a fix hint per failing check. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
+   "inputSchema": {
+    "properties": {
+     "brand": {
+      "default": "",
+      "title": "Brand",
+      "type": "string"
+     },
+     "config": {
+      "default": "",
+      "description": "crawl config file with http.auth for staging",
+      "title": "Config",
+      "type": "string"
+     },
+     "probe_mcp": {
+      "default": true,
+      "title": "Probe Mcp",
+      "type": "boolean"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "seo_agent_readiness_checkArguments",
+    "type": "object"
+   },
+   "name": "seo_agent_readiness_check",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_agent_readiness_checkDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false,
     "readOnlyHint": true
    },
