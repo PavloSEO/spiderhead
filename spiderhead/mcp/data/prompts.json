@@ -107,5 +107,15 @@
       {"name": "url", "description": "Page URL", "required": true}
     ],
     "template": "Run a quick check of {{url}}: `parse` (status, title, description, canonical, headings, JSON-LD), `headers-check`, `schema-check`, `citability-check`, and `inspect-url` when available. Report only what the tools returned, grouped as blocking, important and minor, each with a one-line fix. Do not crawl the site."
+  },
+  {
+    "name": "swarm-audit",
+    "title": "Swarm audit with parallel specialists",
+    "description": "Full-site audit run by parallel specialist agents over one shared evidence set.",
+    "arguments": [
+      {"name": "url", "description": "Site URL", "required": true},
+      {"name": "paid", "description": "Paid providers the requester approved, if any", "required": false}
+    ],
+    "template": "Audit {{url}} as a swarm.\n\n1. Load the skill `workflow/swarm-audit` (skill_show) and follow it.\n2. Collect once: native crawl of {{url}} (cap 10000 URLs unless approved), plus a Screaming Frog crawl when deep analysis is requested. Do not start specialists before the crawl has an audit.\n3. Pick the roles that apply, load each brief with skill_show `workflow/swarm-<role>` and start one subagent per role in a single batch. Without subagents, run the briefs in order.\n4. Merge the findings files, reproduce every critical and high finding yourself, score only measured categories, and keep unconfirmed facts in the fix kit as TO CONFIRM.\n\nPaid providers approved: {{paid}} (treat \"(not given)\" as none). Output: REPORT.md, ACTION-PLAN.md with a verification command per item, and the fixes folder."
   }
 ]

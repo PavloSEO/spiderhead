@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Playbooks: swarm audit. `workflow/swarm-audit` collects evidence once (native crawl, plus Screaming Frog for deep analysis) and fans out parallel specialists, each loaded as a brief `workflow/swarm-<role>` (technical, crawl-reconcile, content, schema, performance, ai-search, links, international, local, ecommerce, sxo, analytics, drift), then merges their findings files into a scored report, a fix kit with `TO CONFIRM` markers and an action plan with a verification command per item. New method skills `local-seo`, `ecommerce-seo`, `sxo`, `programmatic-seo` and `comparison-pages`; MCP prompt `swarm-audit`. Adapted from claude-seo by AgriciDaniel (MIT), see `docs/THIRD-PARTY-NOTICES.md`.
 - Agent readiness: `agent-readiness-check` (MCP `seo_agent_readiness_check`) scores a site for AI agents across discoverability, content, bot access control and capabilities, with a server-basics family beside them; each check is pass, fail or na with evidence and a registry fix hint (`AGENT_*` ids). It honours the crawl config's host-bound basic auth for staging and probes a declared MCP endpoint live.
 - AI bots: `ai-bots-check` also knows Claude-User, Claude-SearchBot, DuckAssistBot and MistralAI-User.
 - MCP: `prompts/list` and `prompts/get` serve reusable prompts with arguments (agent readiness, GEO/AEO, citability, llms.txt, AI bot policy, measurement, full audit).
