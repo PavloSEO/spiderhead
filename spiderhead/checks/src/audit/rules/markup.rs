@@ -4,6 +4,8 @@ use std::collections::BTreeSet;
 
 use serde_json::{json, Map, Value};
 
+use spiderhead_parse::markup::{evaluated_a11y_codes, A11Y_CODES};
+
 use crate::audit::{norm_url, AuditContext};
 
 const AMP_CODES: [&str; 7] = [
@@ -14,13 +16,6 @@ const AMP_CODES: [&str; 7] = [
     "AMP_INVALID_VIEWPORT",
     "AMP_INVALID_RUNTIME",
     "AMP_INVALID_BOILERPLATE",
-];
-const A11Y_CODES: [&str; 5] = [
-    "A11Y_HTML_LANG_MISSING",
-    "A11Y_FORM_LABEL_MISSING",
-    "A11Y_IMAGE_ALT_MISSING",
-    "A11Y_HEADING_ORDER",
-    "A11Y_MAIN_LANDMARK_MISSING",
 ];
 const SCHEMA_CODES: [&str; 3] = [
     "STRUCTURED_DATA_SCHEMA_ERROR",
@@ -182,7 +177,9 @@ pub fn check_document_markup(ctx: &mut AuditContext) {
                 unavailable.extend(A11Y_CODES);
                 continue;
             }
-            measured.extend(A11Y_CODES);
+            let evaluated = evaluated_a11y_codes(&payload["facts"]["accessibility"]);
+            unavailable.extend(A11Y_CODES.iter().filter(|c| !evaluated.contains(c)));
+            measured.extend(evaluated);
             for issue in payload["facts"]["accessibility"]["issues"]
                 .as_array()
                 .into_iter()

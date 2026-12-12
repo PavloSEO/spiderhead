@@ -108,9 +108,21 @@ fn check_accessibility(accessibility: &Value, a11y_codes: &[&str]) -> Result<(),
     let Some(obj) = accessibility.as_object() else {
         return Err(invalid("markup evidence measurements are invalid"));
     };
-    let mut got: Vec<&str> = obj.keys().map(String::as_str).collect();
+    let mut got: Vec<&str> = obj
+        .keys()
+        .map(String::as_str)
+        .filter(|k| *k != "checks")
+        .collect();
     got.sort_unstable();
+    // `checks` lists the evaluated codes; evidence stored before it existed has none.
+    let checks_valid = obj.get("checks").is_none_or(|checks| {
+        checks.as_array().is_some_and(|list| {
+            list.iter()
+                .all(|c| c.as_str().is_some_and(|c| a11y_codes.contains(&c)))
+        })
+    });
     if got != ["issues", "method", "sample_limit", "unavailable"]
+        || !checks_valid
         || obj.get("sample_limit").and_then(Value::as_i64) != Some(20)
         || !is_int(&obj["sample_limit"])
         || obj.get("method").and_then(Value::as_str) != Some("static_html")

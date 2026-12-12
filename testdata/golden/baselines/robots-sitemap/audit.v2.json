@@ -867,13 +867,20 @@
     "checks_disabled": 0,
     "checks_disabled_ids": [],
     "checks_fired": 26,
-    "checks_silent": 166,
+    "checks_silent": 173,
     "checks_silent_ids": [
+     "A11Y_BUTTON_NAME_MISSING",
      "A11Y_FORM_LABEL_MISSING",
      "A11Y_HEADING_ORDER",
+     "A11Y_HTML_LANG_INVALID",
      "A11Y_HTML_LANG_MISSING",
+     "A11Y_IFRAME_TITLE_MISSING",
      "A11Y_IMAGE_ALT_MISSING",
      "A11Y_MAIN_LANDMARK_MISSING",
+     "A11Y_MEDIA_AUTOPLAY_SOUND",
+     "A11Y_PASTE_BLOCKED",
+     "A11Y_TABINDEX_POSITIVE",
+     "A11Y_ZOOM_DISABLED",
      "AJAX_CRAWLING_SCHEME_META_FRAGMENT",
      "AJAX_CRAWLING_SCHEME_URL",
      "AMPHTML_PRESENT",
@@ -1037,12 +1044,43 @@
      "YMYL_REVIEW_CANDIDATE"
     ],
     "checks_skipped": 106,
-    "checks_total": 298,
-    "coverage": 0.644
+    "checks_total": 305,
+    "coverage": 0.652
    },
    "evidence_contract": {
     "audit_schema_version": "2.0",
     "capability_rows": [
+     {
+      "capability": "ran_without_finding",
+      "check": "A11Y_BUTTON_NAME_MISSING",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:markup_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:markup_evidence"
+      },
+      "reason": "",
+      "source": "crawl:markup_evidence",
+      "state": "measured"
+     },
      {
       "capability": "ran_without_finding",
       "check": "A11Y_FORM_LABEL_MISSING",
@@ -1118,6 +1156,37 @@
      },
      {
       "capability": "ran_without_finding",
+      "check": "A11Y_HTML_LANG_INVALID",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:markup_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:markup_evidence"
+      },
+      "reason": "",
+      "source": "crawl:markup_evidence",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
       "check": "A11Y_HTML_LANG_MISSING",
       "prerequisites": {
        "issue_map_refs": [
@@ -1127,6 +1196,37 @@
          "status": "check"
         }
        ],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:markup_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:markup_evidence"
+      },
+      "reason": "",
+      "source": "crawl:markup_evidence",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
+      "check": "A11Y_IFRAME_TITLE_MISSING",
+      "prerequisites": {
+       "issue_map_refs": [],
        "population": {
         "reason": "",
         "state": "derived",
@@ -1193,6 +1293,130 @@
      {
       "capability": "ran_without_finding",
       "check": "A11Y_MAIN_LANDMARK_MISSING",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:markup_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:markup_evidence"
+      },
+      "reason": "",
+      "source": "crawl:markup_evidence",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
+      "check": "A11Y_MEDIA_AUTOPLAY_SOUND",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:markup_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:markup_evidence"
+      },
+      "reason": "",
+      "source": "crawl:markup_evidence",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
+      "check": "A11Y_PASTE_BLOCKED",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:markup_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:markup_evidence"
+      },
+      "reason": "",
+      "source": "crawl:markup_evidence",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
+      "check": "A11Y_TABINDEX_POSITIVE",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:markup_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:markup_evidence"
+      },
+      "reason": "",
+      "source": "crawl:markup_evidence",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
+      "check": "A11Y_ZOOM_DISABLED",
       "prerequisites": {
        "issue_map_refs": [],
        "population": {
@@ -11098,7 +11322,7 @@
     }
    },
    "health_score": 0,
-   "health_score_basis": "192 of 298 checks could run; the score is not comparable to a run with full evidence",
+   "health_score_basis": "199 of 305 checks could run; the score is not comparable to a run with full evidence",
    "implausible_checks": [
     {
      "check": "CANONICAL_MISSING",

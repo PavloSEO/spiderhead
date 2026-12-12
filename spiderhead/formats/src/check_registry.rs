@@ -222,6 +222,32 @@ impl CheckRegistry {
 
 static BUILTIN: OnceLock<Result<CheckRegistry, RegistryError>> = OnceLock::new();
 
+const AGENT_CHECKS: &str = include_str!("../data/agent_checks.json");
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AgentCatalogue {
+    checks: Vec<CheckMeta>,
+}
+
+/// Metadata of the agent-readiness checks (`agent-readiness-check`).
+///
+/// Kept apart from [`builtin`] on purpose: these checks run against a live
+/// site, not a crawl, so they must not count toward a crawl audit's coverage.
+pub fn agent_checks() -> &'static [CheckMeta] {
+    static ROWS: OnceLock<Vec<CheckMeta>> = OnceLock::new();
+    ROWS.get_or_init(|| {
+        serde_json::from_str::<AgentCatalogue>(AGENT_CHECKS)
+            .map(|c| c.checks)
+            .unwrap_or_default()
+    })
+}
+
+/// Metadata of one agent-readiness check id.
+pub fn agent_meta(check_id: &str) -> Option<&'static CheckMeta> {
+    agent_checks().iter().find(|c| c.id == check_id)
+}
+
 /// The catalogue embedded in the crate, parsed and validated once.
 pub fn builtin() -> Result<&'static CheckRegistry, &'static RegistryError> {
     BUILTIN
@@ -242,6 +268,17 @@ mod tests {
 
     fn frames(names: &[&'static str]) -> HashSet<&'static str> {
         names.iter().copied().collect()
+    }
+
+    #[test]
+    fn agent_checks_are_unique_and_outside_the_crawl_registry() {
+        let mut seen = HashSet::new();
+        for c in agent_checks() {
+            assert!(seen.insert(c.id.as_str()), "duplicate {}", c.id);
+            assert!(c.id.starts_with("AGENT_") && c.fix.is_some());
+            assert!(builtin_ok().get(&c.id).is_none());
+        }
+        assert!(agent_meta("AGENT_LLMS_TXT_MISSING").is_some());
     }
 
     #[test]
@@ -287,7 +324,7 @@ mod tests {
     #[test]
     fn embedded_catalogue_has_the_golden_counts() {
         let registry = builtin_ok();
-        assert_eq!(registry.len(), 298);
+        assert_eq!(registry.len(), 305);
         assert_eq!(registry.requires().len(), 13);
     }
 

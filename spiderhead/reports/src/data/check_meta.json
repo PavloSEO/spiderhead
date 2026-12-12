@@ -1,4 +1,10 @@
 {
+ "A11Y_BUTTON_NAME_MISSING": {
+  "fix": "Give the button visible text, an image with alt text, a value on input buttons, or an aria-label.",
+  "message": "Button has no static accessible name",
+  "severity": "notice",
+  "source": "crawl:markup_evidence"
+ },
  "A11Y_FORM_LABEL_MISSING": {
   "fix": "Associate a label with the control, or provide a valid aria-label or aria-labelledby reference.",
   "message": "Form control has no static accessible label",
@@ -11,9 +17,21 @@
   "severity": "notice",
   "source": "crawl:markup_evidence"
  },
+ "A11Y_HTML_LANG_INVALID": {
+  "fix": "Use a valid BCP 47 language tag such as en, en-GB or pt-BR on the html element.",
+  "message": "Root html element declares a malformed or unregistered language tag",
+  "severity": "notice",
+  "source": "crawl:markup_evidence"
+ },
  "A11Y_HTML_LANG_MISSING": {
   "fix": "Declare the document language on html and review whether it matches the content.",
   "message": "Root html element has no nonempty lang declaration",
+  "severity": "notice",
+  "source": "crawl:markup_evidence"
+ },
+ "A11Y_IFRAME_TITLE_MISSING": {
+  "fix": "Add a short title attribute that says what the embedded frame contains.",
+  "message": "Iframe has no title or accessible name",
   "severity": "notice",
   "source": "crawl:markup_evidence"
  },
@@ -26,6 +44,30 @@
  "A11Y_MAIN_LANDMARK_MISSING": {
   "fix": "Mark the primary page content with main or role=main and verify navigation with assistive technology.",
   "message": "Document content has no main landmark",
+  "severity": "notice",
+  "source": "crawl:markup_evidence"
+ },
+ "A11Y_MEDIA_AUTOPLAY_SOUND": {
+  "fix": "Add muted to autoplaying media, or start playback only on user action and provide a visible pause control.",
+  "message": "Video or audio autoplays without the muted attribute",
+  "severity": "notice",
+  "source": "crawl:markup_evidence"
+ },
+ "A11Y_PASTE_BLOCKED": {
+  "fix": "Remove the paste blocker so people and password managers can paste into the field.",
+  "message": "A field blocks pasting through an onpaste handler",
+  "severity": "notice",
+  "source": "crawl:markup_evidence"
+ },
+ "A11Y_TABINDEX_POSITIVE": {
+  "fix": "Use tabindex=\"0\" or \"-1\" and order focus through the DOM instead of positive values.",
+  "message": "Element has a positive tabindex that overrides the natural focus order",
+  "severity": "notice",
+  "source": "crawl:markup_evidence"
+ },
+ "A11Y_ZOOM_DISABLED": {
+  "fix": "Remove user-scalable=no and any maximum-scale below 2 so people can zoom to 200 percent.",
+  "message": "The viewport meta tag disables or caps zooming (user-scalable=no or maximum-scale below 2)",
   "severity": "notice",
   "source": "crawl:markup_evidence"
  },

@@ -34,13 +34,44 @@ pub const AMP_CODES: [&str; 7] = [
     "AMP_INVALID_BOILERPLATE",
 ];
 /// Accessibility issue codes in reporting order.
-pub const A11Y_CODES: [&str; 5] = [
+pub const A11Y_CODES: [&str; 12] = [
+    "A11Y_HTML_LANG_MISSING",
+    "A11Y_FORM_LABEL_MISSING",
+    "A11Y_IMAGE_ALT_MISSING",
+    "A11Y_HEADING_ORDER",
+    "A11Y_MAIN_LANDMARK_MISSING",
+    "A11Y_HTML_LANG_INVALID",
+    "A11Y_ZOOM_DISABLED",
+    "A11Y_BUTTON_NAME_MISSING",
+    "A11Y_IFRAME_TITLE_MISSING",
+    "A11Y_TABINDEX_POSITIVE",
+    "A11Y_MEDIA_AUTOPLAY_SOUND",
+    "A11Y_PASTE_BLOCKED",
+];
+/// Codes evaluated by evidence stored before the `checks` field existed.
+pub const LEGACY_A11Y_CODES: [&str; 5] = [
     "A11Y_HTML_LANG_MISSING",
     "A11Y_FORM_LABEL_MISSING",
     "A11Y_IMAGE_ALT_MISSING",
     "A11Y_HEADING_ORDER",
     "A11Y_MAIN_LANDMARK_MISSING",
 ];
+
+/// Accessibility codes a stored `facts.accessibility` object evaluated: its `checks` list,
+/// or the legacy set when the evidence predates that field.
+pub fn evaluated_a11y_codes(accessibility: &Json) -> Vec<&'static str> {
+    match accessibility.get("checks").and_then(Json::as_array) {
+        Some(listed) => A11Y_CODES
+            .into_iter()
+            .filter(|code| listed.iter().any(|c| c.as_str() == Some(code)))
+            .collect(),
+        None => LEGACY_A11Y_CODES.to_vec(),
+    }
+}
+
+fn legacy_checks() -> Vec<String> {
+    LEGACY_A11Y_CODES.iter().map(|c| (*c).to_owned()).collect()
+}
 /// Elements whose content is not rendered.
 pub const INERT_TAGS: [&str; 4] = ["template", "script", "style", "noscript"];
 
@@ -55,6 +86,9 @@ pub struct AccessibilityFacts {
     pub sample_limit: u64,
     /// What this method cannot measure.
     pub unavailable: Vec<String>,
+    /// Codes this evidence evaluated; absent in evidence older than the field.
+    #[serde(default = "legacy_checks")]
+    pub checks: Vec<String>,
 }
 
 /// `{"amp": ..., "accessibility": ...}` evidence bag stored as `ParsedPage.markup`.

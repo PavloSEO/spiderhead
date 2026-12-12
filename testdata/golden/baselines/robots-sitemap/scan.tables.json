@@ -307,6 +307,20 @@
    "payload_json": {
     "facts": {
      "accessibility": {
+      "checks": [
+       "A11Y_HTML_LANG_MISSING",
+       "A11Y_FORM_LABEL_MISSING",
+       "A11Y_IMAGE_ALT_MISSING",
+       "A11Y_HEADING_ORDER",
+       "A11Y_MAIN_LANDMARK_MISSING",
+       "A11Y_HTML_LANG_INVALID",
+       "A11Y_ZOOM_DISABLED",
+       "A11Y_BUTTON_NAME_MISSING",
+       "A11Y_IFRAME_TITLE_MISSING",
+       "A11Y_TABINDEX_POSITIVE",
+       "A11Y_MEDIA_AUTOPLAY_SOUND",
+       "A11Y_PASTE_BLOCKED"
+      ],
       "issues": [],
       "method": "static_html",
       "sample_limit": 20,
@@ -457,6 +471,20 @@
    "payload_json": {
     "facts": {
      "accessibility": {
+      "checks": [
+       "A11Y_HTML_LANG_MISSING",
+       "A11Y_FORM_LABEL_MISSING",
+       "A11Y_IMAGE_ALT_MISSING",
+       "A11Y_HEADING_ORDER",
+       "A11Y_MAIN_LANDMARK_MISSING",
+       "A11Y_HTML_LANG_INVALID",
+       "A11Y_ZOOM_DISABLED",
+       "A11Y_BUTTON_NAME_MISSING",
+       "A11Y_IFRAME_TITLE_MISSING",
+       "A11Y_TABINDEX_POSITIVE",
+       "A11Y_MEDIA_AUTOPLAY_SOUND",
+       "A11Y_PASTE_BLOCKED"
+      ],
       "issues": [],
       "method": "static_html",
       "sample_limit": 20,
@@ -607,6 +635,20 @@
    "payload_json": {
     "facts": {
      "accessibility": {
+      "checks": [
+       "A11Y_HTML_LANG_MISSING",
+       "A11Y_FORM_LABEL_MISSING",
+       "A11Y_IMAGE_ALT_MISSING",
+       "A11Y_HEADING_ORDER",
+       "A11Y_MAIN_LANDMARK_MISSING",
+       "A11Y_HTML_LANG_INVALID",
+       "A11Y_ZOOM_DISABLED",
+       "A11Y_BUTTON_NAME_MISSING",
+       "A11Y_IFRAME_TITLE_MISSING",
+       "A11Y_TABINDEX_POSITIVE",
+       "A11Y_MEDIA_AUTOPLAY_SOUND",
+       "A11Y_PASTE_BLOCKED"
+      ],
       "issues": [],
       "method": "static_html",
       "sample_limit": 20,
@@ -757,6 +799,20 @@
    "payload_json": {
     "facts": {
      "accessibility": {
+      "checks": [
+       "A11Y_HTML_LANG_MISSING",
+       "A11Y_FORM_LABEL_MISSING",
+       "A11Y_IMAGE_ALT_MISSING",
+       "A11Y_HEADING_ORDER",
+       "A11Y_MAIN_LANDMARK_MISSING",
+       "A11Y_HTML_LANG_INVALID",
+       "A11Y_ZOOM_DISABLED",
+       "A11Y_BUTTON_NAME_MISSING",
+       "A11Y_IFRAME_TITLE_MISSING",
+       "A11Y_TABINDEX_POSITIVE",
+       "A11Y_MEDIA_AUTOPLAY_SOUND",
+       "A11Y_PASTE_BLOCKED"
+      ],
       "issues": [],
       "method": "static_html",
       "sample_limit": 20,
@@ -907,6 +963,20 @@
    "payload_json": {
     "facts": {
      "accessibility": {
+      "checks": [
+       "A11Y_HTML_LANG_MISSING",
+       "A11Y_FORM_LABEL_MISSING",
+       "A11Y_IMAGE_ALT_MISSING",
+       "A11Y_HEADING_ORDER",
+       "A11Y_MAIN_LANDMARK_MISSING",
+       "A11Y_HTML_LANG_INVALID",
+       "A11Y_ZOOM_DISABLED",
+       "A11Y_BUTTON_NAME_MISSING",
+       "A11Y_IFRAME_TITLE_MISSING",
+       "A11Y_TABINDEX_POSITIVE",
+       "A11Y_MEDIA_AUTOPLAY_SOUND",
+       "A11Y_PASTE_BLOCKED"
+      ],
       "issues": [],
       "method": "static_html",
       "sample_limit": 20,

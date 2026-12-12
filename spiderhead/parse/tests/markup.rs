@@ -5,7 +5,9 @@ use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
 use spiderhead_parse::dom::parse_document;
-use spiderhead_parse::markup::{markup_facts, MarkupFacts, A11Y_CODES, AMP_CODES};
+use spiderhead_parse::markup::{
+    evaluated_a11y_codes, markup_facts, MarkupFacts, A11Y_CODES, AMP_CODES, LEGACY_A11Y_CODES,
+};
 
 const AMP_HEAD: &str = r#"<meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
@@ -51,6 +53,14 @@ fn amp_document(head: &str, body: &str, marker: &str) -> String {
 
 fn amp_doc() -> String {
     amp_document(AMP_HEAD, MAIN_BODY, "amp")
+}
+
+fn issue_opt<'a>(result: &'a MarkupFacts, code: &str) -> Option<&'a Value> {
+    result
+        .accessibility
+        .issues
+        .iter()
+        .find(|entry| entry["code"] == code)
 }
 
 fn issue<'a>(result: &'a MarkupFacts, code: &str) -> &'a Value {
@@ -248,7 +258,7 @@ fn first_a11y_rules_with_useful_evidence() {
     let result = facts(
         r#"<html><body><h1>Title</h1><h3>Details</h3><img src="/photo.png"><input id="email" name="email"></body></html>"#,
     );
-    assert_eq!(a11y_codes(&result), set(&A11Y_CODES));
+    assert_eq!(a11y_codes(&result), set(&LEGACY_A11Y_CODES));
     let image = issue(&result, "A11Y_IMAGE_ALT_MISSING");
     assert_eq!(image["samples"][0]["src"], "/photo.png");
     let form = issue(&result, "A11Y_FORM_LABEL_MISSING");
@@ -269,7 +279,7 @@ fn form_names_labels_aria_and_hidden_controls() {
       <span id="fourth">Fourth</span><input aria-labelledby="missing fourth">
       <span id="hidden-label" hidden>Hidden name</span><input aria-labelledby="hidden-label">
       <input title="Fallback name"><input type="hidden"><input type="submit">
-      <input type="reset"><input type="button"><input type="image"><button>Go</button>
+      <input type="reset"><input type="button" value="Open"><input type="image" alt="Search"><button>Go</button>
       <div hidden><input></div><div aria-hidden="true"><select></select></div>
       <div inert><textarea></textarea></div>
     </main></body></html>"#,
@@ -416,4 +426,110 @@ fn caller_soup_is_unchanged() {
     markup_facts(&html, &soup).expect("markup_facts");
     assert_eq!(soup.html(), before);
     let _ = json!(null);
+}
+
+#[test]
+fn static_wcag_rules_from_web_quality_review() {
+    let result = facts(
+        r#"<html lang="en_US"><head><meta name="viewport" content="width=device-width, user-scalable=no"></head>
+    <body><main><h1>T</h1>
+      <button></button><button><img src="/x.svg" alt=""></button><div role="button"></div>
+      <input type="button"><input type="image" src="/go.png"><input type="submit" value="">
+      <iframe src="https://video.example/embed/1"></iframe>
+      <a href="/a" tabindex="3">A</a>
+      <video src="/intro.mp4" autoplay></video>
+      <input type="password" onpaste="return false;">
+    </main></body></html>"#,
+    );
+    assert_eq!(issue(&result, "A11Y_HTML_LANG_INVALID")["count"], 1);
+    assert_eq!(
+        issue(&result, "A11Y_ZOOM_DISABLED")["samples"][0]["reason"],
+        "user-scalable=no"
+    );
+    assert_eq!(issue(&result, "A11Y_BUTTON_NAME_MISSING")["count"], 6);
+    assert_eq!(
+        issue(&result, "A11Y_IFRAME_TITLE_MISSING")["samples"][0]["src"],
+        "https://video.example/embed/1"
+    );
+    assert_eq!(
+        issue(&result, "A11Y_TABINDEX_POSITIVE")["samples"][0]["tabindex"],
+        "3"
+    );
+    assert_eq!(
+        issue(&result, "A11Y_MEDIA_AUTOPLAY_SOUND")["samples"][0]["src"],
+        "/intro.mp4"
+    );
+    assert_eq!(issue(&result, "A11Y_PASTE_BLOCKED")["count"], 1);
+    assert_eq!(result.accessibility.checks.len(), A11Y_CODES.len());
+}
+
+#[test]
+fn static_wcag_rules_accept_named_and_benign_markup() {
+    let result = facts(
+        r#"<html lang="pt-BR"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5"></head>
+    <body><main><h1>T</h1>
+      <button aria-label="Close"></button><button><img src="/x.svg" alt="Menu"></button>
+      <button title="Help"></button><div role="button">Open</div><div role="button" aria-hidden="true"></div>
+      <input type="submit"><input type="reset" value="Clear">
+      <iframe title="Product video" src="/v"></iframe><iframe src="/pixel" width="1" height="1"></iframe>
+      <noscript><iframe src="https://tracker.example/ns"></iframe></noscript>
+      <a href="/a" tabindex="0">A</a><span tabindex="-1">B</span>
+      <video src="/loop.mp4" autoplay muted loop></video><audio src="/a.mp3" controls></audio>
+      <input aria-label="Code" onpaste="validate(this)">
+    </main></body></html>"#,
+    );
+    assert!(
+        result.accessibility.issues.is_empty(),
+        "{:?}",
+        result.accessibility.issues
+    );
+}
+
+#[test]
+fn language_tags_and_viewport_zoom_edges() {
+    for ok in [
+        "en",
+        "en-GB",
+        "zh-Hant-TW",
+        "fil",
+        "es-419",
+        "x-klingon",
+        "de-CH-1901",
+    ] {
+        let html = format!("<html lang=\"{ok}\"><body><main>t</main></body></html>");
+        assert!(
+            issue_opt(&facts(&html), "A11Y_HTML_LANG_INVALID").is_none(),
+            "{ok}"
+        );
+    }
+    for bad in ["english", "ru_RU", "zz", "e", "en GB"] {
+        let html = format!("<html lang=\"{bad}\"><body><main>t</main></body></html>");
+        assert!(
+            issue_opt(&facts(&html), "A11Y_HTML_LANG_INVALID").is_some(),
+            "{bad}"
+        );
+    }
+    for (content, blocked) in [
+        ("width=device-width, maximum-scale=1", true),
+        ("width=device-width; user-scalable=0", true),
+        ("width=device-width, maximum-scale=2.0", false),
+        ("width=device-width, user-scalable=yes", false),
+    ] {
+        let html = format!(
+            "<html lang=\"en\"><head><meta name=\"Viewport\" content=\"{content}\"></head><body><main>t</main></body></html>"
+        );
+        assert_eq!(
+            issue_opt(&facts(&html), "A11Y_ZOOM_DISABLED").is_some(),
+            blocked,
+            "{content}"
+        );
+    }
+}
+
+#[test]
+fn legacy_evidence_without_checks_evaluated_only_the_first_rules() {
+    let legacy = serde_json::json!({"issues": [], "method": "static_html"});
+    assert_eq!(evaluated_a11y_codes(&legacy), LEGACY_A11Y_CODES.to_vec());
+    let current = serde_json::json!({"checks": ["A11Y_ZOOM_DISABLED", "UNKNOWN"]});
+    assert_eq!(evaluated_a11y_codes(&current), vec!["A11Y_ZOOM_DISABLED"]);
 }

@@ -122,6 +122,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("hreflang_check", checks::hreflang_check),
         ("domain_profile", checks::domain_profile),
         ("llms_txt_check", checks::llms_txt_check),
+        ("agent_readiness_check", checks::agent_readiness_check),
         ("inspect_url", url_checks::inspect_url),
         ("url_check_batch", url_checks::url_check_batch),
         ("site_audit", audit::site_audit),

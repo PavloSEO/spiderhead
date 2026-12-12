@@ -5,7 +5,7 @@
 
 use rusqlite::{params, OptionalExtension};
 use serde_json::Value;
-use spiderhead_parse::markup::{A11Y_CODES, AMP_CODES};
+use spiderhead_parse::markup::{evaluated_a11y_codes, A11Y_CODES, AMP_CODES};
 use std::collections::HashSet;
 
 use crate::context::disk::DiskError;
@@ -323,7 +323,14 @@ pub fn check_document_markup(ctx: &mut AuditContext) -> Result<(), ContextError>
                 unavailable.extend(A11Y_CODES);
                 continue;
             }
-            measured.extend(A11Y_CODES);
+            let evaluated = evaluated_a11y_codes(
+                payload
+                    .get("facts")
+                    .and_then(|f| f.get("accessibility"))
+                    .unwrap_or(&Value::Null),
+            );
+            unavailable.extend(A11Y_CODES.iter().filter(|c| !evaluated.contains(c)));
+            measured.extend(evaluated);
             let issues = payload
                 .get("facts")
                 .and_then(|f| f.get("accessibility"))
