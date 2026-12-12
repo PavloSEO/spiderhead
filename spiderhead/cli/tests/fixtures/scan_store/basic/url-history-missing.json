@@ -10,7 +10,7 @@
    {
     "exit": 0,
     "stderr": "spiderhead: scan-snapshot\n",
-    "stdout": "{\n  \"snapshot\": \"<WORK>/proj/scans/<TS>_127.0.0.1_68aa22b8.sqlite\"\n}\n"
+    "stdout": "{\n  \"snapshot\": \"<WORK>/proj/scans/<TS>_127.0.0.1_c6e23516.sqlite\"\n}\n"
    },
    {
     "exit": 0,
@@ -28,7 +28,7 @@
    },
    {
     "is_error": false,
-    "text": "{\n  \"snapshot\": \"<WORK>/proj/scans/<TS>_127.0.0.1_68aa22b8.sqlite\"\n}"
+    "text": "{\n  \"snapshot\": \"<WORK>/proj/scans/<TS>_127.0.0.1_c6e23516.sqlite\"\n}"
    },
    {
     "is_error": false,

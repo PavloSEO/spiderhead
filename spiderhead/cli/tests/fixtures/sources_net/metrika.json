@@ -1,23 +1,51 @@
 {
- "group": "metrika",
  "cases": [
   {
-   "name": "counters-ok",
    "cli": {
     "argv": [
      "metrika-counters"
     ]
    },
-   "mcp": {
-    "tool": "seo_metrika_counters",
-    "arguments": {}
-   },
-   "seed": [
-    {
-     "path": ".config/yandex-metrika/token",
-     "text": "test-metrika-token"
+   "expect": {
+    "cli": {
+     "exit": 0,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counters",
+       "query": ""
+      }
+     ],
+     "stderr": "spiderhead: metrika-counters\n",
+     "stdout": "{\n  \"ok\": true,\n  \"count\": 2,\n  \"counters\": [\n    {\n      \"id\": 101,\n      \"name\": \"Main\",\n      \"site\": \"example.test\",\n      \"status\": \"Active\"\n    },\n    {\n      \"id\": 102,\n      \"name\": \"Blog\",\n      \"site\": \"blog.example.test\",\n      \"status\": \"Active\"\n    }\n  ]\n}\n"
+    },
+    "mcp": {
+     "is_error": false,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counters",
+       "query": ""
+      }
+     ],
+     "text": "{\n  \"ok\": true,\n  \"count\": 2,\n  \"counters\": [\n    {\n      \"id\": 101,\n      \"name\": \"Main\",\n      \"site\": \"example.test\",\n      \"status\": \"Active\"\n    },\n    {\n      \"id\": 102,\n      \"name\": \"Blog\",\n      \"site\": \"blog.example.test\",\n      \"status\": \"Active\"\n    }\n  ]\n}"
     }
-   ],
+   },
+   "mcp": {
+    "arguments": {},
+    "tool": "seo_metrika_counters"
+   },
+   "name": "counters-ok",
    "routes": [
     {
      "host": "api-metrika.yandex.net",
@@ -25,18 +53,14 @@
      "path": "/management/v1/counters",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
         "counters": [
          {
+          "extra": 1,
           "id": 101,
           "name": "Main",
           "site": "example.test",
-          "status": "Active",
-          "extra": 1
+          "status": "Active"
          },
          {
           "id": 102,
@@ -45,60 +69,48 @@
           "status": "Active"
          }
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     }
    ],
-   "expect": {
-    "cli": {
-     "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"count\": 2,\n  \"counters\": [\n    {\n      \"id\": 101,\n      \"name\": \"Main\",\n      \"site\": \"example.test\",\n      \"status\": \"Active\"\n    },\n    {\n      \"id\": 102,\n      \"name\": \"Blog\",\n      \"site\": \"blog.example.test\",\n      \"status\": \"Active\"\n    }\n  ]\n}\n",
-     "stderr": "spiderhead: metrika-counters\n",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counters",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
-    },
-    "mcp": {
-     "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"count\": 2,\n  \"counters\": [\n    {\n      \"id\": 101,\n      \"name\": \"Main\",\n      \"site\": \"example.test\",\n      \"status\": \"Active\"\n    },\n    {\n      \"id\": 102,\n      \"name\": \"Blog\",\n      \"site\": \"blog.example.test\",\n      \"status\": \"Active\"\n    }\n  ]\n}",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counters",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
-    }
-   }
-  },
-  {
-   "name": "counters-api-error",
-   "cli": {
-    "argv": [
-     "metrika-counters"
-    ]
-   },
    "seed": [
     {
      "path": ".config/yandex-metrika/token",
      "text": "test-metrika-token"
     }
-   ],
+   ]
+  },
+  {
+   "cli": {
+    "argv": [
+     "metrika-counters"
+    ]
+   },
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counters",
+       "query": ""
+      }
+     ],
+     "stderr": "spiderhead: metrika-counters\n",
+     "stdout": "{\n  \"ok\": false,\n  \"error\": \"Invalid token\",\n  \"status\": 403\n}\n"
+    }
+   },
+   "name": "counters-api-error",
    "routes": [
     {
      "host": "api-metrika.yandex.net",
@@ -106,40 +118,26 @@
      "path": "/management/v1/counters",
      "responses": [
       {
-       "status": 403,
+       "body": {
+        "code": 403,
+        "message": "Invalid token"
+       },
        "headers": {
         "content-type": "application/json"
        },
-       "body": {
-        "message": "Invalid token",
-        "code": 403
-       }
+       "status": 403
       }
      ]
     }
    ],
-   "expect": {
-    "cli": {
-     "exit": 1,
-     "stdout": "{\n  \"ok\": false,\n  \"error\": \"Invalid token\",\n  \"status\": 403\n}\n",
-     "stderr": "spiderhead: metrika-counters\n",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counters",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
     }
-   }
+   ]
   },
   {
-   "name": "counters-no-credential",
    "cli": {
     "argv": [
      "metrika-counters"
@@ -148,14 +146,14 @@
    "expect": {
     "cli": {
      "exit": 1,
-     "stdout": "{\n  \"ok\": false,\n  \"error\": \"credential not found: store it in <WORK>/.config/yandex-metrika/token or set $YANDEX_METRIKA_TOKEN. Create a Yandex Metrica OAuth token at oauth.yandex.ru.\"\n}\n",
+     "requests": [],
      "stderr": "spiderhead: metrika-counters\n",
-     "requests": []
+     "stdout": "{\n  \"ok\": false,\n  \"error\": \"credential not found: store it in <WORK>/.config/yandex-metrika/token or set $YANDEX_METRIKA_TOKEN. Create a Yandex Metrica OAuth token at oauth.yandex.ru.\"\n}\n"
     }
-   }
+   },
+   "name": "counters-no-credential"
   },
   {
-   "name": "setup-ok",
    "cli": {
     "argv": [
      "metrika-setup",
@@ -163,18 +161,88 @@
      "101"
     ]
    },
-   "mcp": {
-    "tool": "seo_metrika_setup",
-    "arguments": {
-     "counter_id": "101"
+   "expect": {
+    "cli": {
+     "exit": 0,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/goals",
+       "query": ""
+      },
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/filters",
+       "query": ""
+      },
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/operations",
+       "query": ""
+      }
+     ],
+     "stderr": "spiderhead: metrika-setup\n",
+     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"goals\": [\n    {\n      \"id\": 7,\n      \"name\": \"Lead\",\n      \"type\": \"url\"\n    }\n  ],\n  \"goals_count\": 1,\n  \"filters\": [\n    {\n      \"id\": 1,\n      \"attr\": \"title\"\n    }\n  ],\n  \"operations\": [\n    {\n      \"id\": 3,\n      \"action\": \"cut_parameter\"\n    }\n  ],\n  \"note\": null\n}\n"
+    },
+    "mcp": {
+     "is_error": false,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/goals",
+       "query": ""
+      },
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/filters",
+       "query": ""
+      },
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/operations",
+       "query": ""
+      }
+     ],
+     "text": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"goals\": [\n    {\n      \"id\": 7,\n      \"name\": \"Lead\",\n      \"type\": \"url\"\n    }\n  ],\n  \"goals_count\": 1,\n  \"filters\": [\n    {\n      \"id\": 1,\n      \"attr\": \"title\"\n    }\n  ],\n  \"operations\": [\n    {\n      \"id\": 3,\n      \"action\": \"cut_parameter\"\n    }\n  ],\n  \"note\": null\n}"
     }
    },
-   "seed": [
-    {
-     "path": ".config/yandex-metrika/token",
-     "text": "test-metrika-token"
-    }
-   ],
+   "mcp": {
+    "arguments": {
+     "counter_id": "101"
+    },
+    "tool": "seo_metrika_setup"
+   },
+   "name": "setup-ok",
    "routes": [
     {
      "host": "api-metrika.yandex.net",
@@ -182,10 +250,6 @@
      "path": "/management/v1/counter/101/goals",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
         "goals": [
          {
@@ -195,7 +259,11 @@
           "x": 1
          }
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     },
@@ -205,18 +273,18 @@
      "path": "/management/v1/counter/101/filters",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
         "filters": [
          {
-          "id": 1,
-          "attr": "title"
+          "attr": "title",
+          "id": 1
          }
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     },
@@ -226,100 +294,30 @@
      "path": "/management/v1/counter/101/operations",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
         "operations": [
          {
-          "id": 3,
-          "action": "cut_parameter"
+          "action": "cut_parameter",
+          "id": 3
          }
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     }
    ],
-   "expect": {
-    "cli": {
-     "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"goals\": [\n    {\n      \"id\": 7,\n      \"name\": \"Lead\",\n      \"type\": \"url\"\n    }\n  ],\n  \"goals_count\": 1,\n  \"filters\": [\n    {\n      \"id\": 1,\n      \"attr\": \"title\"\n    }\n  ],\n  \"operations\": [\n    {\n      \"id\": 3,\n      \"action\": \"cut_parameter\"\n    }\n  ],\n  \"note\": null\n}\n",
-     "stderr": "spiderhead: metrika-setup\n",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/goals",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      },
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/filters",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      },
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/operations",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
-    },
-    "mcp": {
-     "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"goals\": [\n    {\n      \"id\": 7,\n      \"name\": \"Lead\",\n      \"type\": \"url\"\n    }\n  ],\n  \"goals_count\": 1,\n  \"filters\": [\n    {\n      \"id\": 1,\n      \"attr\": \"title\"\n    }\n  ],\n  \"operations\": [\n    {\n      \"id\": 3,\n      \"action\": \"cut_parameter\"\n    }\n  ],\n  \"note\": null\n}",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/goals",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      },
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/filters",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      },
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/operations",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
     }
-   }
+   ]
   },
   {
-   "name": "setup-no-goals",
    "cli": {
     "argv": [
      "metrika-setup",
@@ -327,12 +325,46 @@
      "101"
     ]
    },
-   "seed": [
-    {
-     "path": ".config/yandex-metrika/token",
-     "text": "test-metrika-token"
+   "expect": {
+    "cli": {
+     "exit": 0,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/goals",
+       "query": ""
+      },
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/filters",
+       "query": ""
+      },
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/management/v1/counter/101/operations",
+       "query": ""
+      }
+     ],
+     "stderr": "spiderhead: metrika-setup\n",
+     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"goals\": [],\n  \"goals_count\": 0,\n  \"filters\": [\n    {\n      \"id\": 1,\n      \"attr\": \"title\"\n    }\n  ],\n  \"operations\": [\n    {\n      \"id\": 3,\n      \"action\": \"cut_parameter\"\n    }\n  ],\n  \"note\": \"no goals are configured, so conversions cannot appear in the data; a zero conversion rate would reflect instrumentation, not observed behavior\"\n}\n"
     }
-   ],
+   },
+   "name": "setup-no-goals",
    "routes": [
     {
      "host": "api-metrika.yandex.net",
@@ -340,13 +372,13 @@
      "path": "/management/v1/counter/101/goals",
      "responses": [
       {
-       "status": 200,
+       "body": {
+        "goals": []
+       },
        "headers": {
         "content-type": "application/json"
        },
-       "body": {
-        "goals": []
-       }
+       "status": 200
       }
      ]
     },
@@ -356,18 +388,18 @@
      "path": "/management/v1/counter/101/filters",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
         "filters": [
          {
-          "id": 1,
-          "attr": "title"
+          "attr": "title",
+          "id": 1
          }
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     },
@@ -377,64 +409,30 @@
      "path": "/management/v1/counter/101/operations",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
         "operations": [
          {
-          "id": 3,
-          "action": "cut_parameter"
+          "action": "cut_parameter",
+          "id": 3
          }
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     }
    ],
-   "expect": {
-    "cli": {
-     "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"goals\": [],\n  \"goals_count\": 0,\n  \"filters\": [\n    {\n      \"id\": 1,\n      \"attr\": \"title\"\n    }\n  ],\n  \"operations\": [\n    {\n      \"id\": 3,\n      \"action\": \"cut_parameter\"\n    }\n  ],\n  \"note\": \"no goals are configured, so conversions cannot appear in the data; a zero conversion rate would reflect instrumentation, not observed behavior\"\n}\n",
-     "stderr": "spiderhead: metrika-setup\n",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/goals",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      },
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/filters",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      },
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/management/v1/counter/101/operations",
-       "query": "",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
     }
-   }
+   ]
   },
   {
-   "name": "setup-no-counter",
    "cli": {
     "argv": [
      "metrika-setup"
@@ -443,14 +441,14 @@
    "expect": {
     "cli": {
      "exit": 1,
-     "stdout": "",
+     "requests": [],
      "stderr": "spiderhead: metrika-setup\nerror: counter_id required\n",
-     "requests": []
+     "stdout": ""
     }
-   }
+   },
+   "name": "setup-no-counter"
   },
   {
-   "name": "report-ok",
    "cli": {
     "argv": [
      "metrika-report",
@@ -469,20 +467,50 @@
      "--sort=-ym:s:visits"
     ]
    },
-   "mcp": {
-    "tool": "seo_metrika_report",
-    "arguments": {
-     "counter_id": "101",
-     "metrics": "ym:s:visits",
-     "date1": "7daysAgo"
+   "expect": {
+    "cli": {
+     "exit": 0,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits%2Cym%3As%3Apageviews&date1=2026-01-01&date2=2026-01-31&dimensions=ym%3As%3AstartURL&sort=-ym%3As%3Avisits&limit=50&offset=1"
+      }
+     ],
+     "stderr": "spiderhead: metrika-report\n",
+     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"2026-01-01..2026-01-31\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": false,\n  \"sample_share\": 1.0,\n  \"accuracy\": \"full\",\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}\n"
+    },
+    "mcp": {
+     "is_error": false,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits&date1=7daysAgo&date2=today&limit=100&offset=1"
+      }
+     ],
+     "text": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"7daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": false,\n  \"sample_share\": 1.0,\n  \"accuracy\": \"full\",\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}"
     }
    },
-   "seed": [
-    {
-     "path": ".config/yandex-metrika/token",
-     "text": "test-metrika-token"
-    }
-   ],
+   "mcp": {
+    "arguments": {
+     "counter_id": "101",
+     "date1": "7daysAgo",
+     "metrics": "ym:s:visits"
+    },
+    "tool": "seo_metrika_report"
+   },
+   "name": "report-ok",
    "routes": [
     {
      "host": "api-metrika.yandex.net",
@@ -490,21 +518,7 @@
      "path": "/stat/v1/data",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
-        "query": {
-         "dimensions": [
-          "ym:s:startURL"
-         ],
-         "metrics": [
-          "ym:s:visits",
-          "ym:s:pageviews"
-         ],
-         "accuracy": "full"
-        },
         "data": [
          {
           "dimensions": [
@@ -529,56 +543,40 @@
           ]
          }
         ],
-        "total_rows": 2,
-        "sampled": false,
+        "query": {
+         "accuracy": "full",
+         "dimensions": [
+          "ym:s:startURL"
+         ],
+         "metrics": [
+          "ym:s:visits",
+          "ym:s:pageviews"
+         ]
+        },
         "sample_share": 1.0,
+        "sampled": false,
+        "total_rows": 2,
         "totals": [
          150,
          381
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     }
    ],
-   "expect": {
-    "cli": {
-     "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"2026-01-01..2026-01-31\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": false,\n  \"sample_share\": 1.0,\n  \"accuracy\": \"full\",\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}\n",
-     "stderr": "spiderhead: metrika-report\n",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/stat/v1/data",
-       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits%2Cym%3As%3Apageviews&date1=2026-01-01&date2=2026-01-31&dimensions=ym%3As%3AstartURL&sort=-ym%3As%3Avisits&limit=50&offset=1",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
-    },
-    "mcp": {
-     "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"7daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": false,\n  \"sample_share\": 1.0,\n  \"accuracy\": \"full\",\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/stat/v1/data",
-       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits&date1=7daysAgo&date2=today&limit=100&offset=1",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
     }
-   }
+   ]
   },
   {
-   "name": "report-paginate",
    "cli": {
     "argv": [
      "metrika-report",
@@ -591,12 +589,26 @@
      "1"
     ]
    },
-   "seed": [
-    {
-     "path": ".config/yandex-metrika/token",
-     "text": "test-metrika-token"
+   "expect": {
+    "cli": {
+     "exit": 0,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=1"
+      }
+     ],
+     "stderr": "spiderhead: metrika-report\n",
+     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": false,\n  \"sample_share\": 1.0,\n  \"accuracy\": \"full\",\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}\n"
     }
-   ],
+   },
+   "name": "report-paginate",
    "routes": [
     {
      "host": "api-metrika.yandex.net",
@@ -604,21 +616,7 @@
      "path": "/stat/v1/data",
      "responses": [
       {
-       "status": 200,
-       "headers": {
-        "content-type": "application/json"
-       },
        "body": {
-        "query": {
-         "dimensions": [
-          "ym:s:startURL"
-         ],
-         "metrics": [
-          "ym:s:visits",
-          "ym:s:pageviews"
-         ],
-         "accuracy": "full"
-        },
         "data": [
          {
           "dimensions": [
@@ -643,37 +641,38 @@
           ]
          }
         ],
-        "total_rows": 2,
-        "sampled": false,
+        "query": {
+         "accuracy": "full",
+         "dimensions": [
+          "ym:s:startURL"
+         ],
+         "metrics": [
+          "ym:s:visits",
+          "ym:s:pageviews"
+         ]
+        },
         "sample_share": 1.0,
+        "sampled": false,
+        "total_rows": 2,
         "totals": [
          150,
          381
         ]
-       }
+       },
+       "headers": {
+        "content-type": "application/json"
+       },
+       "status": 200
       }
      ]
     }
    ],
-   "expect": {
-    "cli": {
-     "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": false,\n  \"sample_share\": 1.0,\n  \"accuracy\": \"full\",\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}\n",
-     "stderr": "spiderhead: metrika-report\n",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/stat/v1/data",
-       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=1",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
     }
-   }
+   ]
   },
   {
    "cli": {
@@ -692,36 +691,36 @@
    "expect": {
     "cli": {
      "exit": 0,
-     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": true,\n  \"sample_share\": 0.5,\n  \"accuracy\": 0.5,\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}\n",
-     "stderr": "spiderhead: metrika-report\n",
      "requests": [
       {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/stat/v1/data",
-       "query": "accuracy=0.5&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=51",
        "body": "",
        "headers": {
         "authorization": "OAuth test-metrika-token"
-       }
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=0.5&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=51"
       }
-     ]
+     ],
+     "stderr": "spiderhead: metrika-report\n",
+     "stdout": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": true,\n  \"sample_share\": 0.5,\n  \"accuracy\": 0.5,\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}\n"
     },
     "mcp": {
      "is_error": false,
-     "text": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": true,\n  \"sample_share\": 0.5,\n  \"accuracy\": 0.5,\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}",
      "requests": [
       {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/stat/v1/data",
-       "query": "accuracy=low&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=51",
        "body": "",
        "headers": {
         "authorization": "OAuth test-metrika-token"
-       }
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=low&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=51"
       }
-     ]
+     ],
+     "text": "{\n  \"ok\": true,\n  \"counter_id\": \"101\",\n  \"period\": \"30daysAgo..today\",\n  \"total_rows\": 2,\n  \"returned\": 2,\n  \"capped\": false,\n  \"incomplete\": false,\n  \"sampled\": true,\n  \"sample_share\": 0.5,\n  \"accuracy\": 0.5,\n  \"split\": null,\n  \"totals\": [\n    150,\n    381\n  ],\n  \"rows\": [\n    {\n      \"startURL\": \"https://example.test/\",\n      \"visits\": 120,\n      \"pageviews\": 340\n    },\n    {\n      \"startURL\": \"https://example.test/a\",\n      \"visits\": 30,\n      \"pageviews\": 41\n    }\n  ]\n}"
     }
    },
    "mcp": {
@@ -814,14 +813,14 @@
    "expect": {
     "cli": {
      "exit": 1,
-     "stdout": "",
+     "requests": [],
      "stderr": "spiderhead: metrika-report\nerror: offset must be an integer >= 1: the Reporting API numbers report rows from 1\n",
-     "requests": []
+     "stdout": ""
     },
     "mcp": {
      "is_error": true,
-     "text": "Error executing tool seo_metrika_report: offset must be an integer >= 1: the Reporting API numbers report rows from 1",
-     "requests": []
+     "requests": [],
+     "text": "Error executing tool seo_metrika_report: offset must be an integer >= 1: the Reporting API numbers report rows from 1"
     }
    },
    "mcp": {
@@ -913,14 +912,14 @@
    "expect": {
     "cli": {
      "exit": 1,
-     "stdout": "",
+     "requests": [],
      "stderr": "spiderhead: metrika-report\nerror: accuracy must be low, medium, high, full or a number from 0 to 1\n",
-     "requests": []
+     "stdout": ""
     },
     "mcp": {
      "is_error": true,
-     "text": "Error executing tool seo_metrika_report: accuracy must be low, medium, high, full or a number from 0 to 1",
-     "requests": []
+     "requests": [],
+     "text": "Error executing tool seo_metrika_report: accuracy must be low, medium, high, full or a number from 0 to 1"
     }
    },
    "mcp": {
@@ -998,7 +997,6 @@
    ]
   },
   {
-   "name": "report-api-error",
    "cli": {
     "argv": [
      "metrika-report",
@@ -1008,12 +1006,26 @@
      "ym:s:visits"
     ]
    },
-   "seed": [
-    {
-     "path": ".config/yandex-metrika/token",
-     "text": "test-metrika-token"
+   "expect": {
+    "cli": {
+     "exit": 1,
+     "requests": [
+      {
+       "body": "",
+       "headers": {
+        "authorization": "OAuth test-metrika-token"
+       },
+       "host": "api-metrika.yandex.net",
+       "method": "GET",
+       "path": "/stat/v1/data",
+       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=1"
+      }
+     ],
+     "stderr": "spiderhead: metrika-report\n",
+     "stdout": "{\n  \"ok\": false,\n  \"error\": \"Bad metric\",\n  \"status\": 400\n}\n"
     }
-   ],
+   },
+   "name": "report-api-error",
    "routes": [
     {
      "host": "api-metrika.yandex.net",
@@ -1021,40 +1033,26 @@
      "path": "/stat/v1/data",
      "responses": [
       {
-       "status": 400,
+       "body": {
+        "code": 400,
+        "message": "Bad metric"
+       },
        "headers": {
         "content-type": "application/json"
        },
-       "body": {
-        "message": "Bad metric",
-        "code": 400
-       }
+       "status": 400
       }
      ]
     }
    ],
-   "expect": {
-    "cli": {
-     "exit": 1,
-     "stdout": "{\n  \"ok\": false,\n  \"error\": \"Bad metric\",\n  \"status\": 400\n}\n",
-     "stderr": "spiderhead: metrika-report\n",
-     "requests": [
-      {
-       "host": "api-metrika.yandex.net",
-       "method": "GET",
-       "path": "/stat/v1/data",
-       "query": "accuracy=full&ids=101&metrics=ym%3As%3Avisits&date1=30daysAgo&date2=today&limit=100&offset=1",
-       "body": "",
-       "headers": {
-        "authorization": "OAuth test-metrika-token"
-       }
-      }
-     ]
+   "seed": [
+    {
+     "path": ".config/yandex-metrika/token",
+     "text": "test-metrika-token"
     }
-   }
+   ]
   },
   {
-   "name": "report-missing",
    "cli": {
     "argv": [
      "metrika-report",
@@ -1065,11 +1063,13 @@
    "expect": {
     "cli": {
      "exit": 1,
-     "stdout": "",
+     "requests": [],
      "stderr": "spiderhead: metrika-report\nerror: counter_id and metrics required\n",
-     "requests": []
+     "stdout": ""
     }
-   }
+   },
+   "name": "report-missing"
   }
- ]
+ ],
+ "group": "metrika"
 }
