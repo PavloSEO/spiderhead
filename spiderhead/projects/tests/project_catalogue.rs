@@ -62,7 +62,7 @@ fn catalogue_check_entries_have_registry_shape_and_unique_ids() {
         .filter(|id| id.starts_with("check:"))
         .map(String::as_str)
         .collect();
-    assert_eq!(checks.len(), 298);
+    assert_eq!(checks.len(), 305);
     for (id, entry) in &loaded {
         if id.starts_with("check:") {
             let keys: std::collections::BTreeSet<&str> = entry

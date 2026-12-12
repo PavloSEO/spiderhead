@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Accessibility: seven new static checks from markup evidence — `A11Y_HTML_LANG_INVALID`, `A11Y_ZOOM_DISABLED`, `A11Y_BUTTON_NAME_MISSING`, `A11Y_IFRAME_TITLE_MISSING`, `A11Y_TABINDEX_POSITIVE`, `A11Y_MEDIA_AUTOPLAY_SOUND`, `A11Y_PASTE_BLOCKED`. Markup evidence now lists the codes it evaluated (`checks`); scans stored before this release report the new codes as skipped, not as passing, until `scan-reanalyze` refreshes them.
+- Playbooks: new skills `web-quality-audit`, `core-web-vitals` and `accessibility-audit`, new scenarios `accessibility` and `core-web-vitals`, and the MCP prompt `web-quality-audit`, adapted in part from web-quality-skills (see `THIRD_PARTY_NOTICES.md`).
 - Agent readiness: `agent-readiness-check` (MCP `seo_agent_readiness_check`) scores a site for AI agents across discoverability, content, bot access control and capabilities, with a server-basics family beside them; each check is pass, fail or na with evidence and a registry fix hint (`AGENT_*` ids). It honours the crawl config's host-bound basic auth for staging and probes a declared MCP endpoint live.
 - AI bots: `ai-bots-check` also knows Claude-User, Claude-SearchBot, DuckAssistBot and MistralAI-User.
 - MCP: `prompts/list` and `prompts/get` serve reusable prompts with arguments (agent readiness, GEO/AEO, citability, llms.txt, AI bot policy, measurement, full audit).

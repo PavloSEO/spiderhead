@@ -79,6 +79,27 @@ pub(super) fn accessibility_facts(soup: &Soup) -> AccessibilityFacts {
             json!({"tag": "html", "lang": root.and_then(|r| r.value().attr("lang"))}),
         );
     }
+    if let Some((lang, reason)) = root
+        .map(|r| attr(&r, "lang"))
+        .and_then(|lang| lang_error(lang).map(|reason| (lang, reason)))
+    {
+        issues.add(
+            "A11Y_HTML_LANG_INVALID",
+            json!({"tag": "html", "lang": char_prefix(lang, 100), "reason": reason}),
+        );
+    }
+    let viewport = all_elements(soup).find(|m| {
+        m.value().name() == "meta" && attr(m, "name").trim().eq_ignore_ascii_case("viewport")
+    });
+    if let Some((content, reason)) = viewport
+        .map(|m| attr(&m, "content"))
+        .and_then(|content| zoom_block(content).map(|reason| (content, reason)))
+    {
+        issues.add(
+            "A11Y_ZOOM_DISABLED",
+            json!({"tag": "meta", "content": char_prefix(content, 300), "reason": reason}),
+        );
+    }
     if let Some(body) = find(soup, "body") {
         body_issues(soup, &body, &mut issues);
     }
@@ -93,6 +114,7 @@ pub(super) fn accessibility_facts(soup: &Soup) -> AccessibilityFacts {
         method: "static_html".to_owned(),
         issues: out,
         sample_limit: SAMPLE_LIMIT as u64,
+        checks: A11Y_CODES.iter().map(|c| (*c).to_owned()).collect(),
         unavailable: vec![
             "contrast requires computed styles".to_owned(),
             "axe-core rendered DOM rules not collected".to_owned(),
@@ -147,6 +169,7 @@ pub(super) fn body_issues<'a>(soup: &'a Soup, body: &ElementRef<'a>, issues: &mu
                 ),
             );
         }
+        static_control_issues(&tag, name, &roles, &ids, issues);
         if matches!(name, "input" | "select" | "textarea") {
             let control_type = tag.value().attr("type").unwrap_or("text").to_lowercase();
             if name == "input"
@@ -265,5 +288,160 @@ mod tests {
         // The <style> tag sits on the sixth source line right after a newline.
         assert_eq!(sample["line"], 6);
         assert_eq!(sample["column"], 0);
+    }
+}
+
+/// Why an `html lang` value is not a well-formed BCP 47 tag, when it is not. Conservative: the
+/// shape of every subtag, a two- or three-letter primary language (or an `i`/`x` singleton),
+/// and the ISO 639-1 register for two-letter primary languages.
+pub(crate) fn lang_error(value: &str) -> Option<String> {
+    let tag = strip(value);
+    if tag.is_empty() {
+        return None;
+    }
+    let subtags: Vec<&str> = tag.split('-').collect();
+    if subtags
+        .iter()
+        .any(|s| s.is_empty() || s.len() > 8 || !s.bytes().all(|b| b.is_ascii_alphanumeric()))
+    {
+        return Some("subtags must be 1-8 letters or digits separated by '-'".to_owned());
+    }
+    let primary = subtags[0].to_ascii_lowercase();
+    if matches!(primary.as_str(), "i" | "x") {
+        return None;
+    }
+    if !primary.bytes().all(|b| b.is_ascii_alphabetic()) || !matches!(primary.len(), 2 | 3) {
+        return Some(format!("{primary:?} is not a language subtag"));
+    }
+    if primary.len() == 2
+        && crate::hreflang_tables::ISO_639_1
+            .binary_search(&primary.as_str())
+            .is_err()
+    {
+        return Some(format!("{primary:?} is not an ISO 639-1 language code"));
+    }
+    None
+}
+
+/// Why a viewport `content` value blocks zooming, when it does: `user-scalable=no` (or `0`)
+/// or a `maximum-scale` below 2.
+pub(crate) fn zoom_block(content: &str) -> Option<String> {
+    for item in content.split([',', ';']) {
+        let Some((key, value)) = item.split_once('=') else {
+            continue;
+        };
+        let key = key.trim().to_ascii_lowercase();
+        let value = value.trim().trim_matches(['"', '\'']).to_ascii_lowercase();
+        if key == "user-scalable" && matches!(value.as_str(), "no" | "0") {
+            return Some(format!("user-scalable={value}"));
+        }
+        if key == "maximum-scale" && value.parse::<f64>().is_ok_and(|scale| scale < 2.0) {
+            return Some(format!("maximum-scale={value}"));
+        }
+    }
+    None
+}
+
+fn tiny(tag: &ElementRef<'_>) -> bool {
+    ["width", "height"].iter().all(|side| {
+        attr(tag, side)
+            .trim()
+            .parse::<f64>()
+            .is_ok_and(|v| v <= 1.0)
+    })
+}
+
+fn blocks_paste(handler: &str) -> bool {
+    let squeezed: String = handler
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>()
+        .to_ascii_lowercase();
+    squeezed.contains("returnfalse") || squeezed.contains("preventdefault(")
+}
+
+/// Button names, frame titles, positive tabindex, sound autoplay and paste blocking on one
+/// rendered element.
+fn static_control_issues<'a>(
+    tag: &ElementRef<'a>,
+    name: &str,
+    roles: &[String],
+    ids: &HashMap<String, Vec<ElementRef<'a>>>,
+    issues: &mut Issues,
+) {
+    let decorative = roles.iter().any(|r| r == "presentation" || r == "none");
+    let input_type = attr(tag, "type").trim().to_ascii_lowercase();
+    let button = match name {
+        "button" => Some("button"),
+        "input" => match input_type.as_str() {
+            "button" | "submit" | "reset" | "image" => Some(input_type.as_str()),
+            _ => None,
+        },
+        _ if roles.iter().any(|r| r == "button") => Some("role=button"),
+        _ => None,
+    };
+    if let Some(kind) = button.filter(|_| !decorative) {
+        let value = tag.value().attr("value").map(strip);
+        let named = aria_named(tag, ids)
+            || !strip(attr(tag, "title")).is_empty()
+            || match kind {
+                "submit" | "reset" => value.is_none_or(|v| !v.is_empty()),
+                "button" if name == "input" => value.is_some_and(|v| !v.is_empty()),
+                "image" => !strip(attr(tag, "alt")).is_empty(),
+                _ => !name_text(tag).is_empty(),
+            };
+        if !named {
+            issues.add(
+                "A11Y_BUTTON_NAME_MISSING",
+                with(sample(tag), &[("kind", json!(kind))]),
+            );
+        }
+    }
+    if name == "iframe"
+        && !decorative
+        && !tiny(tag)
+        && strip(attr(tag, "title")).is_empty()
+        && !aria_named(tag, ids)
+    {
+        issues.add(
+            "A11Y_IFRAME_TITLE_MISSING",
+            with(
+                sample(tag),
+                &[("src", json!(char_prefix(attr(tag, "src"), 300)))],
+            ),
+        );
+    }
+    let tabindex = attr(tag, "tabindex").trim();
+    if tabindex.parse::<i64>().is_ok_and(|v| v > 0) {
+        issues.add(
+            "A11Y_TABINDEX_POSITIVE",
+            with(sample(tag), &[("tabindex", json!(tabindex))]),
+        );
+    }
+    if matches!(name, "video" | "audio")
+        && tag.value().attr("autoplay").is_some()
+        && tag.value().attr("muted").is_none()
+    {
+        let src = Some(attr(tag, "src"))
+            .filter(|s| !s.is_empty())
+            .or_else(|| {
+                find_in(tag, "source")
+                    .map(|s| attr(&s, "src"))
+                    .find(|s| !s.is_empty())
+            })
+            .unwrap_or("");
+        issues.add(
+            "A11Y_MEDIA_AUTOPLAY_SOUND",
+            with(sample(tag), &[("src", json!(char_prefix(src, 300)))]),
+        );
+    }
+    if let Some(handler) = tag.value().attr("onpaste").filter(|h| blocks_paste(h)) {
+        issues.add(
+            "A11Y_PASTE_BLOCKED",
+            with(
+                sample(tag),
+                &[("onpaste", json!(char_prefix(handler, 200)))],
+            ),
+        );
     }
 }

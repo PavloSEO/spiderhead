@@ -324,7 +324,7 @@ mod tests {
     #[test]
     fn embedded_catalogue_has_the_golden_counts() {
         let registry = builtin_ok();
-        assert_eq!(registry.len(), 298);
+        assert_eq!(registry.len(), 305);
         assert_eq!(registry.requires().len(), 13);
     }
 

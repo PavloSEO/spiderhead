@@ -4,9 +4,21 @@
     "title": "Agent readiness audit",
     "description": "Run the agent-readiness check on a site and report what AI agents can and cannot do with it.",
     "arguments": [
-      {"name": "url", "description": "Site or page URL to check", "required": true},
-      {"name": "brand", "description": "Brand name that llms.txt should mention", "required": false},
-      {"name": "config", "description": "Crawl config file with http.auth for a staging host", "required": false}
+      {
+        "name": "url",
+        "description": "Site or page URL to check",
+        "required": true
+      },
+      {
+        "name": "brand",
+        "description": "Brand name that llms.txt should mention",
+        "required": false
+      },
+      {
+        "name": "config",
+        "description": "Crawl config file with http.auth for a staging host",
+        "required": false
+      }
     ],
     "template": "Audit the AI-agent readiness of {{url}}.\n\n1. Load the skill `workflow/agent-readiness` (skill_show) and follow it.\n2. Run the `seo_agent_readiness_check` tool (CLI: `spiderhead agent-readiness-check --url {{url}}`) with brand `{{brand}}` and config `{{config}}` (ignore a value that reads \"(not given)\").\n3. Report the overall score and the four dimension scores, then every failing check with its evidence and fix hint. Keep informational checks (marked scored=false) apart from scored ones, and keep `na` separate from `fail`.\n4. Do not claim a fix works until the check is re-run and the failing item turns to pass.\n\nOutput: a short summary, a table of failing checks ordered by severity, and the three changes with the best value for effort."
   },
@@ -15,8 +27,16 @@
     "title": "Agent readiness fix plan",
     "description": "Turn failing agent-readiness checks into stack-specific changes.",
     "arguments": [
-      {"name": "url", "description": "Site or page URL", "required": true},
-      {"name": "stack", "description": "nginx, astro, nextjs, wordpress, cloudflare or another stack", "required": true}
+      {
+        "name": "url",
+        "description": "Site or page URL",
+        "required": true
+      },
+      {
+        "name": "stack",
+        "description": "nginx, astro, nextjs, wordpress, cloudflare or another stack",
+        "required": true
+      }
     ],
     "template": "Plan the fixes for the failing agent-readiness checks of {{url}} on the {{stack}} stack.\n\nRun `seo_agent_readiness_check` for {{url}}, load `workflow/agent-readiness`, and use its recipe for {{stack}}. For each failing check give: the file or setting to change, the exact snippet, and the command that verifies it. Order the changes so that robots.txt, llms.txt and markdown negotiation come first. Do not apply changes; produce the plan and the verification commands."
   },
@@ -25,8 +45,16 @@
     "title": "Pre-launch agent readiness gate",
     "description": "Gate a staging site on agent readiness before launch.",
     "arguments": [
-      {"name": "url", "description": "Staging URL", "required": true},
-      {"name": "config", "description": "Crawl config file with http.auth for the staging host", "required": false}
+      {
+        "name": "url",
+        "description": "Staging URL",
+        "required": true
+      },
+      {
+        "name": "config",
+        "description": "Crawl config file with http.auth for the staging host",
+        "required": false
+      }
     ],
     "template": "Run the pre-launch agent readiness gate on {{url}}.\n\nLoad the scenario `pre-launch-agent-gate` (scenario_show). Run the agent-readiness check with config `{{config}}` (ignore \"(not given)\"). Staging must NOT be indexable: confirm noindex or auth is in place, and that robots.txt on staging does not leak into production. Then list what must be true on the production host at launch: robots.txt with AI bot policy and sitemap, llms.txt, markdown negotiation, Content-Signal, HTTPS with HSTS. Verdict: GO, GO WITH FIXES, or NO-GO, with the failing checks as the reason."
   },
@@ -35,9 +63,21 @@
     "title": "GEO / AEO audit",
     "description": "Audit AI-search visibility: bot access, llms.txt, citability, schema and entity signals.",
     "arguments": [
-      {"name": "url", "description": "Site URL", "required": true},
-      {"name": "brand", "description": "Brand name", "required": true},
-      {"name": "topics", "description": "Main topics or questions the brand should be cited for", "required": false}
+      {
+        "name": "url",
+        "description": "Site URL",
+        "required": true
+      },
+      {
+        "name": "brand",
+        "description": "Brand name",
+        "required": true
+      },
+      {
+        "name": "topics",
+        "description": "Main topics or questions the brand should be cited for",
+        "required": false
+      }
     ],
     "template": "Audit the visibility of {{url}} (brand: {{brand}}) in AI answers.\n\nLoad `workflow/geo-aeo-audit` and `general/geo-aeo-content`. Run `ai-bots-check`, `llms-txt-check --brand {{brand}}`, `agent-readiness-check` and `citability-check` on 2-3 representative templates. Topics: {{topics}} (\"(not given)\" means infer them from the site). Check answer-first structure, entity clarity (Organization schema with sameAs, consistent name), FAQ/HowTo schema that matches visible text, dated facts with sources, lastmod freshness, and author E-E-A-T. Deliver: findings per lever, a prioritised plan, and how to measure AI referrals and mentions. State what cannot be measured: no tool here shows whether an assistant actually cites the site."
   },
@@ -46,8 +86,16 @@
     "title": "AI citability review of a page",
     "description": "Review one page for answer-first structure and quotable facts, and propose rewrites.",
     "arguments": [
-      {"name": "url", "description": "Page URL", "required": true},
-      {"name": "question", "description": "The question the page should be cited for", "required": false}
+      {
+        "name": "url",
+        "description": "Page URL",
+        "required": true
+      },
+      {
+        "name": "question",
+        "description": "The question the page should be cited for",
+        "required": false
+      }
     ],
     "template": "Review {{url}} for citability by AI assistants. Target question: {{question}} (\"(not given)\" means infer the main question from the page).\n\nRun `citability-check --url {{url}}` and `parse` for headings and JSON-LD. Check: does the first paragraph answer the question in 25-60 words; are headings phrased as questions or clear topics; are facts dated and sourced; is each section self-contained; does FAQ or HowTo markup match visible text; are author and last-updated visible. Return the scores, the weakest three passages quoted, and a rewrite of each in answer-first form. Keep every claim traceable to the page or a cited source; do not invent statistics."
   },
@@ -56,8 +104,16 @@
     "title": "Draft llms.txt",
     "description": "Draft an llms.txt for a site from its sitemap and key pages.",
     "arguments": [
-      {"name": "url", "description": "Site URL", "required": true},
-      {"name": "brand", "description": "Brand name", "required": true}
+      {
+        "name": "url",
+        "description": "Site URL",
+        "required": true
+      },
+      {
+        "name": "brand",
+        "description": "Brand name",
+        "required": true
+      }
     ],
     "template": "Draft /llms.txt for {{url}} (brand: {{brand}}).\n\nRead the sitemap with `sitemap-crawl` and sample key pages with `parse`. Write: an H1 with the brand, a one-paragraph blockquote summary, then H2 sections (Products or Services, Documentation, Evidence such as cases and reviews, Company) with `- [Title](URL): one-line description` entries, under 60 KiB. Use only URLs that return 200 and are indexable. Then explain how to validate it with `llms-txt-check --url {{url}} --brand {{brand}}`. Do not publish; return the file text."
   },
@@ -66,8 +122,16 @@
     "title": "AI bot policy for robots.txt",
     "description": "Decide and write the robots.txt AI bot rules and Content-Signal for a stated goal.",
     "arguments": [
-      {"name": "url", "description": "Site URL", "required": true},
-      {"name": "goal", "description": "visibility (be cited), restrict-training, or block-all", "required": true}
+      {
+        "name": "url",
+        "description": "Site URL",
+        "required": true
+      },
+      {
+        "name": "goal",
+        "description": "visibility (be cited), restrict-training, or block-all",
+        "required": true
+      }
     ],
     "template": "Write the AI bot policy for {{url}} with goal: {{goal}}.\n\nRun `ai-bots-check --url {{url}}` and `robots-check`. Separate three bot roles: training (GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended), retrieval or search (OAI-SearchBot, Claude-SearchBot, PerplexityBot), and user fetch (ChatGPT-User, Claude-User, Perplexity-User). For `visibility` allow retrieval and user bots; training is a business decision, state the trade-off. Produce the exact robots.txt groups plus a `Content-Signal` line (ai-train, ai-input, search) and the matching response header. Warn that robots.txt is advisory and that blocking Google-Extended does not affect Google Search. Show a diff against the current file."
   },
@@ -76,7 +140,11 @@
     "title": "FAQ and entity schema draft",
     "description": "Draft FAQPage, HowTo and Organization JSON-LD that matches the visible page.",
     "arguments": [
-      {"name": "url", "description": "Page URL", "required": true}
+      {
+        "name": "url",
+        "description": "Page URL",
+        "required": true
+      }
     ],
     "template": "Draft structured data for {{url}} that helps AI assistants understand and quote it.\n\nRun `schema-check --url {{url}}` and `schema-build --url {{url}}`. Propose Organization (name, url, logo, sameAs to official profiles), WebSite, and FAQPage or HowTo only where the questions and steps are visible on the page word for word. Include dateModified and author where they are shown. Validate the result with `schema-check`. Note that FAQ rich results are limited in Google Search, so justify the markup by AI extraction and clarity, not by SERP features."
   },
@@ -85,8 +153,16 @@
     "title": "Measure AI referrals and mentions",
     "description": "Set up measurement of AI-assistant referrals, bot traffic and brand mentions.",
     "arguments": [
-      {"name": "domain", "description": "Site domain", "required": true},
-      {"name": "brand", "description": "Brand name to track", "required": true}
+      {
+        "name": "domain",
+        "description": "Site domain",
+        "required": true
+      },
+      {
+        "name": "brand",
+        "description": "Brand name to track",
+        "required": true
+      }
     ],
     "template": "Set up measurement of AI visibility for {{domain}} (brand: {{brand}}).\n\nCover four sources. 1) Referrals: segment analytics by referrer chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com, claude.ai, and utm_source=chatgpt.com; count landing pages. 2) Server logs: use `logs-import` and `logs-bots` with the all_ai_bots group to see which AI bots fetch which URLs, verified against published ranges. 3) Mentions: if DataForSEO is authorised, use its LLM mentions endpoint for {{brand}} (paid: ask first and give the cost); otherwise a fixed list of 20 prompts checked by hand monthly. 4) Search Console: impressions on question queries. Return a weekly dashboard definition and the baseline to capture before any change. Say plainly that referral counts under-report because many assistants strip the referrer."
   },
@@ -95,7 +171,11 @@
     "title": "Full site audit with agent readiness",
     "description": "Full audit of a site including agent readiness and GEO/AEO.",
     "arguments": [
-      {"name": "url", "description": "Site URL", "required": true}
+      {
+        "name": "url",
+        "description": "Site URL",
+        "required": true
+      }
     ],
     "template": "Audit {{url}} end to end.\n\nLoad `workflow/control` and follow the `full-audit` scenario. Besides the crawl and technical methods, include the `agent-readiness-check` and the GEO/AEO block (`ai-bots-check`, `llms-txt-check`, `citability-check`). Report coverage honestly: what ran, what was skipped, what failed. Deliver a prioritised list where each item has evidence, a fix and a recheck command."
   },
@@ -104,8 +184,30 @@
     "title": "Quick page check",
     "description": "Fast single-page check: status, metadata, schema, headings, citability.",
     "arguments": [
-      {"name": "url", "description": "Page URL", "required": true}
+      {
+        "name": "url",
+        "description": "Page URL",
+        "required": true
+      }
     ],
     "template": "Run a quick check of {{url}}: `parse` (status, title, description, canonical, headings, JSON-LD), `headers-check`, `schema-check`, `citability-check`, and `inspect-url` when available. Report only what the tools returned, grouped as blocking, important and minor, each with a one-line fix. Do not crawl the site."
+  },
+  {
+    "name": "web-quality-audit",
+    "title": "Web quality audit",
+    "description": "Audit performance, accessibility, SEO, best practices and agentic browsing of a page or site with field, lab and static evidence kept apart.",
+    "arguments": [
+      {
+        "name": "url",
+        "description": "Site or page URL to audit",
+        "required": true
+      },
+      {
+        "name": "categories",
+        "description": "Optional: performance, accessibility, seo, best-practices, agentic (comma-separated)",
+        "required": false
+      }
+    ],
+    "template": "Run a web quality audit of {{url}}.\n\n1. Load the skill `web-quality-audit` (skill_show) and follow it; load `core-web-vitals` and `accessibility-audit` when those categories are in scope.\n2. Scope: categories `{{categories}}` (ignore a value that reads \"(not given)\" and cover performance, accessibility, SEO, best practices and agentic browsing). Use one URL per template, mobile first.\n3. Collect evidence by type and keep the types apart: field (`seo_crux_report`), lab (`seo_render_check`; `seo_onpage_lighthouse` only after the user agrees to the paid call), static (`seo_crawl_site`, then `seo_scan_findings_page` and `seo_scan_url_query`; `seo_headers_check`, `seo_security_check`, `seo_asset_weight_check`). Field decides impact, lab diagnoses, static locates.\n4. Report missing field data as unavailable, never as passing. Report a skipped check as skipped. Label findings backed only by static evidence as hypotheses.\n5. Group findings by template and give the number of URLs behind each. Treat `H1_MULTIPLE` as a review item, not an error.\n6. For accessibility, list what the crawl cannot prove (contrast, focus, keyboard, screen readers) as a manual-testing list, and do not state a WCAG conformance level.\n7. For agentic browsing, run `seo_agent_readiness_check` and keep it as its own category.\n\nOutput: an evidence table (signal, scope and conditions, result, source), findings by severity (critical, high, medium, low) each with evidence type, impact, fix and the command that verifies it, a list of what was not measured, and the verification status (lab re-run done, field pending)."
   }
 ]

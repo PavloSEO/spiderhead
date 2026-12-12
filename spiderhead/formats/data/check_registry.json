@@ -2230,6 +2230,62 @@
    "doc_url": null
   },
   {
+   "id": "A11Y_HTML_LANG_INVALID",
+   "severity": "notice",
+   "source": "crawl:markup_evidence",
+   "message": "Root html element declares a malformed or unregistered language tag",
+   "fix": "Use a valid BCP 47 language tag such as en, en-GB or pt-BR on the html element.",
+   "doc_url": "scenarios/accessibility.md"
+  },
+  {
+   "id": "A11Y_ZOOM_DISABLED",
+   "severity": "notice",
+   "source": "crawl:markup_evidence",
+   "message": "The viewport meta tag disables or caps zooming (user-scalable=no or maximum-scale below 2)",
+   "fix": "Remove user-scalable=no and any maximum-scale below 2 so people can zoom to 200 percent.",
+   "doc_url": "scenarios/accessibility.md"
+  },
+  {
+   "id": "A11Y_BUTTON_NAME_MISSING",
+   "severity": "notice",
+   "source": "crawl:markup_evidence",
+   "message": "Button has no static accessible name",
+   "fix": "Give the button visible text, an image with alt text, a value on input buttons, or an aria-label.",
+   "doc_url": "scenarios/accessibility.md"
+  },
+  {
+   "id": "A11Y_IFRAME_TITLE_MISSING",
+   "severity": "notice",
+   "source": "crawl:markup_evidence",
+   "message": "Iframe has no title or accessible name",
+   "fix": "Add a short title attribute that says what the embedded frame contains.",
+   "doc_url": "scenarios/accessibility.md"
+  },
+  {
+   "id": "A11Y_TABINDEX_POSITIVE",
+   "severity": "notice",
+   "source": "crawl:markup_evidence",
+   "message": "Element has a positive tabindex that overrides the natural focus order",
+   "fix": "Use tabindex=\"0\" or \"-1\" and order focus through the DOM instead of positive values.",
+   "doc_url": "scenarios/accessibility.md"
+  },
+  {
+   "id": "A11Y_MEDIA_AUTOPLAY_SOUND",
+   "severity": "notice",
+   "source": "crawl:markup_evidence",
+   "message": "Video or audio autoplays without the muted attribute",
+   "fix": "Add muted to autoplaying media, or start playback only on user action and provide a visible pause control.",
+   "doc_url": "scenarios/accessibility.md"
+  },
+  {
+   "id": "A11Y_PASTE_BLOCKED",
+   "severity": "notice",
+   "source": "crawl:markup_evidence",
+   "message": "A field blocks pasting through an onpaste handler",
+   "fix": "Remove the paste blocker so people and password managers can paste into the field.",
+   "doc_url": "scenarios/accessibility.md"
+  },
+  {
    "id": "STRUCTURED_DATA_SCHEMA_ERROR",
    "severity": "warning",
    "source": "crawl:structured_evidence",
