@@ -20,7 +20,7 @@ mod regions_int;
 pub use regions_int::*;
 
 /// Every registered stage, in declaration order.
-pub const STAGES: [&str; 27] = [
+pub const STAGES: [&str; 29] = [
     "init",
     "import",
     "collect",
@@ -48,6 +48,8 @@ pub const STAGES: [&str; 27] = [
     "import-google-csv",
     "cluster-google",
     "clusters-google",
+    "mark-google",
+    "marks-google",
 ];
 
 /// Stages that call a billed provider and need explicit consent.
@@ -57,7 +59,7 @@ pub const PAID_STAGES: [&str; 4] = ["collect", "synonyms", "cluster", "exact"];
 pub const WEB_STAGES: [&str; 1] = ["mine"];
 
 /// Local (offline, no provider) stages.
-pub const LOCAL_STAGES: [&str; 22] = [
+pub const LOCAL_STAGES: [&str; 24] = [
     "init",
     "import",
     "clean",
@@ -80,6 +82,8 @@ pub const LOCAL_STAGES: [&str; 22] = [
     "import-google-csv",
     "cluster-google",
     "clusters-google",
+    "mark-google",
+    "marks-google",
 ];
 
 /// Stages whose phrase table is exported to pool.csv/pool.json afterwards.
@@ -156,6 +160,12 @@ pub struct Options {
     pub expected_revision: Option<i64>,
     /// `--confirm` (insights-tasks): write only the explicitly selected pairs.
     pub confirm: bool,
+    /// Mark rows passed directly (mark-google over MCP).
+    pub rows: Option<Vec<Value>>,
+    /// `--status` filter (marks-google).
+    pub mark_status: Option<String>,
+    /// `--page` filter (marks-google).
+    pub page: Option<String>,
 }
 
 impl Options {
@@ -190,6 +200,9 @@ impl Options {
             selections: None,
             expected_revision: None,
             confirm: false,
+            rows: None,
+            mark_status: None,
+            page: None,
         }
     }
 }

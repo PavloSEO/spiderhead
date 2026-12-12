@@ -316,6 +316,8 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("semantics_clusters", semantics::semantics_clusters),
         ("cluster_google", semantics::cluster_google),
         ("clusters_google", semantics::clusters_google),
+        ("mark_google", semantics::mark_google),
+        ("marks_google", semantics::marks_google),
         ("semantics_cluster_show", semantics::semantics_cluster_show),
         (
             "semantics_cluster_queries",

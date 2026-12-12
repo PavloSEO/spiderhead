@@ -10248,6 +10248,91 @@
   "project_aware": true
  },
  {
+  "name": "seo_mark_google",
+  "command": "",
+  "summary": "Set the working status of Google phrases (new, kept, review, dropped, dead) with label, target page, priority and volume state.",
+  "notes": "Rows name a phrase (phrase, keyword or norm), language, optional location (0 or missing: every location) and a status; empty optional fields keep the stored value. Phrases absent from g_phrases are reported as unknown, never created. One semantic_audit record per run; dry_run rolls back.",
+  "arguments": [
+   {
+    "name": "project",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "file",
+    "type": "str",
+    "default": "None"
+   },
+   {
+    "name": "rows",
+    "type": "list",
+    "default": "None"
+   },
+   {
+    "name": "dry_run",
+    "type": "bool",
+    "default": "False"
+   }
+  ],
+  "network": false,
+  "writes": true,
+  "destructive": false,
+  "idempotent": true,
+  "paid": false,
+  "category": "semantic",
+  "project_aware": true
+ },
+ {
+  "name": "seo_marks_google",
+  "command": "",
+  "summary": "Read Google phrase statuses: counts by status, label and volume state, pages with the most kept demand, and one page of marked phrases.",
+  "notes": "Unmarked phrases count as new. volume_state is the explicit mark, else no_data for a missing volume and hidden for an Ads zero (Ads hides or zeroes some phrases; not the same as no demand). next_offset continues the page.",
+  "arguments": [
+   {
+    "name": "project",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "language",
+    "type": "str",
+    "default": "None"
+   },
+   {
+    "name": "location",
+    "type": "int",
+    "default": "None"
+   },
+   {
+    "name": "status",
+    "type": "str",
+    "default": "None"
+   },
+   {
+    "name": "page",
+    "type": "str",
+    "default": "None"
+   },
+   {
+    "name": "offset",
+    "type": "int",
+    "default": "0"
+   },
+   {
+    "name": "limit",
+    "type": "int",
+    "default": "50"
+   }
+  ],
+  "network": false,
+  "writes": false,
+  "destructive": false,
+  "idempotent": true,
+  "paid": false,
+  "category": "semantic",
+  "project_aware": true
+ },
+ {
   "name": "seo_semantics_cluster_show",
   "command": "",
   "summary": "Read one semantic cluster, its phrases aggregate and stored landing candidates.",

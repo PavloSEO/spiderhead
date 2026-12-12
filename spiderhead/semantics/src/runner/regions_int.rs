@@ -96,6 +96,7 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
         "cluster-queries",
         "insights",
         "clusters-google",
+        "marks-google",
     ];
     let dry_read =
         options.dry_run && matches!(stage, "import" | "export" | "excel" | "insights-tasks");
@@ -251,6 +252,20 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
                 logs: Vec::new(),
             })
         }
+        "marks-google" => Ok(Execution {
+            result: crate::google::marks_google(
+                &store,
+                &crate::google::MarkFilter {
+                    language: options.language.as_deref(),
+                    location: options.location,
+                    status: options.mark_status.as_deref(),
+                    page: options.page.as_deref(),
+                    offset: options.offset,
+                    limit: options.limit,
+                },
+            )?,
+            logs: Vec::new(),
+        }),
         "clusters-google" => Ok(Execution {
             result: crate::google::clusters_google(
                 &store,
@@ -422,6 +437,12 @@ pub(super) fn run_stage(
                 .ok_or_else(|| Error::Config("import-google-csv requires --file".to_owned()))?;
             crate::google::import_google_csv(store, Path::new(file))
         }
+        "mark-google" => crate::google::mark_google(
+            store,
+            options.file.as_deref().map(Path::new),
+            options.rows.as_deref(),
+            options.dry_run,
+        ),
         "import-topics" => {
             let file = options
                 .file

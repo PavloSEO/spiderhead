@@ -142,6 +142,20 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("language", "--language", "language code (en, de, ...); default: every language with SERP data", Py::TEXT))
         .arg(v("location", "--location", "location code (2840 = US); default: every location", Py::INT))
         .arg(v("offset", "--offset", "", Py::INT).def("0"))
+        .arg(v("limit", "--limit", "", Py::INT).def("50")))
+        .subcommand(c("mark-google", "free: set the working status of Google phrases from a CSV/TSV (audited)")
+        .arg(v("project", "--project", "semantic project directory, or a SEOHEAD project (uses its semantics/)", Py::TEXT).req())
+        .arg(sw("json", "--json", ""))
+        .arg(sw("dry_run", "--dry-run", ""))
+        .arg(v("file", "--file", "CSV or TSV: phrase,language,location,status[,label,reason,stage,intent,page,priority,volume_state]", Py::TEXT).req()))
+        .subcommand(c("marks-google", "read Google phrase statuses: counts, pages with kept demand, a page of phrases")
+        .arg(v("project", "--project", "semantic project directory, or a SEOHEAD project (uses its semantics/)", Py::TEXT).req())
+        .arg(sw("json", "--json", ""))
+        .arg(v("language", "--language", "language code (en, de, ...)", Py::TEXT))
+        .arg(v("location", "--location", "location code (2840 = US)", Py::INT))
+        .arg(v("status", "--status", "new, kept, review, dropped or dead", Py::TEXT))
+        .arg(v("page", "--page", "target page path", Py::TEXT))
+        .arg(v("offset", "--offset", "", Py::INT).def("0"))
         .arg(v("limit", "--limit", "", Py::INT).def("50"))),
     ]
 }
