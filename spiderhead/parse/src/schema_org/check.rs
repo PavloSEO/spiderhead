@@ -236,7 +236,13 @@ pub(super) fn check_node(node: &Node, vocab: &Json, known_ids: &HashSet<String>)
         return report(errors, warnings);
     }
 
-    if types.is_empty() {
+    // `ListItem.item` with an `@id` names a page; Google documents that form
+    // without a type.
+    let names_a_page = truthy(&id)
+        && path
+            .as_str()
+            .is_some_and(|p| p.ends_with(".item") && p.contains("itemListElement"));
+    if types.is_empty() && !names_a_page {
         let attribute = match node.get("_format").and_then(Value::as_str) {
             Some("microdata") => "itemtype",
             Some("rdfa") => "typeof",

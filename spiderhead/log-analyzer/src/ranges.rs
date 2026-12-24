@@ -215,6 +215,9 @@ pub fn range_status(book: &RangeBook, bot: &str, ip: &str) -> VerificationStatus
     let Some(provider) = provider_for(bot) else {
         return VerificationStatus::Unsupported;
     };
+    if crate::net::is_cdn_edge(ip) {
+        return VerificationStatus::Unverified;
+    }
     match book.contains(provider, ip) {
         Some(true) => VerificationStatus::Verified,
         Some(false) => VerificationStatus::Spoofed,
@@ -255,6 +258,7 @@ pub fn bot_statuses(con: &Connection, book: &RangeBook, now: f64) -> Result<Vec<
             let payload: Option<String> = r.get(5)?;
             let stamp: Option<f64> = r.get(6)?;
             match cached_evidence(payload.as_deref(), stamp, now)["verdict"].as_str() {
+                _ if crate::net::is_cdn_edge(&ip) => VerificationStatus::Unverified,
                 Some("verified") => VerificationStatus::Verified,
                 Some("fake") => VerificationStatus::Spoofed,
                 _ => VerificationStatus::Unverified,

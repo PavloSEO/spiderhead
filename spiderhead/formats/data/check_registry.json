@@ -393,8 +393,8 @@
    "id": "HEADING_SKIP",
    "severity": "notice",
    "source": "crawl:heading_outline",
-   "message": "Content headings change by more than one level in DOM order, skipping a level down or jumping back up past an open section",
-   "fix": "Use the adjacent heading level in both directions: an H4 that follows an H2 becomes H3, and a heading returning up the outline steps back one level at a time so each open section closes in order (H3 -> H2 closes one section and starts a sibling, which is correct nesting).",
+   "message": "A content heading is more than one level deeper than the one before it, such as an H4 right after an H2",
+   "fix": "Use the next level when going deeper: an H4 that follows an H2 becomes H3. Returning to a higher level at any distance is correct and needs no change.",
    "doc_url": "scenarios/heading-hierarchy.md"
   },
   {

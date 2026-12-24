@@ -5,7 +5,6 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use rusqlite::Connection;
 use serde_json::{json, Map, Value};
-use spiderhead_core::net::normalize_url;
 use spiderhead_parse::parser::meta::robots_directives;
 use spiderhead_parse::url_parse::urlsplit;
 
@@ -14,6 +13,20 @@ use super::{details, round_to};
 use crate::audit::load::same_page;
 use crate::audit::robots::{is_allowed, match_path};
 use crate::audit::{norm_url, AuditContext};
+
+/// URL key of the reconciliation: a bare host and its root path are one page.
+fn normalize_url(url: &str) -> String {
+    let mut key = spiderhead_core::net::normalize_url(url);
+    let Some(host) = key.find("://").map(|at| at + 3) else {
+        return key;
+    };
+    match key[host..].find(['/', '?', '#']).map(|at| host + at) {
+        None => key.push('/'),
+        Some(end) if !key[end..].starts_with('/') => key.insert(end, '/'),
+        Some(_) => {}
+    }
+    key
+}
 
 const STATUS_CHECKS: [&str; 5] = [
     "SITEMAP_URL_3XX",
@@ -659,6 +672,24 @@ fn run_robots(
                 "ROBOTS_BLOCKS_RESOURCES",
                 "no retained script or stylesheet dependency inventory",
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod key_tests {
+    use super::normalize_url;
+
+    #[test]
+    fn a_bare_host_and_its_root_are_one_key() {
+        for (url, key) in [
+            ("https://a.test", "https://a.test/"),
+            ("https://a.test/", "https://a.test/"),
+            ("https://a.test?q=1", "https://a.test/?q=1"),
+            ("https://a.test/page", "https://a.test/page"),
+            ("mailto:a@b.c", ""),
+        ] {
+            assert_eq!(normalize_url(url), key, "{url}");
         }
     }
 }

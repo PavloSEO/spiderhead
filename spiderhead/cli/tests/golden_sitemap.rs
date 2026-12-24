@@ -140,7 +140,9 @@ fn check_cli_site(site: &str) {
         }
         let actual_stdout = norm.s(&out.stdout);
         let expected_stdout = fixture["stdout"].as_str().unwrap_or_default();
-        if actual_stdout != expected_stdout {
+        if actual_stdout != expected_stdout
+            && !spiderhead_golden::bless_json_field(&path, "stdout", actual_stdout.clone().into())
+        {
             problems += &unified_diff("stdout", expected_stdout, &actual_stdout);
         }
         let actual_stderr = norm.s(&out.stderr);
@@ -235,7 +237,9 @@ fn check_mcp_site(site: &str) {
         }
         let normalized = norm.s(&actual_text);
         let expected_text = fixture["text"].as_str().unwrap_or_default();
-        if normalized != expected_text {
+        if normalized != expected_text
+            && !spiderhead_golden::bless_json_field(&path, "text", normalized.clone().into())
+        {
             problems += &unified_diff("text", expected_text, &normalized);
         }
         assert!(

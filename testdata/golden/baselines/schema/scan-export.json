@@ -39,7 +39,7 @@
    }
   },
   "checks": {
-   "coverage": 0.624,
+   "coverage": 0.621,
    "disabled": [],
    "ran": [
     "A11Y_FORM_LABEL_MISSING",
@@ -105,7 +105,6 @@
     "H1_MULTIPLE",
     "H1_TOO_LONG",
     "H2_DUPLICATE",
-    "H2_MULTIPLE",
     "H2_TOO_LONG",
     "HEADING_BEFORE_H1",
     "HEADING_IN_PAGE_CHROME",
@@ -378,6 +377,10 @@
     {
      "id": "H2_MISSING",
      "reason": "requirements.require_h2 is false; the check was not evaluated"
+    },
+    {
+     "id": "H2_MULTIPLE",
+     "reason": "requirements.single_h2 is false; several H2 headings are normal on a structured page"
     },
     {
      "id": "HEAVY_NETWORK_PAYLOAD",
@@ -684,8 +687,8 @@
    "totals": {
     "checks_disabled": 0,
     "checks_fired": 25,
-    "checks_silent": 161,
-    "checks_skipped": 112,
+    "checks_silent": 160,
+    "checks_skipped": 113,
     "checks_total": 298
    },
    "unaccounted": []

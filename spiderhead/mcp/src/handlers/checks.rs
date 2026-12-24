@@ -600,17 +600,39 @@ struct AssetAdapter<'a> {
     client: &'a ReqwestReconClient,
 }
 
+/// Decoded bytes accepted for one stylesheet or script.
+const ASSET_MAX_BYTES: i64 = 50 * 1024 * 1024;
+
 impl AssetFetcher for AssetAdapter<'_> {
     fn get(&self, url: &str) -> Result<AssetReply, String> {
         let response = self
             .client
-            .get(url, &[], &[])
+            .get(
+                url,
+                &[("Accept-Encoding".to_owned(), "gzip, deflate".to_owned())],
+                &[],
+            )
             .map_err(|error| error.to_string())?;
+        // Offered explicitly, otherwise every server looks uncompressed; the
+        // analysis reads the decoded text and size.
+        let encoding = response.header("content-encoding").unwrap_or_default();
+        let (content, text) = if encoding.is_empty() {
+            (response.content.clone(), response.text())
+        } else {
+            let decoded = spiderhead_store::crawl_capture::bounded_entity(
+                &response.content,
+                encoding,
+                ASSET_MAX_BYTES,
+            )
+            .map_err(|error| error.to_string())?;
+            let text = String::from_utf8_lossy(&decoded).into_owned();
+            (decoded, text)
+        };
         Ok(AssetReply {
             status_code: response.status_code,
             url: Some(response.url.clone()),
-            content: Some(response.content.clone()),
-            text: response.text(),
+            content: Some(content),
+            text,
             headers: response.headers.clone(),
         })
     }
