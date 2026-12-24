@@ -733,7 +733,7 @@
       "id": "check:HEADING_SKIP",
       "kind": "check",
       "source": "runtime:CHECKS",
-      "title": "Content headings change by more than one level in DOM order, skipping a level down or jumping back up past an open section"
+      "title": "A content heading is more than one level deeper than the one before it, such as an H4 right after an H2"
     },
     {
       "definition_hash": "c83fd30a9f2826a761500d5a83ddc24a5c3004b4f842d46aa19c4277e0da3481",

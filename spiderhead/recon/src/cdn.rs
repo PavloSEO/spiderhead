@@ -128,15 +128,15 @@ fn parse_cache_control(value: &str) -> Json {
     })
 }
 
-/// Brotli probe: request `br` explicitly and read the negotiated encoding.
-/// The probe fails silently.
-fn brotli_probe(client: &dyn ReconClient, url: &str) -> Option<String> {
+/// Compression probe: offer `br, gzip, deflate` and read the negotiated encoding.
+/// `Err` means the probe itself failed, `Ok(None)` an uncompressed answer.
+fn compression_probe(client: &dyn ReconClient, url: &str) -> Result<Option<String>, ()> {
     let headers = [(
         "Accept-Encoding".to_string(),
         "br, gzip, deflate".to_string(),
     )];
-    let resp = client.get(url, &headers, &[]).ok()?;
-    resp.header("content-encoding").map(str::to_string)
+    let resp = client.get(url, &headers, &[]).map_err(|_| ())?;
+    Ok(resp.header("content-encoding").map(str::to_string))
 }
 
 fn revalidate(client: &dyn ReconClient, url: &str, headers: &Map<String, Json>) -> Json {
@@ -200,7 +200,9 @@ pub fn check_cdn_with(client: &dyn ReconClient, target: &str, http2_capable: boo
         .map(|(k, v)| (k.clone(), json!(v)))
         .collect();
     let revalidation = revalidate(client, target, &head1);
-    let brotli = brotli_probe(client, target);
+    let probe = compression_probe(client, target);
+    let compression_probed = probe.is_ok();
+    let brotli = probe.unwrap_or_default();
 
     let get = |m: &Map<String, Json>, k: &str| m.get(k).cloned().unwrap_or(Json::Null);
     let cache_control = parse_cache_control(
@@ -214,7 +216,12 @@ pub fn check_cdn_with(client: &dyn ReconClient, target: &str, http2_capable: boo
     let hit_first = classify(first_status.as_deref());
     let hit_second = classify(second_status.as_deref());
     let alt_svc = get(&head1, "alt-svc");
-    let content_encoding = get(&head1, "content-encoding");
+    // The plain requests above do not offer compression, so only the probe can
+    // tell whether the server compresses.
+    let content_encoding = match get(&head1, "content-encoding") {
+        Json::Null => json!(brotli),
+        stated => stated,
+    };
     let http_version = first.http_version.clone();
     let cdn = detect_cdn(&head1);
 
@@ -251,11 +258,11 @@ pub fn check_cdn_with(client: &dyn ReconClient, target: &str, http2_capable: boo
             "revalidation": revalidation,
         },
     });
-    result["findings"] = json!(findings(&result));
+    result["findings"] = json!(findings(&result, compression_probed));
     result
 }
 
-fn findings(result: &Json) -> Vec<String> {
+fn findings(result: &Json, compression_probed: bool) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let cache = &result["cache"];
     let transport = &result["transport"];
@@ -316,7 +323,9 @@ fn findings(result: &Json) -> Vec<String> {
     if transport["http3_advertised"].as_bool() != Some(true) {
         out.push("HTTP/3 is not advertised through Alt-Svc".to_string());
     }
-    if transport["content_encoding"].is_null() {
+    if transport["content_encoding"].is_null() && !compression_probed {
+        out.push("compression could not be probed".into());
+    } else if transport["content_encoding"].is_null() {
         out.push("the response is uncompressed: neither gzip nor Brotli is enabled".into());
     } else if transport["brotli_supported"].is_null() {
         out.push("Brotli support could not be probed".into());

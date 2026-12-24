@@ -248,7 +248,33 @@ pub(super) async fn fetch_robots(
             note: "robots.txt could not be fetched".to_owned(),
         };
     }
-    let (groups, sitemaps) = robots::parse_robots(&String::from_utf8_lossy(&response.body));
+    // The transport keeps the body content-encoded; parsing it as is would find
+    // no rules at all and read as "everything is allowed".
+    let body = match spiderhead_store::crawl_capture::bounded_entity(
+        &response.body,
+        header_value(&response.headers, "content-encoding").unwrap_or_default(),
+        ROBOTS_MAX_BYTES,
+    ) {
+        Ok(body) => body,
+        // A server that labels plain text as compressed.
+        Err(_) if std::str::from_utf8(&response.body).is_ok() => response.body.clone(),
+        Err(error) => {
+            let note = format!("robots.txt could not be decoded: {error}");
+            return RobotsState {
+                groups: Vec::new(),
+                summary: Some(robots_summary(
+                    "unavailable",
+                    &json!({"groups": [], "sitemaps": []}),
+                    &note,
+                    &options.robots_policy,
+                    &options.robots_token,
+                )),
+                fetch_state: "unavailable".to_owned(),
+                note,
+            };
+        }
+    };
+    let (groups, sitemaps) = robots::parse_robots(&String::from_utf8_lossy(&body));
     let summary = robots_summary(
         "fetched",
         &groups_value(&groups, &sitemaps),
@@ -276,6 +302,9 @@ pub(super) fn origin_of(url: &str) -> String {
         })
         .unwrap_or_default()
 }
+
+/// Decoded robots.txt bytes accepted; RFC 9309 asks for at least 500 KiB.
+const ROBOTS_MAX_BYTES: i64 = 5 * 1024 * 1024;
 
 /// Redirect hops followed for robots.txt before it counts as absent (RFC 9309).
 pub(super) const ROBOTS_MAX_REDIRECTS: usize = 5;

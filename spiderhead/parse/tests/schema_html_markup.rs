@@ -701,3 +701,19 @@ fn test_jsonld_local_base_and_foreign_vocab_context_are_respected() {
         "ada"
     );
 }
+
+#[test]
+fn breadcrumb_items_named_by_id_need_no_type() {
+    let html = r#"<script type="application/ld+json">{"@context":"https://schema.org",
+        "@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,
+        "item":{"@id":"https://a.test/","name":"Home"}},
+        {"@type":"ListItem","position":2,"item":{"name":"Nowhere"}}]}</script>"#;
+    let report = check(html);
+    let failing: Vec<&str> = items(&report["entities"])
+        .iter()
+        .filter(|entity| !items(&entity["errors"]).is_empty())
+        .filter_map(|entity| entity["path"].as_str())
+        .collect();
+    assert_eq!(failing.len(), 1, "{report}");
+    assert!(failing[0].contains("itemListElement[1]"), "{failing:?}");
+}

@@ -5,7 +5,7 @@
 
 use serde_json::{json, Value};
 use spiderhead_parse::models::ParsedPage;
-use spiderhead_parse::parser::HtmlFetcher;
+use spiderhead_parse::parser::{fetch_html, FetchOutcome};
 use spiderhead_parse::{parse_html, ParseOptions};
 
 use super::parse::HttpFetcher;
@@ -38,25 +38,40 @@ pub fn render_check(args: &Value) -> Result<Value, ToolError> {
         }
     }
     let options = ParseOptions::default();
-    let raw = HttpFetcher::new()
-        .and_then(|fetcher| fetcher.get(&url, &[], 30.0, 10))
-        .map_err(|e| ToolError::Failed(format!("raw fetch failed: {e}")))?;
-    let raw_page = parse_html(&raw.text, &raw.final_url, &options)
+    // Comparing an error page with the rendered one would report the whole page
+    // as JavaScript-only, so a failed raw fetch ends the check.
+    let fetcher = HttpFetcher::new().map_err(ToolError::Failed)?;
+    let (raw_html, final_url, status_code) = match fetch_html(&fetcher, &url, None) {
+        FetchOutcome::Completed {
+            html,
+            final_url,
+            status_code,
+            ..
+        } if (200..300).contains(&status_code) => (html, final_url, status_code),
+        FetchOutcome::Completed { status_code, .. } => {
+            return Err(ToolError::Failed(format!(
+                "raw fetch returned {status_code}; nothing to compare the rendered page with"
+            )))
+        }
+        FetchOutcome::Failed { error, .. } => {
+            return Err(ToolError::Failed(format!("raw fetch failed: {error}")))
+        }
+    };
+    let raw_page = parse_html(&raw_html, &final_url, &options)
         .map_err(|e| ToolError::Failed(e.to_string()))?;
-    let rendered_html =
-        super::net::block_on(spiderhead_render::render_document(&raw.final_url, 30.0))
-            .map_err(ToolError::Failed)?
-            .map_err(|e| ToolError::Failed(format!("render failed: {e}")))?;
-    let rendered = parse_html(&rendered_html, &raw.final_url, &options)
+    let rendered_html = super::net::block_on(spiderhead_render::render_document(&final_url, 30.0))
+        .map_err(ToolError::Failed)?
+        .map_err(|e| ToolError::Failed(format!("render failed: {e}")))?;
+    let rendered = parse_html(&rendered_html, &final_url, &options)
         .map_err(|e| ToolError::Failed(e.to_string()))?;
-    let raw_summary = summary(&raw_page, raw.text.len());
+    let raw_summary = summary(&raw_page, raw_html.len());
     let rendered_summary = summary(&rendered, rendered_html.len());
-    if incomplete(&rendered, rendered_html.len(), raw.text.len()) {
+    if incomplete(&rendered, rendered_html.len(), raw_html.len()) {
         return Ok(json!({
             "ok": false,
             "reason": "incomplete_render",
             "url": url,
-            "final_url": raw.final_url,
+            "final_url": final_url,
             "raw": raw_summary,
             "rendered": rendered_summary,
         }));
@@ -64,8 +79,8 @@ pub fn render_check(args: &Value) -> Result<Value, ToolError> {
     Ok(json!({
         "ok": true,
         "url": url,
-        "final_url": raw.final_url,
-        "status_code": raw.status_code,
+        "final_url": final_url,
+        "status_code": status_code,
         "raw": raw_summary,
         "rendered": rendered_summary,
         "diff": diff(&raw_page, &rendered),
@@ -176,6 +191,29 @@ mod tests {
         assert_eq!(d["title_changed"], false);
         assert_eq!(d["jsonld_injected_types"], json!(["Organization"]));
         assert!(!incomplete(&rendered, 500, 300));
+    }
+
+    #[test]
+    fn a_refused_raw_request_is_an_error_not_a_javascript_page() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0u8; 4096];
+            let read = stream.read(&mut request).unwrap();
+            stream
+                .write_all(
+                    b"HTTP/1.1 520 Refused\r\ncontent-length: 0\r\nconnection: close\r\n\r\n",
+                )
+                .unwrap();
+            String::from_utf8_lossy(&request[..read]).to_lowercase()
+        });
+        let error = render_check(&json!({ "url": url }))
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("520"), "{error}");
+        assert!(server.join().unwrap().contains("user-agent: mozilla"));
     }
 
     #[test]
