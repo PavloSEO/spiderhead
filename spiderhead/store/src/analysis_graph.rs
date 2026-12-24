@@ -531,6 +531,16 @@ impl<'a> AnalysisGraph<'a> {
         Ok(out)
     }
 
+    /// Repeated (destination, anchor) pairs of one source page, most repeated first.
+    fn repeats_sql(&self) -> String {
+        format!(
+            "SELECT raw_dst, anchor, COUNT(*) AS n FROM {} \
+             WHERE internal=1 AND raw_src=?1 GROUP BY raw_dst, anchor HAVING n > 1 \
+             ORDER BY n DESC, raw_dst LIMIT ?2",
+            self.edges
+        )
+    }
+
     /// Source pages that emit the same (destination, anchor) more than once.
     ///
     /// Grouped on the raw source and destination spellings, not the normalized keys: this is a
@@ -552,14 +562,15 @@ impl<'a> AnalysisGraph<'a> {
             let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
             rows.collect::<Result<_, _>>()?
         };
+        // Built after the grouping above, which is faster as a plain table scan.
+        // Without it every source page rescans the whole edge table.
+        self.con.execute_batch(&format!(
+            "CREATE INDEX IF NOT EXISTS temp.{}_source_edges ON {}(raw_src,internal)",
+            self.prefix, self.edges
+        ))?;
+        let mut stmt = self.con.prepare(&self.repeats_sql())?;
         let mut out = Vec::new();
         for (source, surplus) in sources {
-            let mut stmt = self.con.prepare(&format!(
-                "SELECT raw_dst, anchor, COUNT(*) AS n FROM {} \
-                 WHERE internal=1 AND raw_src=?1 GROUP BY raw_dst, anchor HAVING n > 1 \
-                 ORDER BY n DESC, raw_dst LIMIT ?2",
-                self.edges
-            ))?;
             let mut repeats = Vec::new();
             let rows = stmt.query_map(params![source, max_repeats], |r| {
                 Ok((
@@ -604,5 +615,47 @@ impl Drop for AnalysisGraph<'_> {
     fn drop(&mut self) {
         // Best-effort cleanup; callers that need the error call `close` explicitly.
         let _ = self.close();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_links_look_up_each_source_through_an_index() {
+        let con = Connection::open_in_memory().unwrap();
+        con.execute_batch(
+            "PRAGMA temp_store=FILE;
+             CREATE TABLE urls(url_id INTEGER PRIMARY KEY, url TEXT);
+             CREATE TABLE pages(url_id INTEGER PRIMARY KEY, page_ordinal INTEGER, representation TEXT);
+             CREATE TABLE links(link_id INTEGER PRIMARY KEY, source_url_id INTEGER,
+               destination_url_id INTEGER, evidence_representation TEXT, ordinal INTEGER,
+               anchor TEXT, position TEXT, nofollow INTEGER);
+             INSERT INTO urls VALUES(1,'https://site.test/a'),(2,'https://site.test/b');
+             INSERT INTO pages VALUES(1,0,'static'),(2,1,'static');
+             INSERT INTO links VALUES
+               (1,1,2,'static',0,'B','nav',0),(2,1,2,'static',1,'B','footer',0),
+               (3,1,2,'static',2,'B','footer',0),(4,2,1,'static',0,'A','nav',0);",
+        )
+        .unwrap();
+        let mut graph = AnalysisGraph::new(&con, str::to_owned, "site.test").unwrap();
+        let groups = graph.iter_duplicate_links(5).unwrap();
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].source_url, "https://site.test/a");
+        assert_eq!(groups[0].surplus_total, 2);
+        assert_eq!(groups[0].repeats[0]["count"], 3);
+
+        let plan: Vec<String> = con
+            .prepare(&format!("EXPLAIN QUERY PLAN {}", graph.repeats_sql()))
+            .unwrap()
+            .query_map(params!["https://site.test/a", 5], |r| r.get(3))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert!(
+            plan.iter().any(|step| step.contains("_source_edges")),
+            "{plan:?}"
+        );
     }
 }
