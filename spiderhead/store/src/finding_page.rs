@@ -117,7 +117,11 @@ fn load_project(directory: &str) -> Result<std::path::PathBuf, StoreError> {
     if own != expected.len() || !expected.iter().all(|key| document.contains_key(*key)) {
         return Err(invalid("project.json has an unsupported shape"));
     }
-    if document["format"] != json!("spiderhead.project.v1") || document["version"] != json!(1) {
+    if !spiderhead_core::formats::matches(
+        document["format"].as_str(),
+        spiderhead_core::artifacts::PROJECT_V1,
+    ) || document["version"] != json!(1)
+    {
         return Err(invalid("project.json format or version is unsupported"));
     }
     site_identity(&document["site"])?;
@@ -541,6 +545,29 @@ mod tests {
             error.contains("project scans directory is missing or unsafe"),
             "{error}"
         );
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_project_with_the_legacy_format_tag_loads() {
+        let base = std::env::temp_dir().join(format!("sh-finding-legacy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(base.join("scans")).unwrap();
+        std::fs::create_dir_all(base.join("reports")).unwrap();
+        std::fs::write(base.join("log.md"), "").unwrap();
+        for format in ["seohead.project.v1", "spiderhead.project.v1"] {
+            let manifest = json!({
+                "format": format, "version": 1,
+                "project_uuid": "f5d60bac-a0fa-44de-adc0-54abc7d9e31f",
+                "created_at": "2026-10-24T17:25:11.003179Z",
+                "site": {"host": "site.test", "label": "Site", "target": "https://site.test/"},
+                "facts": [], "template_references": [], "profile_references": [],
+                "artifact_directories": {"log": "log.md", "reports": "reports", "scans": "scans"},
+            });
+            std::fs::write(base.join("project.json"), manifest.to_string()).unwrap();
+            let loaded = load_project(base.to_str().unwrap());
+            assert!(loaded.is_ok(), "{format}: {:?}", loaded.err());
+        }
         let _ = std::fs::remove_dir_all(&base);
     }
 

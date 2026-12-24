@@ -12,7 +12,7 @@ use crate::sitemap;
 use spiderhead_fetch::throttle::Throttle;
 use spiderhead_parse::ParseOptions;
 use spiderhead_store::native_scan::NativeScan;
-use spiderhead_store::scan_lease::{NativeScanLease, PageCommit};
+use spiderhead_store::scan_lease::{Lease, NativeScanLease, PageCommit};
 
 use crate::collect;
 use crate::scope::Scope;
@@ -787,6 +787,10 @@ async fn crawl_loop(
             break; // frontier drained: finished
         }
         let mut ready = Vec::with_capacity(leases.len());
+        // Blocked leases that wait for the pages queued before them: the store
+        // only releases the head of the inflight prefix.
+        let mut blocked_after: std::collections::VecDeque<(usize, Lease)> =
+            std::collections::VecDeque::new();
         for lease in leases {
             max_depth_reached = max_depth_reached.max(lease.depth);
 
@@ -823,13 +827,17 @@ async fn crawl_loop(
                     robots_blocked.push(lease.url.clone());
                     robots_blocked_reasons.insert(lease.url.clone(), reason);
                 }
-                scan.exclude_lease(
-                    &lease,
-                    "blocked_by_robots",
-                    &runtime_state(&throttle, max_depth_reached, crawl_delay_applied),
-                    &[],
-                )
-                .map_err(|e| e.to_string())?;
+                if ready.is_empty() {
+                    scan.exclude_lease(
+                        &lease,
+                        "blocked_by_robots",
+                        &runtime_state(&throttle, max_depth_reached, crawl_delay_applied),
+                        &[],
+                    )
+                    .map_err(|e| e.to_string())?;
+                } else {
+                    blocked_after.push_back((ready.len(), lease));
+                }
                 continue;
             }
 
@@ -894,7 +902,7 @@ async fn crawl_loop(
         .await;
         throttle = shared.into_inner().unwrap_or_else(|p| p.into_inner());
 
-        for ((lease, _), mut fetched) in ready.into_iter().zip(results) {
+        for (index, ((lease, _), mut fetched)) in ready.into_iter().zip(results).enumerate() {
             fetched
                 .record
                 .insert("crawl_depth".into(), json!(lease.depth));
@@ -1199,6 +1207,21 @@ async fn crawl_loop(
             if throttle.requests_used() as i64 >= options.max_requests && options.max_requests > 0 {
                 finish_reason = "request_limit".into();
                 stopped_reason = "total HTTP request budget exhausted".into();
+            }
+
+            while blocked_after
+                .front()
+                .is_some_and(|(after, _)| *after == index + 1)
+            {
+                if let Some((_, blocked)) = blocked_after.pop_front() {
+                    scan.exclude_lease(
+                        &blocked,
+                        "blocked_by_robots",
+                        &runtime_state(&throttle, max_depth_reached, crawl_delay_applied),
+                        &[],
+                    )
+                    .map_err(|e| e.to_string())?;
+                }
             }
         }
         if interrupted {

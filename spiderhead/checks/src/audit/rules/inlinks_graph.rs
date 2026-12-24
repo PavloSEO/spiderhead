@@ -190,7 +190,7 @@ pub fn check_link_score(ctx: &mut AuditContext) {
     let host = site_host(ctx);
     let urls: Vec<String> = ctx.pages.iter().map(|p| p.url.clone()).collect();
     let scored = {
-        let created = AnalysisGraph::new(&con, |u: &str| norm(u), &host);
+        let created = AnalysisGraph::shared(&con, |u: &str| norm(u), &host);
         created.ok().and_then(|mut graph| {
             graph
                 .link_score(0.85, 200, 1e-10)
@@ -286,7 +286,7 @@ pub fn check_inlink_composition(ctx: &mut AuditContext) {
         .collect();
     let host = site_host(ctx);
     let rows = {
-        let created = AnalysisGraph::new(&con, |u: &str| norm(u), &host);
+        let created = AnalysisGraph::shared(&con, |u: &str| norm(u), &host);
         created.ok().map(|mut graph| {
             graph
                 .iter_inlink_composition(|source| by_norm.get(&norm(source)).copied(), 20)
@@ -409,7 +409,7 @@ pub fn check_discovery_path(ctx: &mut AuditContext) {
         .map(|&i| (norm(&ctx.pages[i].url), ctx.pages[i].url.clone()))
         .collect();
     let measured = {
-        let created = AnalysisGraph::new(&con, |u: &str| norm(u), &host);
+        let created = AnalysisGraph::shared(&con, |u: &str| norm(u), &host);
         created.ok().and_then(|mut graph| {
             graph.begin_paths(&seed).ok().flatten().map(|session| {
                 let mut fired: Vec<(String, i64, Option<Vec<String>>)> = Vec::new();
@@ -504,7 +504,7 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
     };
     let host = site_host(ctx);
     let measured = (|| {
-        let mut graph = AnalysisGraph::new(&con, |u: &str| norm(u), &host).ok()?;
+        let mut graph = AnalysisGraph::shared(&con, |u: &str| norm(u), &host).ok()?;
         if !graph.has_internal_hyperlinks().unwrap_or(false) {
             return None;
         }
@@ -596,7 +596,7 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
             let con = ctx.scan.take().expect("scan restored above");
             let seed_label = by_norm.get(&seed).cloned().unwrap_or_else(|| seed.clone());
             let walked = (|| {
-                let mut graph = AnalysisGraph::new(&con, |u: &str| norm(u), &host).ok()?;
+                let mut graph = AnalysisGraph::shared(&con, |u: &str| norm(u), &host).ok()?;
                 let session = graph.begin_paths(&seed).ok().flatten()?;
                 let mut fired: Vec<(String, i64, Option<Vec<String>>)> = Vec::new();
                 for (key, url) in &indexable_keys {
@@ -805,7 +805,7 @@ pub fn check_anchor_text(ctx: &mut AuditContext) {
     };
     let host = site_host(ctx);
     let groups = {
-        let created = AnalysisGraph::new(&con, |u: &str| norm(u), &host);
+        let created = AnalysisGraph::shared(&con, |u: &str| norm(u), &host);
         created.ok().map(|mut graph| {
             graph
                 .iter_anchor_groups(

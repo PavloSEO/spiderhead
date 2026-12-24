@@ -633,7 +633,11 @@ fn validate_seed_url(
         .ok_or_else(|| bad("native seed context is invalid"))?;
     if !exists(
         con,
-        "SELECT 1 FROM frontier WHERE url_id=?1 AND depth=0 AND state!='excluded'",
+        // An accepted seed can still be excluded later, when its lease meets the
+        // robots gate; that exclusion is recorded under the lease ordinal.
+        "SELECT 1 FROM frontier f WHERE url_id=?1 AND depth=0 AND (state!='excluded' \
+         OR EXISTS (SELECT 1 FROM decisions d \
+                    WHERE d.occurrence_key='lease:'||f.queue_ordinal||':excluded'))",
         params![url_id],
     )? {
         return Err(bad("native seed context must reference an accepted seed"));
