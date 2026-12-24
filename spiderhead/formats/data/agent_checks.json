@@ -1,0 +1,236 @@
+{
+ "checks": [
+  {
+   "id": "AGENT_ROBOTS_TXT_MISSING",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "robots.txt is not served, so agents get no crawl rules or sitemap pointer",
+   "fix": "Serve /robots.txt (200, text/plain) with a User-agent: * group and a Sitemap line.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SITEMAP_NOT_DECLARED",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "robots.txt does not declare a sitemap",
+   "fix": "Add an absolute 'Sitemap: https://host/sitemap.xml' line to robots.txt.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_AI_BOT_RULES_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "robots.txt names no AI bot, so the AI crawl policy is implicit",
+   "fix": "Add explicit groups for GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, PerplexityBot, Google-Extended and CCBot with the policy you intend.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_AI_BOTS_BLOCKED",
+   "severity": "critical",
+   "source": "agent-readiness",
+   "message": "Answer-engine or user-fetch AI bots are blocked in robots.txt, so the site cannot be cited or read on request",
+   "fix": "Allow OAI-SearchBot, ChatGPT-User, Claude-User, Claude-SearchBot and PerplexityBot; keep blocking training bots separately if that is the policy.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_LINK_HEADERS_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "No RFC 8288 Link header points agents to an API catalog, description or markdown alternate",
+   "fix": "Send Link headers such as: </.well-known/api-catalog>; rel=\"api-catalog\" and <page.md>; rel=\"alternate\"; type=\"text/markdown\".",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_MARKDOWN_NEGOTIATION_MISSING",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "Accept: text/markdown does not return markdown",
+   "fix": "Serve markdown with Content-Type: text/markdown when the request prefers it, and add Vary: Accept.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_MARKDOWN_VARY_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "Negotiated markdown responses lack Vary: Accept, so caches can serve the wrong format",
+   "fix": "Add 'Vary: Accept' to every response that depends on the Accept header.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_MARKDOWN_URL_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "No .md or /index.md URL serves the page as markdown",
+   "fix": "Publish a markdown twin at <path>.md or <path>/index.md, generated at build time from the same source.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_MARKDOWN_ALTERNATE_LINK_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "The page does not link its markdown twin",
+   "fix": "Add <link rel=\"alternate\" type=\"text/markdown\" href=\"...\"> to the head or a matching Link header.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_LLMS_TXT_MISSING",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "llms.txt is missing or scores too low to guide models",
+   "fix": "Publish /llms.txt: an H1 with the project name, a one-line summary, H2 sections with annotated links to key pages, under 60 KiB.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_LLMS_FULL_TXT_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "llms-full.txt is not published",
+   "fix": "Publish /llms-full.txt with the full documentation text for models that ingest it in one request.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SECTION_LLMS_TXT_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "The page's section has no llms.txt",
+   "fix": "Publish /<section>/llms.txt for large sections such as docs or API.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_META_TAGS_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "No agent:* meta tags or markdown front matter describe the page for agents",
+   "fix": "Add agent:* meta tags or YAML front matter to the markdown twin (title, summary, updated, canonical).",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_CONTENT_SIGNAL_ROBOTS_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "robots.txt has no Content-Signal directive",
+   "fix": "Add 'Content-Signal: ai-train=no, search=yes, ai-input=yes' (adjust to policy) under User-agent: *.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_CONTENT_SIGNAL_HEADER_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "Responses carry no Content-Signal header",
+   "fix": "Send a Content-Signal response header that matches the robots.txt policy.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_WEB_BOT_AUTH_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "No Web Bot Auth key directory is published (informational)",
+   "fix": "Publish /.well-known/http-message-signatures-directory only if the site signs its own bot requests.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_MCP_SERVER_CARD_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "No MCP server card is published",
+   "fix": "If the site offers an MCP server, publish /.well-known/mcp.json (or /.well-known/mcp/server-card.json) naming its endpoint.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_MCP_ENDPOINT_FAILS",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "The declared MCP endpoint does not complete initialize and tools/list",
+   "fix": "Make the endpoint accept POST JSON-RPC initialize and tools/list over streamable HTTP.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_API_CATALOG_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "No API catalog is published (RFC 9727)",
+   "fix": "If the site has public APIs, serve /.well-known/api-catalog as application/linkset+json.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SKILLS_INDEX_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "No agent skills index is published",
+   "fix": "Publish /.well-known/agent-skills/index.json listing skills agents can load.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_OAUTH_DISCOVERY_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "An MCP or API surface is published without OAuth discovery metadata",
+   "fix": "Serve /.well-known/oauth-authorization-server (RFC 8414) and /.well-known/oauth-protected-resource (RFC 9728).",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SEARCH_ENDPOINT_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "No agent search endpoint at /.well-known/search",
+   "fix": "Optionally serve GET /.well-known/search?q= returning JSON results.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_WEBMCP_HINTS_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "The page exposes no WebMCP tools",
+   "fix": "Optionally register page tools through navigator.modelContext where a page has actions agents should call.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_COMMERCE_SIGNALS",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "No agentic-commerce signals found (informational)",
+   "fix": "Only relevant to shops: publish the x402, UCP or ACP discovery documents you support.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SERVER_COMPRESSION_MISSING",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "HTML responses are not compressed",
+   "fix": "Enable brotli or gzip for text types at the server or CDN.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SERVER_CACHING_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "No caching headers on the page",
+   "fix": "Send Cache-Control plus ETag or Last-Modified.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SERVER_HTTP2_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "The site is not served over HTTP/2 or HTTP/3",
+   "fix": "Enable HTTP/2 (and HTTP/3 with Alt-Svc) at the server or CDN.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SERVER_TLS_WEAK",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "The site is not on HTTPS with HSTS",
+   "fix": "Redirect HTTP to HTTPS and send Strict-Transport-Security.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_SERVER_SECURITY_HEADERS_WEAK",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "Security headers score below grade C",
+   "fix": "Add the missing security headers listed in the evidence (CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy).",
+   "doc_url": "scenarios/agent-readiness.md"
+  }
+ ]
+}

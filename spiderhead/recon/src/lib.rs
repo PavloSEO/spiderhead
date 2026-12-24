@@ -2,6 +2,8 @@
 //! hreflang, links, llms.txt, redirect chains, robots, network helpers, regional
 //! structure, security headers and technology detection.
 
+/// Agent-readiness scorer.
+pub mod agent_readiness;
 /// AI-crawler access audit.
 pub mod ai_bots;
 /// Backlink profile merge over explicit evidence.
