@@ -387,6 +387,10 @@ pub fn run_inlinks(ctx: &mut AuditContext) {
     rules::pagination::check_pagination_declarations(ctx);
     // check_internal_link_graph is last: it opens its own path session.
     rules::inlinks_graph::check_internal_link_graph(ctx);
+    if let Some(con) = &ctx.scan {
+        // Best effort: the tables are temporary and vanish with the connection.
+        let _ = spiderhead_store::analysis_graph::AnalysisGraph::release_shared(con);
+    }
 }
 
 /// `run_heuristics` — html weight, DOM, duplication, semantic, templated titles.

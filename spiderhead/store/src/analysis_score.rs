@@ -184,7 +184,7 @@ pub fn compute_scores<'a>(
              CREATE TEMP TABLE {outdegree}(node TEXT PRIMARY KEY,degree INTEGER NOT NULL) WITHOUT ROWID;
              CREATE TEMP TABLE {contribution}(node TEXT PRIMARY KEY,score REAL NOT NULL) WITHOUT ROWID;
              CREATE INDEX temp.{index_source} ON {topology_table}(src_key,seq);
-             CREATE INDEX temp.{index_dest} ON {topology_table}(dst_key,seq);"
+             CREATE INDEX temp.{index_dest} ON {topology_table}(dst_key,src_key);"
         ))?;
         con.execute(
             &format!(

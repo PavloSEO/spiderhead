@@ -9,7 +9,8 @@
 - Playbooks: new skills `agent-readiness` and `geo-aeo-content`, new scenarios `agent-readiness`, `geo-aeo-audit` and `pre-launch-agent-gate`; existing skills and scenarios use the `spiderhead` command name and drop Python-era instructions.
 - Storage: importing legacy directory runs is removed; scan artifacts of already imported runs (`source_kind = legacy_import`) stay fully supported for reading, filtering, export and reports.
 - Crawl: `crawl-site` takes URL lists through `--urls` and `--urls-file`; `resources.fetch` runs on the native crawl (scan.v2); the external checks phase runs on the native crawl.
-- Crawl: the audit after a large crawl no longer rescans every link for each page; on a 12,000-page site with 4.9 million links that step took over an hour.
+- Crawl: the audit after a large crawl is much faster: repeated links are looked up through an index and the link graph is built once instead of six times. On a 12,000-page site with 4.9 million links it used to run for over an hour.
+- Crawl: a URL blocked by robots.txt no longer aborts a run that fetches several pages at once, and a blocked seed no longer makes the finished scan unreadable.
 - Reports: the audit PDF is rendered natively; `boilerplate-report` groups a retained corpus by chrome hashes; reports can be pinned.
 - Sources: Microsoft Clarity is available as a provider; `google-keywords` refreshes the price snapshot when a spend ceiling needs it.
 - Semantics: `cluster-google` tools drop Google tracking (goto) tokens from SERP overlap.
