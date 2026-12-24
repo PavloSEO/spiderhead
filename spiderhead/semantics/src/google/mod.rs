@@ -16,11 +16,13 @@ use crate::Error;
 mod cluster;
 mod csv_core;
 mod dfs;
+mod marks;
 mod topics;
 
 pub use cluster::{cluster_google, clusters_google, url_key};
 pub use csv_core::import_google_csv;
 pub use dfs::import_dataforseo;
+pub use marks::{mark_google, marks_google, MarkFilter, STATUSES, VOLUME_STATES};
 pub use topics::import_topics;
 
 /// Additive schema for Google data and the cross-engine topic links.
@@ -137,6 +139,35 @@ CREATE VIEW IF NOT EXISTS v_topic_gaps AS
   SELECT t.id AS topic_id, t.name AS topic, t.page_type, l.locale
   FROM topics t JOIN topic_landings l ON l.topic_id=t.id AND l.url=''
   WHERE EXISTS(SELECT 1 FROM topic_landings e WHERE e.topic_id=t.id AND e.locale='en' AND e.url<>'');
+-- Working status of a Google phrase (mark-google); provider rows stay as imported.
+CREATE TABLE IF NOT EXISTS g_marks(
+  norm TEXT NOT NULL, language TEXT NOT NULL, location_code INTEGER NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('new','kept','review','dropped','dead')),
+  label TEXT NOT NULL DEFAULT '',   -- relevant|info|hire|brand_nav|competitor|off_topic|junk|...
+  reason TEXT NOT NULL DEFAULT '', stage TEXT NOT NULL DEFAULT '',
+  intent TEXT NOT NULL DEFAULT '', page TEXT NOT NULL DEFAULT '',
+  volume_state TEXT NOT NULL DEFAULT '' CHECK(volume_state IN ('','ok','hidden','no_data')),
+  priority INTEGER NOT NULL DEFAULT 0, -- 0..3, 3 = must have on the page
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(norm, language, location_code)
+);
+-- Every Google phrase with its mark; unmarked rows are 'new'. volume_state:
+-- an explicit mark wins, else NULL volume = no_data, 0 = hidden (Ads hides or
+-- zeroes some phrases: not the same as no demand).
+CREATE VIEW IF NOT EXISTS v_g_marked AS
+  SELECT g.norm, g.keyword, g.language, g.location_code, g.volume, g.kd, g.cpc,
+         COALESCE(m.status,'new') AS status, COALESCE(m.label,'') AS label,
+         COALESCE(NULLIF(m.intent,''), g.intent, '') AS intent, COALESCE(m.page,'') AS page,
+         COALESCE(m.priority,0) AS priority, COALESCE(m.reason,'') AS reason,
+         COALESCE(m.stage,'') AS stage,
+         CASE WHEN COALESCE(m.volume_state,'')<>'' THEN m.volume_state
+              WHEN g.volume IS NULL THEN 'no_data' WHEN g.volume=0 THEN 'hidden' ELSE 'ok' END
+           AS volume_state
+  FROM g_phrases g
+  LEFT JOIN g_marks m ON m.norm=g.norm AND m.language=g.language AND m.location_code=g.location_code;
+-- The working core: everything not dropped or dead.
+CREATE VIEW IF NOT EXISTS v_g_work AS
+  SELECT * FROM v_g_marked WHERE status NOT IN ('dropped','dead');
 ";
 
 /// Create the Google/topic tables on an open connection (idempotent).
@@ -215,6 +246,18 @@ pub fn status(store: &Store) -> Value {
         } else {
             json!([])
         },
+        "marks": if count(conn, "SELECT COUNT(*) FROM sqlite_master WHERE name='v_g_marked'") > 0 {
+            json!({
+                "kept": count(conn, "SELECT COUNT(*) FROM v_g_marked WHERE status='kept'"),
+                "review": count(conn, "SELECT COUNT(*) FROM v_g_marked WHERE status='review'"),
+                "dropped": count(conn, "SELECT COUNT(*) FROM v_g_marked WHERE status IN ('dropped','dead')"),
+                "unmarked": count(conn, "SELECT COUNT(*) FROM v_g_marked WHERE status='new'"),
+                "volume_hidden": count(conn, "SELECT COUNT(*) FROM v_g_marked WHERE volume_state='hidden'"),
+                "volume_no_data": count(conn, "SELECT COUNT(*) FROM v_g_marked WHERE volume_state='no_data'"),
+            })
+        } else {
+            json!({})
+        },
         "topics": count(conn, "SELECT COUNT(*) FROM topics"),
         "topic_gaps": count(conn, "SELECT COUNT(*) FROM v_topic_gaps"),
         "origin": {
@@ -292,9 +335,12 @@ pub fn excel_sheets(store: &Store, wb: &mut Workbook) -> Result<(), Error> {
             wb,
             conn,
             &format!("g-{lang}"),
-            "SELECT g.keyword, g.volume, g.kd, g.cpc, g.intent, g.country, g.device, \
+            "SELECT g.keyword, g.volume, w.volume_state, w.status, w.label, w.page, w.priority, \
+                    g.kd, g.cpc, w.intent, g.country, g.device, \
                     COALESCE(o.origin,'google') AS origin, g.source, g.source_detail \
-             FROM g_phrases g LEFT JOIN v_origin o ON o.norm=g.norm \
+             FROM g_phrases g JOIN v_g_work w ON w.norm=g.norm AND w.language=g.language \
+                  AND w.location_code=g.location_code \
+             LEFT JOIN v_origin o ON o.norm=g.norm \
              WHERE g.language=?1 ORDER BY g.volume DESC NULLS LAST",
             &[lang],
         )?;

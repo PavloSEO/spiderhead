@@ -159,6 +159,52 @@ pub fn clusters_google(args: &Value) -> Result<Value, ToolError> {
     ))
 }
 
+/// `seo_mark_google`: set the working status of Google phrases (audited).
+pub fn mark_google(args: &Value) -> Result<Value, ToolError> {
+    let args = kwargs(args);
+    let Some(project) = args.get("project").and_then(Value::as_str) else {
+        return Err(ToolError::Failed("project is required".to_owned()));
+    };
+    let mut options = Opts::defaults();
+    options.json = true;
+    options.dry_run = args
+        .get("dry_run")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    options.file = opt_str(&args, "file").map(str::to_owned);
+    options.rows = args.get("rows").and_then(Value::as_array).cloned();
+    if options.file.is_none() && options.rows.is_none() {
+        return Err(ToolError::Failed("file or rows is required".to_owned()));
+    }
+    checked(run_quiet_value(
+        "mark-google",
+        project,
+        &["mark-google"],
+        false,
+        &options,
+    ))
+}
+
+/// `seo_marks_google`: status counts, pages with kept demand, one page of phrases.
+pub fn marks_google(args: &Value) -> Result<Value, ToolError> {
+    let args = kwargs(args);
+    let Some(project) = args.get("project").and_then(Value::as_str) else {
+        return Err(ToolError::Failed("project is required".to_owned()));
+    };
+    let mut options = read_options(&args);
+    options.language = opt_str(&args, "language").map(str::to_owned);
+    options.location = args.get("location").and_then(Value::as_i64);
+    options.mark_status = opt_str(&args, "status").map(str::to_owned);
+    options.page = opt_str(&args, "page").map(str::to_owned);
+    checked(run_quiet_value(
+        "marks-google",
+        project,
+        &["marks-google"],
+        false,
+        &options,
+    ))
+}
+
 /// `seo_semantics_cluster_show`: one cluster, its phrases aggregate and landings.
 pub fn semantics_cluster_show(args: &Value) -> Result<Value, ToolError> {
     let args = kwargs(args);
