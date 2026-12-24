@@ -164,17 +164,53 @@
       "token": "Diffbot",
       "type": "training",
       "vendor": "Diffbot"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Claude user",
+      "status": "allowed_default",
+      "token": "Claude-User",
+      "type": "user",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Claude answers",
+      "status": "allowed_default",
+      "token": "Claude-SearchBot",
+      "type": "retrieval",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "retrieval for DuckAssist answers",
+      "status": "allowed_default",
+      "token": "DuckAssistBot",
+      "type": "retrieval",
+      "vendor": "DuckDuckGo"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Le Chat user",
+      "status": "allowed_default",
+      "token": "MistralAI-User",
+      "type": "user",
+      "vendor": "Mistral"
      }
     ],
     "declared_groups": 1,
     "ok": true,
     "summary": {
-     "allowed_default": 17,
+     "allowed_default": 21,
      "allowed_explicit": 0,
      "blocked": 1,
      "by_type": {
       "retrieval": {
-       "allowed": 5,
+       "allowed": 7,
        "blocked": 0
       },
       "training": {
@@ -182,11 +218,11 @@
        "blocked": 1
       },
       "user": {
-       "allowed": 2,
+       "allowed": 4,
        "blocked": 0
       }
      },
-     "total": 18
+     "total": 22
     }
    },
    "name": "gptbot_blocked",
@@ -356,17 +392,53 @@
       "token": "Diffbot",
       "type": "training",
       "vendor": "Diffbot"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Claude user",
+      "status": "allowed_default",
+      "token": "Claude-User",
+      "type": "user",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Claude answers",
+      "status": "allowed_default",
+      "token": "Claude-SearchBot",
+      "type": "retrieval",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "retrieval for DuckAssist answers",
+      "status": "allowed_default",
+      "token": "DuckAssistBot",
+      "type": "retrieval",
+      "vendor": "DuckDuckGo"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Le Chat user",
+      "status": "allowed_default",
+      "token": "MistralAI-User",
+      "type": "user",
+      "vendor": "Mistral"
      }
     ],
     "declared_groups": 1,
     "ok": true,
     "summary": {
-     "allowed_default": 18,
+     "allowed_default": 22,
      "allowed_explicit": 0,
      "blocked": 0,
      "by_type": {
       "retrieval": {
-       "allowed": 5,
+       "allowed": 7,
        "blocked": 0
       },
       "training": {
@@ -374,11 +446,11 @@
        "blocked": 0
       },
       "user": {
-       "allowed": 2,
+       "allowed": 4,
        "blocked": 0
       }
      },
-     "total": 18
+     "total": 22
     }
    },
    "name": "default_allowed",
@@ -548,6 +620,42 @@
       "token": "Diffbot",
       "type": "training",
       "vendor": "Diffbot"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Claude user",
+      "status": "blocked",
+      "token": "Claude-User",
+      "type": "user",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Claude answers",
+      "status": "blocked",
+      "token": "Claude-SearchBot",
+      "type": "retrieval",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "retrieval for DuckAssist answers",
+      "status": "blocked",
+      "token": "DuckAssistBot",
+      "type": "retrieval",
+      "vendor": "DuckDuckGo"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Le Chat user",
+      "status": "blocked",
+      "token": "MistralAI-User",
+      "type": "user",
+      "vendor": "Mistral"
      }
     ],
     "declared_groups": 2,
@@ -555,11 +663,11 @@
     "summary": {
      "allowed_default": 0,
      "allowed_explicit": 1,
-     "blocked": 17,
+     "blocked": 21,
      "by_type": {
       "retrieval": {
        "allowed": 0,
-       "blocked": 5
+       "blocked": 7
       },
       "training": {
        "allowed": 1,
@@ -567,10 +675,10 @@
       },
       "user": {
        "allowed": 0,
-       "blocked": 2
+       "blocked": 4
       }
      },
-     "total": 18
+     "total": 22
     }
    },
    "name": "explicit_allow",
@@ -740,17 +848,53 @@
       "token": "Diffbot",
       "type": "training",
       "vendor": "Diffbot"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Claude user",
+      "status": "allowed_default",
+      "token": "Claude-User",
+      "type": "user",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Claude answers",
+      "status": "allowed_default",
+      "token": "Claude-SearchBot",
+      "type": "retrieval",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "retrieval for DuckAssist answers",
+      "status": "allowed_default",
+      "token": "DuckAssistBot",
+      "type": "retrieval",
+      "vendor": "DuckDuckGo"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Le Chat user",
+      "status": "allowed_default",
+      "token": "MistralAI-User",
+      "type": "user",
+      "vendor": "Mistral"
      }
     ],
     "declared_groups": 0,
     "ok": true,
     "summary": {
-     "allowed_default": 18,
+     "allowed_default": 22,
      "allowed_explicit": 0,
      "blocked": 0,
      "by_type": {
       "retrieval": {
-       "allowed": 5,
+       "allowed": 7,
        "blocked": 0
       },
       "training": {
@@ -758,11 +902,11 @@
        "blocked": 0
       },
       "user": {
-       "allowed": 2,
+       "allowed": 4,
        "blocked": 0
       }
      },
-     "total": 18
+     "total": 22
     }
    },
    "name": "empty",
@@ -932,6 +1076,42 @@
       "token": "Diffbot",
       "type": "training",
       "vendor": "Diffbot"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Claude user",
+      "status": "blocked",
+      "token": "Claude-User",
+      "type": "user",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Claude answers",
+      "status": "blocked",
+      "token": "Claude-SearchBot",
+      "type": "retrieval",
+      "vendor": "Anthropic"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "retrieval for DuckAssist answers",
+      "status": "blocked",
+      "token": "DuckAssistBot",
+      "type": "retrieval",
+      "vendor": "DuckDuckGo"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "fetches requested by a Le Chat user",
+      "status": "blocked",
+      "token": "MistralAI-User",
+      "type": "user",
+      "vendor": "Mistral"
      }
     ],
     "declared_groups": 1,
@@ -939,11 +1119,11 @@
     "summary": {
      "allowed_default": 0,
      "allowed_explicit": 0,
-     "blocked": 18,
+     "blocked": 22,
      "by_type": {
       "retrieval": {
        "allowed": 0,
-       "blocked": 5
+       "blocked": 7
       },
       "training": {
        "allowed": 0,
@@ -951,10 +1131,10 @@
       },
       "user": {
        "allowed": 0,
-       "blocked": 2
+       "blocked": 4
       }
      },
-     "total": 18
+     "total": 22
     }
    },
    "name": "wildcard_block",

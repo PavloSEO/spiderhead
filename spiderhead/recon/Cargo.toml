@@ -7,6 +7,7 @@ description = "SpiderHead recon (domain and infrastructure reconnaissance)."
 
 [dependencies]
 spiderhead-core.workspace = true
+spiderhead-formats.workspace = true
 spiderhead-parse.workspace = true
 spiderhead-checks.workspace = true
 serde.workspace = true
