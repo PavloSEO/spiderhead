@@ -80,7 +80,11 @@ pub struct AnalysisGraph<'a> {
     scores: Option<ScoreView<'a>>,
     paths: Option<PathSession<'a>>,
     prior_query_only: bool,
+    shared: bool,
 }
+
+/// Table prefix of the graph several rules read over one connection.
+const SHARED_PREFIX: &str = "f_graph_shared";
 
 impl<'a> AnalysisGraph<'a> {
     /// Whether resource-type rows are stored (never, in this projection).
@@ -119,7 +123,36 @@ impl<'a> AnalysisGraph<'a> {
             scores: None,
             paths: None,
             prior_query_only: prior_query_only != 0,
+            shared: false,
         })
+    }
+
+    /// Like [`AnalysisGraph::new`], but the link tables are built once per
+    /// connection and reused by the next shared graph, which must pass the same
+    /// host and normalization. One shared graph may be open at a time;
+    /// [`AnalysisGraph::release_shared`] drops the tables.
+    pub fn shared(
+        con: &'a Connection,
+        normalize: impl Fn(&str) -> String + 'a,
+        site_host: &str,
+    ) -> Result<Self, StoreError> {
+        let mut graph = Self::new(con, normalize, site_host)?;
+        graph.prefix = SHARED_PREFIX.to_owned();
+        graph.nodes = format!("{SHARED_PREFIX}_nodes");
+        graph.edges = format!("{SHARED_PREFIX}_edges");
+        graph.topology = format!("{SHARED_PREFIX}_topology");
+        graph.shared = true;
+        Ok(graph)
+    }
+
+    /// Drop the link tables kept by [`AnalysisGraph::shared`].
+    pub fn release_shared(con: &Connection) -> Result<(), StoreError> {
+        for table in ["nodes", "edges", "topology"] {
+            con.execute_batch(&format!(
+                "DROP TABLE IF EXISTS temp.{SHARED_PREFIX}_{table}"
+            ))?;
+        }
+        Ok(())
     }
 
     /// Create a TEMP table `<prefix><suffix>` and remember it for cleanup.
@@ -166,6 +199,15 @@ impl<'a> AnalysisGraph<'a> {
         }
         if self.ready {
             return Ok(());
+        }
+        if self.shared {
+            self.ready = self
+                .con
+                .prepare("SELECT 1 FROM sqlite_temp_master WHERE type='table' AND name=?1")?
+                .exists(params![self.edges])?;
+            if self.ready {
+                return Ok(());
+            }
         }
         self.table("_nodes", "node TEXT PRIMARY KEY")?;
         self.table(
@@ -216,6 +258,16 @@ impl<'a> AnalysisGraph<'a> {
             })?;
             rows.collect::<Result<_, _>>()?
         };
+        let mut insert_edge = self.con.prepare(&format!(
+            "INSERT INTO {} VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
+            self.edges
+        ))?;
+        let mut insert_topology = self
+            .con
+            .prepare(&format!("INSERT INTO {} VALUES(?1,?2,?3)", self.topology))?;
+        let mut insert_node = self
+            .con
+            .prepare(&format!("INSERT OR IGNORE INTO {} VALUES(?1)", self.nodes))?;
         for (seq, (source, destination, anchor, position, nofollow)) in
             edge_rows.into_iter().enumerate()
         {
@@ -232,43 +284,32 @@ impl<'a> AnalysisGraph<'a> {
                 && !destination.is_empty()
                 && (host.is_empty() || host == self.site_host);
             let comp_key = defrag(&dst).to_owned();
-            self.con.execute(
-                &format!(
-                    "INSERT INTO {} VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
-                    self.edges
-                ),
-                params![
-                    seq as i64,
-                    source,
-                    destination,
-                    src,
-                    dst,
-                    comp_key,
-                    anchor,
-                    position,
-                    nofollow,
-                    internal as i64
-                ],
-            )?;
+            insert_edge.execute(params![
+                seq as i64,
+                source,
+                destination,
+                src,
+                dst,
+                comp_key,
+                anchor,
+                position,
+                nofollow,
+                internal as i64
+            ])?;
             if internal && nofollow == 0 {
-                self.con.execute(
-                    &format!("INSERT INTO {} VALUES(?1,?2,?3)", self.topology),
-                    params![seq as i64, src, dst],
-                )?;
-                self.con.execute(
-                    &format!("INSERT OR IGNORE INTO {} VALUES(?1)", self.nodes),
-                    params![src],
-                )?;
-                self.con.execute(
-                    &format!("INSERT OR IGNORE INTO {} VALUES(?1)", self.nodes),
-                    params![dst],
-                )?;
+                insert_topology.execute(params![seq as i64, src, dst])?;
+                insert_node.execute(params![src])?;
+                insert_node.execute(params![dst])?;
             }
         }
         self.con.execute_batch(&format!(
             "CREATE INDEX {}_composition_edges ON {}(comp_key,internal,seq)",
             self.prefix, self.edges
         ))?;
+        if self.shared {
+            // Complete: the tables now outlive this graph.
+            self.tables.clear();
+        }
         self.ready = true;
         Ok(())
     }
@@ -531,6 +572,16 @@ impl<'a> AnalysisGraph<'a> {
         Ok(out)
     }
 
+    /// Repeated (destination, anchor) pairs of one source page, most repeated first.
+    fn repeats_sql(&self) -> String {
+        format!(
+            "SELECT raw_dst, anchor, COUNT(*) AS n FROM {} \
+             WHERE internal=1 AND raw_src=?1 GROUP BY raw_dst, anchor HAVING n > 1 \
+             ORDER BY n DESC, raw_dst LIMIT ?2",
+            self.edges
+        )
+    }
+
     /// Source pages that emit the same (destination, anchor) more than once.
     ///
     /// Grouped on the raw source and destination spellings, not the normalized keys: this is a
@@ -552,14 +603,15 @@ impl<'a> AnalysisGraph<'a> {
             let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
             rows.collect::<Result<_, _>>()?
         };
+        // Built after the grouping above, which is faster as a plain table scan.
+        // Without it every source page rescans the whole edge table.
+        self.con.execute_batch(&format!(
+            "CREATE INDEX IF NOT EXISTS temp.{}_source_edges ON {}(raw_src,internal)",
+            self.prefix, self.edges
+        ))?;
+        let mut stmt = self.con.prepare(&self.repeats_sql())?;
         let mut out = Vec::new();
         for (source, surplus) in sources {
-            let mut stmt = self.con.prepare(&format!(
-                "SELECT raw_dst, anchor, COUNT(*) AS n FROM {} \
-                 WHERE internal=1 AND raw_src=?1 GROUP BY raw_dst, anchor HAVING n > 1 \
-                 ORDER BY n DESC, raw_dst LIMIT ?2",
-                self.edges
-            ))?;
             let mut repeats = Vec::new();
             let rows = stmt.query_map(params![source, max_repeats], |r| {
                 Ok((
@@ -604,5 +656,69 @@ impl Drop for AnalysisGraph<'_> {
     fn drop(&mut self) {
         // Best-effort cleanup; callers that need the error call `close` explicitly.
         let _ = self.close();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SCAN: &str = "PRAGMA temp_store=FILE;
+             CREATE TABLE urls(url_id INTEGER PRIMARY KEY, url TEXT);
+             CREATE TABLE pages(url_id INTEGER PRIMARY KEY, page_ordinal INTEGER, representation TEXT);
+             CREATE TABLE links(link_id INTEGER PRIMARY KEY, source_url_id INTEGER,
+               destination_url_id INTEGER, evidence_representation TEXT, ordinal INTEGER,
+               anchor TEXT, position TEXT, nofollow INTEGER);
+             INSERT INTO urls VALUES(1,'https://site.test/a'),(2,'https://site.test/b');
+             INSERT INTO pages VALUES(1,0,'static'),(2,1,'static');
+             INSERT INTO links VALUES
+               (1,1,2,'static',0,'B','nav',0),(2,1,2,'static',1,'B','footer',0),
+               (3,1,2,'static',2,'B','footer',0),(4,2,1,'static',0,'A','nav',0);";
+
+    #[test]
+    fn duplicate_links_look_up_each_source_through_an_index() {
+        let con = Connection::open_in_memory().unwrap();
+        con.execute_batch(SCAN).unwrap();
+        let mut graph = AnalysisGraph::new(&con, str::to_owned, "site.test").unwrap();
+        let groups = graph.iter_duplicate_links(5).unwrap();
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].source_url, "https://site.test/a");
+        assert_eq!(groups[0].surplus_total, 2);
+        assert_eq!(groups[0].repeats[0]["count"], 3);
+
+        let plan: Vec<String> = con
+            .prepare(&format!("EXPLAIN QUERY PLAN {}", graph.repeats_sql()))
+            .unwrap()
+            .query_map(params!["https://site.test/a", 5], |r| r.get(3))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert!(
+            plan.iter().any(|step| step.contains("_source_edges")),
+            "{plan:?}"
+        );
+    }
+
+    #[test]
+    fn shared_graph_is_built_once_and_released() {
+        let con = Connection::open_in_memory().unwrap();
+        con.execute_batch(SCAN).unwrap();
+        let shared = || AnalysisGraph::shared(&con, str::to_owned, "site.test").unwrap();
+        let own = AnalysisGraph::new(&con, str::to_owned, "site.test")
+            .unwrap()
+            .position_totals()
+            .unwrap();
+        assert_eq!(shared().position_totals().unwrap(), own);
+        // A rebuild would see the empty table; the shared graph does not.
+        con.execute("DELETE FROM links", []).unwrap();
+        assert_eq!(shared().position_totals().unwrap(), own);
+        assert!(shared().link_score(0.85, 50, 1e-9).unwrap().is_some());
+        assert!(shared().link_score(0.85, 50, 1e-9).unwrap().is_some());
+
+        AnalysisGraph::release_shared(&con).unwrap();
+        let left: i64 = con
+            .query_row("SELECT COUNT(*) FROM sqlite_temp_master", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(left, 0);
     }
 }
