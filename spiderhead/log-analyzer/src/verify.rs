@@ -347,6 +347,13 @@ impl Engine<'_> {
                 "no verification method is published for this bot",
             );
         }
+        if crate::net::is_cdn_edge(ip) {
+            return verdict(
+                VerificationStatus::Unverified,
+                None,
+                crate::net::PROXIED_ADDRESS,
+            );
+        }
         let mut outs: Vec<(Step, Out)> = Vec::new();
         for &step in &preset.steps {
             let out = match step {

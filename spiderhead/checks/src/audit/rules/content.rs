@@ -2,12 +2,13 @@
 
 use std::collections::BTreeMap;
 
+use indexmap::IndexMap;
 use rusqlite::OptionalExtension;
 use serde_json::Value;
 
 use super::links::PLACEMENT_EVIDENCE_ITEMS;
 use super::{details, num};
-use crate::audit::AuditContext;
+use crate::audit::{norm_url, AuditContext};
 
 /// `check_content`: thin content and low text ratio (near-duplicate evidence is not scanned yet).
 pub fn check_content(ctx: &mut AuditContext) {
@@ -630,27 +631,57 @@ pub fn check_url_hygiene(ctx: &mut AuditContext) {
     }
 }
 
-/// Insertion-ordered grouping of URLs by a value (reference `defaultdict(list)` iteration order).
-fn push_group(groups: &mut Vec<(String, Vec<String>)>, value: &str, url: &str) {
-    match groups.iter_mut().find(|(v, _)| v == value) {
-        Some((_, urls)) => urls.push(url.to_owned()),
-        None => groups.push((value.to_owned(), vec![url.to_owned()])),
-    }
+/// Page URLs by `(scope, value)`, in the order the values were first seen.
+type DuplicateGroups = IndexMap<(String, String), Vec<String>>;
+
+/// File `url` under a value within its scope.
+fn push_group(groups: &mut DuplicateGroups, scope: &str, value: &str, url: &str) {
+    groups
+        .entry((scope.to_owned(), value.to_owned()))
+        .or_default()
+        .push(url.to_owned());
+}
+
+/// The languages a page declares for itself through hreflang, `""` when it declares none.
+fn declared_language(ctx: &AuditContext, url: &str) -> String {
+    let Some(codes) = ctx
+        .corpus_self_codes
+        .as_ref()
+        .and_then(|index| index.get(&norm_url(url)))
+    else {
+        return String::new();
+    };
+    let primary: std::collections::BTreeSet<&str> = codes
+        .iter()
+        .filter_map(|code| code.split('-').next())
+        .collect();
+    primary.into_iter().collect::<Vec<_>>().join(",")
 }
 
 /// `check_duplicates`: pages sharing a title, description or heading value.
+///
+/// Headings are compared within one language: a term spelled the same in two
+/// translations is not a duplicate. A shared title or description still is,
+/// because it usually means the text was never translated.
 pub fn check_duplicates(ctx: &mut AuditContext) {
-    let mut by: [Vec<(String, Vec<String>)>; 5] = Default::default();
+    let mut by: [DuplicateGroups; 5] = Default::default();
     for i in ctx.indexable_html_pages() {
         let page = &ctx.pages[i];
+        let language = declared_language(ctx, &page.url);
         for (slot, key) in ["title", "meta_description", "h1", "h2", "hash"]
             .into_iter()
             .enumerate()
         {
-            let value = page.text(key);
-            if !value.is_empty() {
-                push_group(&mut by[slot], value.trim(), &page.url);
+            let value = page.text(key).trim();
+            if value.is_empty() {
+                continue;
             }
+            let scope = if matches!(key, "h1" | "h2") {
+                language.as_str()
+            } else {
+                ""
+            };
+            push_group(&mut by[slot], scope, value, &page.url);
         }
     }
     let checks = [
@@ -661,7 +692,7 @@ pub fn check_duplicates(ctx: &mut AuditContext) {
         "DUPLICATE_BY_HASH",
     ];
     for (groups, check) in by.into_iter().zip(checks) {
-        for (value, urls) in groups {
+        for ((_, value), urls) in groups {
             if urls.len() < 2 {
                 continue;
             }

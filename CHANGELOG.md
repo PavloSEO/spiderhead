@@ -12,6 +12,11 @@
 - Crawl: the audit after a large crawl is much faster: repeated links are looked up through an index and the link graph is built once instead of six times. On a 12,000-page site with 4.9 million links it used to run for over an hour.
 - Scan: `scan-findings-page` reads projects whose `project.json` still carries the older `seohead.project.v1` tag.
 - Crawl: a URL blocked by robots.txt no longer aborts a run that fetches several pages at once, and a blocked seed no longer makes the finished scan unreadable.
+- Crawl: a compressed robots.txt is obeyed. Its rules used to be read without decompression, found empty and treated as "everything is allowed", so blocked sections were crawled and `SITEMAP_NOT_IN_ROBOTS` was reported for sites that do list their sitemap. Crawls of live sites made before this fix ignored robots.txt.
+- Crawl: words are counted in Japanese and Chinese, which have no spaces, as one word per two letters. `THIN_CONTENT` and `HTML_BLOAT` no longer flag every page in these languages.
+- Checks: fewer false findings. H1 and H2 duplicates are compared within one language; full-width characters count twice against title and description limits; `HEADING_SKIP` reports only a skipped level on the way down; several H2 headings are no longer a finding; a breadcrumb item named by `@id` needs no `@type`; a bare host and its root path are one page for the sitemap comparison; `/about-site` and similar pages count as an about page.
+- Checks: `render-check` stops with an error when the raw page is refused instead of reporting the whole page as JavaScript-only, and it identifies itself like the other commands. `cdn-check` and `asset-weight-check` offer compression before judging it. `domain-profile` reads the certificate again.
+- Logs: a bot seen at a Cloudflare address is reported as not verified instead of fake: such a log records the CDN and not the visitor.
 - Reports: the audit PDF is rendered natively; `boilerplate-report` groups a retained corpus by chrome hashes; reports can be pinned.
 - Sources: Microsoft Clarity is available as a provider; `google-keywords` refreshes the price snapshot when a spend ceiling needs it.
 - Semantics: `cluster-google` tools drop Google tracking (goto) tokens from SERP overlap.

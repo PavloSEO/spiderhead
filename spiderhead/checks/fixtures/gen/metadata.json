@@ -694,6 +694,10 @@
           {
             "id": "H1_MISSING",
             "reason": "1 page(s) with an oversized, unparsed HTML body -- this metadata was never measured"
+          },
+          {
+            "id": "H2_MULTIPLE",
+            "reason": "requirements.single_h2 is false; several H2 headings are normal on a structured page"
           }
         ],
         "trust_evidence": {}
@@ -1563,6 +1567,10 @@
           {
             "id": "H2_MISSING",
             "reason": "requirements.require_h2 is false; the check was not evaluated"
+          },
+          {
+            "id": "H2_MULTIPLE",
+            "reason": "requirements.single_h2 is false; several H2 headings are normal on a structured page"
           }
         ],
         "trust_evidence": {}
@@ -1808,7 +1816,8 @@
       ],
       "config": {
         "requirements": {
-          "require_h2": true
+          "require_h2": true,
+          "single_h2": true
         }
       },
       "ctx": {},

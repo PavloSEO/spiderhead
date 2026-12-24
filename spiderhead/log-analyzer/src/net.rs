@@ -1,6 +1,7 @@
 //! IP address and network parsing for log filters.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::sync::LazyLock;
 
 use crate::error::{LogsError, Result};
 
@@ -113,9 +114,65 @@ impl Network {
     }
 }
 
+/// Cloudflare's published edge networks (<https://www.cloudflare.com/ips/>).
+const CLOUDFLARE_NETWORKS: [&str; 22] = [
+    "173.245.48.0/20",
+    "103.21.244.0/22",
+    "103.22.200.0/22",
+    "103.31.4.0/22",
+    "141.101.64.0/18",
+    "108.162.192.0/18",
+    "190.93.240.0/20",
+    "188.114.96.0/20",
+    "197.234.240.0/22",
+    "198.41.128.0/17",
+    "162.158.0.0/15",
+    "104.16.0.0/13",
+    "104.24.0.0/14",
+    "172.64.0.0/13",
+    "131.0.72.0/22",
+    "2400:cb00::/32",
+    "2606:4700::/32",
+    "2803:f800::/32",
+    "2405:b500::/32",
+    "2405:8100::/32",
+    "2a06:98c0::/29",
+    "2c0f:f248::/32",
+];
+
+/// Why a proxied address says nothing about who sent the request.
+pub const PROXIED_ADDRESS: &str = "the address belongs to Cloudflare, so the log records the CDN \
+     and not the visitor; log the CF-Connecting-IP address to verify bots";
+
+/// Whether `ip` is a CDN edge that connects on behalf of visitors.
+///
+/// Such an address can neither confirm nor refute a bot's identity.
+pub fn is_cdn_edge(ip: &str) -> bool {
+    static NETWORKS: LazyLock<Vec<Network>> = LazyLock::new(|| {
+        CLOUDFLARE_NETWORKS
+            .iter()
+            .filter_map(|text| Network::parse(text).ok())
+            .collect()
+    });
+    parse_ip(ip).is_some_and(|address| NETWORKS.iter().any(|net| net.contains(address)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cloudflare_edges_are_recognised_and_crawlers_are_not() {
+        assert!(CLOUDFLARE_NETWORKS
+            .iter()
+            .all(|text| Network::parse(text).is_ok()));
+        for edge in ["162.158.10.1", "172.71.0.9", "2a06:98c0:3600::103"] {
+            assert!(is_cdn_edge(edge), "{edge}");
+        }
+        for other in ["66.249.66.1", "172.72.0.1", "2001:4860:4801::1", "-", ""] {
+            assert!(!is_cdn_edge(other), "{other}");
+        }
+    }
 
     #[test]
     fn host_bits_are_cleared_and_families_never_mix() {

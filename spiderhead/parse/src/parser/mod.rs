@@ -257,10 +257,7 @@ pub fn parse_html(html: &str, final_url: &str, options: &ParseOptions) -> Result
         text = extract::extract_text(&soup);
         let area = resolve_content_area_marked(&soup, options.content_area.as_ref())?;
         content_text = extract_area_text(&area);
-        word_count = content_text
-            .split(crate::strings::is_space)
-            .filter(|w| !w.is_empty())
-            .count() as u64;
+        word_count = crate::strings::word_count(&content_text) as u64;
         readability = reading_ease(&content_text);
         lorem_ipsum_count = content::count_lorem_ipsum(&content_text);
         let in_area: BTreeSet<usize> = find_all(&area.fragment, "iframe")

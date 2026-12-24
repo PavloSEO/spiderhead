@@ -1,6 +1,7 @@
 //! Title and meta-description checks (reference the reference suite, native evidence path).
 
-use serde_json::Value;
+use serde_json::{Map, Value};
+use spiderhead_parse::strings::wide_chars;
 
 use super::{details, num, py_truthy};
 use crate::audit::AuditContext;
@@ -93,6 +94,15 @@ fn check_snippet_pixels(
     }
 }
 
+/// The limits are set for Latin text. A full-width character (Japanese, Chinese,
+/// Korean) takes two columns of a snippet, so it counts twice against them.
+fn with_width(mut found: Map<String, Value>, length: f64, width: f64) -> Map<String, Value> {
+    if width != length {
+        found.insert("display_width".into(), num(width));
+    }
+    found
+}
+
 /// `check_titles`: pixel rows first, then the text rows; an absent Title
 /// column skips TITLE_MISSING rather than fabricating findings (#205).
 pub fn check_titles(ctx: &mut AuditContext) {
@@ -124,25 +134,34 @@ pub fn check_titles(ctx: &mut AuditContext) {
         let length = page
             .num("title_length")
             .unwrap_or(title.chars().count() as f64);
-        if length > t.title_max_chars {
+        let width = length + wide_chars(title) as f64;
+        if width > t.title_max_chars {
             ctx.add(
                 "TITLE_TOO_LONG",
                 Some(&page.url),
-                details([
-                    ("title", title.into()),
-                    ("length", num(length)),
-                    ("max_chars", num(t.title_max_chars)),
-                ]),
+                with_width(
+                    details([
+                        ("title", title.into()),
+                        ("length", num(length)),
+                        ("max_chars", num(t.title_max_chars)),
+                    ]),
+                    length,
+                    width,
+                ),
             );
-        } else if length < t.title_min_chars {
+        } else if width < t.title_min_chars {
             ctx.add(
                 "TITLE_TOO_SHORT",
                 Some(&page.url),
-                details([
-                    ("title", title.into()),
-                    ("length", num(length)),
-                    ("min_chars", num(t.title_min_chars)),
-                ]),
+                with_width(
+                    details([
+                        ("title", title.into()),
+                        ("length", num(length)),
+                        ("min_chars", num(t.title_min_chars)),
+                    ]),
+                    length,
+                    width,
+                ),
             );
         }
         let h1 = page.text("h1");
@@ -193,23 +212,32 @@ pub fn check_descriptions(ctx: &mut AuditContext) {
             let length = page
                 .num("desc_length")
                 .unwrap_or(desc.chars().count() as f64);
-            if length > t.desc_max_chars {
+            let width = length + wide_chars(desc) as f64;
+            if width > t.desc_max_chars {
                 ctx.add(
                     "DESC_TOO_LONG",
                     Some(&page.url),
-                    details([
-                        ("length", num(length)),
-                        ("max_chars", num(t.desc_max_chars)),
-                    ]),
+                    with_width(
+                        details([
+                            ("length", num(length)),
+                            ("max_chars", num(t.desc_max_chars)),
+                        ]),
+                        length,
+                        width,
+                    ),
                 );
-            } else if length < t.desc_min_chars {
+            } else if width < t.desc_min_chars {
                 ctx.add(
                     "DESC_TOO_SHORT",
                     Some(&page.url),
-                    details([
-                        ("length", num(length)),
-                        ("min_chars", num(t.desc_min_chars)),
-                    ]),
+                    with_width(
+                        details([
+                            ("length", num(length)),
+                            ("min_chars", num(t.desc_min_chars)),
+                        ]),
+                        length,
+                        width,
+                    ),
                 );
             }
         }
@@ -243,6 +271,11 @@ pub fn check_headings(ctx: &mut AuditContext) {
             "requirements.require_h2 is false; the check was not evaluated",
         );
     }
+    let single_h2 = ctx
+        .requirements
+        .get("single_h2")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let has_h1_column = ctx.has_column("h1");
     let pages = ctx.indexable_html_pages();
     if !has_h1_column {
@@ -319,7 +352,7 @@ pub fn check_headings(ctx: &mut AuditContext) {
             .unwrap_or(Value::Null);
         let mut h2_multiple = false;
         if let Value::Array(items) = &outline {
-            if !items.is_empty() {
+            if single_h2 && !items.is_empty() {
                 let h2s: Vec<&Value> = items
                     .iter()
                     .filter(|it| it.get("level").and_then(Value::as_i64) == Some(2))
@@ -344,7 +377,7 @@ pub fn check_headings(ctx: &mut AuditContext) {
             }
         }
         let h2_2 = page.text("h2_2");
-        if !h2_multiple && !h2_2.is_empty() {
+        if single_h2 && !h2_multiple && !h2_2.is_empty() {
             let texts: Vec<Value> = [h2, h2_2]
                 .into_iter()
                 .filter(|v| !v.is_empty())
@@ -379,7 +412,12 @@ pub fn check_headings(ctx: &mut AuditContext) {
             "no H1 alt-text evidence (native crawl only)",
         );
     }
-    if !ctx.has_column("h2_2") && !ctx.has_column("heading_outline") {
+    if !single_h2 {
+        ctx.skip(
+            "H2_MULTIPLE",
+            "requirements.single_h2 is false; several H2 headings are normal on a structured page",
+        );
+    } else if !ctx.has_column("h2_2") && !ctx.has_column("heading_outline") {
         ctx.skip(
             "H2_MULTIPLE",
             "no H2-2 column and no heading outline evidence; the H2 count cannot be measured",
@@ -521,14 +559,15 @@ pub fn check_heading_outline(ctx: &mut AuditContext) {
             }
         }
         // A jump is meaningful only in the named content region; template
-        // furniture and unplaced headings are excluded.
+        // furniture and unplaced headings are excluded. Going back up several
+        // levels closes the open sections and skips nothing.
         let content: Vec<&Value> = outline
             .iter()
             .filter(|h| h.get("region").and_then(Value::as_str) == Some("content"))
             .collect();
         let jumps: Vec<(&Value, &Value)> = content
             .windows(2)
-            .filter(|w| (level_of(w[1]).unwrap_or(0) - level_of(w[0]).unwrap_or(0)).abs() > 1)
+            .filter(|w| level_of(w[1]).unwrap_or(0) - level_of(w[0]).unwrap_or(0) > 1)
             .map(|w| (w[0], w[1]))
             .collect();
         if !jumps.is_empty() {

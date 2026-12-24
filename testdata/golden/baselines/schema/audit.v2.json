@@ -178,6 +178,10 @@
      "reason": "requirements.require_h2 is false; the check was not evaluated"
     },
     {
+     "id": "H2_MULTIPLE",
+     "reason": "requirements.single_h2 is false; several H2 headings are normal on a structured page"
+    },
+    {
      "id": "INVALID_LINK_TARGET",
      "reason": "invalid link target recording was off for this crawl (discovery.record_invalid_targets)"
     },
@@ -886,7 +890,7 @@
     "checks_disabled": 0,
     "checks_disabled_ids": [],
     "checks_fired": 25,
-    "checks_silent": 161,
+    "checks_silent": 160,
     "checks_silent_ids": [
      "A11Y_FORM_LABEL_MISSING",
      "A11Y_HEADING_ORDER",
@@ -948,7 +952,6 @@
      "H1_MULTIPLE",
      "H1_TOO_LONG",
      "H2_DUPLICATE",
-     "H2_MULTIPLE",
      "H2_TOO_LONG",
      "HEADING_BEFORE_H1",
      "HEADING_IN_PAGE_CHROME",
@@ -1050,9 +1053,9 @@
      "URL_UPPERCASE",
      "YMYL_REVIEW_CANDIDATE"
     ],
-    "checks_skipped": 112,
+    "checks_skipped": 113,
     "checks_total": 298,
-    "coverage": 0.624
+    "coverage": 0.621
    },
    "evidence_contract": {
     "audit_schema_version": "2.0",
@@ -4422,7 +4425,7 @@
       "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "H2_MULTIPLE",
       "prerequisites": {
        "issue_map_refs": [
@@ -4449,9 +4452,9 @@
        },
        "source_tag": "SF-derived"
       },
-      "reason": "",
+      "reason": "requirements.single_h2 is false; several H2 headings are normal on a structured page",
       "source": "SF-derived",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "ran_without_finding",
@@ -11112,7 +11115,7 @@
     }
    },
    "health_score": 0,
-   "health_score_basis": "186 of 298 checks could run; the score is not comparable to a run with full evidence",
+   "health_score_basis": "185 of 298 checks could run; the score is not comparable to a run with full evidence",
    "implausible_checks": [
     {
      "check": "CANONICAL_MISSING",

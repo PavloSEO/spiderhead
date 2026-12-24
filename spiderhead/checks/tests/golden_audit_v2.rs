@@ -273,16 +273,20 @@ fn audit_v2_matches_reference_baselines() {
         let mut norm = Norm::new(base);
         let actual = norm.walk(&read_audit_db(&companion), None);
 
-        let expected: Value = serde_json::from_str(
-            &std::fs::read_to_string(
-                golden_dir()
-                    .join("baselines")
-                    .join(site)
-                    .join("audit.v2.json"),
-            )
-            .expect("baseline"),
-        )
-        .expect("baseline json");
+        let baseline = golden_dir()
+            .join("baselines")
+            .join(site)
+            .join("audit.v2.json");
+        if spiderhead_golden::bless_json(&baseline, &actual) {
+            // The stored companion feeds the reader and writer tests of the store crate.
+            spiderhead_golden::bless_bytes(
+                &dir.join("scan.sqlite.audit-v2.sqlite"),
+                &std::fs::read(&companion).expect("companion"),
+            );
+        }
+        let expected: Value =
+            serde_json::from_str(&std::fs::read_to_string(&baseline).expect("baseline"))
+                .expect("baseline json");
 
         let divs = diff(&expected, &actual, &Options::default());
         let divs = known.filter(site, "audit.v2.json", divs, &mut used);

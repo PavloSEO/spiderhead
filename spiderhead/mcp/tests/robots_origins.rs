@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use spiderhead_mcp::handlers;
 
 /// One response: status line text, extra header lines, body.
-type Reply = (&'static str, Vec<String>, String);
+type Reply = (&'static str, Vec<String>, Vec<u8>);
 type Route = dyn Fn(&str) -> Reply + Send + Sync;
 
 /// A loopback HTTP/1.1 origin answering one request per connection.
@@ -103,14 +103,14 @@ fn answer(stream: TcpStream, route: &Route, paths: &Mutex<Vec<String>>) {
         body.len()
     ));
     let _ = writer.write_all(head.as_bytes());
-    let _ = writer.write_all(body.as_bytes());
+    let _ = writer.write_all(&body);
 }
 
 fn html(body: &str) -> Reply {
     (
         "200 OK",
         vec!["content-type: text/html".into()],
-        format!("<html><body>{body}</body></html>"),
+        format!("<html><body>{body}</body></html>").into_bytes(),
     )
 }
 
@@ -118,7 +118,7 @@ fn text(body: &str) -> Reply {
     (
         "200 OK",
         vec!["content-type: text/plain".into()],
-        body.to_owned(),
+        body.into(),
     )
 }
 
@@ -126,7 +126,7 @@ fn redirect(to: &str) -> Reply {
     (
         "301 Moved Permanently",
         vec![format!("location: {to}")],
-        String::new(),
+        Vec::new(),
     )
 }
 
@@ -186,6 +186,40 @@ fn redirected_robots_txt_is_followed_and_enforced() {
         _ => missing(),
     });
     let work = scratch("redirect");
+    let scan = work.join("scan.sqlite");
+    let result = crawl(&format!("{}/", site.base), &scan);
+    assert_eq!(result["finish_reason"], "finished", "{result:?}");
+    assert_eq!(
+        robots_blocked(&scan),
+        [format!("{}/private/page", site.base)]
+    );
+    assert!(!site.requested().contains(&"/private/page".to_owned()));
+    let _ = std::fs::remove_dir_all(&work);
+}
+
+/// Most servers compress robots.txt; its rules apply all the same.
+#[test]
+fn compressed_robots_txt_is_enforced() {
+    let site = Site::start(|_origin, path| match path {
+        "/robots.txt" => {
+            let mut gzip =
+                flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+            gzip.write_all(b"User-agent: *\nDisallow: /private/\n")
+                .expect("compress");
+            (
+                "200 OK",
+                vec![
+                    "content-type: text/plain".into(),
+                    "content-encoding: gzip".into(),
+                ],
+                gzip.finish().expect("compress"),
+            )
+        }
+        "/" => html(HOME),
+        "/open" | "/private/page" => html("page"),
+        _ => missing(),
+    });
+    let work = scratch("gzip");
     let scan = work.join("scan.sqlite");
     let result = crawl(&format!("{}/", site.base), &scan);
     assert_eq!(result["finish_reason"], "finished", "{result:?}");

@@ -516,3 +516,45 @@ fn security_failed_redirect_probe_is_data_not_an_error() {
         .unwrap()
         .contains("no route"));
 }
+
+/// Compresses only when the request offers a coding, as real servers do.
+struct NegotiatingClient {
+    coding: Option<&'static str>,
+}
+
+impl net_client::ReconClient for NegotiatingClient {
+    fn get(
+        &self,
+        url: &str,
+        headers: &[(String, String)],
+        _params: &[(String, String)],
+    ) -> Result<Response, net_client::FetchError> {
+        let offered = headers.iter().any(|(name, _)| name == "Accept-Encoding");
+        Ok(Response {
+            status_code: 200,
+            url: url.to_string(),
+            headers: self
+                .coding
+                .filter(|_| offered)
+                .map(|coding| ("content-encoding".to_string(), coding.to_string()))
+                .into_iter()
+                .collect(),
+            content: b"<html></html>".to_vec(),
+            cookies: vec![],
+            http_version: "HTTP/2".to_string(),
+            elapsed: std::time::Duration::ZERO,
+        })
+    }
+}
+
+#[test]
+fn cdn_compression_is_judged_by_the_request_that_offers_it() {
+    let judged = |coding| {
+        let out = cdn::check_cdn_with(&NegotiatingClient { coding }, "https://a.test/", true);
+        let uncompressed = out["findings"].to_string().contains("is uncompressed");
+        (out["transport"]["content_encoding"].clone(), uncompressed)
+    };
+    assert_eq!(judged(Some("br")), (json!("br"), false));
+    assert_eq!(judged(Some("gzip")), (json!("gzip"), false));
+    assert_eq!(judged(None), (json!(null), true));
+}

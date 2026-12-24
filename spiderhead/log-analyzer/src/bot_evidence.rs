@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 use crate::analyze::check_range;
 use crate::dns::{Verifier, DNS_CACHE_TTL};
 use crate::error::{LogsError, Result};
-use crate::net::{parse_ip, Network};
+use crate::net::{is_cdn_edge, parse_ip, Network, PROXIED_ADDRESS};
 use crate::store::open_log_source;
 
 fn unchecked(reason: &str) -> Map<String, Value> {
@@ -209,7 +209,12 @@ fn read(
             ValueRef::Real(f) => Some(f),
             _ => None,
         };
-        let cached = cached_evidence(text.as_deref(), stamp, now);
+        let ip: String = r.get(2)?;
+        let cached = if is_cdn_edge(&ip) {
+            unchecked(PROXIED_ADDRESS)
+        } else {
+            cached_evidence(text.as_deref(), stamp, now)
+        };
         if !q.verdict.is_empty() && cached["verdict"] != json!(q.verdict) {
             continue;
         }
@@ -217,7 +222,7 @@ fn read(
             let mut row = Map::new();
             row.insert("bot".into(), json!(r.get::<_, String>(0)?));
             row.insert("family".into(), json!(r.get::<_, String>(1)?));
-            row.insert("ip".into(), json!(r.get::<_, String>(2)?));
+            row.insert("ip".into(), json!(ip));
             row.insert("visits".into(), json!(r.get::<_, i64>(3)?));
             row.insert("last_visit".into(), json!(r.get::<_, Option<String>>(4)?));
             row.extend(cached);

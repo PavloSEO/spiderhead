@@ -12,6 +12,45 @@ pub fn strip(text: &str) -> &str {
     text.trim_matches(is_space)
 }
 
+/// Letters of the scripts that write words without spaces between them.
+fn is_unspaced_letter(c: char) -> bool {
+    matches!(c,
+        '\u{3005}'..='\u{3007}' | '\u{3041}'..='\u{309F}' | '\u{30A1}'..='\u{30FA}'
+        | '\u{30FC}'..='\u{30FF}' | '\u{31F0}'..='\u{31FF}' | '\u{3400}'..='\u{4DBF}'
+        | '\u{4E00}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}' | '\u{FF66}'..='\u{FF9D}'
+        | '\u{20000}'..='\u{3134F}')
+}
+
+/// Words of `text`: whitespace-separated tokens, and in Japanese and Chinese, which
+/// have no spaces, one word per two letters (the average word length there).
+pub fn word_count(text: &str) -> usize {
+    text.split(is_space)
+        .filter(|token| !token.is_empty())
+        .map(|token| {
+            let unspaced = token.chars().filter(|c| is_unspaced_letter(*c)).count();
+            if unspaced == 0 {
+                return 1;
+            }
+            let other_words = token
+                .split(is_unspaced_letter)
+                .filter(|run| run.chars().any(char::is_alphanumeric))
+                .count();
+            unspaced.div_ceil(2) + other_words
+        })
+        .sum()
+}
+
+/// How many characters of `text` are full-width, taking two columns instead of one.
+pub fn wide_chars(text: &str) -> usize {
+    text.chars()
+        .filter(|c| {
+            matches!(c, '\u{1100}'..='\u{115F}' | '\u{3000}'..='\u{303E}'
+                | '\u{30FB}' | '\u{AC00}'..='\u{D7A3}' | '\u{FF01}'..='\u{FF60}')
+                || (is_unspaced_letter(*c) && !('\u{FF66}'..='\u{FF9D}').contains(c))
+        })
+        .count()
+}
+
 /// Printable test for one code point.
 ///
 /// Covers Cc, Cf, Co, Zs, Zl and Zp by range. Unassigned code points are not tabled, so a
@@ -125,6 +164,23 @@ mod tests {
     use super::*;
 
     // Behaviour is checked against fixed reference rows.
+    #[test]
+    fn words_are_counted_without_spaces_between_them() {
+        assert_eq!(word_count("two words"), 2);
+        assert_eq!(word_count("слова через пробел — тире"), 5);
+        assert_eq!(word_count("検索エンジン"), 3);
+        assert_eq!(word_count("SEOツールを使う。"), 4);
+        assert_eq!(word_count(" \n "), 0);
+    }
+
+    #[test]
+    fn full_width_characters_are_wide() {
+        assert_eq!(wide_chars("Résumé, резюме"), 0);
+        assert_eq!(wide_chars("検索エンジン SEO"), 6);
+        assert_eq!(wide_chars("검색（A）"), 4);
+        assert_eq!(wide_chars("ｱｲｳ"), 0);
+    }
+
     #[test]
     fn strip_follows_python_isspace() {
         assert_eq!(strip("\u{1c}\u{3000}en\u{a0}"), "en");

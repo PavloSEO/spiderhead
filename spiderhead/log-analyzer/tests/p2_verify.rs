@@ -403,3 +403,33 @@ fn status_and_virtual_group_filters_apply_to_bots_only() {
     )
     .is_err());
 }
+
+#[test]
+fn an_address_of_the_cdn_never_proves_a_bot_fake() {
+    let (_tmp, src) = artifact(&[("162.158.10.1", GOOGLE), ("203.0.113.5", GOOGLE)]);
+    let fake = Arc::new(resolver());
+    let v = verifier(fake.clone());
+    let mut book = RangeBook::new();
+    book.load_json(
+        "googlebot",
+        r#"{"prefixes":[{"ipv4Prefix":"66.249.64.0/19"}]}"#,
+    )
+    .unwrap();
+    let engine = Engine {
+        presets: PresetSet::builtin(),
+        book: &book,
+        verifier: &v,
+        asn: None,
+        clock: &QuickClock,
+    };
+    let q = PageQuery {
+        mode: Mode::Dns,
+        ..PageQuery::default()
+    };
+    let page = bot_verification_page(&src, &engine, &q, SystemClock.wall_for_tests()).unwrap();
+    assert_eq!(status_of(&page, "162.158.10.1").0, "unverified");
+    assert!(page["rows"].to_string().contains("CF-Connecting-IP"));
+    let evidence = v.verify_bot_rdns("162.158.10.1", &[".googlebot.com"]);
+    assert!(evidence["verified"].is_null(), "{evidence:?}");
+    assert!(!fake.lookups().contains(&"162.158.10.1".to_owned()));
+}

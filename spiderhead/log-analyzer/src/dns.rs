@@ -15,7 +15,7 @@ use indexmap::IndexMap;
 use serde_json::{json, Map, Value};
 
 use crate::bots::suffixes_for;
-use crate::net::parse_ip;
+use crate::net::{is_cdn_edge, parse_ip, PROXIED_ADDRESS};
 
 /// How long a verification result stays fresh, in seconds.
 pub const DNS_CACHE_TTL: f64 = 3600.0;
@@ -203,6 +203,9 @@ impl Verifier {
             m.insert("reason".into(), json!("Invalid IP address"));
             return m;
         };
+        if is_cdn_edge(ip) {
+            return base(PROXIED_ADDRESS);
+        }
         if !self.gate.acquire() {
             return base("DNS resolver worker capacity is exhausted");
         }
@@ -306,6 +309,8 @@ impl Verifier {
                 );
             } else if enabled && parse_ip(&ip).is_none() {
                 result.insert("reason".into(), json!("Invalid IP address"));
+            } else if enabled && is_cdn_edge(&ip) {
+                result.insert("reason".into(), json!(PROXIED_ADDRESS));
             } else if enabled && self.is_cached(&ip, suffixes) {
                 result = self.cached_verification(&ip, suffixes);
             } else if enabled && available == Some(false) {
