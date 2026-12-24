@@ -75,6 +75,7 @@ and this decision makes no backend migration.
 | `ai-bots-check` | Live URL (`url`)<br>Inline text (`robots_text`) | — |
 | `mirror-check` | Live URL (`url`) | — |
 | `llms-txt-check` | Live URL (`url`) | — |
+| `agent-readiness-check` | Live URL (`url`) | — |
 | `citability-check` | Live URL (`url`)<br>Inline text (`text`) | — |
 | `markdown-extract` | Live URL (`url`)<br>Inline HTML (`html`) | — |
 | `markdown-export` | Live URL (`url`)<br>Local file (`urls_file`)<br>Live URL (`sitemap`) | TXT, one URL per line; Sitemap or sitemap index; a site root resolves via robots.txt |

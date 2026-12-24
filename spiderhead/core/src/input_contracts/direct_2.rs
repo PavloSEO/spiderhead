@@ -51,6 +51,9 @@ pub(super) const COMMANDS: &[CommandContract] = &[
     command("llms-txt-check", Some("llms_txt_check"), &[
         form(InputKind::LiveUrl, &["url"], ""),
     ], ""),
+    command("agent-readiness-check", Some("agent_readiness_check"), &[
+        form(InputKind::LiveUrl, &["url"], ""),
+    ], ""),
     command("citability-check", Some("citability_check"), &[
         form(InputKind::LiveUrl, &["url"], ""),
         form(InputKind::InlineText, &["text"], ""),

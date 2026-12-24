@@ -52,13 +52,33 @@ fn unknown_method_fails_like_the_reference_sdk() {
 
 // Envelopes captured in tests/fixtures/rpc.prompts_list.json / rpc.resources_list.json.
 #[test]
-fn golden_advertised_empty_registries_answer_like() {
+fn prompts_are_served_and_resources_stay_empty() {
     let mut client = Client::spawn("router");
     client.initialize();
-    assert_eq!(
-        client.request("prompts/list", json!({}))["result"],
-        fixture("rpc.prompts_list.json")
+    let prompts = client.request("prompts/list", json!({}))["result"].clone();
+    let names: Vec<&str> = prompts["prompts"]
+        .as_array()
+        .expect("prompts array")
+        .iter()
+        .filter_map(|p| p["name"].as_str())
+        .collect();
+    for wanted in [
+        "agent-readiness-audit",
+        "geo-aeo-audit",
+        "ai-citability-review",
+    ] {
+        assert!(
+            names.contains(&wanted),
+            "{wanted} missing from prompts/list"
+        );
+    }
+    let got = client.request(
+        "prompts/get",
+        json!({"name": "agent-readiness-audit", "arguments": {"url": "https://example.com"}}),
     );
+    assert!(got["result"]["messages"][0]["content"]["text"]
+        .as_str()
+        .is_some_and(|t| t.contains("https://example.com")));
     assert_eq!(
         client.request("resources/list", json!({}))["result"],
         fixture("rpc.resources_list.json")
