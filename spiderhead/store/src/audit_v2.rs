@@ -488,6 +488,8 @@ pub fn write_audit_v2(
     }
     let lock = fs::OpenOptions::new()
         .create(true)
+        // Windows locks only a handle that can read or write; append alone is neither.
+        .read(true)
         .append(true)
         .open(&lock_path)?;
     lock.try_lock()
@@ -510,7 +512,7 @@ pub fn write_audit_v2(
                 .sync_all()?;
             fs::rename(&temporary, &companion)?;
             if let Some(dir) = companion.parent() {
-                fs::File::open(dir)?.sync_all()?;
+                spiderhead_core::filesystem::sync_directory(dir)?;
             }
             Ok(())
         });

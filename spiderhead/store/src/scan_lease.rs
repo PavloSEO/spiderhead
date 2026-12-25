@@ -218,7 +218,7 @@ pub fn fsync_file(path: &Path) -> Result<(), StoreError> {
 
 /// Flush directory entries (POSIX).
 pub fn fsync_directory(directory: &Path) -> Result<(), StoreError> {
-    Ok(std::fs::File::open(directory)?.sync_all()?)
+    Ok(spiderhead_core::filesystem::sync_directory(directory)?)
 }
 
 /// Everything one page commit folds back in a single transaction.

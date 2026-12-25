@@ -755,7 +755,7 @@ pub fn manifest_chunks(
 }
 
 fn fsync_dir(dir: &Path) -> Result<(), StoreError> {
-    std::fs::File::open(dir)?.sync_all()?;
+    spiderhead_core::filesystem::sync_directory(dir)?;
     Ok(())
 }
 

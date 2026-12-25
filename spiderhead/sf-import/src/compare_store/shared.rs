@@ -156,28 +156,8 @@ pub(crate) fn safe_member(
 
 /// Flush directory entries so a completed rename survives a crash.
 pub(crate) fn fsync_directory(path: &Path) -> Result<(), CompareError> {
-    let file = open_dir(path).map_err(|error| CompareError(os_error_text(&error, path)))?;
-    file.sync_all()
+    spiderhead_core::filesystem::sync_directory(path)
         .map_err(|error| CompareError(os_error_text(&error, path)))
-}
-
-/// A handle on a directory itself: plain `File::open` on POSIX; Windows needs
-/// `FILE_FLAG_BACKUP_SEMANTICS` before `FlushFileBuffers` can sync it.
-#[cfg(windows)]
-fn open_dir(path: &Path) -> std::io::Result<File> {
-    use std::os::windows::fs::OpenOptionsExt;
-    const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
-    std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
-        .open(path)
-}
-
-/// A handle on a directory itself: plain `File::open` on POSIX; Windows needs
-/// `FILE_FLAG_BACKUP_SEMANTICS` before `FlushFileBuffers` can sync it.
-#[cfg(not(windows))]
-fn open_dir(path: &Path) -> std::io::Result<File> {
-    File::open(path)
 }
 
 /// SHA-256 hex digest and byte count of a file, streamed in 1 MiB blocks.

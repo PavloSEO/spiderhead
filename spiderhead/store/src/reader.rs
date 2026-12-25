@@ -151,7 +151,7 @@ mod tests {
     fn basic_scan_header_and_second_page() {
         let r = ScanReader::open(&raw("basic")).expect("open");
         let scan = r.scan().expect("scan");
-        assert_eq!(scan.scan_uuid, "beeaeb05-164f-4383-b0c3-7e1054d7f9c9");
+        assert_eq!(scan.scan_uuid, "b5e42124-ef27-4a58-8631-e78f8c67417d");
         assert_eq!(scan.start_url.as_deref(), Some("http://127.0.0.1:18701/"));
         assert_eq!(scan.evidence_revision, 10);
         let w = r.pages_window(1, 1).expect("window");

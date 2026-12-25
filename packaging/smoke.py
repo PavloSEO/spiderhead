@@ -3,7 +3,8 @@
 
     python3 packaging/smoke.py <path to spiderhead> <version>
 
-Checks the version, `doctor`, a crawl of a small local site and the MCP server.
+Checks the version, `doctor`, a crawl of a small local site, its brief
+and report, and the MCP server.
 """
 import http.server
 import json
@@ -76,6 +77,12 @@ def main():
         assert answer["urls_collected"] == 4, answer["urls_collected"]
         assert os.path.getsize(scan) > 0
         print("ok  crawl", answer["urls_collected"], "addresses")
+        brief = json.loads(run("audit-brief", "--scan", scan, cwd=work))
+        assert "/gone" in json.dumps(brief), "the brief does not name the broken page"
+        table = os.path.join(work, "findings.csv")
+        run("report-build", "--audit", scan, "--format", "csv", "--out", table, cwd=work)
+        assert os.path.getsize(table) > 0
+        print("ok  brief and report")
 
         calls = [
             {

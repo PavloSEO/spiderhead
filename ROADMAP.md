@@ -29,7 +29,7 @@ First public snapshot: the CLI is the primary surface; log analysis with bot ver
 
 - [x] Reference tooling removed from the repo
 - [x] README, ROADMAP, CHANGELOG
-- [ ] First tagged release and installers
+- [x] First tagged release and installers
 
 ## 0.10 — Remaining commands and Windows
 
@@ -70,7 +70,7 @@ Close the command gaps and ship a Windows build.
 
 **Goal:** Every component builds and runs on Windows
 
-- [ ] CLI and MCP
+- [x] CLI and MCP
 - [ ] MSI installer
 
 ## 0.11 — Agent workflow

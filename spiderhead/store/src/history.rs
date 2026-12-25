@@ -1212,7 +1212,7 @@ pub fn prune_apply(
             removed.push(path.display().to_string());
         }
         if !removed.is_empty() {
-            File::open(&root)?.sync_all()?;
+            spiderhead_core::filesystem::sync_directory(&root)?;
         }
         Ok(removed)
     })();
