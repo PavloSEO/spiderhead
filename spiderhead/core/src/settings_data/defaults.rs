@@ -31,7 +31,7 @@ pub const DEFAULTS_JSON: &str = r#"{
     "redirect_hop_hsts_probe": false
   },
   "sitemaps": {
-    "auto_discover": false
+    "auto_discover": true
   },
   "discovery": {
     "hyperlinks": {

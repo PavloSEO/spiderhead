@@ -379,6 +379,21 @@ pub async fn crawl_site(
             .iter()
             .any(|root| root.get("source").and_then(Value::as_str) == Some("sitemap-only"));
 
+    if !seeded
+        && selected.is_empty()
+        && !list_mode
+        && !sitemap_only
+        && options.config.pointer("/sitemaps/auto_discover") == Some(&json!(true))
+    {
+        for (ordinal, url) in declared_sitemaps(&robots_state, &options.start_url)
+            .iter()
+            .enumerate()
+        {
+            scan.declare_sitemap(url, "robots", ordinal as i64)
+                .map_err(|e| e.to_string())?;
+        }
+    }
+
     if !seeded {
         // The input phase: the start seed unless sitemap-only, then the sitemap
         // members replayed or captured into the frontier.
@@ -509,6 +524,33 @@ fn seed_url_list(
     Ok(())
 }
 
+/// The sitemaps robots.txt declares, absolute and once each, in their order.
+fn declared_sitemaps(state: &RobotsState, start_url: &str) -> Vec<String> {
+    let Some(summary) = &state.summary else {
+        return Vec::new();
+    };
+    // A fresh summary wraps its payload as text; a stored one is the payload.
+    let payload = match summary["payload_json"].as_str() {
+        Some(text) => serde_json::from_str(text).unwrap_or(Value::Null),
+        None => summary.clone(),
+    };
+    let mut sitemaps: Vec<String> = Vec::new();
+    for declared in payload["parsed"]["sitemaps"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        let url = declared
+            .as_str()
+            .and_then(|url| url::Url::parse(start_url).ok()?.join(url.trim()).ok())
+            .and_then(|url| sitemap::normalize_url(url.as_str()).ok());
+        if let Some(url) = url.filter(|url| !sitemaps.contains(url)) {
+            sitemaps.push(url);
+        }
+    }
+    sitemaps
+}
+
 /// Largest membership write the scan store accepts in one call.
 const MEMBERSHIP_CHUNK: usize = 256;
 
@@ -591,7 +633,9 @@ async fn load_sitemaps(
         for member in &capture.members {
             emission.emit(scan, member)?;
         }
-        if !capture.complete && source != "fallback" {
+        // Nobody asked for the sitemaps of robots.txt by name: a broken one leaves the
+        // crawl to the links, and the store keeps it as incomplete.
+        if !capture.complete && !matches!(source, "fallback" | "robots") {
             // An incomplete declared root stops the scan: later roots stay
             // unclaimed so their member ordinals cannot collide on resume.
             emission.flush(scan)?;

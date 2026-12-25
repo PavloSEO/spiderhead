@@ -396,28 +396,6 @@ pub(super) fn accept_one(accepted: &mut Accepted, target: &str, entry: &Value) {
     accepted.urls.push(stored);
 }
 
-/// The sitemaps a site declares in robots.txt, in declaration order, once each.
-pub async fn declared_in_robots(
-    client: &reqwest::Client,
-    user_agent: &str,
-    site: &str,
-) -> Result<Vec<String>, String> {
-    let robots_url = url_parse::urljoin(site, "/robots.txt").map_err(|e| e.to_string())?;
-    let document = fetch_document(client, user_agent, &robots_url).await?;
-    let text = String::from_utf8_lossy(&document.body);
-    let (_groups, declared) = spiderhead_fetch::robots::parse_robots(&text);
-    let mut sitemaps: Vec<String> = Vec::new();
-    for entry in declared {
-        let normalized = url_parse::urljoin(&robots_url, entry.trim())
-            .ok()
-            .and_then(|joined| normalize_url(&joined).ok());
-        if let Some(url) = normalized.filter(|url| !sitemaps.contains(url)) {
-            sitemaps.push(url);
-        }
-    }
-    Ok(sitemaps)
-}
-
 /// The robots.txt discovery answers of a site-root crawl.
 pub(super) async fn discover_roots(
     client: &reqwest::Client,

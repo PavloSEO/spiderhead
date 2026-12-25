@@ -829,8 +829,7 @@ fn a_first_crawl_reads_the_sitemap_and_says_where_to_fix() {
     let scan = dir.join("site.sqlite").to_string_lossy().into_owned();
     let answer = handlers::dispatch(
         "crawl_site",
-        &json!({"url": format!("{}/", site.base), "scan_out": scan, "min_delay": 0,
-                "overrides": {"sitemaps.auto_discover": true}}),
+        &json!({"url": format!("{}/", site.base), "scan_out": scan, "min_delay": 0}),
     )
     .expect("crawl");
     let contract = &answer["summary"]["evidence_contract"];
@@ -856,5 +855,38 @@ fn a_first_crawl_reads_the_sitemap_and_says_where_to_fix() {
         broken["linked_from"][0]["examples"][0],
         json!(format!("{}/", site.base))
     );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A sitemap that robots.txt names but the server does not have must not cost
+/// the crawl: it goes on by links.
+#[test]
+fn a_missing_declared_sitemap_does_not_stop_the_crawl() {
+    let site = Site::start(
+        Behavior {
+            latency: Duration::ZERO,
+            recycle_after: None,
+        },
+        |origin, path| match path {
+            "/robots.txt" => Some((
+                "text/plain",
+                format!("User-agent: *\nSitemap: {origin}/absent.xml\n"),
+            )),
+            "/" => Some(("text/html", "<a href=\"/next\">next</a>".to_owned())),
+            "/next" => Some(("text/html", "<title>Next</title>".to_owned())),
+            _ => None,
+        },
+    );
+    let dir = std::env::temp_dir().join(format!("sh-absent-sitemap-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("scratch");
+    let answer = handlers::dispatch(
+        "crawl_site",
+        &json!({"url": format!("{}/", site.base), "min_delay": 0,
+                "scan_out": dir.join("site.sqlite").to_string_lossy()}),
+    )
+    .expect("crawl");
+    assert_eq!(answer["finish_reason"], json!("finished"), "{answer}");
+    assert_eq!(answer["urls_collected"], json!(2));
     let _ = std::fs::remove_dir_all(&dir);
 }

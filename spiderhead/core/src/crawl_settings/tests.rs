@@ -692,8 +692,13 @@ fn fingerprint_matches_golden_differential_table() {
     assert!(rows.len() >= 150);
     let host = FakeHost::default();
     let mut bad = Vec::new();
+    // The table was recorded while the crawl left the sitemaps of robots.txt alone.
+    let recorded = merge(
+        crate::settings_data::defaults(),
+        &json!({"sitemaps": {"auto_discover": false}}),
+    );
     for row in rows {
-        let config = merge(crate::settings_data::defaults(), &row["overlay"]);
+        let config = merge(&recorded, &row["overlay"]);
         let got = fingerprint(&config, &host);
         if got.as_deref().ok() != row["fp"].as_str() {
             bad.push(format!(

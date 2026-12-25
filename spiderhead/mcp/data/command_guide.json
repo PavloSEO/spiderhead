@@ -153,7 +153,7 @@
     "спарсить все страницы",
     "найти ошибки на сайте"
    ],
-   "example": "spiderhead crawl-site --url https://example.com/ --set sitemaps.auto_discover=true --scan-out site.sqlite"
+   "example": "spiderhead crawl-site --url https://example.com/ --scan-out site.sqlite"
   },
   {
    "command": "sitemap-crawl",

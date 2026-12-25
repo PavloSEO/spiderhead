@@ -779,34 +779,6 @@ fn within_project(root: &Path, scan: &Path) -> bool {
     scan.starts_with(&root)
 }
 
-fn auto_discovers_sitemaps(settings: &Map<String, Value>) -> bool {
-    settings
-        .get("sitemaps")
-        .and_then(|s| s.get("auto_discover"))
-        == Some(&Value::Bool(true))
-}
-
-/// `sitemaps.auto_discover`: the sitemaps robots.txt declares, as crawl seeds.
-/// A robots.txt that does not answer leaves the crawl without them; the audit
-/// then lists its sitemap checks as skipped.
-fn sitemaps_of_robots(settings: &Map<String, Value>, url: &str) -> Vec<(String, String)> {
-    let options = spider_options(settings, url, Vec::new(), false, false, None);
-    let found = tokio::runtime::Runtime::new()
-        .map_err(|e| e.to_string())
-        .and_then(|runtime| {
-            runtime.block_on(spiderhead_crawl::sitemap::declared_in_robots(
-                &options.client,
-                &options.user_agent,
-                url,
-            ))
-        });
-    found
-        .unwrap_or_default()
-        .into_iter()
-        .map(|sitemap| (sitemap, "robots".to_owned()))
-        .collect()
-}
-
 /// The collection + audit pipeline over one resolved settings document
 /// (`crawl_site_scan` + `crawl_to_scan` on the raw rendering mode).
 /// `project` carries the in-project observation and pacing hooks.
@@ -834,9 +806,7 @@ fn crawl_scan(
             };
             vec![(normalized, source.to_owned())]
         }
-        None if url_list.is_empty() && auto_discovers_sitemaps(settings) => {
-            sitemaps_of_robots(settings, url)
-        }
+        // The crawl itself adds the sitemaps of robots.txt (`sitemaps.auto_discover`).
         None => Vec::new(),
     };
     ensure_live_profile(settings)?;

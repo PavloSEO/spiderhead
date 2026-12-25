@@ -659,7 +659,7 @@
     "scope.segments": [],
     "scope.segments_only": [],
     "scope.start_folder_only": false,
-    "sitemaps.auto_discover": false,
+    "sitemaps.auto_discover": true,
     "speed.adaptive": true,
     "speed.min_delay_seconds": 0.02,
     "speed.stop_after_consecutive_timeouts": 5,

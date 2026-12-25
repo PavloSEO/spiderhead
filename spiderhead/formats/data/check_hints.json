@@ -545,7 +545,7 @@
     "spiderhead robots-check --url {site}"
    ],
    "look": "The sitemap must hold exactly the pages you want in the index. Look for whole sections that are missing or should not be there, and find what generates the file: fix the rule and not the list.",
-   "enable": "--set sitemaps.auto_discover=true"
+   "enable": "--sitemap <sitemap URL>"
   },
   {
    "checks": [

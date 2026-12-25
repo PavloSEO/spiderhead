@@ -68,7 +68,7 @@
    "item_key": "run",
    "kind": "native_config_extension",
    "payload_json": {
-    "effective_fingerprint": "defdca652205f4b279cec6120ae217957228ed43e29c561204a0bb8922b15957",
+    "effective_fingerprint": "cb00b3b3b0be1104696a25e65904ee8b40c59db67d52f9300043fe769d8ad88c",
     "schema_version": "native_config_extension.v1",
     "settings": {
      "http.auth": [],
@@ -4211,7 +4211,7 @@
      "start_folder_only": false
     },
     "sitemaps": {
-     "auto_discover": false
+     "auto_discover": true
     },
     "speed": {
      "adaptive": true,

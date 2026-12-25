@@ -123,17 +123,15 @@ fn is_local(url: &str) -> bool {
 fn first_crawl(url: &str) -> (&'static str, Vec<Value>) {
     let scan = "site.sqlite";
     let site = shell_word(url);
-    let sitemaps = "--set sitemaps.auto_discover=true";
     (
         "Ready for the first crawl.",
         vec![
             step(
                 "Read the whole site by its links and its sitemap: titles, markup, errors. It waits half a second \
                  between requests, so 1,000 pages take about ten minutes.",
-                format!("spiderhead crawl-site --url {site} {sitemaps} --scan-out {scan}"),
+                format!("spiderhead crawl-site --url {site} --scan-out {scan}"),
                 "seo_crawl_site",
-                json!({"url": url, "scan_out": scan,
-                       "overrides": {"sitemaps.auto_discover": true}}),
+                json!({"url": url, "scan_out": scan}),
             ),
             step(
                 "What is wrong, in order, with evidence, the fix and the command that confirms it.",
@@ -144,7 +142,7 @@ fn first_crawl(url: &str) -> (&'static str, Vec<Value>) {
             step(
                 "After the fixes: crawl again with the same settings and compare.",
                 format!(
-                    "spiderhead crawl-site --url {site} {sitemaps} --scan-out after.sqlite && \
+                    "spiderhead crawl-site --url {site} --scan-out after.sqlite && \
                      spiderhead compare-crawls --before {scan} --after after.sqlite"
                 ),
                 "seo_compare_crawls",

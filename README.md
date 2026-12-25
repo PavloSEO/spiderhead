@@ -27,7 +27,7 @@ task list, a report for the client. People use the same commands in the terminal
 From a site to finished work in three commands:
 
 ```sh
-spiderhead crawl-site --url https://example.com --set sitemaps.auto_discover=true --scan-out site.sqlite
+spiderhead crawl-site --url https://example.com --scan-out site.sqlite
 spiderhead audit-brief --scan site.sqlite
 spiderhead report-deck --template site-audit --scan site.sqlite --out audit.pdf
 ```
