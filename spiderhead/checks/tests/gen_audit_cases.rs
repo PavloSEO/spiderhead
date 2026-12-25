@@ -8,7 +8,7 @@ use rusqlite::{params_from_iter, types::Value as SqlValue, Connection};
 use serde_json::{Map, Value};
 use spiderhead_checks::audit::rules;
 use spiderhead_checks::audit::{AuditContext, Page};
-use spiderhead_golden::{diff, Options};
+use spiderhead_golden::{bless_enabled, bless_json, diff, Divergence, Options};
 
 fn fixture_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/gen")
@@ -483,7 +483,8 @@ fn actual_json(ctx: &AuditContext) -> Value {
     Value::Object(out)
 }
 
-fn run_case(case: &Map<String, Value>) -> Vec<spiderhead_golden::Divergence> {
+/// The divergences of one case and the outcome the checks gave.
+fn run_case(case: &Map<String, Value>) -> (Vec<Divergence>, Value) {
     let name = case.get("name").and_then(Value::as_str).unwrap_or("?");
     let measured: std::collections::BTreeSet<String> = case
         .get("fields")
@@ -684,14 +685,15 @@ fn run_case(case: &Map<String, Value>) -> Vec<spiderhead_golden::Divergence> {
             am.retain(|k, _| keep.contains(k));
         }
     }
-    diff(
+    let divergences = diff(
         &expected,
         &actual,
         &Options {
             float_tolerance: 0.0,
             ..Options::default()
         },
-    )
+    );
+    (divergences, actual)
 }
 
 #[test]
@@ -706,19 +708,20 @@ fn golden_gen_audit_cases_match() {
     assert!(!files.is_empty(), "no generated fixtures in {dir:?}");
     let mut failures = 0;
     for file in files {
-        let doc: Value =
+        let mut doc: Value =
             serde_json::from_slice(&std::fs::read(&file).expect("read fixture")).expect("parse");
-        for case in doc
-            .get("cases")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default()
-        {
-            let Some(case) = case.as_object() else {
+        let mut changed = false;
+        for case in doc["cases"].as_array_mut().into_iter().flatten() {
+            let Some(case) = case.as_object_mut() else {
                 continue;
             };
+            let (divs, actual) = run_case(case);
+            if bless_enabled() && !divs.is_empty() {
+                case.insert("expected".to_owned(), actual);
+                changed = true;
+                continue;
+            }
             let name = case.get("name").and_then(Value::as_str).unwrap_or("?");
-            let divs = run_case(case);
             if !divs.is_empty() {
                 failures += divs.len();
                 eprintln!(
@@ -727,6 +730,9 @@ fn golden_gen_audit_cases_match() {
                     spiderhead_golden::report(&divs, 20)
                 );
             }
+        }
+        if changed {
+            bless_json(&file, &doc);
         }
     }
     assert_eq!(failures, 0, "gen audit cases diverged from the golden");

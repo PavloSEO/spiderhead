@@ -110,6 +110,7 @@ fn run(name: &str) {
         });
         metrics.insert(page.url(), Value::Object(derived));
     }
+    let mut blessed = expect.clone();
     for (key, got) in [
         ("stats", Value::Object(stats)),
         ("issues", Value::Array(issues)),
@@ -117,6 +118,12 @@ fn run(name: &str) {
         ("skipped", Value::Array(skipped)),
         ("metrics", Value::Object(metrics)),
     ] {
+        if spiderhead_golden::bless_enabled() {
+            if norm(&got) != norm(&expect[key]) {
+                blessed[key] = got;
+            }
+            continue;
+        }
         assert_eq!(
             norm(&got),
             norm(&expect[key]),
@@ -124,6 +131,9 @@ fn run(name: &str) {
             serde_json::to_string_pretty(&got).unwrap(),
             serde_json::to_string_pretty(&expect[key]).unwrap()
         );
+    }
+    if blessed != expect {
+        spiderhead_golden::bless_json(&dir.join("expect.json"), &blessed);
     }
 }
 

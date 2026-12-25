@@ -42,7 +42,8 @@ agent over MCP.
 | MCP server | `spiderhead mcp` serves the same tools over stdio (`spiderhead-mcp` is kept as an alias) |
 
 Not finished yet: joining a crawl with Screaming Frog exports (`sf run`), the PDF report of a scan,
-`images-optimize`, the terminal UI (`tui`) and a Windows build. See the [roadmap](ROADMAP.md).
+`images-optimize` and a Windows build. Commands without code behind them are left out of `--help`. See the
+[roadmap](ROADMAP.md).
 
 <p align="center"><img src="docs/assets/cli-bots.svg" alt="Terminal: spiderhead logs-bots --help, showing bot verification options" width="100%"></p>
 
@@ -107,7 +108,9 @@ Use it from an AI client: add the server to the client's MCP settings.
 }
 ```
 
-With Claude Code: `claude mcp add spiderhead -- spiderhead mcp`.
+With Claude Code: `claude mcp add spiderhead -- spiderhead mcp`. `spiderhead mcp config --client cursor`
+prints the settings for Claude Code, Claude Desktop, Codex or Cursor with the full path to the program;
+`--profile audit` offers a smaller set of tools.
 
 ## Project model
 

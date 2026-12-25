@@ -53,7 +53,7 @@ fn snapshot_covers_every_rendered_command() {
     // The snapshot covers the flat commands with handler contracts; the
     // structural group heads and the delegated/binary-surface commands have
     // their own screens.
-    const STRUCTURAL: [&str; 12] = [
+    const STRUCTURAL: [&str; 10] = [
         "version",
         "scan",
         "logs",
@@ -64,8 +64,6 @@ fn snapshot_covers_every_rendered_command() {
         "semantics",
         "crawl-profile",
         "mcp",
-        "tui",
-        "watch",
     ];
     let rendered: std::collections::BTreeSet<&str> = root
         .get_subcommands()

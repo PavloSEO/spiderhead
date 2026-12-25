@@ -11,15 +11,12 @@ use serde_json::Map;
 use spiderhead_cli::{registry, ParsedCommand};
 
 /// Leaf command paths (words joined by spaces) with no handler today.
-const KNOWN_UNWIRED: [&str; 8] = [
+const KNOWN_UNWIRED: [&str; 5] = [
     "gsc-archive",
     "images-optimize",
-    "mcp",
     "scan-structured-blocks",
     "sf import",
     "sf save-config",
-    "tui",
-    "watch",
 ];
 
 /// Paths of every command that has no subcommands of its own.
@@ -77,4 +74,19 @@ fn every_cli_leaf_command_has_a_handler() {
         stale.is_empty(),
         "KNOWN_UNWIRED lists commands that are now wired (or no longer declared); remove them: {stale:#?}"
     );
+}
+
+#[test]
+fn help_offers_no_command_without_a_handler() {
+    let hidden: BTreeSet<String> = spiderhead_cli::spec::NOT_BUILT
+        .iter()
+        .map(|path| path.join(" "))
+        .collect();
+    for name in KNOWN_UNWIRED {
+        assert!(hidden.contains(name), "{name} is still shown in --help");
+    }
+    let mut root = spiderhead_cli::spec::command();
+    let help = root.render_help().to_string();
+    assert!(!help.contains("gsc-archive"), "{help}");
+    assert!(help.contains("mcp"));
 }

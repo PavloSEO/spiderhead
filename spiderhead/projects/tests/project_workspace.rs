@@ -45,6 +45,16 @@ fn create_open_status_and_move_preserve_relative_artifact_references() {
 }
 
 #[test]
+fn a_bare_directory_name_is_created_in_the_current_directory() {
+    let name = format!("bare-project-{}", std::process::id());
+    let project = std::path::Path::new(&name);
+    let created = create_project(project, "https://example.test/", None, None, None, None);
+    let removed = std::fs::remove_dir_all(project);
+    created.expect("create_project");
+    removed.expect("remove");
+}
+
+#[test]
 fn status_keeps_unmeasured_operational_fields_explicit() {
     let dir = testkit::scratch("workspace", "unmeasured");
     let project = dir.0.join("status");

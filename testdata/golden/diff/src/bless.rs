@@ -33,6 +33,17 @@ pub fn bless_enabled() -> bool {
     std::env::var("SPIDERHEAD_BLESS").is_ok_and(|v| v == "1")
 }
 
+/// Fixtures are public: a home folder in one is a leak and never matches in CI.
+fn refuse_local_paths(path: &Path, text: &str) {
+    if let Ok(home) = std::env::var("HOME") {
+        assert!(
+            home.len() < 2 || !text.contains(&home),
+            "{}: the new fixture holds a path under {home}; normalise it first",
+            path.display()
+        );
+    }
+}
+
 /// Canonical baseline serialization: `sort_keys`, indent 1, ASCII escapes.
 /// A trailing newline keeps the file shape identical across writers.
 pub fn baseline_text(value: &Value) -> String {
@@ -53,6 +64,7 @@ pub fn bless_json(path: &Path, value: &Value) -> bool {
         return false;
     }
     let text = baseline_text(value);
+    refuse_local_paths(path, &text);
     let zst = zst_path(path);
     if text.len() > COMPRESS_ABOVE {
         let packed = zstd::encode_all(text.as_bytes(), 3)
@@ -104,6 +116,7 @@ pub fn bless_json_field(path: &Path, key: &str, value: Value) -> bool {
         map.insert(key.to_owned(), value);
     }
     let text = baseline_text(&doc);
+    refuse_local_paths(path, &text);
     let zst = zst_path(path);
     if text.len() > COMPRESS_ABOVE {
         let packed = zstd::encode_all(text.as_bytes(), 3)

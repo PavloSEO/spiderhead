@@ -60,7 +60,27 @@ pub fn command() -> Command {
     for cmds in buckets {
         root = root.subcommands(cmds);
     }
+    for path in NOT_BUILT {
+        root = hidden(root, path);
+    }
     root
+}
+
+/// Declared commands with no code behind them yet. They stay out of `--help`:
+/// an agent must not plan its work around a command that only refuses.
+pub const NOT_BUILT: [&[&str]; 5] = [
+    &["gsc-archive"],
+    &["images-optimize"],
+    &["scan-structured-blocks"],
+    &["sf", "import"],
+    &["sf", "save-config"],
+];
+
+fn hidden(cmd: Command, path: &'static [&'static str]) -> Command {
+    match path {
+        [] => cmd.hide(true),
+        [head, rest @ ..] => cmd.mut_subcommand(head, |sub| hidden(sub, rest)),
+    }
 }
 
 /// `--version` without the `-V` short: the surface keeps one spelling.
@@ -248,11 +268,6 @@ impl Py {
     };
     pub const JSON: Py = Py {
         kind: Kind::JsonList,
-        choices: &[],
-        int_choices: &[],
-    };
-    pub const PORT: Py = Py {
-        kind: Kind::Port,
         choices: &[],
         int_choices: &[],
     };

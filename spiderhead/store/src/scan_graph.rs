@@ -1202,6 +1202,8 @@ pub fn diff(
     }
     // New orphans are retained current pages with zero observed incoming non-self pairs, minus
     // the previous scan's orphan URLs; SQL EXCEPT owns the comparison.
+    // The pair list is read once (`NOT IN`): a correlated `NOT EXISTS` rescans it for every page
+    // and spends the whole time budget on a site of a few dozen pages.
     let orphans = |schema: &str,
                    pairs_sql: &str,
                    origin: Option<&str>|
@@ -1210,7 +1212,7 @@ pub fn diff(
         Ok((
             format!(
                 "SELECT graph_document_key(u.url) AS url FROM {schema}.urls u CROSS JOIN {schema}.pages p ON p.url_id=u.url_id \
-                 WHERE {where_} AND NOT EXISTS(SELECT 1 FROM ({pairs_sql}) e WHERE e.target=graph_document_key(u.url) AND e.source!=e.target)"
+                 WHERE {where_} AND graph_document_key(u.url) NOT IN (SELECT e.target FROM ({pairs_sql}) e WHERE e.source!=e.target)"
             ),
             params,
         ))
@@ -1330,6 +1332,63 @@ mod tests {
         let sql = target_join("previous");
         assert!(sql.contains("previous.pages target"));
         assert!(sql.contains("graph_root_alias(CASE WHEN instr(d.url,'#')>0"));
+    }
+
+    #[test]
+    fn comparing_pages_with_no_inlinks_stays_inside_the_time_budget() {
+        let dir = std::env::temp_dir().join(format!("sh-graph-diff-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let current = dir.join("current.sqlite");
+        let raw = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../testdata/golden/raw-scans/errors/scan.sqlite");
+        std::fs::copy(raw, &current).unwrap();
+        // 600 pages that all link to the same ten: almost every page is an orphan.
+        let con = Connection::open(&current).unwrap();
+        con.execute_batch(
+            "PRAGMA foreign_keys=OFF; BEGIN;
+             CREATE TEMP TABLE page AS SELECT * FROM pages LIMIT 1;
+             CREATE TEMP TABLE link AS SELECT * FROM links LIMIT 1;
+             WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<600)
+             INSERT INTO urls SELECT 100000+i, 'https://example.test/p'||i FROM n;",
+        )
+        .unwrap();
+        for page in 1..=600_i64 {
+            con.execute(
+                "UPDATE page SET url_id=?1, page_ordinal=?1",
+                [100_000 + page],
+            )
+            .unwrap();
+            con.execute("INSERT INTO pages SELECT * FROM page", [])
+                .unwrap();
+            for ordinal in 0..50_i64 {
+                con.execute(
+                    "UPDATE link SET link_id=?1, source_url_id=?2, destination_url_id=?3, ordinal=?4",
+                    [
+                        1_000_000 + page * 100 + ordinal,
+                        100_000 + page,
+                        100_001 + ordinal % 10,
+                        ordinal,
+                    ],
+                )
+                .unwrap();
+                con.execute("INSERT INTO links SELECT * FROM link", [])
+                    .unwrap();
+            }
+        }
+        con.execute_batch("COMMIT").unwrap();
+        drop(con);
+        let previous = dir.join("previous.sqlite");
+        std::fs::copy(&current, &previous).unwrap();
+        let mut query = GraphQuery::new();
+        query.compare_to = Some(&previous);
+        query.node_limit = 1;
+        query.edge_limit = 1;
+        query.timeout_seconds = 5.0;
+        let graph = scan_graph(&current, &query);
+        let _ = std::fs::remove_dir_all(&dir);
+        let graph = graph.unwrap();
+        assert_eq!(graph["comparison"]["state"], "complete", "{graph:?}");
     }
 
     #[test]

@@ -909,8 +909,14 @@ pub fn check_insecure_subresources(ctx: &mut AuditContext) {
         );
         return;
     }
+    // A stored scan has no typed link export; its resource graph answers the same
+    // question under MIXED_CONTENT.
+    const NATIVE: &str = "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2";
+    let native = ctx.scan.is_some();
     let Some(records) = super::pagination::all_inlink_records(ctx) else {
-        if ctx.graph_access {
+        if native {
+            ctx.skip("INSECURE_SUBRESOURCE", NATIVE);
+        } else if ctx.graph_access {
             // `_graph_access` exists yet `graph.has_resource_type` is never
             // true for the stored projection (`iter_resources` yields
             // nothing).
@@ -929,7 +935,11 @@ pub fn check_insecure_subresources(ctx: &mut AuditContext) {
     if !records.iter().any(|r| super::py_truthy(r.get("type"))) {
         ctx.skip(
             "INSECURE_SUBRESOURCE",
-            "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)",
+            if native {
+                NATIVE
+            } else {
+                "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)"
+            },
         );
         return;
     }

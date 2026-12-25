@@ -47,8 +47,8 @@ fn mentions(text_low: &str, words: &[&str]) -> bool {
 /// Score `llms.txt` content against nine checks without network access.
 ///
 /// `brand` supplies the project name for checks one and four. Without it,
-/// check four is deliberately reported as failed rather than inferred, and
-/// check one scores mere heading presence.
+/// check four is reported as not run (`passed: null`) and left out of the total,
+/// and check one scores mere heading presence.
 pub fn score_llms_txt(content: &str, brand: Option<&str>) -> Json {
     if content.is_empty() {
         return json!({"ok": false, "error": "llms.txt is empty or missing"});
@@ -146,7 +146,7 @@ pub fn score_llms_txt(content: &str, brand: Option<&str>) -> Json {
                 Some(b) => format!("Brand mention ({b})"),
                 None => "Brand mention".to_string(),
             },
-            "passed": mentions_brand,
+            "passed": brand.map(|_| mentions_brand),
         },
         {"name": "Product or service category mention", "passed": mentions_category},
         {"name": "Product or pricing page", "passed": has_product},
@@ -158,7 +158,10 @@ pub fn score_llms_txt(content: &str, brand: Option<&str>) -> Json {
         .as_array()
         .map(|list| list.iter().filter(|c| c["passed"] == json!(true)).count())
         .unwrap_or(0);
-    let total = checks.as_array().map(Vec::len).unwrap_or(0);
+    let total = checks
+        .as_array()
+        .map(|list| list.iter().filter(|c| c["passed"].is_boolean()).count())
+        .unwrap_or(0);
     // passed/total * 10 rounded to one decimal; no value lands on a .x5 tie,
     // so round-half-up matches the reference rounding here.
     let score = ((passed as f64 / total as f64) * 10.0 * 10.0).round() / 10.0;
@@ -185,7 +188,7 @@ pub fn score_llms_txt(content: &str, brand: Option<&str>) -> Json {
             "h1": has_h1,
             "sections": sections,
             "links": links.len(),
-            "mentions_brand": mentions_brand,
+            "mentions_brand": brand.map(|_| mentions_brand),
             "size_bytes": size_bytes,
             "size_ok": size_ok,
         },
@@ -270,6 +273,14 @@ mod tests {
         assert!(r["stats"]["sections"].as_u64().unwrap_or(0) >= 3);
         assert!(r["stats"]["links"].as_u64().unwrap_or(0) >= 3);
         assert_eq!(r["stats"]["mentions_brand"], json!(true));
+    }
+
+    #[test]
+    fn a_check_that_cannot_run_costs_nothing() {
+        let r = score_llms_txt(GOOD, None);
+        assert_eq!(r["score"], json!(10.0));
+        assert_eq!(r["total"], json!(8));
+        assert!(r["checks"][3]["passed"].is_null());
     }
 
     #[test]

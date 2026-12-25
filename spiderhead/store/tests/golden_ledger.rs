@@ -675,6 +675,11 @@ fn golden_ledger() {
         doc["answers"] = Value::Object(ans);
         doc["tables"] = tables;
         let file = fixtures().join("ledger-expected.json");
+        // The comparison ignores this path; the fixture must not name a local folder.
+        let text = doc
+            .to_string()
+            .replace(fixtures().to_str().unwrap(), "<FIXTURES>");
+        let doc = serde_json::from_str(&text).unwrap();
         assert!(spiderhead_golden::bless_json(&file, &doc));
         std::fs::remove_dir_all(&dir).ok();
         return;

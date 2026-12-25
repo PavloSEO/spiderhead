@@ -72,6 +72,18 @@ pub fn code_error(value: &str) -> Option<String> {
         .map(|extra| format!("unexpected subtag {}", repr(extra)))
 }
 
+/// The UN M.49 area of an otherwise valid tag (`es-419`). Google documents a language, an
+/// optional script and an ISO 3166-1 alpha-2 region only.
+pub fn region_google_ignores(value: &str) -> Option<&str> {
+    if code_error(value).is_some() {
+        return None;
+    }
+    strip(value)
+        .split('-')
+        .skip(1)
+        .find(|part| is_m49_region(part))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

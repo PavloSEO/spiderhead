@@ -261,7 +261,12 @@ pub fn check_tech_extra(ctx: &mut AuditContext) {
         }
     }
     if !has_http_version {
-        ctx.skip("HTTP1_ONLY", "no HTTP Version column in Internal:All");
+        let reason = if ctx.scan.is_some() {
+            "the native crawl does not record the HTTP protocol version, and no crawl option adds it"
+        } else {
+            "no HTTP Version column in Internal:All"
+        };
+        ctx.skip("HTTP1_ONLY", reason);
     }
     if !has_amphtml {
         ctx.skip(

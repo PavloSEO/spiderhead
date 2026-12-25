@@ -299,21 +299,7 @@
   }
  },
  "groups": [],
- "issues": [
-  {
-   "check": "TITLE_TEMPLATED",
-   "details": {
-    "direction": "suffix",
-    "pages": 8,
-    "share": 0.89,
-    "token": "Acme",
-    "total": 9
-   },
-   "group_id": null,
-   "status_code": null,
-   "target_url": null
-  }
- ],
+ "issues": [],
  "metrics": {
   "https://example.test/dash/": {
    "bytes_per_word": null,

@@ -189,6 +189,16 @@ fn recon_checks_match_the_reference_cli() {
                 .collect();
             let mut out = Output::default();
             let code = run(&argv, &registry, &mut out).expect("handler run");
+            if spiderhead_golden::bless_enabled() {
+                let mut blessed = fixture.clone();
+                blessed["exit"] = Value::from(i64::from(code.0));
+                blessed["stdout"] = Value::from(norm.s(&out.stdout));
+                blessed["stderr"] = Value::from(norm.s(&out.stderr));
+                if blessed != fixture {
+                    spiderhead_golden::bless_json(&path, &blessed);
+                }
+                continue;
+            }
             if i64::from(code.0) != fixture["exit"].as_i64().unwrap_or_default() {
                 problems += &format!(
                     "  {site}/{name} exit: expected {}, got {}\n",

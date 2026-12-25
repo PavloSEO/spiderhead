@@ -32,7 +32,6 @@ const LAYERS: &[(&str, u8)] = &[
     ("spiderhead-semantics", 5),
     ("spiderhead-recon", 5),
     ("spiderhead-mcp", 6),
-    ("spiderhead-tui", 6),
     ("spiderhead-cli", 7),
     ("spiderhead-golden", 7),
     ("spiderhead-testkit", 7),

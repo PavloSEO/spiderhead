@@ -40,8 +40,11 @@ pub fn doctor(args: &Value) -> Result<Value, ToolError> {
 const TOOL_REFERENCE: &str = include_str!("../../data/tool_reference.json");
 
 fn tool_reference() -> &'static [Value] {
-    static TOOLS: std::sync::LazyLock<Vec<Value>> =
-        std::sync::LazyLock::new(|| serde_json::from_str(TOOL_REFERENCE).unwrap_or_default());
+    static TOOLS: std::sync::LazyLock<Vec<Value>> = std::sync::LazyLock::new(|| {
+        let mut tools: Vec<Value> = serde_json::from_str(TOOL_REFERENCE).unwrap_or_default();
+        tools.retain(|tool| tool["name"].as_str().is_some_and(crate::catalog::is_built));
+        tools
+    });
     &TOOLS
 }
 

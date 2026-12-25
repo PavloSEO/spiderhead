@@ -18,22 +18,27 @@ const OG_RULES: [Rule; 8] = [
         "required",
         "og:image",
     ),
-    (&["og:image:alt"], "required", "og:image:alt"),
+    (&["og:image:alt"], "recommended", "og:image:alt"),
     (&["og:description"], "recommended", "og:description"),
     (&["og:site_name"], "recommended", "og:site_name"),
     (&["og:locale"], "recommended", "og:locale"),
 ];
 
+/// X falls back to Open Graph, so no Twitter tag is required.
 const TWITTER_RULES: [Rule; 7] = [
-    (&["twitter:card"], "required", "twitter:card"),
-    (&["twitter:title"], "required", "twitter:title"),
-    (&["twitter:description"], "required", "twitter:description"),
+    (&["twitter:card"], "recommended", "twitter:card"),
+    (&["twitter:title"], "recommended", "twitter:title"),
+    (
+        &["twitter:description"],
+        "recommended",
+        "twitter:description",
+    ),
     (
         &["twitter:image", "twitter:image:src"],
-        "required",
+        "recommended",
         "twitter:image",
     ),
-    (&["twitter:image:alt"], "required", "twitter:image:alt"),
+    (&["twitter:image:alt"], "recommended", "twitter:image:alt"),
     (&["twitter:site"], "recommended", "twitter:site"),
     (&["twitter:creator"], "recommended", "twitter:creator"),
 ];
@@ -71,19 +76,18 @@ pub fn check_social_meta(og: &Map<String, Value>, twitter: &Map<String, Value>) 
     let og_missing = check_tags(og, &OG_RULES);
     let tw_missing = check_tags(twitter, &TWITTER_RULES);
     let og_required = required_labels(&og_missing);
-    let tw_required = required_labels(&tw_missing);
+    // A card needs a title and an image, from either vocabulary.
+    let either = |own: &str, fallback: &[&str]| {
+        populated(twitter, own) || fallback.iter().any(|key| populated(og, key))
+    };
+    let tw_complete = either("twitter:title", &["og:title"])
+        && (populated(twitter, "twitter:image:src") || either("twitter:image", OG_RULES[3].0));
 
     let mut findings: Vec<String> = Vec::new();
     if !og_required.is_empty() {
         findings.push(format!(
             "Open Graph is missing required preview fields: {}",
             og_required.join(", ")
-        ));
-    }
-    if !tw_required.is_empty() {
-        findings.push(format!(
-            "Twitter Card is missing required fields: {}",
-            tw_required.join(", ")
         ));
     }
     if og.is_empty() && twitter.is_empty() {
@@ -96,11 +100,6 @@ pub fn check_social_meta(og: &Map<String, Value>, twitter: &Map<String, Value>) 
             "Open Graph tags are absent; previews may not render in Open Graph consumers"
                 .to_owned(),
         );
-    } else if twitter.is_empty() {
-        findings.push(
-            "Twitter Card tags are absent; previews in X and compatible consumers may be limited"
-                .to_owned(),
-        );
     }
     json!({
         "ok": true,
@@ -109,7 +108,7 @@ pub fn check_social_meta(og: &Map<String, Value>, twitter: &Map<String, Value>) 
         "og_missing": og_missing,
         "twitter_missing": tw_missing,
         "og_complete": og_required.is_empty(),
-        "twitter_complete": tw_required.is_empty(),
+        "twitter_complete": tw_complete,
         "findings": findings,
     })
 }
@@ -126,7 +125,7 @@ mod tests {
     fn no_tags_means_no_preview() {
         let report = check_social_meta(&Map::new(), &Map::new());
         assert_eq!(report["og_complete"], false);
-        assert_eq!(report["findings"].as_array().map(Vec::len), Some(3));
+        assert_eq!(report["findings"].as_array().map(Vec::len), Some(2));
     }
 
     #[test]
@@ -138,5 +137,16 @@ mod tests {
         let report = check_social_meta(&og, &Map::new());
         assert_eq!(report["og_complete"], true);
         assert_eq!(report["og_missing"].as_array().map(Vec::len), Some(3));
+    }
+
+    #[test]
+    fn the_four_open_graph_basics_are_enough() {
+        let og = map(json!({
+            "og:title": "t", "og:type": "website", "og:url": "u", "og:image": "i"
+        }));
+        let report = check_social_meta(&og, &Map::new());
+        assert_eq!(report["og_complete"], true);
+        assert_eq!(report["twitter_complete"], true);
+        assert_eq!(report["findings"], json!([]));
     }
 }

@@ -485,7 +485,14 @@ pub fn llms_txt_check(args: &Value) -> Result<Value, ToolError> {
 /// crawl `config` file supplies host-bound credentials (staging basic auth).
 pub fn agent_readiness_check(args: &Value) -> Result<Value, ToolError> {
     let args = kwargs(args);
-    const ACCEPTED: [&str; 5] = ["url", "brand", "config", "probe_mcp", "no_mcp_probe"];
+    const ACCEPTED: [&str; 6] = [
+        "url",
+        "brand",
+        "config",
+        "probe_mcp",
+        "no_mcp_probe",
+        "pages",
+    ];
     let url = need_str(&args, "url", "agent-readiness-check", &ACCEPTED)?;
     let brand = opt_str(&args, "brand").filter(|brand| !brand.is_empty());
     let headers = match opt_str(&args, "config").filter(|path| !path.is_empty()) {
@@ -512,8 +519,20 @@ pub fn agent_readiness_check(args: &Value) -> Result<Value, ToolError> {
     };
     let probe_mcp = opt_bool(&args, "probe_mcp").unwrap_or(true)
         && !opt_bool(&args, "no_mcp_probe").unwrap_or(false);
+    let pages = args.get("pages").and_then(Value::as_u64).unwrap_or(5);
+    if pages > 50 {
+        return Err(ToolError::Failed(
+            "agent-readiness-check samples at most 50 pages; use crawl-site for a whole site"
+                .to_owned(),
+        ));
+    }
     Ok(spiderhead_recon::agent_readiness::check_agent_readiness(
-        url, brand, headers, probe_mcp, 15.0,
+        url,
+        brand,
+        headers,
+        probe_mcp,
+        pages as usize,
+        15.0,
     ))
 }
 

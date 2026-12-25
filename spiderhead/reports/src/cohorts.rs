@@ -260,7 +260,7 @@ fn atomic_package(
     {
         return Err(CohortProjectionError::new("out_dir must not already exist"));
     }
-    let parent = destination.parent().unwrap_or_else(|| Path::new("."));
+    let parent = spiderhead_core::filesystem::parent_dir(&destination);
     if !parent.is_dir() {
         return Err(CohortProjectionError::new(
             "out_dir parent must be an existing regular directory",

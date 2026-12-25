@@ -64,171 +64,33 @@ pub(crate) fn commands() -> Vec<Command> {
             .arg(v("urls", "--urls", "comma-separated URL list", Py::TEXT)),
         c(
             "mcp",
-            "run the MCP server (stdio default, --transport http)",
+            "run the MCP server over stdio, or show how to connect a client",
         )
         .arg(v(
             "profile",
             "--profile",
-            "",
+            "tools to offer (default: full)",
             Py::TEXT.ch(&["full", "audit", "infra", "quick-check", "router"]),
-        ))
-        .arg(sw(
-            "no_progress",
-            "--no-progress",
-            "disable optional MCP progress notifications",
         ))
         .arg(
             v(
                 "transport",
                 "--transport",
-                "server transport: stdio (default) or streamable HTTP",
-                Py::TEXT.ch(&["stdio", "http"]),
+                "stdio, the only transport",
+                Py::TEXT.ch(&["stdio"]),
             )
             .def("stdio"),
         )
-        .arg(v(
-            "host",
-            "--host",
-            "HTTP bind host (default 127.0.0.1; e.g. 0.0.0.0 explicitly exposes a listener)",
-            Py::TEXT,
-        ))
-        .arg(v(
-            "port",
-            "--port",
-            "HTTP bind port (default 8321)",
-            Py::PORT,
-        ))
-        .arg(sw(
-            "loopback_only",
-            "--loopback-only",
-            "refuse a non-loopback --host (loopback is already the default)",
-        ))
         .arg(posc(
             "action",
-            "",
-            Py::TEXT.ch(&[
-                "status",
-                "enable",
-                "disable",
-                "install",
-                "uninstall",
-                "backups",
-            ]),
+            "config: print the settings for --client instead of starting the server",
+            Py::TEXT.ch(&["config"]),
         ))
-        .arg(sw(
-            "json",
-            "--json",
-            "return only SEOHEAD state or its registration plan",
-        ))
-        .arg(
-            v(
-                "actor",
-                "--actor",
-                "",
-                Py::TEXT.ch(&["CLI", "SEOHEAD Desktop"]),
-            )
-            .def("CLI"),
-        )
         .arg(v(
             "client",
             "--client",
-            "",
+            "client to print the settings for",
             Py::TEXT.ch(&["claude-code", "claude-desktop", "codex", "cursor"]),
-        ))
-        .arg(v(
-            "backup",
-            "--backup",
-            "adjacent backup path from the reviewed plan",
-            Py::TEXT,
-        ))
-        .arg(sw(
-            "dry_run",
-            "--dry-run",
-            "preview registration without writes",
-        ))
-        .arg(sw(
-            "yes",
-            "--yes",
-            "explicitly allow client configuration mutation",
-        ))
-        .arg(
-            v(
-                "command",
-                "--command",
-                "absolute core executable for client registration",
-                Py::TEXT,
-            )
-            .id_("install_command"),
-        )
-        .arg(v(
-            "expected_sha256",
-            "--expected-sha256",
-            "refuse installation if configuration changed since preview",
-            Py::TEXT,
         )),
-        c(
-            "tui",
-            "interactive terminal shell (needs the optional 'tui' extra)",
-        )
-        .arg(sw(
-            "no_color",
-            "--no-color",
-            "force the plain, unstyled shell",
-        ))
-        .arg(v(
-            "lang",
-            "--lang",
-            "label language (default: locale)",
-            Py::TEXT.ch(&["ru", "en"]),
-        ))
-        .arg(v(
-            "scan",
-            "--scan",
-            "follow one retained scan/run UUID or id",
-            Py::TEXT,
-        ))
-        .arg(sw(
-            "compact",
-            "--compact",
-            "one-line read-only status for tmux; prints once when piped",
-        ))
-        .arg(v(
-            "project",
-            "--project",
-            "local project workspace",
-            Py::TEXT,
-        )),
-        c("watch", "observe a local project beside an AI chat")
-            .arg(
-                v(
-                    "project",
-                    "--project",
-                    "validated local project workspace",
-                    Py::TEXT,
-                )
-                .req(),
-            )
-            .arg(sw(
-                "no_color",
-                "--no-color",
-                "force the plain, unstyled shell",
-            ))
-            .arg(v(
-                "lang",
-                "--lang",
-                "label language (default: locale)",
-                Py::TEXT.ch(&["ru", "en"]),
-            ))
-            .arg(v(
-                "scan",
-                "--scan",
-                "follow one retained scan/run UUID or id",
-                Py::TEXT,
-            ))
-            .arg(sw(
-                "compact",
-                "--compact",
-                "one-line read-only status for tmux; prints once when piped",
-            )),
     ]
 }

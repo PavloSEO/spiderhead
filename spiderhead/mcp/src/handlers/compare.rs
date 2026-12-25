@@ -68,6 +68,13 @@ pub fn compare_crawls(args: &Value) -> Result<Value, ToolError> {
     Ok(Value::Object(result))
 }
 
+/// The page URLs one audit observed.
+fn page_urls(rows: &[Value]) -> BTreeSet<&str> {
+    rows.iter()
+        .filter_map(|page| page.get("url").and_then(Value::as_str))
+        .collect()
+}
+
 /// `compare_findings`: classify the per-check delta between two audits'
 /// finding streams — presence changes only, never a recrawl.
 pub fn compare_findings(args: &Value) -> Result<Value, ToolError> {
@@ -86,7 +93,46 @@ pub fn compare_findings(args: &Value) -> Result<Value, ToolError> {
     let after_view = bridge(&after)?;
     let before_rows = iter_rows(&before_view, "issues").map_err(compare_error)?;
     let after_rows = iter_rows(&after_view, "issues").map_err(compare_error)?;
-    let delta = findings_delta(&before_rows, &after_rows).map_err(compare_error)?;
+    // A finding on a page the second audit never observed is not a fix, as in
+    // `verify_fixes`: it is set aside before the delta.
+    let before_pages = iter_rows(&before_view, "pages").map_err(compare_error)?;
+    let after_pages = iter_rows(&after_view, "pages").map_err(compare_error)?;
+    let (seen_before, seen_after) = (page_urls(&before_pages), page_urls(&after_pages));
+    let key = |row: &Value| {
+        (
+            row.get("check").cloned().unwrap_or(Value::Null).to_string(),
+            row.get("target_url")
+                .cloned()
+                .unwrap_or(Value::Null)
+                .to_string(),
+        )
+    };
+    let after_keys: BTreeSet<(String, String)> = after_rows.iter().map(key).collect();
+    let before_total = before_rows.len();
+    let (not_measured, before_rows): (Vec<Value>, Vec<Value>) =
+        before_rows.into_iter().partition(|row| {
+            row.get("target_url")
+                .and_then(Value::as_str)
+                .is_some_and(|url| seen_before.contains(url) && !seen_after.contains(url))
+                && !after_keys.contains(&key(row))
+        });
+    let mut delta = findings_delta(&before_rows, &after_rows).map_err(compare_error)?;
+    if let Some(totals) = delta.get_mut("totals").and_then(Value::as_object_mut) {
+        totals.insert("before".into(), json!(before_total));
+        totals.insert("not_measured".into(), json!(not_measured.len()));
+    }
+    let not_measured: Vec<Value> = not_measured
+        .iter()
+        .map(|row| {
+            json!({
+                "check": row.get("check"),
+                "target_url": row.get("target_url"),
+                "state": "not_measured",
+                "reason": "the page was not crawled again",
+            })
+        })
+        .collect();
+    delta.insert("not_measured".into(), Value::Array(not_measured));
     let mut out = Map::new();
     out.insert("ok".into(), Value::Bool(true));
     out.insert("format".into(), json!("compare-findings.v1"));
@@ -911,6 +957,24 @@ mod tests {
         assert_eq!(result["totals"]["unchanged"], json!(0));
         assert_eq!(result["totals"]["before"], json!(1));
         assert_eq!(result["totals"]["after"], json!(2));
+    }
+
+    #[test]
+    fn compare_findings_never_calls_a_missing_page_a_fix() {
+        let before = audit(
+            &[A, B],
+            vec![
+                issue("a", "TITLE_MISSING", A),
+                issue("b", "DESC_MISSING", B),
+            ],
+        );
+        let after = audit(&[A], vec![]);
+        let result = compare_findings(&json!({"before": before, "after": after})).unwrap();
+        assert_eq!(result["changed"].as_array().map(Vec::len), Some(1));
+        assert_eq!(result["changed"][0]["target_url"], A);
+        assert_eq!(result["not_measured"][0]["target_url"], B);
+        assert_eq!(result["totals"]["not_measured"], json!(1));
+        assert_eq!(result["totals"]["before"], json!(2));
     }
 
     #[test]

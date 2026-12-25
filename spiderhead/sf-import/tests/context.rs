@@ -3,8 +3,10 @@
 
 use serde_json::{json, Value};
 use spiderhead_formats::models::Page;
+use spiderhead_sf_import::config::default_config;
 use spiderhead_sf_import::context::disk::DiskPages;
 use spiderhead_sf_import::context::{AddOpts, AuditContext};
+use spiderhead_sf_import::heuristics::{check_html_weight, check_templated_titles};
 use spiderhead_sf_import::loader::LoadedExports;
 use spiderhead_sf_import::normalize::Object;
 use spiderhead_sf_import::table::Table;
@@ -226,4 +228,49 @@ fn html_page_keys_stream_unique_normalized_fetched_html() {
         assert_eq!(keys, ["https://example.test/a"]);
         ctx.close();
     }
+}
+
+fn weighed(rows: &[(&str, &str, i64)]) -> AuditContext {
+    let columns = [
+        "Address",
+        "Content Type",
+        "Status Code",
+        "Status",
+        "Indexability",
+        "Title 1",
+        "Size (bytes)",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    let rows = rows
+        .iter()
+        .map(|(url, title, bytes)| {
+            let mut row = page_row(url, "text/html", 200, "OK", "Indexable");
+            row.extend([s(title), Value::from(*bytes)]);
+            row
+        })
+        .collect();
+    let mut exports = LoadedExports::default();
+    exports
+        .frames
+        .insert("internal_all".into(), Table::new(columns, rows));
+    AuditContext::new(exports, default_config(), None, false).unwrap()
+}
+
+/// A short shared suffix is a brand name, and a small page is not large just for
+/// being bigger than its neighbours.
+#[test]
+fn brand_suffixes_and_small_outliers_are_not_findings() {
+    let mut ctx = weighed(&[
+        ("https://example.com/1", "Red | Example Shop", 23_000),
+        ("https://example.com/2", "Green | Example Shop", 23_000),
+        ("https://example.com/3", "Blue | Example Shop", 23_000),
+        ("https://example.com/4", "Black | Example Shop", 23_000),
+        ("https://example.com/5", "White | Example Shop", 33_000),
+    ]);
+    check_templated_titles(&mut ctx).unwrap();
+    check_html_weight(&mut ctx).unwrap();
+    let checks: Vec<String> = ctx.issues_iter().iter().map(|i| i.check.clone()).collect();
+    assert!(checks.is_empty(), "{checks:?}");
 }

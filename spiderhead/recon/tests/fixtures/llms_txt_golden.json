@@ -87,7 +87,7 @@
      },
      {
       "name": "Brand mention",
-      "passed": false
+      "passed": null
      },
      {
       "name": "Product or service category mention",
@@ -114,17 +114,17 @@
     "grade": "A",
     "ok": true,
     "passed": 8,
-    "score": 8.9,
+    "score": 10.0,
     "stats": {
      "h1": true,
      "links": 5,
-     "mentions_brand": false,
+     "mentions_brand": null,
      "sections": 3,
      "size_bytes": 508,
      "size_ok": true
     },
     "status_code": 200,
-    "total": 9,
+    "total": 8,
     "url": "https://llms.example/llms.txt"
    },
    "name": "path_discarded_manifest_lives_at_root",

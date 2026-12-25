@@ -787,7 +787,7 @@ fn free_disk_bytes(directory: &Path) -> u64 {
 }
 
 fn check_disk_free(path: &Path) -> Result<(), XlsxReportError> {
-    let parent = path.parent().unwrap_or_else(|| Path::new("."));
+    let parent = spiderhead_core::filesystem::parent_dir(path);
     if free_disk_bytes(parent) < MIN_FREE_DISK_BYTES {
         return Err(XlsxReportError::Io(io::Error::other(
             "insufficient free disk for XLSX output; use complete CSV or JSON",

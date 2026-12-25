@@ -143,6 +143,10 @@ fn golden_boundary_errors() {
             )
         })
         .collect();
+    let bare = PathBuf::from(format!("bare-worksheets-{}", std::process::id()));
+    let built = build_worksheets(&audit_path, &paths, None, &bare);
+    let _ = std::fs::remove_dir_all(&bare);
+    built.expect("a bare out_dir is created in the current directory");
     let existing = dir.join("exists");
     std::fs::create_dir(&existing).unwrap();
     let got = build_worksheets(&audit_path, &paths, None, &existing)

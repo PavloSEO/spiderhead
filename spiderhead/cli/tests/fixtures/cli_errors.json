@@ -3004,7 +3004,7 @@
    "--c"
   ],
   "code": 2,
-  "stderr": "error: unexpected argument '--c' found\n\n  tip: a similar argument exists: '--actor'\n\nUsage: spiderhead mcp --actor <actor> [action]\n\nFor more information, try '--help'.\n",
+  "stderr": "error: a value is required for '--client <client>' but none was supplied\n  [possible values: claude-code, claude-desktop, codex, cursor]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "mcp::bad_choice": {
@@ -3024,7 +3024,7 @@
    "0"
   ],
   "code": 2,
-  "stderr": "error: invalid value \"0\" for --port <port>: port must be 1-65535, got 0\n",
+  "stderr": "error: unexpected argument '--port' found\n\n  tip: to pass '--port' as a value, use '-- --port'\n\nUsage: spiderhead mcp [OPTIONS] [action]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "mcp::missing_value": {
@@ -13161,7 +13161,7 @@
    "zz-bad-choice"
   ],
   "code": 2,
-  "stderr": "error: invalid value \"zz-bad-choice\" for --lang <lang>: choose from \"ru\", \"en\"\n",
+  "stderr": "error: unrecognized subcommand 'tui'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "tui::extra_positional": {
@@ -13170,7 +13170,7 @@
    "zz-extra-positional"
   ],
   "code": 2,
-  "stderr": "error: unexpected argument 'zz-extra-positional' found\n\nUsage: spiderhead tui [OPTIONS]\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unrecognized subcommand 'tui'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "tui::missing_value": {
@@ -13179,7 +13179,7 @@
    "--lang"
   ],
   "code": 2,
-  "stderr": "error: a value is required for '--lang <lang>' but none was supplied\n  [possible values: ru, en]\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unrecognized subcommand 'tui'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "tui::unknown_flag": {
@@ -13188,7 +13188,7 @@
    "--zz-no-such-flag"
   ],
   "code": 2,
-  "stderr": "error: unexpected argument '--zz-no-such-flag' found\n\nUsage: spiderhead tui [OPTIONS]\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unrecognized subcommand 'tui'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "update-check::bad_type": {
@@ -13388,7 +13388,7 @@
    "zz-bad-choice"
   ],
   "code": 2,
-  "stderr": "error: invalid value \"zz-bad-choice\" for --lang <lang>: choose from \"ru\", \"en\"\n",
+  "stderr": "error: unrecognized subcommand 'watch'\n\n  tip: some similar subcommands exist: 'ai-bots-check', 'update-check'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "watch::extra_positional": {
@@ -13397,7 +13397,7 @@
    "zz-extra-positional"
   ],
   "code": 2,
-  "stderr": "error: unexpected argument 'zz-extra-positional' found\n\nUsage: spiderhead watch [OPTIONS] --project <project>\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unrecognized subcommand 'watch'\n\n  tip: some similar subcommands exist: 'ai-bots-check', 'update-check'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "watch::missing_required": {
@@ -13405,7 +13405,7 @@
    "watch"
   ],
   "code": 2,
-  "stderr": "error: the following required arguments were not provided:\n  --project <project>\n\nUsage: spiderhead watch --project <project>\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unrecognized subcommand 'watch'\n\n  tip: some similar subcommands exist: 'ai-bots-check', 'update-check'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "watch::missing_value": {
@@ -13414,7 +13414,7 @@
    "--project"
   ],
   "code": 2,
-  "stderr": "error: a value is required for '--project <project>' but none was supplied\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unrecognized subcommand 'watch'\n\n  tip: some similar subcommands exist: 'ai-bots-check', 'update-check'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "watch::unknown_flag": {
@@ -13423,7 +13423,7 @@
    "--zz-no-such-flag"
   ],
   "code": 2,
-  "stderr": "error: unexpected argument '--zz-no-such-flag' found\n\nUsage: spiderhead watch [OPTIONS] --project <project>\n\nFor more information, try '--help'.\n",
+  "stderr": "error: unrecognized subcommand 'watch'\n\n  tip: some similar subcommands exist: 'ai-bots-check', 'update-check'\n\nUsage: spiderhead [COMMAND]\n\nFor more information, try '--help'.\n",
   "stdout": ""
  },
  "wayback-history::bad_type": {

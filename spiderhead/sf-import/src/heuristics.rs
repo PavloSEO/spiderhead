@@ -33,6 +33,9 @@ pub const SEPARATORS: [&str; 6] = [" | ", " — ", " - ", " · ", " :: ", " // "
 /// almost none, so below this fraction of the median the fence degenerates
 /// into "heavier than the median" and is not used.
 pub const MIN_IQR_FRACTION_OF_MEDIAN: f64 = 0.10;
+/// A page under this size is not called large however it compares with the rest of the site:
+/// half the absolute threshold. Below it there is no parsing, transfer or indexing cost to fix.
+const LARGE_HTML_FLOOR_BYTES: f64 = 100.0 * 1024.0;
 
 /// An absolute HTML ceiling, separate from the site-relative outlier rule.
 pub const HTML_OVER_2MB_BYTES: i64 = 2 * 1024 * 1024;
@@ -183,7 +186,8 @@ pub fn check_html_weight(ctx: &mut AuditContext) -> Result<Map<String, Value>, C
             p.metrics
                 .insert("size_vs_median_ratio".into(), json!(round_to(ratio, 2)));
         });
-        let is_outlier = size > med * k || tukey_upper.is_some_and(|u| size > u);
+        let is_outlier = size > LARGE_HTML_FLOOR_BYTES
+            && (size > med * k || tukey_upper.is_some_and(|u| size > u));
         if size > abs_bytes || is_outlier {
             let mut d = Map::new();
             d.insert("size_bytes".into(), json!(size as i64));
@@ -818,6 +822,9 @@ impl Tally {
     }
 }
 
+/// A shared last segment this short is a brand name: the accepted way to sign a title.
+const BRAND_MAX_WORDS: usize = 4;
+
 /// TITLE_TEMPLATED: one prefix or suffix shared by most page titles.
 pub fn check_templated_titles(ctx: &mut AuditContext) -> Result<(), ContextError> {
     let titles: Vec<String> = ctx
@@ -848,6 +855,9 @@ pub fn check_templated_titles(ctx: &mut AuditContext) -> Result<(), ContextError
         let Some((token, count)) = tally.top() else {
             continue;
         };
+        if direction == "suffix" && token.split_whitespace().count() <= BRAND_MAX_WORDS {
+            continue;
+        }
         if best.as_ref().is_none_or(|b| count > b.2) {
             best = Some((direction, token.to_owned(), count));
         }

@@ -32,6 +32,17 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
+/// The directory a file at `path` lives in: `.` for a bare file name.
+///
+/// [`Path::parent`] answers `Some("")` there, and opening or canonicalizing the empty path
+/// fails with "No such file or directory".
+pub fn parent_dir(path: &Path) -> &Path {
+    match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    }
+}
+
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// A unique staging path in `directory` (no two callers share one).
@@ -71,7 +82,7 @@ pub(crate) fn atomic_write_with(
     durable: bool,
     publish: &dyn Fn(&Path, &Path) -> io::Result<()>,
 ) -> io::Result<()> {
-    let directory = path.parent().unwrap_or_else(|| Path::new("."));
+    let directory = parent_dir(path);
     let name = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -488,6 +499,12 @@ mod tests {
             .collect();
         names.sort();
         names
+    }
+
+    #[test]
+    fn a_bare_file_name_lives_in_the_current_directory() {
+        assert_eq!(parent_dir(Path::new("out.csv")), Path::new("."));
+        assert_eq!(parent_dir(Path::new("a/out.csv")), Path::new("a"));
     }
 
     #[test]

@@ -794,20 +794,46 @@ fn canonical_targets(ctx: &AuditContext, key: &str) -> Vec<Target> {
 /// `check_canonical_extra`: relative, repeated and fragment canonicals.
 pub fn check_canonical_extra(ctx: &mut AuditContext) {
     let has_canonical_2 = ctx.has_column("canonical_2");
+    // A native crawl stores the canonical already resolved; the href as written is
+    // in the head-link evidence.
+    let written: Option<HashMap<String, String>> = ctx.scan.as_ref().map(|scan| {
+        spiderhead_store::head_links::active(scan)
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|(url, declarations)| {
+                let href = declarations?
+                    .iter()
+                    .find(|d| {
+                        rel_has_canonical(d.get("rel").and_then(Value::as_str).unwrap_or(""))
+                    })?
+                    .get("href")?
+                    .as_str()?
+                    .trim()
+                    .to_owned();
+                Some((url, href))
+            })
+            .collect()
+    });
+    let mut unmeasured = 0usize;
     for i in ctx.html_pages() {
         let page = ctx.pages[i].clone();
         let canonical = page.text("canonical").to_owned();
-        let lower = canonical.to_lowercase();
-        if !canonical.is_empty()
-            && !(lower.starts_with("http://")
+        let raw = written.as_ref().and_then(|w| w.get(&page.url));
+        let declared = raw.map_or(canonical.as_str(), String::as_str);
+        let lower = declared.to_lowercase();
+        if !declared.is_empty() {
+            if !(lower.starts_with("http://")
                 || lower.starts_with("https://")
                 || lower.starts_with("//"))
-        {
-            ctx.add(
-                "CANONICAL_RELATIVE",
-                Some(&page.url),
-                details([("canonical", json!(canonical))]),
-            );
+            {
+                ctx.add(
+                    "CANONICAL_RELATIVE",
+                    Some(&page.url),
+                    details([("canonical", json!(declared))]),
+                );
+            } else if written.is_some() && raw.is_none() {
+                unmeasured += 1;
+            }
         }
         if has_canonical_2 && !page.text("canonical_2").is_empty() {
             ctx.add(
@@ -830,6 +856,15 @@ pub fn check_canonical_extra(ctx: &mut AuditContext) {
                 details([("canonical", json!(canonical))]),
             );
         }
+    }
+    if unmeasured > 0 {
+        // No effect when the check already fired.
+        ctx.skip(
+            "CANONICAL_RELATIVE",
+            &format!(
+                "the canonical href as written was not retained for {unmeasured} page(s); only the resolved address is stored"
+            ),
+        );
     }
     if !has_canonical_2 {
         ctx.skip(

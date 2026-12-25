@@ -404,7 +404,7 @@
     },
     {
      "id": "HTTP1_ONLY",
-     "reason": "no HTTP Version column in Internal:All"
+     "reason": "the native crawl does not record the HTTP protocol version, and no crawl option adds it"
     },
     {
      "id": "HTTP_LINK_ON_HTTPS",
@@ -432,7 +432,7 @@
     },
     {
      "id": "INSECURE_SUBRESOURCE",
-     "reason": "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)"
+     "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2"
     },
     {
      "id": "INVALID_LINK_TARGET",
@@ -480,7 +480,7 @@
     },
     {
      "id": "MIXED_CONTENT",
-     "reason": "not measured by this native crawl"
+     "reason": "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)"
     },
     {
      "id": "MIXED_LINK_REL",
@@ -580,15 +580,15 @@
     },
     {
      "id": "SITEMAP_STALE_LASTMOD",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_TOO_LARGE",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_TOO_MANY_URLS",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_URL_3XX",
@@ -604,7 +604,7 @@
     },
     {
      "id": "SITEMAP_URL_DUPLICATED",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_URL_NON_CANONICAL",

@@ -63,6 +63,17 @@ fn csv_and_xlsx_files_are_written_once_and_never_overwritten() {
 }
 
 #[test]
+fn a_bare_output_name_is_written_to_the_current_directory() {
+    let dir = tempfile::tempdir().unwrap();
+    let scan = scan_copy(dir.path());
+    let name = format!("bare-broken-links-{}.csv", std::process::id());
+    let result = write_report(&scan, Path::new(&name), "csv");
+    let written = std::fs::remove_file(&name);
+    assert_eq!(result.unwrap()["ok"], true);
+    written.unwrap();
+}
+
+#[test]
 fn failed_external_checks_and_resources_are_reported_with_their_type() {
     let dir = tempfile::tempdir().unwrap();
     let scan = scan_copy(dir.path());

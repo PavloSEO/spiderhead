@@ -17,7 +17,7 @@ fn flat_commands() -> Vec<String> {
 
 /// Commands the catalogue deliberately does not own: the structural group
 /// heads and the delegated/binary-surface commands.
-const STRUCTURAL: [&str; 12] = [
+const STRUCTURAL: [&str; 10] = [
     "version",
     "scan",
     "logs",
@@ -28,8 +28,6 @@ const STRUCTURAL: [&str; 12] = [
     "semantics",
     "crawl-profile",
     "mcp",
-    "tui",
-    "watch",
 ];
 
 fn catalogued_commands() -> Vec<String> {

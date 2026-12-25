@@ -26,6 +26,9 @@ fn reference_names_the_same_tools_and_arguments_as_the_catalogue() {
     let spec_names: BTreeSet<&str> = specs.iter().filter_map(|s| s["name"].as_str()).collect();
     let entry_names: BTreeSet<&str> = entries.iter().filter_map(|e| e["name"].as_str()).collect();
     assert_eq!(spec_names, entry_names, "{FIX}: tool sets differ");
+    // A second entry under one name would make `tool-catalog` count more tools
+    // than `tools/list` serves.
+    assert_eq!(entries.len(), specs.len(), "{FIX}: an entry is repeated");
     let mut drift = Vec::new();
     for spec in &specs {
         let name = spec["name"].as_str().unwrap();

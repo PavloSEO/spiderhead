@@ -22,3 +22,6 @@ indexmap.workspace = true
 csv.workspace = true
 encoding_rs.workspace = true
 reqwest = { workspace = true, features = ["blocking", "cookies", "json"] }
+
+[dev-dependencies]
+spiderhead-golden.workspace = true

@@ -139,72 +139,6 @@
   },
   {
    "annotations": {
-    "destructiveHint": true,
-    "idempotentHint": false,
-    "openWorldHint": true,
-    "readOnlyHint": false
-   },
-   "description": "Compress, convert, or resize raster images and conservatively minify SVG.\n\nsettings.quality=\"auto\" uses bounded search and reports measured SSIM plus whether the target was met on an aligned 1024 px RGB thumbnail (0.98 by default).\nsettings.strip_exif=true removes EXIF. Safe default: settings.out_dir is required. Source mutation needs\nsettings.in_place=true and creates a backup by default. Existing destinations\nrequire settings.overwrite=true. Animated and multipage images are rejected. A retained\nscan may supply up to max_images declared image URLs; those images are downloaded through\nthe bounded network client, optimized into out_dir, and mapped back to source occurrences.\n",
-   "inputSchema": {
-    "properties": {
-     "files": {
-      "anyOf": [
-       {
-        "items": {
-         "type": "string"
-        },
-        "type": "array"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "Files"
-     },
-     "max_images": {
-      "default": 50,
-      "title": "Max Images",
-      "type": "integer"
-     },
-     "scan": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "Scan"
-     },
-     "settings": {
-      "anyOf": [
-       {
-        "additionalProperties": true,
-        "type": "object"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "Settings"
-     }
-    },
-    "title": "seo_images_optimizeArguments",
-    "type": "object"
-   },
-   "name": "seo_images_optimize",
-   "outputSchema": {
-    "additionalProperties": true,
-    "title": "seo_images_optimizeDictOutput",
-    "type": "object"
-   }
-  },
-  {
-   "annotations": {
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": true,
@@ -1243,7 +1177,7 @@
     "openWorldHint": true,
     "readOnlyHint": true
    },
-   "description": "Score a site for AI-agent readiness across discoverability, content, bot access control and capabilities, plus server basics (compression, caching, HTTP/2, TLS, security headers). Checks robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown negotiation, .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, MCP server card and a live MCP initialize/tools/list probe, API catalog, agent skills index, OAuth discovery, search endpoint, WebMCP; x402/UCP/ACP are informational. Returns per-check pass/fail/na with evidence, a 0-100 score per dimension and overall, and a fix hint per failing check. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
+   "description": "Check what a site offers AI agents. Returns level 0-5 with what the next level needs, an inventory (group, item, state: yes, no, broken, not measured), a 0-100 score per dimension and overall, and per-check pass/fail/na with evidence and a fix hint. Covers robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown on the page and on pages sampled from the sitemap (pages, 0-50, default 5), .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, AI catalog, MCP server card and a live initialize/tools/list probe, A2A agent card, API catalog, agent skills index, OAuth discovery, auth.md, agent DNS records (DNS-AID SVCB, catalog TXT, search SRV), search endpoint, WebMCP; for a shop also name, price and availability in JSON-LD and the payment protocols UCP, ACP, MPP and x402. Server basics (compression, caching, HTTP/2, TLS, security headers) are scored apart. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
    "inputSchema": {
     "properties": {
      "brand": {
@@ -1256,6 +1190,14 @@
       "description": "crawl config file with http.auth for staging",
       "title": "Config",
       "type": "string"
+     },
+     "pages": {
+      "default": 5,
+      "description": "pages sampled from the sitemap",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Pages",
+      "type": "integer"
      },
      "probe_mcp": {
       "default": true,
@@ -1426,7 +1368,7 @@
     "openWorldHint": true,
     "readOnlyHint": true
    },
-   "description": "Check OpenGraph and Twitter Card tags against the minimum needed for a link\npreview to render: which required tags (og:title/type/url/image/image:alt,\ntwitter:card/title/description/image/image:alt) are missing, and which recommended\nones. Pass url to fetch and check, or hand in pre-extracted og/twitter dicts.",
+   "description": "Check OpenGraph and Twitter Card tags against the minimum needed for a link\npreview to render: which required tags (og:title/type/url/image) are missing,\nand which recommended ones (the rest of Open Graph and twitter:*, which falls back to\nOpen Graph). Pass url to fetch and check, or hand in pre-extracted og/twitter dicts.",
    "inputSchema": {
     "properties": {
      "og": {
@@ -2616,56 +2558,6 @@
    "outputSchema": {
     "additionalProperties": true,
     "title": "seo_scan_pagesDictOutput",
-    "type": "object"
-   }
-  },
-  {
-   "annotations": {
-    "destructiveHint": false,
-    "idempotentHint": true,
-    "openWorldHint": false,
-    "readOnlyHint": true
-   },
-   "description": "Read bounded retained structured data and offline Schema.org validation for one exact URL.",
-   "inputSchema": {
-    "properties": {
-     "input_path": {
-      "title": "Input Path",
-      "type": "string"
-     },
-     "representation": {
-      "default": "static",
-      "title": "Representation",
-      "type": "string"
-     },
-     "url": {
-      "title": "Url",
-      "type": "string"
-     },
-     "variant_key": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "Variant Key"
-     }
-    },
-    "required": [
-     "input_path",
-     "url"
-    ],
-    "title": "seo_scan_structured_blocksArguments",
-    "type": "object"
-   },
-   "name": "seo_scan_structured_blocks",
-   "outputSchema": {
-    "additionalProperties": true,
-    "title": "seo_scan_structured_blocksDictOutput",
     "type": "object"
    }
   },
@@ -4830,7 +4722,7 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "Classify the findings delta between two audits by (check, target URL): which\nfindings appeared or disappeared and whether the change helped. A critical\nfinding that vanished is improved, a critical one that appeared is regressed;\nmilder presence changes are resolved and added, and a persisting finding whose\nseverity moved follows the same rule. Returns per-check and overall counts plus\none row per changed finding with both severities. Read-only, no crawl: presence\nhere never proves a fix, so pair it with compare-crawls when a release decision\ndepends on which pages each scan actually reached.\n",
+   "description": "Classify the findings delta between two audits by (check, target URL): which\nfindings appeared or disappeared and whether the change helped. A critical\nfinding that vanished is improved, a critical one that appeared is regressed;\nmilder presence changes are resolved and added, and a persisting finding whose\nseverity moved follows the same rule. Returns per-check and overall counts plus\none row per changed finding with both severities. A finding on a page the second\naudit did not crawl is listed under not_measured, not as resolved. Read-only, no crawl: presence\nhere never proves a fix, so pair it with compare-crawls when a release decision\ndepends on which pages each scan actually reached.\n",
    "inputSchema": {
     "properties": {
      "after": {
@@ -9384,103 +9276,6 @@
    "outputSchema": {
     "additionalProperties": true,
     "title": "seo_webmaster_url_queriesDictOutput",
-    "type": "object"
-   }
-  },
-  {
-   "annotations": {
-    "destructiveHint": false,
-    "idempotentHint": false,
-    "openWorldHint": true,
-    "readOnlyHint": false
-   },
-   "description": "Manage an explicit local GSC SQLite archive. Status is offline and never creates\nan absent archive. Prepare creates/extends the queue for a verified property and\ninclusive YYYY-MM-DD dates without calling Google. Run performs at most max_requests\nAPI calls (1..1000, default 1), writes checkpoints and obeys quota/retry waits. Backup\nmakes a verified snapshot at a new backup_path. Only prepare creates a database.\nSearch Analytics can omit anonymized/top-limited rows; never sum different datasets.\n",
-   "inputSchema": {
-    "properties": {
-     "action": {
-      "default": "status",
-      "enum": [
-       "status",
-       "prepare",
-       "run",
-       "backup"
-      ],
-      "title": "Action",
-      "type": "string"
-     },
-     "backup_path": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "Backup Path"
-     },
-     "database": {
-      "title": "Database",
-      "type": "string"
-     },
-     "end_date": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "End Date"
-     },
-     "max_requests": {
-      "default": 1,
-      "title": "Max Requests",
-      "type": "integer"
-     },
-     "pause": {
-      "default": 1.0,
-      "title": "Pause",
-      "type": "number"
-     },
-     "site_url": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "Site Url"
-     },
-     "start_date": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "title": "Start Date"
-     }
-    },
-    "required": [
-     "database"
-    ],
-    "title": "seo_gsc_archiveArguments",
-    "type": "object"
-   },
-   "name": "seo_gsc_archive",
-   "outputSchema": {
-    "additionalProperties": true,
-    "title": "seo_gsc_archiveDictOutput",
     "type": "object"
    }
   },
