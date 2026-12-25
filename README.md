@@ -44,6 +44,9 @@ New here? `spiderhead start --url https://example.com` names the next step for a
   missing, from robots.txt and Markdown to DNS records and payment.
 - **Projects, not one-off runs.** Results live next to your site in a `seo/` folder, so the next
   session starts where the last one ended.
+- **Competitors next to your site.** A project keeps up to 20 rivals, each in its own folder with its
+  own scans, and crawls them side by side; the agent compares the same page types: titles, text,
+  markup, technologies.
 - **Local-first.** No hosted account, no telemetry; paid providers run only with your key and your
   confirmation.
 

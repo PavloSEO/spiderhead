@@ -32,7 +32,8 @@ pub use new_manifest::*;
 pub use truncate_1024::*;
 
 const MAX_COMPETITORS: usize = 20;
-const MAX_CONCURRENCY: i64 = 3;
+/// Every site is its own origin with its own pace, so all of them may run at once.
+const MAX_CONCURRENCY: i64 = MAX_COMPETITORS as i64;
 const MAX_SITE_URLS: i64 = 10_000;
 const MAX_TOTAL_URLS: i64 = 50_000;
 const MAX_SITE_SECONDS: i64 = 3600;

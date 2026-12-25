@@ -87,16 +87,9 @@ pub fn normalize_join_key(
     }
     let (scheme, netloc, path, query) = split4(&canonical);
     let scheme = if ignore_scheme { "https" } else { scheme };
-    // The shared normalizer strips every trailing slash, but the join key keeps
-    // a bare root "/" (only non-root paths lose it), so a root page and its
-    // evidence row still agree with the reference keys.
-    let before_fragment = text.trim().split('#').next().unwrap_or("");
-    let (_, _, raw_path, _) = split4(before_fragment);
-    let path = if path.is_empty() && raw_path == "/" {
-        "/"
-    } else {
-        path
-    };
+    // The home page is one address with or without its slash; analytics exports write
+    // the slash, crawls often do not. Other paths lose theirs in the normalizer.
+    let path = if path.is_empty() { "/" } else { path };
     let path = if casefold_path {
         path.to_lowercase()
     } else {
@@ -323,4 +316,44 @@ pub fn load_csv_rows(path: &str, url_column: &str) -> Result<Vec<Value>, CfError
 /// Default join key: normalization with every option off.
 pub fn default_key_fn(url: Option<&Value>) -> Result<Option<String>, CfError> {
     normalize_join_key(url, false, false, false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn the_home_page_joins_with_and_without_its_slash() {
+        let key = |url: &str| {
+            normalize_join_key(Some(&json!(url)), false, false, false)
+                .unwrap()
+                .unwrap()
+        };
+        assert_eq!(key("https://example.com"), key("https://example.com/"));
+        assert_eq!(
+            key("https://example.com?a=1"),
+            key("https://example.com/?a=1")
+        );
+        assert_eq!(key("https://example.com/a/"), key("https://example.com/a"));
+        assert_ne!(key("https://example.com/"), key("https://example.com/a"));
+        for (page, row) in [
+            ("https://example.com", "https://example.com/"),
+            ("https://example.com/", "https://example.com"),
+        ] {
+            let joined = join_external_data(
+                &[json!({"url": page})],
+                &[json!({"url": row, "clicks": "31"})],
+                "url",
+                "url",
+                &default_key_fn,
+            )
+            .unwrap();
+            assert_eq!(
+                joined["joined"].as_array().map(Vec::len),
+                Some(1),
+                "{joined}"
+            );
+        }
+    }
 }
