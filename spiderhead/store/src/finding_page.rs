@@ -463,31 +463,14 @@ struct FindingGroup {
     first: i64,
 }
 
-/// Findings grouped by check and severity, and by site section when `by_section`:
-/// the most serious first, then the largest. Returns the source, matched and group counts with one page of groups.
-pub(crate) fn grouped_findings(
-    reader: &AuditV2Reader,
-    offset: i64,
-    limit: i64,
+/// Findings `(ordinal, check, severity, url)` as groups, the most serious and
+/// largest first.
+fn grouped(
+    keys: impl IntoIterator<Item = (i64, String, String, String)>,
     by_section: bool,
-    predicate: &str,
-    parameters: &[Value],
-) -> Result<(i64, i64, i64, Vec<Value>), StoreError> {
-    let mut statement = reader.con.prepare(&format!(
-        "SELECT ordinal,COALESCE(json_extract(value_json,'$.check'),''),\
-         COALESCE(json_extract(value_json,'$.severity'),''),\
-         COALESCE(NULLIF(json_extract(value_json,'$.target_url'),''),\
-         json_extract(value_json,'$.url'),'') FROM items WHERE {predicate} ORDER BY ordinal"
-    ))?;
-    let mut rows = statement.query(rusqlite::params_from_iter(
-        parameters.iter().map(json_to_sql),
-    ))?;
+) -> Vec<FindingGroup> {
     let mut groups: IndexMap<(String, String, Option<String>), FindingGroup> = IndexMap::new();
-    let mut matched = 0;
-    while let Some(row) = rows.next()? {
-        let (ordinal, check, severity, url): (i64, String, String, String) =
-            (row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?);
-        matched += 1;
+    for (ordinal, check, severity, url) in keys {
         let section = by_section.then(|| section(&url));
         let group = groups
             .entry((check.clone(), severity.clone(), section.clone()))
@@ -515,6 +498,71 @@ pub(crate) fn grouped_findings(
             .unwrap_or(SEVERITIES.len())
     };
     groups.sort_by_key(|group| (rank(&group.severity), -group.findings, group.first));
+    groups
+}
+
+/// A group as the answer shows it, described by its first finding.
+fn group_row(group: FindingGroup, first: &Value) -> Value {
+    let mut truncated = Vec::new();
+    json!({
+        "check": group.check,
+        "severity": group.severity,
+        "message": first["message"],
+        "section": group.section,
+        "findings": group.findings,
+        "example_urls": group.examples,
+        "example_details": bounded(&first["details"], "details", &mut truncated),
+    })
+}
+
+/// `grouped_findings` over the `issues` of an audit document held in memory.
+pub(crate) fn grouped_issues(issues: &[&Value], by_section: bool) -> Vec<Value> {
+    let text = |issue: &Value, key: &str| issue[key].as_str().unwrap_or_default().to_owned();
+    let keys = issues.iter().enumerate().map(|(ordinal, issue)| {
+        let url = Some(text(issue, "target_url"))
+            .filter(|url| !url.is_empty())
+            .unwrap_or_else(|| text(issue, "url"));
+        (
+            ordinal as i64,
+            text(issue, "check"),
+            text(issue, "severity"),
+            url,
+        )
+    });
+    grouped(keys, by_section)
+        .into_iter()
+        .map(|group| {
+            let first = issues[group.first as usize];
+            group_row(group, first)
+        })
+        .collect()
+}
+
+/// Findings grouped by check and severity, and by site section when `by_section`:
+/// the most serious first, then the largest. Returns the source, matched and group counts with one page of groups.
+pub(crate) fn grouped_findings(
+    reader: &AuditV2Reader,
+    offset: i64,
+    limit: i64,
+    by_section: bool,
+    predicate: &str,
+    parameters: &[Value],
+) -> Result<(i64, i64, i64, Vec<Value>), StoreError> {
+    let mut statement = reader.con.prepare(&format!(
+        "SELECT ordinal,COALESCE(json_extract(value_json,'$.check'),''),\
+         COALESCE(json_extract(value_json,'$.severity'),''),\
+         COALESCE(NULLIF(json_extract(value_json,'$.target_url'),''),\
+         json_extract(value_json,'$.url'),'') FROM items WHERE {predicate} ORDER BY ordinal"
+    ))?;
+    let mut rows = statement.query(rusqlite::params_from_iter(
+        parameters.iter().map(json_to_sql),
+    ))?;
+    let mut keys = Vec::new();
+    while let Some(row) = rows.next()? {
+        keys.push((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?));
+    }
+    let matched = keys.len() as i64;
+    let groups = grouped(keys, by_section);
     let total = groups.len() as i64;
     let items = groups
         .into_iter()
@@ -528,16 +576,7 @@ pub(crate) fn grouped_findings(
             )?;
             let first: Value = serde_json::from_str(&first)
                 .map_err(|e| scan_issue("retained finding is not an object", &e))?;
-            let mut truncated = Vec::new();
-            Ok(json!({
-                "check": group.check,
-                "severity": group.severity,
-                "message": first["message"],
-                "section": group.section,
-                "findings": group.findings,
-                "example_urls": group.examples,
-                "example_details": bounded(&first["details"], "details", &mut truncated),
-            }))
+            Ok(group_row(group, &first))
         })
         .collect::<Result<Vec<_>, StoreError>>()?;
     Ok((reader.count("/issues")?, matched, total, items))

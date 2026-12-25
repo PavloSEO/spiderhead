@@ -19015,6 +19015,191 @@
     {
       "group": "audit",
       "profiles": [
+        "full"
+      ],
+      "spec": {
+        "name": "seo_report_deck",
+        "description": "Write a finished report as slides: PDF, HTML or JSON. Call it with list=true to see the templates, the question each one answers and the command whose JSON answer it reads. Pass that answer as data (an object, JSON text or a file path); site-audit also takes a scan or a project, agent-readiness a url. To report anything else, pass deck: your own slides in the spiderhead.deck/1 format: {schema, lang, title, site, period: {label}, summary: [3-5 strings], slides: [{title, points: [0-3], kpis: [0-3 {label, value, delta: {text, good}, note}], chart {kind: line|bar, labels, series: [{name, values, role: accent|previous|google|yandex|neutral}], unit} or table {columns: [{label, align}], rows (up to 8), total}, source, unavailable}], appendix: [slides with long tables], method: [strings]}. A slide title states a conclusion, not a topic. A missing figure goes to unavailable with the reason; nothing is measured or invented here. The PDF needs a local Chrome, Edge or Chromium; without one the HTML is kept and named in the answer.",
+        "inputSchema": {
+          "properties": {
+            "list": {
+              "default": false,
+              "title": "List",
+              "type": "boolean"
+            },
+            "template": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Template"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Data"
+            },
+            "scan": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scan"
+            },
+            "project": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project"
+            },
+            "url": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Url"
+            },
+            "deck": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Deck"
+            },
+            "lang": {
+              "default": "en",
+              "enum": [
+                "en",
+                "ru"
+              ],
+              "title": "Lang",
+              "type": "string"
+            },
+            "brand": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Brand"
+            },
+            "title": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            },
+            "site": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Site"
+            },
+            "period": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            },
+            "out": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Out"
+            }
+          },
+          "title": "seo_report_deckArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_report_deckDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    },
+    {
+      "group": "audit",
+      "profiles": [
         "audit",
         "full",
         "router"

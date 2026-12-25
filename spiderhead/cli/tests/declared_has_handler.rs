@@ -11,12 +11,11 @@ use serde_json::Map;
 use spiderhead_cli::{registry, ParsedCommand};
 
 /// Leaf command paths (words joined by spaces) with no handler today.
-const KNOWN_UNWIRED: [&str; 5] = [
+const KNOWN_UNWIRED: [&str; 4] = [
     "gsc-archive",
     "images-optimize",
     "scan-structured-blocks",
     "sf import",
-    "sf save-config",
 ];
 
 /// Paths of every command that has no subcommands of its own.

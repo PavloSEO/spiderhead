@@ -244,6 +244,21 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("view", "--view", "saved finding view to apply from the project", Py::TEXT))
         .arg(v("offset", "--offset", "finding-view page offset", Py::INT))
         .arg(v("lang", "--lang", "PDF language", Py::TEXT.ch(&["en", "ru"])).def("en")),
+        c("report-deck", "Write a finished report as slides, PDF or HTML: from a template or from slides you wrote.")
+        .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(sw("list", "--list", "list the templates, the question each answers and the command that gives its data"))
+        .arg(v("template", "--template", "template name from --list", Py::TEXT))
+        .arg(v("scan", "--scan", "site-audit: the scan file to report on", Py::TEXT))
+        .arg(v("project", "--project", "site-audit: the project whose latest scan to report on", Py::TEXT))
+        .arg(v("url", "--url", "agent-readiness: the site to check", Py::TEXT))
+        .arg(v("data", "--data", "JSON file with the answer of the command the template reads", Py::TEXT))
+        .arg(v("deck", "--deck", "JSON file with your own slides (spiderhead.deck/1) instead of a template", Py::TEXT))
+        .arg(v("lang", "--lang", "language of the report", Py::TEXT.ch(&["en", "ru"])).def("en"))
+        .arg(v("brand", "--brand", "brand JSON file or inline JSON object: name, accent, font_stack", Py::TEXT))
+        .arg(v("title", "--title", "title of the report", Py::TEXT))
+        .arg(v("site", "--site", "site name to show", Py::TEXT))
+        .arg(v("period", "--period", "period to show", Py::TEXT))
+        .arg(v("out", "--out", "file to write: .pdf, .html or .json (the slides)", Py::TEXT)),
         c("facts-export", "Build a facts.v1 multi-site export from already-produced crawl/site\naudits. Makes zero n")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT)),
         c("keywords-expand", "Expand a seed phrase with Yandex Wordstat refinements and related queries.")

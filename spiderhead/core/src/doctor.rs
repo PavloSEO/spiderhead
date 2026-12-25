@@ -131,6 +131,16 @@ fn find_sf_cli(
         .find(|candidate| candidate.is_file())
 }
 
+/// The crawler CLI a run would start: `explicit`, then the environment, the
+/// configured `sf_cli` paths, `PATH` and the standard install locations.
+pub fn locate_sf_cli(
+    host: &dyn Host,
+    configured: (Option<String>, Vec<String>),
+    explicit: Option<&str>,
+) -> Option<PathBuf> {
+    find_sf_cli(host, configured, explicit)
+}
+
 /// Whether the MCP HTTP transport could take its port right now.
 fn mcp_http_bind_state(host: &str, port: u16) -> Value {
     match TcpListener::bind((host, port)) {

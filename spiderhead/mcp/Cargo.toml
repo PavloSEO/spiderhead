@@ -24,6 +24,7 @@ uuid.workspace = true
 spiderhead-checks.workspace = true
 spiderhead-log-analyzer.workspace = true
 spiderhead-core.workspace = true
+spiderhead-formats.workspace = true
 spiderhead-crawl.workspace = true
 spiderhead-fetch.workspace = true
 spiderhead-parse.workspace = true

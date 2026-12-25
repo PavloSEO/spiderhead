@@ -98,21 +98,45 @@ pub fn report_build(args: &Value) -> Result<Value, ToolError> {
         project_status: &project_status,
         apply_view_details: &apply_view_details,
     };
-    let mut result = spiderhead_reports::build_report::build_report(
-        &data,
-        &fmt,
-        out.as_deref(),
-        project.as_deref(),
-        view.as_deref(),
-        offset,
-        &lang,
-        pdf_policy.as_deref(),
-        Some(&host),
-    );
+    // A crawl audit prints as the site-audit deck; a saved view, a page offset and
+    // the overview policy select rows only the full listing knows.
+    let deck_source = (fmt == "pdf" && view.is_none() && offset == 0 && pdf_policy.is_none())
+        .then(|| crawl_audit(&data))
+        .flatten();
+    let mut result = match &deck_source {
+        Some(source) => super::report_deck::site_audit_pdf(source, out.as_deref(), &lang)?,
+        None => spiderhead_reports::build_report::build_report(
+            &data,
+            &fmt,
+            out.as_deref(),
+            project.as_deref(),
+            view.as_deref(),
+            offset,
+            &lang,
+            pdf_policy.as_deref(),
+            Some(&host),
+        ),
+    };
     if let (Some(project), true) = (project.as_deref(), result.get("ok") == Some(&json!(true))) {
         record_project_build(&mut result, project, &fmt, view.as_deref(), out.as_deref());
     }
     Ok(result)
+}
+
+/// The scan or the `sf run` audit behind `audit`; `None` for any other document.
+fn crawl_audit(audit: &Value) -> Option<Value> {
+    let is_crawl = |document: &Value| document["issues"].is_array() && document["run"].is_object();
+    match audit {
+        Value::String(path) if path.ends_with(".json") => {
+            let text = std::fs::read_to_string(path).ok()?;
+            is_crawl(&serde_json::from_str(&text).ok()?).then(|| audit.clone())
+        }
+        Value::String(path) => {
+            let companion = spiderhead_store::audit_v2::audit_v2_path(Path::new(path));
+            companion.is_file().then(|| audit.clone())
+        }
+        document => is_crawl(document).then(|| audit.clone()),
+    }
 }
 
 /// The bookkeeping `build_report` performs once a project-bound build succeeds:

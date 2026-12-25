@@ -753,6 +753,21 @@ fn findings_name_the_defect_and_group_by_section() {
     let whole = brief(json!({"limit": 2})).expect("audit_brief");
     assert_eq!(whole["scan"]["pages"], 4, "{whole}");
     assert_eq!(whole["problems"].as_array().map(Vec::len), Some(2));
+    assert!(whole["scan"]["date"]
+        .as_str()
+        .is_some_and(|date| date.len() == 10));
+    let kinds: i64 = whole["findings"]["checks_by_severity"]
+        .as_object()
+        .expect("kinds by severity")
+        .values()
+        .filter_map(Value::as_i64)
+        .sum();
+    assert_eq!(whole["findings"]["checks"], kinds, "{whole}");
+    let place = &whole["problems"][0]["sections"][0];
+    assert!(
+        place["section"].is_string() && place["example"].is_string(),
+        "{whole}"
+    );
     assert!(whole["more_problems"]
         .as_object()
         .is_some_and(|m| !m.is_empty()));

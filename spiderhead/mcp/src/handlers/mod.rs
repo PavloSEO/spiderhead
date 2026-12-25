@@ -24,6 +24,7 @@ pub mod parse;
 pub mod project_ops;
 pub mod projects;
 pub mod render_check;
+pub mod report_deck;
 pub mod reports;
 pub mod scan;
 pub mod scan_boilerplate;
@@ -35,6 +36,7 @@ pub mod scan_ops;
 pub mod scan_pages;
 pub mod semantics;
 pub mod sf;
+pub mod sf_run;
 pub mod sources;
 pub mod sources_arsenkin;
 pub mod sources_cloudflare;
@@ -128,6 +130,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("url_check_batch", url_checks::url_check_batch),
         ("site_audit", audit::site_audit),
         ("sf_audit_run", sf::sf_audit_run),
+        ("sf_save_config", sf_run::sf_save_config),
         ("sf_audit_summary", sf::sf_audit_summary),
         ("sf_audit_issues", sf::sf_audit_issues),
         ("sf_list_exports", sf::sf_list_exports),
@@ -144,6 +147,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("crawl_import", compare::crawl_import),
         ("crawl_describe_settings", reports::crawl_describe_settings),
         ("report_build", reports::report_build),
+        ("report_deck", report_deck::report_deck),
         ("facts_export", reports::facts_export),
         ("project_new", projects::project_new),
         ("project_open", projects::project_open),

@@ -1,0 +1,85 @@
+{
+  "schema": "spiderhead.deck/1",
+  "lang": "en",
+  "title": "Search brought more buyers, but category pages lag behind",
+  "site": "shop.example.com",
+  "period": { "label": "March 2026", "compare_label": "February 2026" },
+  "summary": [
+    "Visits from search grew by 12% to 18,400.",
+    "Google supplied most of the growth; Yandex stayed flat.",
+    "Twelve category pages have no description and lose clicks."
+  ],
+  "slides": [
+    {
+      "title": "Search visits grew by 12% in a month",
+      "points": ["Growth began in the second week.", "The sale added no lasting traffic."],
+      "kpis": [
+        { "label": "Visits from search", "value": 18400, "delta": { "text": "+12%", "good": true } },
+        { "label": "Bounce rate", "value": "24%", "delta": { "text": "+2 pt", "good": false } }
+      ],
+      "chart": {
+        "kind": "line",
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "series": [
+          { "name": "Google", "role": "google", "values": [2600, 2900, 3300, 3600] },
+          { "name": "Yandex", "role": "yandex", "values": [1500, null, 1450, 1550] }
+        ],
+        "unit": "Visits per week"
+      },
+      "source": "Web analytics, search sources"
+    },
+    {
+      "title": "Phones now bring most orders",
+      "points": ["Desktop orders did not change."],
+      "chart": {
+        "kind": "bar",
+        "labels": ["Phone", "Desktop", "Tablet"],
+        "series": [
+          { "name": "March", "values": [310, 205, 28] },
+          { "name": "February", "role": "previous", "values": [262, 204, 31] }
+        ]
+      },
+      "source": "Shop order log"
+    },
+    {
+      "title": "Kettles lead the growth among categories",
+      "points": ["Mugs lost visits after two products sold out."],
+      "table": {
+        "columns": [{ "label": "Category" }, { "label": "Visits", "align": "right" }, { "label": "Change", "align": "right" }],
+        "rows": [["Kettles", 5200, "+18%"], ["Teapots", 3100, "+9%"], ["Mugs", 1900, "-6%"]],
+        "total": ["All categories", 10200, "+11%"]
+      },
+      "source": "Web analytics, landing pages"
+    },
+    {
+      "title": "Ad spend cannot be compared with search yet",
+      "points": ["Connect the advertising account before the next report."],
+      "source": "Advertising account",
+      "unavailable": "access to the advertising account was not granted"
+    },
+    {
+      "title": "Next month: describe the twelve category pages",
+      "points": [
+        "Write a description for every category without one.",
+        "Restock or redirect the two sold-out mugs.",
+        "Check the results again in four weeks."
+      ],
+      "source": "Site crawl of 1 April 2026"
+    }
+  ],
+  "appendix": [
+    {
+      "title": "Category pages without a description",
+      "table": {
+        "columns": [{ "label": "Page" }, { "label": "Visits", "align": "right" }],
+        "rows": [["/kettles/glass", 420], ["/kettles/steel", 380], ["/teapots/clay", 150]]
+      },
+      "source": "Site crawl of 1 April 2026"
+    }
+  ],
+  "method": [
+    "Visits and sources come from web analytics for both months.",
+    "Orders come from the shop order log.",
+    "Ad spend was not measured: there was no access to the advertising account."
+  ]
+}

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/spiderhead-hero.svg" alt="SpiderHead: SEO toolkit in Rust, command line and MCP server" width="100%"></p>
+<p align="center"><img src="docs/assets/spiderhead-hero.svg" alt="SpiderHead: SEO toolkit for people and AI agents. Command line and MCP server" width="100%"></p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/Rust-stable-1565C0">
@@ -18,14 +18,26 @@
 <a href="CONTRIBUTING.md"><b>Contributing</b></a>
 </p>
 
-**SpiderHead is an SEO toolkit for people and AI agents.** Crawl a site, analyse server logs, check
-pages and keep the results in a project on your own machine: from the terminal, or through an AI
-agent over MCP.
+**SpiderHead gives an AI agent the hands of an SEO specialist.** The agent crawls a site, reads
+server logs and search data, and finishes the job: a fix in the code, a brief for a developer, a
+task list, a report for the client. People use the same commands in the terminal.
 
-- **One core, two faces.** The `spiderhead` command line and the MCP server share the same Rust core
-  and the same projects.
-- **Made for agents too.** Playbooks tell an agent what to do step by step, and every finding keeps
-  its evidence, so an answer can be checked.
+<p align="center"><img src="docs/assets/one-core-two-faces.svg" alt="The command line and the MCP server call one core written in Rust and share one project: scans, findings with evidence, tasks and fixes, rechecks, reports" width="100%"></p>
+
+From a site to finished work in three commands:
+
+```sh
+spiderhead crawl-site --url https://example.com --scan-out site.sqlite
+spiderhead audit-brief --scan site.sqlite
+spiderhead report-deck --template site-audit --scan site.sqlite --out audit.pdf
+```
+
+- **Evidence, not opinions.** `audit-brief` orders the problems and gives each one its evidence, its
+  fix, the command that confirms it and the pages a person should open.
+- **Finished reports.** `report-deck` writes slides in English or Russian, from a template or from
+  slides the agent wrote. What was not measured is named, never guessed.
+- **Ready for AI search.** `agent-readiness-check` shows what AI agents find on a site and what is
+  missing, from robots.txt and Markdown to DNS records and payment.
 - **Projects, not one-off runs.** Results live next to your site in a `seo/` folder, so the next
   session starts where the last one ended.
 - **Local-first.** No hosted account, no telemetry; paid providers run only with your key and your
@@ -41,9 +53,8 @@ agent over MCP.
 | `spiderhead` CLI | Primary and working. 270+ commands: **log analysis** (`logs-import`, `logs-summary`, `logs-bots` with IP-range, reverse-DNS and ASN verification of search and AI bots), **crawling** (`crawl-site`), **page parsing** (`parse`), **projects** (`seo/` autodiscovery, `spiderhead init`), data sources, semantics, audits and reports |
 | MCP server | `spiderhead mcp` serves the same tools over stdio (`spiderhead-mcp` is kept as an alias) |
 
-Not finished yet: joining a crawl with Screaming Frog exports (`sf run`), the PDF report of a scan,
-`images-optimize` and a Windows build. Commands without code behind them are left out of `--help`. See the
-[roadmap](ROADMAP.md).
+Not finished yet: `images-optimize` and a Windows build. Commands without
+code behind them are left out of `--help`. See the [roadmap](ROADMAP.md).
 
 <p align="center"><img src="docs/assets/cli-bots.svg" alt="Terminal: spiderhead logs-bots --help, showing bot verification options" width="100%"></p>
 
