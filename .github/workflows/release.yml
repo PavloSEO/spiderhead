@@ -45,30 +45,40 @@ jobs:
         run: |
           version=$(cargo xtask version show)
           tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # A manual run publishes nothing, so it may rebuild a released version.
+          [ "$GITHUB_REF" = refs/heads/release ] || exit 0
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
             echo "::error::$tag already exists; bump the version with 'cargo xtask version set'"; exit 1
           fi
           if published=$(gh release view "$tag" --json isDraft --jq '.isDraft == false' 2>/dev/null) && [ "$published" = true ]; then
             echo "::error::$tag is already published; bump the version"; exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   build:
     name: build (${{ matrix.target }})
     needs: plan
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - { os: macos-latest, target: aarch64-apple-darwin }
           - { os: macos-latest, target: x86_64-apple-darwin }
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          # The oldest Ubuntu runner: a binary needs the glibc it was built with or a newer one.
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          # The C runtime is linked in, so the program needs no Visual C++ package.
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, exe: .exe, rustflags: "-C target-feature=+crt-static" }
+    defaults:
+      run:
+        shell: bash
     env:
       VERSION: ${{ needs.plan.outputs.version }}
       TARGET: ${{ matrix.target }}
+      EXE: ${{ matrix.exe }}
+      FLAGS: ${{ matrix.rustflags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # 1.99.1
@@ -81,15 +91,20 @@ jobs:
         # rust-toolchain.toml pins the compiler, so the target must be added to that one.
         run: rustup target add "$TARGET"
       - name: Build the CLI
-        run: cargo build --release --locked --target "$TARGET" -p spiderhead-cli
+        run: |
+          if [ -n "$FLAGS" ]; then export RUSTFLAGS="$FLAGS"; fi
+          cargo build --release --locked --target "$TARGET" -p spiderhead-cli
       - name: Stage the binary
         run: |
           mkdir out
-          cp "target/$TARGET/release/spiderhead" "out/spiderhead-$VERSION-$TARGET"
-          # A binary that cannot run here (the x86_64 mac build on an arm runner runs under
-          # Rosetta) must still report the released version before it is attached.
-          "out/spiderhead-$VERSION-$TARGET" --version | grep -F "$VERSION"
+          cp "target/$TARGET/release/spiderhead$EXE" "out/spiderhead-$VERSION-$TARGET$EXE"
+      - name: Run the binary here (version, doctor, a crawl, MCP)
+        # The x86_64 mac build runs under Rosetta on an arm runner.
+        run: |
+          python=$(command -v python3 || command -v python)
+          "$python" packaging/smoke.py "out/spiderhead-$VERSION-$TARGET$EXE" "$VERSION"
       - name: Build the installers (macOS .pkg, Linux .tar.gz and .deb)
+        if: runner.os != 'Windows'
         run: |
           cargo xtask dist --target "$TARGET"
           cargo xtask package "$([ "$RUNNER_OS" = macOS ] && echo macos || echo linux)" --target "$TARGET"
