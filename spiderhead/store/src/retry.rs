@@ -567,7 +567,11 @@ pub fn backup(path: &Path, backup_path: &Path) -> Result<String, StoreError> {
             let copy = Connection::open(&temporary)?;
             copy.execute_batch("PRAGMA journal_mode=DELETE")?;
             copy.close().map_err(|(_, e)| e)?;
-            std::fs::File::open(&temporary)?.sync_all()?;
+            // Windows flushes only a handle opened for writing.
+            std::fs::OpenOptions::new()
+                .write(true)
+                .open(&temporary)?
+                .sync_all()?;
             validate_copy(&temporary)?;
             std::fs::hard_link(&temporary, &target).map_err(|e| {
                 if e.kind() == std::io::ErrorKind::AlreadyExists {

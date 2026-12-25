@@ -1,5 +1,6 @@
 //! Compact, bounded progress and next-action view for local projects
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::path::Path;
 
 use serde_json::{json, Map, Value};
@@ -85,7 +86,7 @@ fn has_explicit_plans(
         );
     }
     let root = directory
-        .canonicalize()
+        .real_path()
         .unwrap_or_else(|_| directory.to_path_buf());
     for site in sites {
         let relative = site.get("directory").and_then(Value::as_str);
@@ -112,7 +113,7 @@ fn has_explicit_plans(
                     Some("a site scope points through a symbolic link".into()),
                 );
             }
-            let resolved = target.canonicalize().unwrap_or(target);
+            let resolved = target.real_path().unwrap_or(target);
             if !resolved.starts_with(&root) {
                 return (
                     false,

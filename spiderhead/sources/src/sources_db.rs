@@ -5,6 +5,7 @@
 //! `(source, resource, date)` including empty days; each source's lag keeps recent days from
 //! being marked synced. Only resource identifiers are stored — tokens never reach the file.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -136,7 +137,7 @@ pub fn connect(path: &Path, create: bool) -> Result<Connection, SourcesError> {
     let connection = if create {
         spiderhead_core::sqlite::open_writer(path, spiderhead_core::sqlite::DEFAULT_TIMEOUT, &[])?
     } else {
-        let resolved = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+        let resolved = path.real_path().unwrap_or_else(|_| path.to_path_buf());
         spiderhead_core::sqlite::open_readonly(
             &resolved,
             spiderhead_core::sqlite::DEFAULT_TIMEOUT,

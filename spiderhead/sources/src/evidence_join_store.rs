@@ -33,7 +33,9 @@ pub struct EvidenceJoinStore {
 
 /// Open and validate a join store.
 pub fn open_store(value: &str) -> Result<EvidenceJoinStore, CfError> {
-    let path = std::fs::canonicalize(value).unwrap_or_else(|_| PathBuf::from(value));
+    let path =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(value))
+            .unwrap_or_else(|_| PathBuf::from(value));
     let metadata = metadata_document(&path)?;
     let summary = &metadata["summary"];
     let con = open_read(&path)?;

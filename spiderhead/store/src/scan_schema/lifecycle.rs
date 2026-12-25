@@ -626,7 +626,9 @@ impl NativeScanSchemaMixin {
 
     /// Open the database read-write without creating it, with the writer pragmas.
     pub fn connect_writer(path: &Path) -> Result<Connection, StoreError> {
-        let resolved = fs::canonicalize(path)?;
+        let resolved = spiderhead_core::filesystem::RealPath::real_path(
+            AsRef::<std::path::Path>::as_ref(path),
+        )?;
         let con = Connection::open_with_flags(
             &resolved,
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,

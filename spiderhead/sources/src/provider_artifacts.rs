@@ -5,6 +5,7 @@
 //! envelope: every field is allowlisted, URLs are cut to their public identity and
 //! free text is whitespace-collapsed and length-capped.
 
+use spiderhead_core::filesystem::RealPath as _;
 use spiderhead_core::filesystem::{file_identity, link_identity, NoFollow, StatCompat};
 use std::path::{Path, PathBuf};
 
@@ -239,7 +240,7 @@ pub fn read_pagespeed_artifact(
     if root.is_symlink() || !root.is_dir() {
         return invalid("artifact_dir must be an existing regular directory");
     }
-    let root = root.canonicalize()?;
+    let root = root.real_path()?;
     if !is_private_mode(mode_of(&root)?) {
         return invalid("artifact_dir must be private");
     }
@@ -265,7 +266,7 @@ pub fn read_pagespeed_artifact(
     {
         return invalid("provider artifact is unsafe or exceeds its byte limit");
     }
-    let resolved = path.canonicalize()?;
+    let resolved = path.real_path()?;
     if resolved.parent() != Some(root.as_path()) {
         return invalid("provider artifact escapes artifact_dir");
     }

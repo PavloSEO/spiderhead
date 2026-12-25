@@ -17,6 +17,7 @@ pub fn require_locking() -> io::Result<()> {
 
 /// Nonblocking exclusive lock (`flock LOCK_EX|LOCK_NB`); `WouldBlock` while another
 /// owner holds it.
+#[cfg(unix)]
 pub fn lock_exclusive(file: &File) -> io::Result<()> {
     file.try_lock().map_err(|e| match e {
         std::fs::TryLockError::WouldBlock => io::Error::from(io::ErrorKind::WouldBlock),
@@ -25,18 +26,80 @@ pub fn lock_exclusive(file: &File) -> io::Result<()> {
 }
 
 /// Blocking exclusive lock (`flock LOCK_EX`); waits while another owner holds it.
+#[cfg(unix)]
 pub fn lock_exclusive_wait(file: &File) -> io::Result<()> {
     file.lock()
 }
 
 /// Shared read lock (`flock LOCK_SH`); waits while a writer holds it.
+#[cfg(unix)]
 pub fn lock_shared(file: &File) -> io::Result<()> {
     file.lock_shared()
 }
 
 /// Release the lock (`flock LOCK_UN`).
+#[cfg(unix)]
 pub fn unlock(file: &File) -> io::Result<()> {
     file.unlock()
+}
+
+/// Nonblocking exclusive lock; `WouldBlock` while another owner holds it.
+#[cfg(windows)]
+pub fn lock_exclusive(file: &File) -> io::Result<()> {
+    use windows_sys::Win32::Storage::FileSystem::{
+        LOCKFILE_EXCLUSIVE_LOCK, LOCKFILE_FAIL_IMMEDIATELY,
+    };
+    const ERROR_LOCK_VIOLATION: i32 = 33;
+    lock_byte(file, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY).map_err(|error| {
+        if error.raw_os_error() == Some(ERROR_LOCK_VIOLATION) {
+            io::Error::from(io::ErrorKind::WouldBlock)
+        } else {
+            error
+        }
+    })
+}
+
+/// Blocking exclusive lock; waits while another owner holds it.
+#[cfg(windows)]
+pub fn lock_exclusive_wait(file: &File) -> io::Result<()> {
+    lock_byte(
+        file,
+        windows_sys::Win32::Storage::FileSystem::LOCKFILE_EXCLUSIVE_LOCK,
+    )
+}
+
+/// Shared read lock; waits while a writer holds it.
+#[cfg(windows)]
+pub fn lock_shared(file: &File) -> io::Result<()> {
+    lock_byte(file, 0)
+}
+
+/// Release the lock.
+#[cfg(windows)]
+pub fn unlock(file: &File) -> io::Result<()> {
+    spiderhead_core::filesystem::unlock_file(file);
+    Ok(())
+}
+
+/// Lock the byte [`spiderhead_core::filesystem`] keeps for locks, so the file itself
+/// stays readable to everyone, as under `flock`.
+#[cfg(windows)]
+fn lock_byte(file: &File, flags: u32) -> io::Result<()> {
+    use spiderhead_core::filesystem::{LOCK_BYTE_HIGH, LOCK_BYTE_LOW};
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::LockFileEx;
+    use windows_sys::Win32::System::IO::OVERLAPPED;
+    // SAFETY: an all-zero OVERLAPPED is valid; the handle is live for the call.
+    let done = unsafe {
+        let mut at: OVERLAPPED = std::mem::zeroed();
+        at.Anonymous.Anonymous.Offset = LOCK_BYTE_LOW;
+        at.Anonymous.Anonymous.OffsetHigh = LOCK_BYTE_HIGH;
+        LockFileEx(file.as_raw_handle(), flags, 0, 1, 0, &mut at)
+    };
+    if done == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 /// Open an unaliased regular lock file, refusing symlinks and reparse points (`open_lock`).

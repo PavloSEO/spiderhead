@@ -117,6 +117,7 @@ fn tz_known(name: &str) -> bool {
     }
     Path::new("/usr/share/zoneinfo").join(name).is_file()
         || matches!(name, "UTC" | "GMT" | "localtime")
+        || (cfg!(windows) && spiderhead_core::time_zone::is_known(name))
 }
 
 fn str_field<'a>(value: &'a Value, name: &str) -> Option<&'a str> {

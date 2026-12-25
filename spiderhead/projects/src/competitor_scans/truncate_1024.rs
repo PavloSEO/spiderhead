@@ -67,7 +67,7 @@ pub(crate) fn resolve_lenient(path: &Path) -> PathBuf {
     let mut cursor = path.to_path_buf();
     let mut missing = Vec::new();
     loop {
-        match cursor.canonicalize() {
+        match cursor.real_path() {
             Ok(resolved) => {
                 let mut out = resolved;
                 for name in missing.iter().rev() {

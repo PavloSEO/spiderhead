@@ -1,4 +1,5 @@
 use super::*;
+use spiderhead_core::filesystem::RealPath as _;
 
 /// `_matches_artifact`: verify a prepared artifact against its recorded checksum.
 pub(super) fn matches_artifact(path: &Path, result: &Value) -> bool {
@@ -55,7 +56,7 @@ pub(super) fn known_scan_uuids(root: &Path) -> ProjectsResult<HashSet<String>> {
         .and_then(|v| v.as_array())
         .cloned()
         .unwrap_or_default();
-    let root_resolved = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let root_resolved = root.real_path().unwrap_or_else(|_| root.to_path_buf());
     for row in competitors {
         let Some(relative) = row.get("directory").and_then(|v| v.as_str()) else {
             continue;
@@ -71,7 +72,7 @@ pub(super) fn known_scan_uuids(root: &Path) -> ProjectsResult<HashSet<String>> {
         if child.is_symlink() {
             continue;
         }
-        let child_resolved = match child.canonicalize() {
+        let child_resolved = match child.real_path() {
             Ok(p) if p.starts_with(&root_resolved) => p,
             _ => continue,
         };

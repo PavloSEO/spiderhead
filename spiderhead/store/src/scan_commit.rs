@@ -305,6 +305,7 @@ impl NativeScan {
             Ok(receipt) => Ok(receipt),
             Err(error) => {
                 self.rollback();
+                self.corpus_commit_kinds.clear();
                 Err(error)
             }
         }
@@ -632,7 +633,11 @@ impl NativeScan {
         self.con().execute_batch(
             "UPDATE scan SET evidence_revision=evidence_revision+1 WHERE singleton=1",
         )?;
-        self.sync_corpus(document_id, commit.resource_inventory_state.as_deref())?;
+        self.sync_corpus_after_commit(
+            lease.url_id,
+            document_id,
+            commit.resource_inventory_state.as_deref(),
+        )?;
         self.hit("before_commit");
         self.con().execute_batch("COMMIT")?;
         let ordinal = page_row

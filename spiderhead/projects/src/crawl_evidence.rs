@@ -1,6 +1,7 @@
 //! Turn a project crawl into checklist evidence for the automatic checks it
 //! measured.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -45,7 +46,7 @@ fn saved_audit(path: &Path) -> ProjectsResult<Value> {
 }
 
 fn resolve(path: &Path) -> PathBuf {
-    path.canonicalize()
+    path.real_path()
         .unwrap_or_else(|_| std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()))
 }
 

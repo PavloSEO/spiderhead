@@ -127,7 +127,9 @@ fn resolve(path: &Path) -> PathBuf {
     let mut probe = path.to_path_buf();
     let mut tail: Vec<std::ffi::OsString> = Vec::new();
     loop {
-        if let Ok(canon) = std::fs::canonicalize(&probe) {
+        if let Ok(canon) = spiderhead_core::filesystem::RealPath::real_path(
+            AsRef::<std::path::Path>::as_ref(&probe),
+        ) {
             let mut out = canon;
             for part in tail.iter().rev() {
                 out.push(part);

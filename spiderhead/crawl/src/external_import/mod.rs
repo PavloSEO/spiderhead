@@ -273,20 +273,22 @@ pub fn import_third_party_crawl_with_limits(
         )));
     }
 
-    let root = std::fs::canonicalize(manifest)
-        .map_err(|error| {
-            ExternalCrawlImportError(format!(
-                "cannot read manifest '{}': {}",
-                manifest
-                    .file_name()
-                    .map(|n| n.to_string_lossy().to_string())
-                    .unwrap_or_default(),
-                io_message(&error)
-            ))
-        })?
-        .parent()
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| PathBuf::from("."));
+    let root = spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(
+        manifest,
+    ))
+    .map_err(|error| {
+        ExternalCrawlImportError(format!(
+            "cannot read manifest '{}': {}",
+            manifest
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default(),
+            io_message(&error)
+        ))
+    })?
+    .parent()
+    .map(Path::to_path_buf)
+    .unwrap_or_else(|| PathBuf::from("."));
     let mut used = HashSet::new();
     let mut datasets = Map::new();
     let mut total_bytes: i64 = 0;

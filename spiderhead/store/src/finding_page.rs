@@ -5,6 +5,7 @@
 //! project's `scans/` catalog or from one named scan file, the audit.v2 companion answers the
 //! page in SQL, and grouped findings answer for every member URL.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::path::Path;
 
 use indexmap::IndexMap;
@@ -55,7 +56,7 @@ fn resolve_directory(path: &str, label: &str) -> Result<std::path::PathBuf, Stor
             "{label} must be an existing non-symlink directory"
         )));
     }
-    value.canonicalize().map_err(|e| {
+    value.real_path().map_err(|e| {
         invalid(format!(
             "{label} must be an existing non-symlink directory: {e}"
         ))
@@ -819,7 +820,7 @@ fn resource_scan(path: &Path) -> Result<Option<Map<String, Value>>, StoreError> 
         },
     )?;
     let mut row = row.as_object().cloned().unwrap_or_default();
-    let file = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let file = path.real_path().unwrap_or_else(|_| path.to_path_buf());
     row.insert("path".into(), json!(file.display().to_string()));
     Ok(Some(row))
 }

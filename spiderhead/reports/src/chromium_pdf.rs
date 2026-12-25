@@ -10,6 +10,7 @@
 //! after the file exists, starts with `%PDF` and its size has stopped changing;
 //! some builds return before the write completes.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -152,7 +153,7 @@ pub fn browser_command(
 
 /// `file://` URI for a local path.
 fn html_uri(path: &Path) -> String {
-    let absolute = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let absolute = path.real_path().unwrap_or_else(|_| path.to_path_buf());
     let mut s = absolute.to_string_lossy().replace('\\', "/");
     if s.starts_with("//") {
         s = format!("file:{}", s);

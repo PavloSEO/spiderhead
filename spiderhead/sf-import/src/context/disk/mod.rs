@@ -41,6 +41,13 @@ fn temp_sqlite(prefix: &str) -> Result<(PathBuf, Connection), DiskError> {
     Ok((path, con))
 }
 
+/// Close the database behind `con`: Windows does not remove a file that is still open.
+fn release(con: &mut Connection) {
+    if let Ok(empty) = Connection::open_in_memory() {
+        drop(std::mem::replace(con, empty));
+    }
+}
+
 fn unlink(path: &PathBuf) {
     let _ = std::fs::remove_file(path);
 }

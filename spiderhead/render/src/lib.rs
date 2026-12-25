@@ -18,8 +18,21 @@ pub fn chrome_executable() -> Option<std::path::PathBuf> {
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         "/Applications/Chromium.app/Contents/MacOS/Chromium",
     ];
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     let candidates = ["/usr/bin/google-chrome", "/usr/bin/chromium"];
+    #[cfg(windows)]
+    let candidates: Vec<std::path::PathBuf> = ["PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .flat_map(|root| {
+            [
+                "Google/Chrome/Application/chrome.exe",
+                "Chromium/Application/chrome.exe",
+                "Microsoft/Edge/Application/msedge.exe",
+            ]
+            .map(|program| std::path::Path::new(&root).join(program))
+        })
+        .collect();
     candidates
         .iter()
         .map(std::path::PathBuf::from)
@@ -31,7 +44,11 @@ pub fn chrome_executable() -> Option<std::path::PathBuf> {
 fn on_path(names: &[&str]) -> Option<std::path::PathBuf> {
     let paths = std::env::var_os("PATH")?;
     std::env::split_paths(&paths)
-        .flat_map(|dir| names.iter().map(move |name| dir.join(name)))
+        .flat_map(|dir| {
+            names
+                .iter()
+                .map(move |name| dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX)))
+        })
         .find(|path| path.is_file())
 }
 

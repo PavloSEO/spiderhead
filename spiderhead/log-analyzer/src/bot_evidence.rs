@@ -278,7 +278,8 @@ fn read(
 /// created: a missing or foreign file fails instead of being replaced.
 pub(crate) fn persist(source: &str, updates: &[&Map<String, Value>]) -> Result<()> {
     drop(open_log_source(source)?);
-    let path = std::fs::canonicalize(source)?;
+    let path =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(source))?;
     let writable = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
     let mut insert = writable.prepare(
         "INSERT INTO dns_cache VALUES(?,?,?,?) ON CONFLICT(ip,bot) DO UPDATE SET payload=excluded.payload,checked_at=excluded.checked_at",

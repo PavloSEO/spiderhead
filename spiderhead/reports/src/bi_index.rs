@@ -74,6 +74,10 @@ pub struct ProjectionIndex {
 
 impl Drop for ProjectionIndex {
     fn drop(&mut self) {
+        // Windows does not remove a file that is still open.
+        if let Ok(empty) = Connection::open_in_memory() {
+            drop(std::mem::replace(&mut self.con, empty));
+        }
         let _ = fs::remove_dir_all(&self.dir);
     }
 }

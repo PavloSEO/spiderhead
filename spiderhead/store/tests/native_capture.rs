@@ -692,3 +692,61 @@ fn anonymous_server_cookie_allows_resume_with_fresh_session_provenance() {
     // reference reads `inspect(path)["counts"]["pages"]`; the same count is read from the table.
     assert_eq!(count(scan.con(), "SELECT COUNT(*) FROM pages"), 1);
 }
+
+/// Commit one captured page whose response has `body_state`.
+fn commit_captured(scan: &mut NativeScan, url: &str, changes: &[(&str, Value)]) {
+    let lease = claim(scan, url);
+    let page = PageCommit {
+        captures: vec![event(
+            url,
+            format!("<html>{url}</html>").as_bytes(),
+            changes,
+        )],
+        ..commit(&lease, record(url))
+    };
+    scan.commit_page(&page).unwrap();
+}
+
+/// The summary follows a new kind of page and keeps it when complete pages follow.
+/// Test builds compare every skipped count with the full one on the way.
+#[test]
+fn the_corpus_summary_notices_the_first_page_of_a_new_kind() {
+    let dir = Scratch::new("corpus-kinds");
+    let mut scan = create(&dir.scan_path(), &[]);
+    let html = |scan: &NativeScan| {
+        text(
+            scan.con(),
+            "SELECT json_extract(capabilities_json,'$.html_bodies.state') FROM scan",
+        )
+    };
+    for n in 0..3 {
+        commit_captured(&mut scan, &format!("https://example.test/{n}"), &[]);
+        assert_eq!(html(&scan), "complete");
+    }
+    let truncated = [
+        ("body_state", json!("truncated")),
+        ("body_reason", json!("truncated")),
+    ];
+    commit_captured(&mut scan, "https://example.test/cut", &truncated);
+    assert_eq!(html(&scan), "partial");
+    for n in 4..6 {
+        commit_captured(&mut scan, &format!("https://example.test/{n}"), &[]);
+        assert_eq!(html(&scan), "partial");
+    }
+    assert_eq!(count(scan.con(), "SELECT corpus_partial FROM scan"), 1);
+}
+
+/// The second page of a kind does not count the corpus again: a summary changed by hand
+/// survives until the test build compares it.
+#[test]
+#[should_panic(expected = "a skipped corpus count was needed")]
+fn a_repeated_kind_of_page_skips_the_full_count() {
+    let dir = Scratch::new("corpus-skip");
+    let mut scan = create(&dir.scan_path(), &[]);
+    commit_captured(&mut scan, "https://example.test/1", &[]);
+    commit_captured(&mut scan, "https://example.test/2", &[]);
+    scan.con()
+        .execute_batch("UPDATE scan SET corpus_partial=1")
+        .unwrap();
+    commit_captured(&mut scan, "https://example.test/3", &[]);
+}

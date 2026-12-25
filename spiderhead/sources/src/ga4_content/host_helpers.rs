@@ -101,6 +101,10 @@ pub(super) fn zoneinfo_probe(name: &str) -> Result<(), Option<String>> {
             }
         }
     }
+    let system = std::env::var_os("SPIDERHEAD_TZPATH").is_none_or(|value| value.is_empty());
+    if cfg!(windows) && system && spiderhead_core::time_zone::is_known(name) {
+        return Ok(());
+    }
     Err(None)
 }
 

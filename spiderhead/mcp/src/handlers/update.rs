@@ -3,6 +3,7 @@
 //! through the injected [`ReconClient`], so the guards (consent, tag and asset
 //! binding, size and checksum limits) are exercised without a network.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
@@ -519,7 +520,7 @@ fn install_kind(bin_dir: Option<&Path>) -> Result<InstallKind, ToolError> {
         });
     }
     let exe = std::env::current_exe()
-        .and_then(|exe| exe.canonicalize())
+        .and_then(|exe| exe.real_path())
         .map_err(|e| ToolError::Failed(format!("cannot locate the running binary: {e}")))?;
     Ok(install::detect(&exe))
 }

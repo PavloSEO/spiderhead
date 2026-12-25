@@ -164,7 +164,9 @@ pub fn run(
 
     std::fs::create_dir_all(out_dir).map_err(|error| error.to_string())?;
     // Python reports `root.resolve()`: the absolute path after mkdir.
-    let resolved = std::fs::canonicalize(out_dir).unwrap_or_else(|_| out_dir.to_path_buf());
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(out_dir))
+            .unwrap_or_else(|_| out_dir.to_path_buf());
 
     let mut written = 0usize;
     let mut total_bytes = 0u64;

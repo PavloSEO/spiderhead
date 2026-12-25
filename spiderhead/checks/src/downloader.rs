@@ -272,7 +272,7 @@ fn unique_path(file_path: PathBuf) -> PathBuf {
 /// paths this module builds (always beneath `start`).
 fn relpath(path: &Path, start: &Path) -> String {
     path.strip_prefix(start)
-        .map(|relative| relative.to_string_lossy().into_owned())
+        .map(spiderhead_core::filesystem::stored_path)
         .unwrap_or_else(|_| path.to_string_lossy().into_owned())
 }
 

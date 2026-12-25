@@ -1,5 +1,6 @@
 //! Explicit local scan history operations; no catalog or background cleanup.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::fs::{File, Metadata, OpenOptions, TryLockError};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -253,7 +254,7 @@ pub fn metadata_connection(path: &Path, allow_native_v2: bool) -> Result<Connect
     regular(path)?;
     let before = link_identity(path)?;
     let con = open_readonly(
-        &path.canonicalize().unwrap_or_else(|_| path.to_path_buf()),
+        &path.real_path().unwrap_or_else(|_| path.to_path_buf()),
         Duration::from_secs(5),
         &[
             "PRAGMA trusted_schema=OFF",
@@ -496,7 +497,7 @@ pub fn metadata(path: &Path) -> Result<Map<String, Value>, StoreError> {
     out.insert(
         "path".into(),
         json!(path
-            .canonicalize()
+            .real_path()
             .unwrap_or_else(|_| path.to_path_buf())
             .display()
             .to_string()),
@@ -557,7 +558,7 @@ pub fn metadata(path: &Path) -> Result<Map<String, Value>, StoreError> {
 /// Resolve and check a scans directory.
 pub fn directory(directory: &Path) -> Result<PathBuf, StoreError> {
     let root = directory
-        .canonicalize()
+        .real_path()
         .map_err(|_| scan_error("selected scans directory does not exist"))?;
     if !root.is_dir() {
         return Err(scan_error("selected scans directory does not exist"));
@@ -720,7 +721,7 @@ pub fn inspect_scan(
         return Err(scan_error("max_bytes must be within 1..8 MiB"));
     }
     let con = metadata_connection(
-        &path.canonicalize().unwrap_or_else(|_| path.to_path_buf()),
+        &path.real_path().unwrap_or_else(|_| path.to_path_buf()),
         true,
     )?;
     let base = match table {

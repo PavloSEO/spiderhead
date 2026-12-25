@@ -15,7 +15,9 @@ const PROJECT_SEARCH_DEPTH: usize = 4;
 
 /// The project a scan is stored in.
 fn project_of(scan: &Path) -> Option<PathBuf> {
-    let scan = std::fs::canonicalize(scan).ok()?;
+    let scan =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(scan))
+            .ok()?;
     scan.ancestors()
         .skip(1)
         .take(PROJECT_SEARCH_DEPTH)
@@ -132,7 +134,11 @@ mod tests {
     /// A project with `basic` crawled into it and 28 synced Search Console days.
     fn project() -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();
-        let root = std::fs::canonicalize(dir.path()).unwrap().join("shop");
+        let root = spiderhead_core::filesystem::RealPath::real_path(
+            AsRef::<std::path::Path>::as_ref(dir.path()),
+        )
+        .unwrap()
+        .join("shop");
         crate::handlers::dispatch(
             "project_new",
             &json!({"directory": root, "target": "https://shop.test/"}),

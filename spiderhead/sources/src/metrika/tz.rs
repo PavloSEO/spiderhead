@@ -11,7 +11,13 @@ use std::path::PathBuf;
 /// the last transition the last type applies. The POSIX footer rule is not expanded, which only
 /// matters past the file's explicit transition table (~2038 for zones with recurring rules).
 pub(super) fn tz_offset_at(name: &str, unix_seconds: i64) -> Option<i64> {
-    let data = fs::read(tzpath_file(name)?).ok()?;
+    let Some(file) = tzpath_file(name) else {
+        let system = std::env::var_os("SPIDERHEAD_TZPATH").is_none_or(|value| value.is_empty());
+        return (cfg!(windows) && system)
+            .then(|| spiderhead_core::time_zone::offset_at(name, unix_seconds))
+            .flatten();
+    };
+    let data = fs::read(file).ok()?;
     let body = parse_body(&data)?;
     offset_at(&body, unix_seconds)
 }

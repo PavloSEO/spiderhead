@@ -4,6 +4,7 @@
 //! histories, inbox/coverage/export stores, top-level SQLite stores, and `scans/` and
 //! `reports/` artifacts.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -78,7 +79,7 @@ fn credential_name(name: &str) -> bool {
 
 /// `_scan_timestamp`: a retained scan's stable age key, or `None` for other databases.
 fn scan_timestamp(path: &Path) -> Option<(String, String)> {
-    let resolved = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let resolved = path.real_path().unwrap_or_else(|_| path.to_path_buf());
     let con =
         rusqlite::Connection::open_with_flags(resolved, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
             .ok()?;
@@ -386,9 +387,7 @@ fn sha256_file(path: &Path) -> ProjectsResult<(String, u64)> {
 /// `_snapshot`: copy a live SQLite store through the backup API so WAL contents
 /// are included.
 fn snapshot(source: &Path, destination: &Path) -> ProjectsResult<()> {
-    let resolved = source
-        .canonicalize()
-        .unwrap_or_else(|_| source.to_path_buf());
+    let resolved = source.real_path().unwrap_or_else(|_| source.to_path_buf());
     let src =
         rusqlite::Connection::open_with_flags(resolved, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
             .map_err(|e| value(e.to_string()))?;

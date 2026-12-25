@@ -246,7 +246,9 @@ pub fn file_state(path: &Path) -> Option<FileState> {
 
 /// Identify validated bytes: file and WAL identity/size/mtime plus the scan header.
 pub fn validated_key(path: &Path, con: &Connection) -> Result<ValidatedKey, StoreError> {
-    let resolved = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(path))
+            .unwrap_or_else(|_| path.to_path_buf());
     let header = query_maps(con, "SELECT * FROM scan WHERE singleton=1")?
         .into_iter()
         .next()
@@ -350,7 +352,9 @@ fn open_scan_inner(
     require_audit: bool,
     light: bool,
 ) -> Result<(Connection, &'static str), StoreError> {
-    let resolved = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(path))
+            .unwrap_or_else(|_| path.to_path_buf());
     let con = open_readonly(
         &resolved,
         Duration::from_secs(5),

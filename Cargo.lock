@@ -2727,6 +2727,7 @@ dependencies = [
  "base64 0.22.1",
  "fancy-regex 0.20.2",
  "icu_normalizer",
+ "jiff",
  "libc",
  "ring",
  "rusqlite",

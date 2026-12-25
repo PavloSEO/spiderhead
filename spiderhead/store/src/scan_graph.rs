@@ -1132,7 +1132,8 @@ pub fn diff(
         .cloned()
         .unwrap_or_default());
     }
-    let resolved = std::fs::canonicalize(path)?;
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(path))?;
     // The attach inherits the connection's read-only flags.
     con.execute(
         "ATTACH DATABASE ? AS previous",

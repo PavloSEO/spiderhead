@@ -1,5 +1,6 @@
 //! Validate saved completion evidence without running checks or changing artifacts
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::collections::{BTreeSet, HashMap};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -36,7 +37,7 @@ pub fn artifact_path(root: &Path, value: &Value) -> ProjectsResult<PathBuf> {
             return Err(crate::error::value("evidence must not traverse symlinks"));
         }
     }
-    let resolved = current.canonicalize();
+    let resolved = current.real_path();
     match resolved {
         // `root` is compared as given (not canonicalized), so a symlinked prefix never matches.
         Ok(path) if path.is_file() && path.starts_with(root) => Ok(path),

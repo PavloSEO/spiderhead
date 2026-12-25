@@ -31,6 +31,7 @@ pub mod settings_data;
 pub mod sqlite;
 pub mod tabular;
 pub mod terminal_progress;
+pub mod time_zone;
 pub mod timeutil;
 pub mod update;
 pub mod url_normalize;
