@@ -69,7 +69,7 @@ fn observer_projects_scans_coverage_and_methods_per_declared_site() {
     assert_eq!(policy["revision"], 0);
     assert_eq!(
         policy["policy"]["approval_thresholds"],
-        json!({"pages": 1000, "requests": 3000, "seconds": 600})
+        json!({"pages": 50000, "requests": 200000, "seconds": 100000})
     );
     assert_eq!(
         policy["policy"]["quick_crawl"],

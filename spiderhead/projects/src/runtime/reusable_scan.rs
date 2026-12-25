@@ -377,6 +377,7 @@ pub(super) fn preparation_body(
             .as_array()
             .cloned()
             .unwrap_or_default();
+        let mut records = Vec::new();
         for item in items {
             if item["kind"].as_str() != Some("check")
                 || !falsy(&item["complete"])
@@ -400,17 +401,10 @@ pub(super) fn preparation_body(
             } else {
                 continue;
             };
-            let revision = crate::coverage::coverage_status(root, true)?["revision"]
-                .as_i64()
-                .unwrap_or_default();
-            match crate::coverage::record_execution(root, item_id, &entry, revision) {
-                Ok(_) => {}
-                Err(e @ (ProjectsError::Value(_) | ProjectsError::Json(_))) => {
-                    let (_, message) = crate::error::py_exception_name(&e);
-                    recording_errors.push(json!({"id": item_id, "reason": message}));
-                }
-                Err(e) => return Err(e),
-            }
+            records.push((item_id.to_owned(), entry));
+        }
+        for (id, reason) in crate::coverage::record_executions(root, &records)? {
+            recording_errors.push(json!({"id": id, "reason": reason}));
         }
         if !recording_errors.is_empty() {
             state["steps"]["crawl"]["recording_gaps"] = Value::Array(recording_errors);

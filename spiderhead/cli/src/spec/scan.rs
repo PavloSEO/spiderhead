@@ -92,6 +92,12 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("offset", "--offset", "", Py::INT))
         .arg(v("length", "--length", "characters to read, 1..65536; continue with --offset", Py::INT))
         .arg(v("max_decoded_bytes", "--max-decoded-bytes", "", Py::INT)),
+        c("audit-brief", "Start here after a crawl: problems in order, how to confirm each one, what to review by hand and what to run next.")
+        .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(v("scan", "--scan", "scan SQLite file", Py::TEXT).id_("input_path"))
+        .arg(v("project", "--project", "project directory; its latest scan is read", Py::TEXT))
+        .arg(v("limit", "--limit", "problems to explain, 1..50; the rest are listed by name", Py::INT))
+        .arg(v("check", "--check", "explain only this check", Py::TEXT)),
         c("scan-findings-page", "Scan findings page.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("project", "--project", "project directory whose retained scan is read", Py::TEXT))
@@ -102,7 +108,8 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("query", "--query", "", Py::TEXT))
         .arg(v("url", "--url", "exact URL for findings-by-URL", Py::TEXT))
         .arg(v("sort", "--sort", "", Py::TEXT.ch(&["severity", "check", "target_url", "id"])))
-        .arg(sw("descending", "--descending", "")),
+        .arg(sw("descending", "--descending", ""))
+        .arg(v("group_by", "--group-by", "one row per check, or per check and site section, with a count and example URLs", Py::TEXT.ch(&["check", "section"]))),
         c("scan-url-query", "Filter, sort and paginate the whole page table of one saved scan, read-only.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("scan", "--scan", "scan SQLite file", Py::TEXT).id_("input_path"))

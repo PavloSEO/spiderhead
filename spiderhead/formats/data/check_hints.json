@@ -1,0 +1,692 @@
+{
+ "format": "spiderhead.check-hints.v1",
+ "hints": [
+  {
+   "checks": [
+    "BROKEN_PAGE_4XX",
+    "SERVER_ERROR_5XX",
+    "NO_RESPONSE",
+    "BROKEN_INTERNAL_LINK",
+    "LINK_TO_5XX"
+   ],
+   "verify": [
+    "spiderhead redirects-check --url {url}",
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction in --limit 20"
+   ],
+   "look": "Request the URL again before reporting it: a 429, a 5xx or no answer may be the server refusing the crawl. Then decide per URL whether the page should exist: restore it, redirect it to the nearest equivalent, or remove the links."
+  },
+  {
+   "checks": [
+    "BROKEN_EXTERNAL_LINK",
+    "EXTERNAL_NO_RESPONSE",
+    "EXTERNAL_LINK_TO_REDIRECT"
+   ],
+   "verify": [
+    "spiderhead redirects-check --url {url}"
+   ],
+   "look": "Open the address in a browser. A 403, 429 or 999 from a large site is usually bot protection and not a broken link.",
+   "enable": "--set discovery.external.crawl=true --set external_checks.max_targets=2000 --set external_checks.max_hosts=500"
+  },
+  {
+   "checks": [
+    "BLOCKED_BY_ROBOTS",
+    "IMPORTANT_URL_BLOCKED_BY_ROBOTS",
+    "ROBOTS_BLOCKED_OUTLINK",
+    "SITEMAP_URL_BLOCKED_ROBOTS",
+    "INTERNALLY_LINKED_ROBOTS_BLOCKED",
+    "ROBOTS_BLOCKS_RESOURCES",
+    "RENDER_RESOURCE_BLOCKED"
+   ],
+   "verify": [
+    "spiderhead robots-check --url {url}"
+   ],
+   "look": "Read the exact rule that matches and ask whether it was meant for this section. A page that must leave the index needs noindex and must stay crawlable; robots.txt alone does not remove it."
+  },
+  {
+   "checks": [
+    "NOINDEX",
+    "NOFOLLOW_PAGE",
+    "NOARCHIVE",
+    "NOSNIPPET",
+    "NOIMAGEINDEX",
+    "NOTRANSLATE",
+    "NOODP",
+    "NOYDIR",
+    "UNAVAILABLE_AFTER",
+    "DIRECTIVES_OUTSIDE_HEAD",
+    "NON_INDEXABLE_LINKED"
+   ],
+   "verify": [
+    "spiderhead headers-check --url {url}",
+    "spiderhead parse --url {url}"
+   ],
+   "look": "Decide whether the directive is intended: filters, pagination and service pages often carry it on purpose. Check that no page meant to bring traffic is in the list, and whether the directive comes from the template, a plugin or the X-Robots-Tag header."
+  },
+  {
+   "checks": [
+    "NOINDEX_ONLY_IN_RAW_HTML",
+    "NOFOLLOW_ONLY_IN_RAW_HTML",
+    "CANONICAL_MISMATCH",
+    "CANONICAL_ONLY_IN_RENDERED_HTML",
+    "PAGE_TITLE_ONLY_IN_RENDERED_HTML",
+    "PAGE_TITLE_UPDATED_BY_JAVASCRIPT",
+    "META_DESCRIPTION_ONLY_IN_RENDERED_HTML",
+    "META_DESCRIPTION_UPDATED_BY_JAVASCRIPT",
+    "H1_ONLY_IN_RENDERED_HTML",
+    "H1_UPDATED_BY_JAVASCRIPT",
+    "CONTENT_IN_IFRAME"
+   ],
+   "verify": [
+    "spiderhead render-check --url {url}"
+   ],
+   "look": "Compare the page source with the page in a browser. What only the browser shows is late for Google and missing for crawlers that do not run scripts, AI crawlers among them.",
+   "enable": "--set rendering.mode=js"
+  },
+  {
+   "checks": [
+    "AJAX_CRAWLING_SCHEME_URL",
+    "AJAX_CRAWLING_SCHEME_META_FRAGMENT",
+    "UNSUPPORTED_PLUGIN",
+    "JS_REDIRECT",
+    "JS_CONSOLE_ERRORS"
+   ],
+   "verify": [
+    "spiderhead render-check --url {url}"
+   ],
+   "look": "Open the page with the browser console visible: see whether content, prices, forms and menus still appear, and what a visitor loses when the script fails.",
+   "enable": "--set rendering.mode=js --set rendering.artifacts.console_errors=true"
+  },
+  {
+   "checks": [
+    "INTERNAL_LINK_TO_REDIRECT",
+    "REDIRECT_CHAIN",
+    "REDIRECT_LOOP",
+    "BAD_REDIRECT_TYPE",
+    "META_REFRESH_REDIRECT",
+    "HTTP_REFRESH_REDIRECT"
+   ],
+   "verify": [
+    "spiderhead redirects-check --url {url}",
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction in --limit 20"
+   ],
+   "look": "Follow the chain to its end: the target must be the equivalent page and not the home page. Then find the template or menu the old address comes from, because one fix there clears many findings."
+  },
+  {
+   "checks": [
+    "TITLE_MISSING",
+    "TITLE_DUPLICATE",
+    "TITLE_MULTIPLE",
+    "TITLE_TOO_LONG",
+    "TITLE_TOO_SHORT",
+    "TITLE_PIXELS_OVER",
+    "TITLE_PIXELS_BELOW",
+    "TITLE_EQUALS_H1",
+    "TITLE_TEMPLATED",
+    "TITLE_OUTSIDE_HEAD",
+    "META_KEYWORDS_PRESENT"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}"
+   ],
+   "look": "Read ten titles of the section in a row: is each one distinct, does it say what the page offers, does it use the words people search with? Length matters only where the important words are cut off. Start with pages that already have impressions."
+  },
+  {
+   "checks": [
+    "DESC_MISSING",
+    "DESC_MULTIPLE",
+    "DESC_DUPLICATE",
+    "DESC_TOO_LONG",
+    "DESC_TOO_SHORT",
+    "DESC_PIXELS_OVER",
+    "DESC_PIXELS_BELOW",
+    "DESC_OUTSIDE_HEAD"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}"
+   ],
+   "look": "A description does not rank, it earns the click. Rewrite it where the page has impressions and a low click rate; leave rarely shown pages for later."
+  },
+  {
+   "checks": [
+    "META_LANGUAGE_MISMATCH"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}",
+    "spiderhead hreflang-check --url {url}"
+   ],
+   "look": "Read the text yourself: it was probably copied from another language version. Check the neighbouring fields of the same page (H1, Open Graph, image alt) and the same page in the other languages."
+  },
+  {
+   "checks": [
+    "H1_MISSING",
+    "H1_MULTIPLE",
+    "H1_DUPLICATE",
+    "H1_TOO_LONG",
+    "H1_ALT_TEXT_ONLY",
+    "H2_MISSING",
+    "H2_MULTIPLE",
+    "H2_DUPLICATE",
+    "H2_TOO_LONG",
+    "HEADING_BEFORE_H1",
+    "HEADING_IN_PAGE_CHROME",
+    "HEADING_SKIP",
+    "A11Y_HEADING_ORDER",
+    "LINK_INSIDE_HEADING"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}"
+   ],
+   "look": "Read only the headings of the page from top to bottom: do they retell it? Look at whether a menu, card or widget is marked up as a heading for its font size; that is one fix in the template."
+  },
+  {
+   "checks": [
+    "CANONICAL_MISSING",
+    "CANONICALISED",
+    "CANONICAL_NON_INDEXABLE",
+    "CANONICAL_RELATIVE",
+    "CANONICAL_MULTIPLE",
+    "CANONICAL_FRAGMENT",
+    "CANONICAL_CROSS_ORIGIN",
+    "CANONICAL_CHAIN",
+    "CANONICAL_TO_REDIRECT",
+    "CANONICAL_TARGET_ERROR",
+    "CANONICAL_OUTSIDE_HEAD",
+    "CANONICAL_INVALID_ATTRIBUTE",
+    "CANONICAL_HOMEPAGE_GROUP",
+    "UNLINKED_CANONICAL"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}",
+    "spiderhead headers-check --url {url}"
+   ],
+   "look": "Open both the page and its canonical: they must be the same content. Many pages pointing to one URL, the home page above all, is a template error that removes them from the index."
+  },
+  {
+   "checks": [
+    "PAGINATION_CANONICAL_POLICY",
+    "FILTER_CANONICAL_POLICY",
+    "PAGINATION_NONINDEXABLE",
+    "PAGINATION_LOOP",
+    "PAGINATION_MULTIPLE",
+    "PAGINATION_URL_NOT_IN_ANCHOR",
+    "PAGINATION_SEQUENCE_ERROR",
+    "UNLINKED_PAGINATION_SERIES"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}",
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction in --limit 20"
+   ],
+   "look": "Walk from page 1 to the last page by hand. Every item must be reachable by plain links; check that products or posts on deep pages are linked from somewhere else too."
+  },
+  {
+   "checks": [
+    "THIN_CONTENT",
+    "LOW_TEXT_RATIO",
+    "LOREM_IPSUM_PLACEHOLDER",
+    "PLACEHOLDER_MARKER",
+    "HTML_BLOAT"
+   ],
+   "verify": [
+    "spiderhead markdown-extract --url {url}",
+    "spiderhead render-check --url {url}"
+   ],
+   "look": "Open the page: a short page that answers the question is fine, a contact page is short by nature. Look for empty categories, unfinished drafts and text that only scripts add. Improve, merge or close; do not pad."
+  },
+  {
+   "checks": [
+    "DUPLICATE_BY_HASH",
+    "NEAR_DUPLICATE",
+    "SEMANTICALLY_SIMILAR",
+    "SEMANTIC_SIMILARITY_CANDIDATE"
+   ],
+   "verify": [
+    "spiderhead duplicate-check --scan {scan}"
+   ],
+   "look": "Open the pair side by side. If they answer one query, keep the stronger one and redirect the other; if they serve different needs, rewrite what is shared."
+  },
+  {
+   "checks": [
+    "TITLE_LOW_SEMANTIC_RELEVANCE",
+    "H1_LOW_SEMANTIC_RELEVANCE",
+    "LOW_RELEVANCE_CONTENT"
+   ],
+   "verify": [
+    "spiderhead markdown-extract --url {url}"
+   ],
+   "look": "Read the title and the first screen: does the text keep the promise of the title? This is a language-model hint and not a measurement; confirm it by reading."
+  },
+  {
+   "checks": [
+    "READABILITY_DIFFICULT",
+    "LONG_SENTENCES",
+    "SPELLING_ERRORS",
+    "GRAMMAR_ERRORS"
+   ],
+   "verify": [
+    "spiderhead markdown-extract --url {url}"
+   ],
+   "look": "The formula is made for English prose and overstates terms and lists. Read one page of the section aloud; act only if you stumble yourself."
+  },
+  {
+   "checks": [
+    "IMG_MISSING_ALT",
+    "IMG_MISSING_ALT_ATTRIBUTE",
+    "IMG_ALT_TOO_LONG",
+    "A11Y_IMAGE_ALT_MISSING",
+    "IMAGE_LINK_WITHOUT_TEXT"
+   ],
+   "verify": [
+    "spiderhead parse --url {page}"
+   ],
+   "look": "Look at the picture on its page. A meaningful one needs a short description of what it shows, a decorative one an empty alt. A linked image needs text that names the target."
+  },
+  {
+   "checks": [
+    "IMG_BROKEN",
+    "IMG_OVER_KB",
+    "IMG_MISSING_DIMENSIONS"
+   ],
+   "verify": [
+    "spiderhead headers-check --url {url}",
+    "spiderhead asset-weight-check --url {page}"
+   ],
+   "look": "Open the page on a phone and watch whether the text jumps while pictures load. Fix the template that outputs the image and not single files; start with the largest image of the first screen.",
+   "enable": "--set resources.fetch=true"
+  },
+  {
+   "checks": [
+    "IMG_INTRINSIC_OVERSIZED",
+    "IMG_UPSCALED"
+   ],
+   "verify": [
+    "spiderhead headers-check --url {url}",
+    "spiderhead asset-weight-check --url {page}"
+   ],
+   "look": "Open the page on a phone and watch whether the text jumps while pictures load. Fix the template that outputs the image and not single files; start with the largest image of the first screen.",
+   "enable": "--set rendering.mode=js"
+  },
+  {
+   "checks": [
+    "SCHEMA_VALIDATION_ERROR",
+    "STRUCTURED_DATA_PARSE_ERROR",
+    "STRUCTURED_DATA_MISSING",
+    "STRUCTURED_DATA_SCHEMA_ERROR",
+    "STRUCTURED_DATA_SCHEMA_WARNING",
+    "STRUCTURED_DATA_RICH_RESULT_REQUIRED_MISSING"
+   ],
+   "verify": [
+    "spiderhead schema-check --url {url}"
+   ],
+   "look": "Compare the markup with the visible page: price, rating, author and dates must match what a visitor sees. Marking up what is not on the page is a violation, a missing optional property is not."
+  },
+  {
+   "checks": [
+    "HREFLANG_ERROR",
+    "HREFLANG_INVALID_CODE",
+    "HREFLANG_MULTIPLE_ENTRIES",
+    "HREFLANG_MISSING_XDEFAULT",
+    "HREFLANG_MISSING_SELF_REFERENCE",
+    "HREFLANG_MISSING_RETURN_LINK",
+    "HREFLANG_INCONSISTENT_CONFIRMATION",
+    "HREFLANG_UNLINKED_TARGET",
+    "HREFLANG_BROKEN_TARGET",
+    "HREFLANG_NOINDEX_TARGET",
+    "HREFLANG_NOT_CANONICAL",
+    "HREFLANG_OUTSIDE_HEAD",
+    "A11Y_HTML_LANG_MISSING"
+   ],
+   "verify": [
+    "spiderhead hreflang-check --url {url}"
+   ],
+   "look": "Open two or three language versions and make sure they are the same page, really translated. Use the language switch as a visitor: it must lead to the same page and not to the home page."
+  },
+  {
+   "checks": [
+    "URL_TOO_LONG",
+    "URL_NON_ASCII",
+    "URL_UPPERCASE",
+    "URL_UNDERSCORES",
+    "URL_MULTIPLE_SLASHES",
+    "URL_CONTAINS_SPACE",
+    "URL_REPETITIVE_PATH",
+    "URL_TRAILING_SLASH_INCONSISTENT",
+    "URL_INTERNAL_SEARCH",
+    "URL_HAS_PARAMS",
+    "URL_HAS_PARAMETERS",
+    "URL_TRACKING_PARAMS",
+    "URL_SESSION_ID"
+   ],
+   "verify": [
+    "spiderhead redirects-check --url {url}",
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction in --limit 20"
+   ],
+   "look": "Do not rename a working URL for beauty: it loses its history. Check whether the variant returns the same page as the clean address, and where the links with parameters come from."
+  },
+  {
+   "checks": [
+    "DEEP_CRAWL_DEPTH",
+    "DEEP_DISCOVERY_PATH",
+    "DEEP_CLICK_DEPTH",
+    "ORPHAN_PAGE",
+    "SITEMAP_ORPHAN",
+    "UNREACHABLE_FROM_START",
+    "LOW_LINK_SCORE",
+    "ONLY_NOFOLLOW_INLINKS",
+    "ONLY_NONINDEXABLE_SOURCE_INLINKS"
+   ],
+   "verify": [
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction in --limit 20"
+   ],
+   "look": "Try to reach the page from the home page by clicking. If you cannot, name the section or article that should link to it. If no place fits, ask whether the page is needed."
+  },
+  {
+   "checks": [
+    "INLINK_BOILERPLATE_ONLY"
+   ],
+   "verify": [
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction in --limit 20"
+   ],
+   "look": "Try to reach the page from the home page by clicking. If you cannot, name the section or article that should link to it. If no place fits, ask whether the page is needed.",
+   "enable": "--set link_position.classify=true"
+  },
+  {
+   "checks": [
+    "INTERNAL_LINK_NO_ANCHOR",
+    "GENERIC_ANCHOR_TEXT",
+    "DUPLICATE_INTERNAL_LINK",
+    "HIGH_OUTLINKS",
+    "HIGH_EXTERNAL_OUTLINKS",
+    "NO_INTERNAL_OUTLINKS",
+    "BROKEN_BOOKMARK",
+    "INVALID_LINK_TARGET"
+   ],
+   "verify": [
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction out --limit 50"
+   ],
+   "look": "Find the block the link belongs to: menu, language switch, cards or text. In a template block it is one fix for the whole site, or no problem at all; in the text the anchor should name the target.",
+   "enable": "--set link_position.classify=true --set discovery.record_invalid_targets=true"
+  },
+  {
+   "checks": [
+    "UNSAFE_CROSS_ORIGIN_LINK",
+    "PROTOCOL_RELATIVE_LINK",
+    "OUTLINK_TO_LOCALHOST",
+    "FOLLOW_AND_NOFOLLOW_INLINKS",
+    "INTERNAL_NOFOLLOW_OUTLINKS",
+    "EXTERNAL_NOFOLLOW",
+    "INTERNAL_LINK_SPONSORED_UGC",
+    "MIXED_LINK_REL",
+    "OUTBOUND_SPONSORED_WITHOUT_DISCLOSURE",
+    "HTTP_LINK_ON_HTTPS"
+   ],
+   "verify": [
+    "spiderhead scan-link-inspect --scan {scan} --view links --url {url} --direction out --limit 50"
+   ],
+   "look": "See who placed the link and why. Paid links need sponsored, user links ugc; nofollow on your own pages is almost always a leftover. A link to localhost is a trace of development.",
+   "enable": "--set link_attributes.capture=true"
+  },
+  {
+   "checks": [
+    "SLOW_RESPONSE",
+    "NO_COMPRESSION",
+    "HTTP1_ONLY"
+   ],
+   "verify": [
+    "spiderhead cdn-check --url {url}",
+    "spiderhead headers-check --url {url}"
+   ],
+   "look": "Measure the same URL twice: the first answer may be a cold cache. Compare one page of each template to see whether the server or one heavy template is slow."
+  },
+  {
+   "checks": [
+    "LARGE_HTML",
+    "HTML_OVER_2MB",
+    "HEAVY_PAGE_WEIGHT",
+    "HEAVY_NETWORK_PAYLOAD",
+    "RESOURCE_OVER_2MB",
+    "DOM_TOO_DEEP",
+    "DOM_TOO_MANY_NODES"
+   ],
+   "verify": [
+    "spiderhead asset-weight-check --url {url}"
+   ],
+   "look": "View the page source and find what takes the space: inline scripts, repeated menus, embedded pictures, a table with hundreds of rows. Check that the page scrolls smoothly on a cheap phone.",
+   "enable": "--set resources.fetch=true"
+  },
+  {
+   "checks": [
+    "RENDER_BLOCKING",
+    "UNMINIFIED_CSS_JS",
+    "DUPLICATED_JS",
+    "LEGACY_JS",
+    "ASSET_SHORT_CACHE",
+    "FONT_DISPLAY_MISSING"
+   ],
+   "verify": [
+    "spiderhead crux-report --url {url}",
+    "spiderhead asset-weight-check --url {url}"
+   ],
+   "look": "Real-user data decides: if Core Web Vitals pass, this is polish. One shared stylesheet on every page is normal. If they fail, load the page on a phone over a slow network and note what appears last.",
+   "enable": "--set resources.fetch=true"
+  },
+  {
+   "checks": [
+    "UNUSED_CSS_JS"
+   ],
+   "verify": [
+    "spiderhead crux-report --url {url}",
+    "spiderhead asset-weight-check --url {url}"
+   ],
+   "look": "Real-user data decides: if Core Web Vitals pass, this is polish. One shared stylesheet on every page is normal. If they fail, load the page on a phone over a slow network and note what appears last.",
+   "enable": "--set rendering.mode=js"
+  },
+  {
+   "checks": [
+    "LCP_DISCOVERY",
+    "NETWORK_DEPENDENCY_TREE",
+    "LAYOUT_SHIFT_CULPRITS",
+    "FORCED_REFLOW",
+    "JS_EXECUTION_TIME",
+    "IMAGE_DELIVERY"
+   ],
+   "verify": [
+    "spiderhead crux-report --url {url}",
+    "spiderhead asset-weight-check --url {url}"
+   ],
+   "look": "Real-user data decides: if Core Web Vitals pass, this is polish. One shared stylesheet on every page is normal. If they fail, load the page on a phone over a slow network and note what appears last.",
+   "enable": "a Lighthouse report per page: input.lighthouse_reports"
+  },
+  {
+   "checks": [
+    "HTTP_URL",
+    "INSECURE_SUBRESOURCE",
+    "MIXED_CONTENT",
+    "FORM_URL_INSECURE",
+    "FORM_ON_HTTP_URL"
+   ],
+   "verify": [
+    "spiderhead mirror-check --url {site}",
+    "spiderhead security-check --url {url}"
+   ],
+   "look": "Open the page and check the padlock. A form that sends data over HTTP comes first; submit a test request on your own site only."
+  },
+  {
+   "checks": [
+    "MISSING_HSTS",
+    "MISSING_HSTS_ON_REDIRECT_HOP",
+    "MISSING_CSP",
+    "MISSING_X_CONTENT_TYPE_OPTIONS",
+    "MISSING_X_FRAME_OPTIONS",
+    "MISSING_REFERRER_POLICY",
+    "DUPLICATE_SECURITY_HEADER"
+   ],
+   "verify": [
+    "spiderhead security-check --url {site}"
+   ],
+   "look": "One server setting covers the whole site. These headers protect visitors and do not affect ranking: pass them to the administrator as a separate item. Test a content policy in report-only mode first."
+  },
+  {
+   "checks": [
+    "SITEMAP_NOT_IN_ROBOTS",
+    "SITEMAP_STALE_LASTMOD",
+    "SITEMAP_TOO_MANY_URLS",
+    "SITEMAP_TOO_LARGE",
+    "SITEMAP_URL_DUPLICATED",
+    "SITEMAP_FETCH_INCOMPLETE",
+    "SITEMAP_URL_NON_CANONICAL",
+    "SITEMAP_URL_3XX",
+    "SITEMAP_URL_4XX_5XX",
+    "SITEMAP_URL_NON_INDEXABLE",
+    "URL_NOT_IN_SITEMAP",
+    "SITEMAP_DESYNC"
+   ],
+   "verify": [
+    "spiderhead sitemap-crawl --url {site}",
+    "spiderhead robots-check --url {site}"
+   ],
+   "look": "The sitemap must hold exactly the pages you want in the index. Look for whole sections that are missing or should not be there, and find what generates the file: fix the rule and not the list.",
+   "enable": "--sitemap <sitemap URL>"
+  },
+  {
+   "checks": [
+    "AMPHTML_PRESENT",
+    "AMP_NON_200",
+    "AMP_MISSING_CANONICAL",
+    "AMP_MISSING_RETURN_LINK",
+    "AMP_NON_INDEXABLE_CANONICAL",
+    "AMP_INDEXABLE",
+    "AMP_MISSING_HTML_ATTRIBUTE",
+    "AMP_INVALID_DOCTYPE",
+    "AMP_MISSING_HEAD",
+    "AMP_MISSING_BODY",
+    "AMP_INVALID_CHARSET",
+    "AMP_INVALID_VIEWPORT",
+    "AMP_INVALID_RUNTIME",
+    "AMP_INVALID_BOILERPLATE",
+    "AMP_SCRIPT_MISSING",
+    "AMP_BOILERPLATE_INVALID"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}"
+   ],
+   "look": "Ask first whether AMP is still needed: it gives no ranking advantage. Removing it with redirects to the main pages is often cheaper than repairing it."
+  },
+  {
+   "checks": [
+    "VIEWPORT_MISSING",
+    "INVALID_VIEWPORT",
+    "MOBILE_ALTERNATE_LINK",
+    "MOBILE_CONTENT_OVERFLOW",
+    "MOBILE_TEXT_TOO_SMALL",
+    "MOBILE_TARGET_TOO_SMALL"
+   ],
+   "verify": [
+    "spiderhead render-check --url {url}"
+   ],
+   "look": "Open the page on a phone 375 px wide: does it scroll sideways, can you read it without zooming, does the finger hit the button? Try the menu, the search and the main form.",
+   "enable": "--set rendering.mode=js --set rendering.browser.viewport=mobile"
+  },
+  {
+   "checks": [
+    "MISSING_CHARSET",
+    "INVALID_CHARSET",
+    "MISSING_DOCTYPE",
+    "INVALID_DOCTYPE",
+    "HEAD_MISSING",
+    "HEAD_MULTIPLE",
+    "BODY_MISSING",
+    "BODY_MULTIPLE",
+    "INVALID_HEAD_ELEMENT",
+    "HEAD_NOT_FIRST",
+    "DUPLICATE_ID",
+    "DECLARED_MIME_MISMATCH",
+    "BODY_MIME_MISMATCH"
+   ],
+   "verify": [
+    "spiderhead scan-body-read --scan {scan} --url {url} --length 3000"
+   ],
+   "look": "Read the start of the page source. An element that does not belong in <head> closes it early, and the canonical, robots and hreflang after it are ignored: check what stands below it."
+  },
+  {
+   "checks": [
+    "OG_MISSING"
+   ],
+   "verify": [
+    "spiderhead social-meta-check --url {url}"
+   ],
+   "look": "Send yourself the link in a messenger and look at the card: picture, title, description."
+  },
+  {
+   "checks": [
+    "NO_AUTHOR_BYLINE",
+    "NO_CONTENT_DATES",
+    "FEW_CITATIONS",
+    "YMYL_REVIEW_CANDIDATE"
+   ],
+   "verify": [
+    "spiderhead citability-check --url {url}",
+    "spiderhead markdown-extract --url {url}"
+   ],
+   "look": "Read the article as a doubting visitor: who wrote it, when, on what grounds? Product pages need no author. For health, money and law the author's real qualification must be stated.",
+   "enable": "--set link_position.classify=true"
+  },
+  {
+   "checks": [
+    "MISSING_ABOUT_PAGE",
+    "MISSING_CONTACT_PAGE",
+    "MISSING_PRIVACY_POLICY",
+    "MISSING_TERMS_PAGE"
+   ],
+   "verify": [
+    "spiderhead scan-directory-tree --scan {scan}"
+   ],
+   "look": "Look in the footer: the page may exist under another name. If it does, this finding is false. If not, a visitor has no way to learn who is behind the site."
+  },
+  {
+   "checks": [
+    "A11Y_FORM_LABEL_MISSING",
+    "A11Y_MAIN_LANDMARK_MISSING"
+   ],
+   "verify": [
+    "spiderhead parse --url {url}"
+   ],
+   "look": "Go through the main form with the keyboard only and check that every field says what to enter after you start typing."
+  },
+  {
+   "checks": [
+    "GSC_ORPHAN",
+    "NO_SEARCH_DATA",
+    "NON_INDEXABLE_WITH_SEARCH_DATA",
+    "GSC_INDEXED_WITH_ISSUES",
+    "GSC_AMP_INVALID",
+    "GSC_RICH_RESULTS_INVALID",
+    "GSC_INDEXABLE_NOT_INDEXED",
+    "GSC_USER_CANONICAL_NOT_SELECTED",
+    "GSC_URL_NOT_ON_GOOGLE"
+   ],
+   "verify": [
+    "spiderhead gsc-query --site-url <property> --mode inspect_url --inspection-url {url}",
+    "spiderhead gsc-query --site-url <property> --mode search_analytics --start-date <YYYY-MM-DD> --end-date <YYYY-MM-DD> --dimensions page"
+   ],
+   "look": "Ask what the page should be found for and search for that phrase. A page that is not indexed for weeks usually lacks links or repeats another page; requesting indexing does not cure that.",
+   "enable": "connect Search Console: spiderhead provider-auth"
+  },
+  {
+   "checks": [
+    "GA_ORPHAN_URL",
+    "NO_GA_DATA",
+    "NON_INDEXABLE_WITH_GA_DATA",
+    "BOUNCE_RATE_ABOVE_70",
+    "METRIKA_ORPHAN_URL",
+    "NO_METRIKA_DATA",
+    "NON_INDEXABLE_WITH_METRIKA_DATA",
+    "METRIKA_BOUNCE_RATE_ABOVE_70"
+   ],
+   "verify": [
+    "spiderhead metrika-report --counter <id> --metrics ym:s:visits,ym:s:bounceRate --dimensions ym:s:startURLPath"
+   ],
+   "look": "Check that the counter is installed on the page before drawing conclusions. A high bounce rate is normal for a page that answers at once; compare it with pages of the same kind.",
+   "enable": "connect the counter: spiderhead metrika-counters"
+  }
+ ]
+}

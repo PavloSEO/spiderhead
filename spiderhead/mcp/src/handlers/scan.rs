@@ -383,6 +383,7 @@ pub fn scan_findings_page(args: &Value) -> Result<Value, ToolError> {
                 "url",
                 "sort",
                 "descending",
+                "group_by",
             ],
         ));
     };
@@ -395,6 +396,32 @@ pub fn scan_findings_page(args: &Value) -> Result<Value, ToolError> {
         opt_str(&args, "url"),
         opt_str(&args, "sort").unwrap_or("severity"),
         opt_bool(&args, "descending").unwrap_or(false),
+        opt_str(&args, "group_by"),
+    )
+    .map(Value::Object)
+    .map_err(failed)
+}
+
+/// `audit_brief`: what one scan found, with the guidance to act on it.
+pub fn audit_brief(args: &Value) -> Result<Value, ToolError> {
+    let args = super::kwargs(args);
+    let scan = match (opt_str(&args, "input_path"), opt_str(&args, "project")) {
+        (Some(scan), _) => scan.to_owned(),
+        (None, Some(project)) => {
+            spiderhead_store::finding_page::project_scan(project, None).map_err(failed)?
+        }
+        (None, None) => {
+            return Err(missing_option(
+                "audit-brief",
+                "input_path",
+                &["input_path", "project", "limit", "check"],
+            ))
+        }
+    };
+    spiderhead_store::audit_brief::audit_brief(
+        &scan,
+        opt_int(&args, "limit").unwrap_or(spiderhead_store::audit_brief::BRIEF_PROBLEMS),
+        opt_str(&args, "check"),
     )
     .map(Value::Object)
     .map_err(failed)

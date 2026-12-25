@@ -34,6 +34,7 @@ spiderhead-projects.workspace = true
 spiderhead-semantics.workspace = true
 
 [dev-dependencies]
+spiderhead-formats.workspace = true
 spiderhead-crawl.workspace = true
 spiderhead-golden.workspace = true
 spiderhead-testkit.workspace = true

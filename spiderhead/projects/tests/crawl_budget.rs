@@ -54,7 +54,7 @@ fn small_crawls_are_admitted_without_approval_and_large_ones_are_not() {
     let dir = scratch("admission");
     let project = dir.0.join("site");
     workspace::create_project(&project, "https://example.test/", None, None, None, None).unwrap();
-    for (pages, admitted) in [(50, true), (300, true), (1000, false)] {
+    for (pages, admitted) in [(50, true), (50_000, true), (60_000, false)] {
         let config = settings(&[("limits.max_urls", json!(pages))], &["limits.max_urls"]);
         assert_eq!(
             runtime::admission(&project, &config, false).unwrap()["ok"],

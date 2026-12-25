@@ -51,13 +51,13 @@ pub const DEFAULTS_JSON: &str = r#"{
     "resolve_canonical_destination": false
   },
   "limits": {
-    "max_urls": 200,
+    "max_urls": 50000,
     "max_depth": 5,
     "max_query_variants_per_path": 5,
     "max_response_bytes": 5242880,
     "max_url_length": 2000,
     "max_crawl_seconds": 0,
-    "max_requests": 20000
+    "max_requests": 200000
   },
   "external_checks": {
     "max_targets": 100,
@@ -116,7 +116,7 @@ pub const DEFAULTS_JSON: &str = r#"{
   },
   "resources": {
     "fetch": false,
-    "max_requests": 20000,
+    "max_requests": 200000,
     "max_response_bytes": 5242880,
     "graph": {
       "max_requests": 2000,

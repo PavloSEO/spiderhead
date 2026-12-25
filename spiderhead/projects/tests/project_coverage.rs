@@ -658,3 +658,53 @@ fn agent_review_leaves_a_deliverable_waiting_for_owner_completion() {
         .unwrap());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A crawl's records are written in one pass; one that is refused stops no other.
+#[test]
+fn many_records_are_written_at_once() {
+    use spiderhead_projects::coverage::record_executions;
+
+    let root = project(&tmp("many"));
+    let before = coverage_status(&root, true).unwrap();
+    let ids: Vec<String> = before["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| item["kind"] == "check" && item["execution_kind"] == "automatic")
+        .take(3)
+        .map(|item| item["id"].as_str().unwrap().to_owned())
+        .collect();
+    let refused = record_executions(
+        &root,
+        &[
+            (
+                ids[0].clone(),
+                json!({"status": "unavailable", "reason": "no data"}),
+            ),
+            (
+                ids[1].clone(),
+                json!({"status": "guessed", "reason": "no data"}),
+            ),
+            (
+                ids[2].clone(),
+                json!({"status": "failed", "reason": "crawl interrupted"}),
+            ),
+        ],
+    )
+    .unwrap();
+    assert_eq!(refused.len(), 1, "{refused:?}");
+    assert_eq!(refused[0].0, ids[1]);
+    let after = coverage_status(&root, true).unwrap();
+    assert_eq!(
+        after["revision"].as_i64().unwrap(),
+        before["revision"].as_i64().unwrap() + 2
+    );
+    let attempt = |id: &str| {
+        let items = after["items"].as_array().unwrap();
+        let item = items.iter().find(|item| item["id"] == json!(id)).unwrap();
+        item["attempt_status"].clone()
+    };
+    assert_eq!(attempt(&ids[0]), "unavailable");
+    assert_eq!(attempt(&ids[2]), "failed");
+    assert!(record_executions(&root, &[]).unwrap().is_empty());
+}

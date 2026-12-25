@@ -189,7 +189,22 @@ pub fn validation(
         .any(|m| m.status == "partial");
     let mut entity_errors = 0;
     let mut entity_warnings = 0;
+    let mut problems: Vec<Value> = Vec::new();
     for item in entities.iter().filter(|i| i.is_object()) {
+        for (key, severity) in [("errors", "error"), ("warnings", "warning")] {
+            for message in item
+                .get(key)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                problems.push(json!({
+                    "severity": severity,
+                    "path": text_of(item, "path"),
+                    "message": message,
+                }));
+            }
+        }
         entity_errors += count_list(item, "errors");
         entity_warnings += count_list(item, "warnings");
     }
@@ -253,6 +268,12 @@ pub fn validation(
     out.insert("entity_errors".into(), json!(entity_errors));
     out.insert("entity_warnings".into(), json!(entity_warnings));
     out.insert("feature_checks".into(), Value::Array(feature_checks));
+    if !problems.is_empty() {
+        // Errors first: they are what the cap must not cut.
+        problems.sort_by_key(|problem| problem["severity"] != "error");
+        problems.truncate(MAX_PROBLEMS);
+        out.insert(PROBLEMS_KEY.into(), Value::Array(problems));
+    }
     Ok(out)
 }
 
@@ -536,6 +557,12 @@ pub fn item(kind: &str, payload: &Map<String, Value>) -> Map<String, Value> {
     out
 }
 
+/// Optional key naming what `entity_errors` and `entity_warnings` count; scans
+/// written before it have only the counts.
+const PROBLEMS_KEY: &str = "problems";
+/// Problems one page keeps.
+const MAX_PROBLEMS: usize = 10;
+
 const VALIDATION_KEYS: [&str; 7] = [
     "syntax_state",
     "structural_state",
@@ -632,7 +659,9 @@ pub fn validate_context(
                 .and_then(Value::as_str)
                 .is_some_and(|s| allowed.contains(&s))
         };
-        if v.len() != VALIDATION_KEYS.len()
+        let problems = v.get(PROBLEMS_KEY);
+        if v.len() != VALIDATION_KEYS.len() + usize::from(problems.is_some())
+            || problems.is_some_and(|p| !p.is_array())
             || !VALIDATION_KEYS.iter().all(|k| v.contains_key(*k))
             || !in_set("syntax_state", &["parsed", "malformed", "unavailable"])
             || !in_set(

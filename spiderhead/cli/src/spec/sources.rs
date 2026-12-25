@@ -785,6 +785,8 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("directory", "--directory", "project workspace", Py::TEXT))
         .arg(v("action", "--action", "", Py::TEXT.ch(&["status", "start", "prepare", "report"])))
         .arg(v("target", "--target", "target for a new project", Py::TEXT))
+        .arg(v("max_urls", "--max-urls", "start, prepare: URLs to crawl; the default is a quick sample of the site", Py::INT))
+        .arg(sw("full", "--full", "status: include every checklist row"))
         .arg(v("out", "--out", "", Py::TEXT))
         .arg(v("format", "--format", "", Py::TEXT.ch(&["md", "csv", "xlsx", "docx", "json", "pdf"])).id_("fmt")),
         c("tool-catalog", "Discover source-derived tool metadata without advertising every schema up front.")

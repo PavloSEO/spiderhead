@@ -27,7 +27,7 @@ pub const GRAPH_WIDE_FINDING_CHECKS: &[&str] = &[
 
 /// Click-depth findings. A depth verdict cannot be proven when the crawl did not reach every
 /// URL, because the part never fetched may hold a shorter route.
-pub const DEPTH_FINDING_CHECKS: &[&str] = &["DEEP_CLICK_DEPTH"];
+pub const DEPTH_FINDING_CHECKS: &[&str] = &["DEEP_CLICK_DEPTH", "UNREACHABLE_FROM_START"];
 
 #[cfg(test)]
 mod tests {
@@ -45,7 +45,10 @@ mod tests {
         assert!(UNLINKED_FINDING_CHECKS.contains(&"UNLINKED_PAGINATION_SERIES"));
         assert_eq!(GRAPH_WIDE_FINDING_CHECKS.len(), 4);
         assert!(GRAPH_WIDE_FINDING_CHECKS.contains(&"DEEP_DISCOVERY_PATH"));
-        assert_eq!(DEPTH_FINDING_CHECKS, &["DEEP_CLICK_DEPTH"]);
+        assert_eq!(
+            DEPTH_FINDING_CHECKS,
+            &["DEEP_CLICK_DEPTH", "UNREACHABLE_FROM_START"]
+        );
     }
 
     #[test]

@@ -545,6 +545,21 @@ fn check_trust_pages(ctx: &mut AuditContext, edges: &[Edge]) {
         if state == "found_indexable" {
             continue;
         }
+        // A page the crawl saw a link to, or did not get far enough to see, is not missing.
+        if state == "discovered_not_crawled" {
+            ctx.skip(
+                t.check,
+                "a link to the page was found, but the crawl did not fetch it",
+            );
+            continue;
+        }
+        if state == "not_discovered" && ctx.crawl_partial {
+            ctx.skip(
+                t.check,
+                "crawl is partial: the page may be on the part that was not fetched",
+            );
+            continue;
+        }
         let d = details([
             ("state", state.into()),
             ("crawl_pages", ctx.pages.len().into()),

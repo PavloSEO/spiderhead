@@ -627,3 +627,154 @@ fn js_mode_discovers_script_injected_links() {
     assert_eq!(titles, ["home", "page 1"]);
     let _ = std::fs::remove_dir_all(&work);
 }
+
+/// A page of the findings test: its language, description, body and JSON-LD.
+fn described(lang: &str, description: &str, body: &str) -> Option<(&'static str, String)> {
+    Some((
+        "text/html",
+        format!(
+            "<html lang=\"{lang}\"><head><title>{body} page of the site</title>\
+             <meta name=\"description\" content=\"{description}\">\
+             <script type=\"application/ld+json\">{{\"@context\":\"https://schema.org\",\
+             \"@type\":\"Organization\",\"nosuchproperty\":\"x\"}}</script></head>\
+             <body><h1>{body}</h1></body></html>"
+        ),
+    ))
+}
+
+/// Pages known only from the sitemap that link to each other are reported with
+/// their linking pages, a description in a foreign script is found, and the
+/// findings list says what is wrong and groups it.
+#[test]
+fn findings_name_the_defect_and_group_by_section() {
+    let site = Site::start(
+        Behavior {
+            latency: Duration::ZERO,
+            recycle_after: None,
+        },
+        |origin, path| match path {
+            "/robots.txt" => Some(("text/plain", ROBOTS.to_owned())),
+            "/sitemap.xml" => Some((
+                "application/xml",
+                format!(
+                    "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\
+                     <url><loc>{origin}/</loc></url><url><loc>{origin}/news/a</loc></url>\
+                     <url><loc>{origin}/es/news/a</loc></url></urlset>"
+                ),
+            )),
+            "/" => described("en", "Start of the site", "<a href=\"/about\">About</a>"),
+            "/about" => described("en", "About the site", "<a href=\"/\">Home</a>"),
+            "/news/a" => described("en", "News", "<a href=\"/es/news/a\">Español</a>"),
+            "/es/news/a" => described(
+                "es",
+                "公開された変更をすべて掲載しています。",
+                "<a href=\"/news/a\">English</a>",
+            ),
+            _ => None,
+        },
+    );
+    let work = scratch("findings");
+    let project = work.join("project");
+    handlers::dispatch(
+        "project_new",
+        &json!({"directory": project.to_string_lossy(), "target": "https://example.com/"}),
+    )
+    .expect("project_new");
+    let result = crawl(json!({
+        "project": project.to_string_lossy(),
+        "url": format!("{}/", site.base),
+        "sitemap": format!("{}/sitemap.xml", site.base),
+        "max_urls": 20,
+        "min_delay": 0,
+        "scan_out": project.join("scans").join("site.sqlite").to_string_lossy(),
+    }));
+    assert_eq!(result["finish_reason"], "finished", "{result:?}");
+    let page = |args: Value| {
+        let mut request = json!({"project": project.to_string_lossy(), "limit": 100});
+        for (key, value) in args.as_object().expect("arguments") {
+            request[key] = value.clone();
+        }
+        handlers::dispatch("scan_findings_page", &request).expect("scan_findings_page")
+    };
+    let of = |check: &str| page(json!({ "query": check }))["items"].clone();
+
+    let cut_off = of("UNREACHABLE_FROM_START");
+    let urls: Vec<&str> = cut_off
+        .as_array()
+        .expect("items")
+        .iter()
+        .filter_map(|item| item["target_url"].as_str())
+        .collect();
+    let (english, spanish) = (
+        format!("{}/news/a", site.base),
+        format!("{}/es/news/a", site.base),
+    );
+    assert_eq!(urls.len(), 2, "{cut_off}");
+    assert!(urls.contains(&english.as_str()) && urls.contains(&spanish.as_str()));
+    let first = &cut_off[0];
+    let other = if first["target_url"] == json!(english) {
+        &spanish
+    } else {
+        &english
+    };
+    assert_eq!(first["details"]["linked_from"], json!([other]));
+
+    let language = of("META_LANGUAGE_MISMATCH");
+    assert_eq!(language.as_array().map(Vec::len), Some(1), "{language}");
+    assert_eq!(language[0]["target_url"], json!(spanish));
+    assert_eq!(language[0]["details"]["field"], "meta_description");
+    assert_eq!(language[0]["details"]["page_language"], "es");
+
+    let markup = of("STRUCTURED_DATA_SCHEMA_ERROR");
+    let problem = &markup[0]["details"]["validation"]["problems"][0];
+    assert_eq!(problem["severity"], "error", "{markup}");
+    assert!(problem["message"]
+        .as_str()
+        .is_some_and(|text| text.contains("nosuchproperty")));
+
+    let sections = page(json!({"query": "STRUCTURED_DATA_SCHEMA_ERROR", "group_by": "section"}));
+    assert_eq!(sections["counts"]["matched"], 4, "{sections}");
+    assert_eq!(sections["counts"]["groups"], 3);
+    assert_eq!(sections["items"][0]["section"], "/news/*");
+    assert_eq!(sections["items"][0]["findings"], 2);
+    let checks = page(json!({"query": "STRUCTURED_DATA_SCHEMA_ERROR", "group_by": "check"}));
+    assert_eq!(checks["counts"]["groups"], 1);
+    assert_eq!(checks["items"][0]["findings"], 4);
+
+    let next = result["next"].as_str().expect("next command");
+    assert!(next.starts_with("spiderhead audit-brief --scan "), "{next}");
+    let brief = |args: Value| {
+        let mut request = json!({"project": project.to_string_lossy()});
+        for (key, value) in args.as_object().expect("arguments") {
+            request[key] = value.clone();
+        }
+        handlers::dispatch("audit_brief", &request)
+    };
+    let whole = brief(json!({"limit": 2})).expect("audit_brief");
+    assert_eq!(whole["scan"]["pages"], 4, "{whole}");
+    assert_eq!(whole["problems"].as_array().map(Vec::len), Some(2));
+    assert!(whole["more_problems"]
+        .as_object()
+        .is_some_and(|m| !m.is_empty()));
+    assert_eq!(
+        whole["review_by_hand"]["open_one_page_per_section"][0]["section"],
+        "/news/*"
+    );
+    assert!(whole["next_steps"]
+        .as_array()
+        .is_some_and(|s| !s.is_empty()));
+    let one = brief(json!({"check": "META_LANGUAGE_MISMATCH"})).expect("audit_brief");
+    let problem = &one["problems"][0];
+    assert_eq!(one["problems"].as_array().map(Vec::len), Some(1), "{one}");
+    assert_eq!(problem["evidence"]["page_language"], "es");
+    assert_eq!(
+        problem["verify"][0],
+        json!(format!("spiderhead parse --url {spanish}"))
+    );
+    assert!(problem["look"]
+        .as_str()
+        .is_some_and(|text| !text.is_empty()));
+    assert!(one.get("next_steps").is_none());
+    assert!(brief(json!({"limit": 0})).is_err());
+    let _ = std::fs::remove_dir_all(&work);
+}

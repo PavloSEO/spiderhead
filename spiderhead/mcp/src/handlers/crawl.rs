@@ -1333,13 +1333,13 @@ fn spider_options(
             .unwrap_or(1) as u32,
         max_urls: get(limits, "max_urls")
             .and_then(Value::as_i64)
-            .unwrap_or(200),
+            .unwrap_or(50_000),
         max_depth: get(limits, "max_depth")
             .and_then(Value::as_i64)
             .unwrap_or(5),
         max_requests: get(limits, "max_requests")
             .and_then(Value::as_i64)
-            .unwrap_or(600),
+            .unwrap_or(200_000),
         max_crawl_seconds: get(limits, "max_crawl_seconds")
             .and_then(Value::as_f64)
             .unwrap_or(400.0),
@@ -1403,6 +1403,12 @@ fn response(
         .unwrap_or_default();
     let count = |name: &str| counts.get(name).cloned().unwrap_or(json!(0));
     let mut out = Map::new();
+    out.insert(
+        "next".into(),
+        json!(spiderhead_store::audit_brief::brief_command(
+            "--scan", scan_path
+        )),
+    );
     out.insert(
         "summary".into(),
         summary

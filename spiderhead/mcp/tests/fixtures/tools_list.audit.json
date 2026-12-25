@@ -470,7 +470,7 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Use a closed project workflow: status, bounded start/prepare, or an evidence-backed report.\n\nA report without ``audit`` is built from the project's latest complete audited scan.\n",
+   "description": "Use a closed project workflow: status, bounded start/prepare, or an evidence-backed report.\n\nA report without ``audit`` is built from the project's latest complete audited scan.\n\nEvery answer names the ``seo_audit_brief`` call that explains the latest scan.\n``status`` leaves the checklist rows out (over a megabyte) unless ``full`` is true.\n",
    "inputSchema": {
     "properties": {
      "action": {
@@ -514,6 +514,11 @@
       "default": "md",
       "title": "Fmt",
       "type": "string"
+     },
+     "full": {
+      "default": false,
+      "title": "Full",
+      "type": "boolean"
      },
      "max_urls": {
       "anyOf": [

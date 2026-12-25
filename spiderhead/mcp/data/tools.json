@@ -3835,8 +3835,76 @@
         "full"
       ],
       "spec": {
+        "name": "seo_audit_brief",
+        "description": "Start here after a crawl: one short document that says what is wrong and what to do about it.\n\nEach problem carries the number of findings, the site sections, example URLs,\nthe evidence of one example, the fix, the commands that confirm it, what to look\nat by hand and the playbook to open. Problems that fire on most pages carry a\n``caution`` and come last. ``review_by_hand`` names one page per section to open,\n``not_measured`` the settings that let skipped checks run, ``next_steps`` the\ncommands for rendering, traffic, logs, AI search and competitors. Pass the scan\nfile or a project (its latest scan). ``check`` explains one check only.\n",
+        "inputSchema": {
+          "properties": {
+            "input_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Input Path"
+            },
+            "project": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Project"
+            },
+            "limit": {
+              "default": 10,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "check": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Check"
+            }
+          },
+          "title": "seo_audit_briefArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_audit_briefDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    {
+      "group": "scan",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
         "name": "seo_scan_findings_page",
-        "description": "Read one bounded page of saved findings, optionally for one exact URL.\n\nGrouped findings answer for every member URL of their group: a URL lookup\nreturns them marked ``via_group``, and each summary carries ``affected_urls``\n(the group size) beside the finding counts.\n",
+        "description": "Read one bounded page of saved findings, optionally for one exact URL.\n\nGrouped findings answer for every member URL of their group: a URL lookup\nreturns them marked ``via_group``, and each summary carries ``affected_urls``\n(the group size) beside the finding counts.\n\nEvery row carries ``details`` with long texts and lists cut (``truncated_fields``\nnames what lost content). ``group_by=\"check\"`` returns one row per check instead,\n``\"section\"`` one per check and site section: the number of findings, example\nURLs and one example.\n",
         "inputSchema": {
           "properties": {
             "project": {
@@ -3891,6 +3959,18 @@
               "default": false,
               "title": "Descending",
               "type": "boolean"
+            },
+            "group_by": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Group By"
             }
           },
           "required": [
@@ -18551,7 +18631,7 @@
       ],
       "spec": {
         "name": "seo_crawl_site",
-        "description": "Crawl a site from a start URL by following links, or fetch an explicit\n``urls`` list instead of following links at all, then audit the result\nthrough the same checks used for Screaming Frog exports. One of ``url``\nor ``urls``/``urls_file`` is required. Same host only when following links, politeness\nadapts to the origin. Checks whose evidence a native crawl cannot produce\nare reported as skipped, never as clean.\n\nPass ``urls`` or a local ``urls_file`` instead of ``url`` for list mode: fetch exactly that set,\ndepth 0, no link discovery -- the migration-audit shape (a redirect map,\na Search Console export). ``urls_file`` scans TXT, CSV, XLSX, or XML for\nabsolute HTTP(S) URLs in source order. ``max_depth`` and ``concurrency``\nhave nothing to discover in that mode and are ignored.\n\n``robots`` is \"respect\" (obey), \"report_only\" (fetch robots.txt, crawl\nanyway, and report what a compliant crawler would have missed) or\n\"ignore\" (do not fetch it at all) -- applied in list mode too, and named\nin the result's ``discovery.directive_policy``, not only enforced\nsilently. ``concurrency`` is a per-origin ceiling the adaptive throttle\ngrows into, not a fixed thread count. ``sitemap`` seeds the crawl from a\nsitemap's declared URLs in addition to following links from ``url``, and\nreconciles the two sources (declared vs. observed). ``config`` is a path\nto a crawler config file (JSON) on this machine; ``profile`` selects a\nsaved local crawl profile by name. They are mutually exclusive.\n``max_urls``, ``max_depth``, ``min_delay``,\n``retry_server_errors``, ``robots`` and ``concurrency`` are left unset\nby default: an omitted override preserves whatever ``config`` (or its\nown defaults) already says, exactly like the CLI's flags -- pass one\nexplicitly only to change that one setting.\n``seo_crawl_describe_settings`` lists the\ndefaults each of them falls back to. Explicit ``max_urls`` admits up to\n1,000,000 URLs; larger values fail before I/O. Request, render, time and\ndisk budgets remain independent: use ``limits.max_requests`` in overrides\nfor explicit overhead headroom, at most 2,000,000 HTTP attempts.\n``retry_server_errors`` (0-3, default 0) retries a page-level 5xx that\nmany times; every retry is a real request against the pacing delay and\n``limits.max_requests``, and only the final response is recorded.\n\n``http.proxy`` in ``config`` or ``overrides`` selects an explicit HTTP\nforward proxy for the entire native crawl, including sitemap, resource\nand pinned browser requests. Credentials require an ``env:VARIABLE``\nURL reference; ``http.proxy_allow_private`` authorizes only a private\nproxy endpoint, not private targets. Ambient proxy variables are ignored.\nProxied runs require cache off and a fresh artifact; failures never\nfall back to direct egress.\n\nA URL crawl with neither ``scan_out`` nor ``out_dir`` writes a collision-safe\nSQLite scan below the caller's ``scans/`` directory. ``scan_out`` overrides\nthat destination; ``out_dir`` selects the explicit legacy directory route.\nExplicit URL lists can select ``scan_out`` for disk-backed, resumable\ncapture in exact input order without link discovery, including multiple hosts.\nLarge legacy-directory lists use the same native spool, while directory\naudit materialization remains separately bounded. List capture is static-only;\nrendering and resource fetching are refused. ``cache.mode`` live/replay\nrequires the bounded eager ``out_dir`` route. Native scans retain bounded HTML entities and separate\nDOM; their policy records disabled, sensitive, no-store and budget omissions.\nIn the config file, ``resources.fetch=true`` opts into direct same-origin\nscript/stylesheet capture (20,000 HTTP attempts and 5 MiB per response by\ndefault). Resource requests share total crawl-time and storage budgets but\ndo not consume the page URL limit. CSS imports, JavaScript modules and browser\nnetwork recording are excluded. Offline reanalysis is a separate\n``seo_scan_reanalyze`` operation over retained evidence; it never contacts\nthe network and names unavailable live-only inputs. Audit\ncreation has a finite population/output limit and may return unavailable\nwhile preserving the scan. Supply ``producer_build`` when source provenance\ncannot be determined from a clean checkout.\n\n``resume`` names an interrupted ``scan_out`` artifact to continue from its\nstored frontier and throttle state. It is the whole input: the start URL\nand every crawler setting are read back from the file, since they are what\nthat frontier was built under, so no other crawl argument may accompany it.\nA scan written by a different producing build, for a different start URL,\nor already finished is refused by name before the first request.",
+        "description": "Crawl a site from a start URL by following links, or fetch an explicit\n``urls`` list instead of following links at all, then audit the result\nthrough the same checks used for Screaming Frog exports. One of ``url``\nor ``urls``/``urls_file`` is required. Same host only when following links, politeness\nadapts to the origin. Checks whose evidence a native crawl cannot produce\nare reported as skipped, never as clean.\n\nPass ``urls`` or a local ``urls_file`` instead of ``url`` for list mode: fetch exactly that set,\ndepth 0, no link discovery -- the migration-audit shape (a redirect map,\na Search Console export). ``urls_file`` scans TXT, CSV, XLSX, or XML for\nabsolute HTTP(S) URLs in source order. ``max_depth`` and ``concurrency``\nhave nothing to discover in that mode and are ignored.\n\n``robots`` is \"respect\" (obey), \"report_only\" (fetch robots.txt, crawl\nanyway, and report what a compliant crawler would have missed) or\n\"ignore\" (do not fetch it at all) -- applied in list mode too, and named\nin the result's ``discovery.directive_policy``, not only enforced\nsilently. ``concurrency`` is a per-origin ceiling the adaptive throttle\ngrows into, not a fixed thread count. ``sitemap`` seeds the crawl from a\nsitemap's declared URLs in addition to following links from ``url``, and\nreconciles the two sources (declared vs. observed). ``config`` is a path\nto a crawler config file (JSON) on this machine; ``profile`` selects a\nsaved local crawl profile by name. They are mutually exclusive.\n``max_urls``, ``max_depth``, ``min_delay``,\n``retry_server_errors``, ``robots`` and ``concurrency`` are left unset\nby default: an omitted override preserves whatever ``config`` (or its\nown defaults) already says, exactly like the CLI's flags -- pass one\nexplicitly only to change that one setting.\n``seo_crawl_describe_settings`` lists the\ndefaults each of them falls back to. Explicit ``max_urls`` admits up to\n1,000,000 URLs; larger values fail before I/O. Request, render, time and\ndisk budgets remain independent: use ``limits.max_requests`` in overrides\nfor explicit overhead headroom, at most 2,000,000 HTTP attempts.\n``retry_server_errors`` (0-3, default 0) retries a page-level 5xx that\nmany times; every retry is a real request against the pacing delay and\n``limits.max_requests``, and only the final response is recorded.\n\n``http.proxy`` in ``config`` or ``overrides`` selects an explicit HTTP\nforward proxy for the entire native crawl, including sitemap, resource\nand pinned browser requests. Credentials require an ``env:VARIABLE``\nURL reference; ``http.proxy_allow_private`` authorizes only a private\nproxy endpoint, not private targets. Ambient proxy variables are ignored.\nProxied runs require cache off and a fresh artifact; failures never\nfall back to direct egress.\n\nA URL crawl with neither ``scan_out`` nor ``out_dir`` writes a collision-safe\nSQLite scan below the caller's ``scans/`` directory. ``scan_out`` overrides\nthat destination; ``out_dir`` selects the explicit legacy directory route.\nExplicit URL lists can select ``scan_out`` for disk-backed, resumable\ncapture in exact input order without link discovery, including multiple hosts.\nLarge legacy-directory lists use the same native spool, while directory\naudit materialization remains separately bounded. List capture is static-only;\nrendering and resource fetching are refused. ``cache.mode`` live/replay\nrequires the bounded eager ``out_dir`` route. Native scans retain bounded HTML entities and separate\nDOM; their policy records disabled, sensitive, no-store and budget omissions.\nIn the config file, ``resources.fetch=true`` opts into direct same-origin\nscript/stylesheet capture (20,000 HTTP attempts and 5 MiB per response by\ndefault). Resource requests share total crawl-time and storage budgets but\ndo not consume the page URL limit. CSS imports, JavaScript modules and browser\nnetwork recording are excluded. Offline reanalysis is a separate\n``seo_scan_reanalyze`` operation over retained evidence; it never contacts\nthe network and names unavailable live-only inputs. Audit\ncreation has a finite population/output limit and may return unavailable\nwhile preserving the scan. Supply ``producer_build`` when source provenance\ncannot be determined from a clean checkout.\n\n``resume`` names an interrupted ``scan_out`` artifact to continue from its\nstored frontier and throttle state. It is the whole input: the start URL\nand every crawler setting are read back from the file, since they are what\nthat frontier was built under, so no other crawl argument may accompany it.\nA scan written by a different producing build, for a different start URL,\nor already finished is refused by name before the first request.\n\nThen call ``seo_audit_brief`` with the returned ``scan``: it says what is wrong and\nwhat to do about it. ``next`` holds the command.\n",
         "inputSchema": {
           "properties": {
             "url": {
@@ -18933,7 +19013,7 @@
       ],
       "spec": {
         "name": "seo_audit_workflow",
-        "description": "Use a closed project workflow: status, bounded start/prepare, or an evidence-backed report.\n\nA report without ``audit`` is built from the project's latest complete audited scan.\n",
+        "description": "Use a closed project workflow: status, bounded start/prepare, or an evidence-backed report.\n\nA report without ``audit`` is built from the project's latest complete audited scan.\n\nEvery answer names the ``seo_audit_brief`` call that explains the latest scan.\n``status`` leaves the checklist rows out (over a megabyte) unless ``full`` is true.\n",
         "inputSchema": {
           "properties": {
             "directory": {
@@ -19026,6 +19106,11 @@
               ],
               "default": null,
               "title": "Max Urls"
+            },
+            "full": {
+              "default": false,
+              "title": "Full",
+              "type": "boolean"
             }
           },
           "required": [

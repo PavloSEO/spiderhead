@@ -48,7 +48,7 @@
    "item_key": "run",
    "kind": "native_config_extension",
    "payload_json": {
-    "effective_fingerprint": "cdbd31bd1f6c7a99646eb6ee19fb95b0b0ec13e467b5547afec96833b7d2c286",
+    "effective_fingerprint": "defdca652205f4b279cec6120ae217957228ed43e29c561204a0bb8922b15957",
     "schema_version": "native_config_extension.v1",
     "settings": {
      "http.auth": [],
@@ -5189,7 +5189,7 @@
       "max_requests": 2000,
       "max_seconds": 0
      },
-     "max_requests": 20000,
+     "max_requests": 200000,
      "max_response_bytes": 5242880
     },
     "robots": {

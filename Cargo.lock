@@ -2958,6 +2958,7 @@ dependencies = [
  "sha2 0.10.9",
  "spiderhead-core",
  "spiderhead-crawl",
+ "spiderhead-formats",
  "spiderhead-golden",
  "spiderhead-mcp",
  "spiderhead-projects",
