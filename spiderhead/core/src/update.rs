@@ -570,10 +570,6 @@ fn install_release(
         (InstallKind::Prefix { profile, .. }, Some(target)) => {
             install_prefix(&file, profile, target, &version)?
         }
-        (InstallKind::AppImage { .. }, Some(target)) => {
-            // Starting an AppImage opens the window, so only the digest is checked.
-            install::replace_file(&file, &sha256, target, &|_| Ok(())).map_err(replace_refusal)?
-        }
         (_, Some(target)) => install::replace_file(&file, &sha256, target, &|exe| {
             install::probe_version(exe, &version)
         })
@@ -611,12 +607,7 @@ fn install_prefix(
             .and_then(|root| archive::verify_tree(&root).map(|()| root))
             .map_err(|e| no("install_failed", e.to_string()))?;
         install::replace_dir(&root.join("bin"), target, &|dir| {
-            // A profile without the CLI (lite) is covered by the archive checksums alone.
-            if dir.join("spiderhead").exists() {
-                install::probe_version(&dir.join("spiderhead"), version)
-            } else {
-                Ok(())
-            }
+            install::probe_version(&dir.join("spiderhead"), version)
         })
         .map_err(replace_refusal)
     })();

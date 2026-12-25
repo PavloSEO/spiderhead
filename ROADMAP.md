@@ -71,62 +71,26 @@ Close the command gaps and ship a Windows build.
 **Goal:** Every component builds and runs on Windows
 
 - [ ] CLI and MCP
-- [ ] desktop app
 - [ ] MSI installer
 
-## 0.11 — Desktop shell
+## 0.11 — Agent workflow
 
-A usable desktop shell: launcher, project mode, log analysis UI.
+An agent takes a site from the first crawl to a list of confirmed fixes with the CLI or MCP alone.
 
-### Launcher
+### Audit brief
 
-**Goal:** Mode chooser and recent projects
+**Goal:** Say what matters, how to confirm it and what to look at by hand
 
-- [x] Launcher with log analysis enabled
-- [ ] Recent projects list
-- [ ] Open project from folder (autodiscovery)
+- [ ] Working document after a crawl: evidence, fix, commands, playbook
+- [ ] Hints for every check
+- [ ] The next command in the answer of every long step
 
-### Project mode
+### Log analysis
 
-**Goal:** Open, switch and inspect a project
+**Goal:** Join logs with a crawl and separate real bots from fakes
 
-- [ ] Project overview
-- [ ] Scans and reports browser
-- [ ] Task and checklist panels
-
-### Log analysis UI
-
-**Goal:** Screens for the log workflow
-
-- [ ] Import dialog
-- [ ] Summary and trends
-- [ ] Verified bots view
-- [ ] Visual polish pass
-
-## 0.12 — Crawler UI parity
-
-The desktop crawler reaches parity with the CLI crawl.
-
-### Crawler UI
-
-**Goal:** Run, monitor and review crawls
-
-- [ ] Crawl setup and presets
-- [ ] Live progress and controls
-- [ ] URL table, details and issues
-- [ ] Compare scans
-
-## 0.13 — Agent mode and report v2
-
-Agent mode in the desktop app and a second-generation report.
-
-### Agent mode
-
-**Goal:** Let an agent work a project inside the app
-
-- [ ] Permissions and visible action log
-- [ ] Task inbox
-- [ ] Control channel hardening
+- [ ] Logs joined with a crawl even when some lines cannot be read
+- [ ] Verified bots, crawl waste and unvisited pages in one summary
 
 ### Report v2
 
@@ -138,7 +102,7 @@ Agent mode in the desktop app and a second-generation report.
 
 ## 1.0 — Stable
 
-Stable CLI, MCP and desktop with a compatibility promise.
+Stable CLI and MCP with a compatibility promise.
 
 ### Stabilisation
 

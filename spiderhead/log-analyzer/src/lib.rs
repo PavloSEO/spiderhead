@@ -1,8 +1,8 @@
-//! Server log analysis for the desktop log mode, the CLI and MCP: access-log parsing,
+//! Server log analysis for the CLI and MCP: access-log parsing,
 //! bot identification and verification, the retained log store, the crawl/log join, and
 //! the self-consistency scan of a finished crawl's own artifacts.
 //!
-//! The desktop, CLI and MCP call this crate; they never call each other.
+//! The CLI and MCP call this crate; they never call each other.
 
 pub mod analyze;
 pub mod bot_evidence;

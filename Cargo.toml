@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["xtask", "spiderhead/core", "spiderhead/formats", "spiderhead/store", "spiderhead/parse", "spiderhead/checks", "spiderhead/log-analyzer", "spiderhead/render", "spiderhead/fetch", "spiderhead/crawl", "spiderhead/sf-import", "spiderhead/catalog", "spiderhead/reports", "spiderhead/projects", "spiderhead/sources", "spiderhead/semantics", "spiderhead/recon", "spiderhead/mcp", "spiderhead/tui", "spiderhead/control", "spiderhead/cli", "spiderhead/desktop", "testdata/golden/diff", "testdata/golden/testkit"]
+members = ["xtask", "spiderhead/core", "spiderhead/formats", "spiderhead/store", "spiderhead/parse", "spiderhead/checks", "spiderhead/log-analyzer", "spiderhead/render", "spiderhead/fetch", "spiderhead/crawl", "spiderhead/sf-import", "spiderhead/catalog", "spiderhead/reports", "spiderhead/projects", "spiderhead/sources", "spiderhead/semantics", "spiderhead/recon", "spiderhead/mcp", "spiderhead/tui", "spiderhead/cli", "testdata/golden/diff", "testdata/golden/testkit"]
 
 [workspace.package]
 version = "0.9.1"
@@ -10,11 +10,8 @@ repository = "https://github.com/PavloSEO/spiderhead"
 
 [workspace.dependencies]
 chromiumoxide = "0.9"
-eframe = "0.33"
 krilla = "0.8"
 encoding_rs = "0.8"
-egui = "0.33"
-egui_extras = "0.33"
 fancy-regex = "0.20"
 futures = "0.3"
 flate2 = { version = "1", default-features = false, features = ["zlib"] }
@@ -43,16 +40,13 @@ indexmap = { version = "2", features = ["serde"] }
 jsonschema = { version = "0.60", default-features = false }
 libc = "0.2"
 lopdf = "0.47"
-muda = "0.17"
 rusqlite = { version = "0.37", features = ["bundled", "hooks", "functions", "backup"] }
 libz-sys = { version = "1", features = ["static"] }
 regex = "1"
-rfd = "0.15"
 ring = "0.17"
 scraper = "0.29"
 sha1 = "0.10"
 sha2 = "0.10"
-spiderhead-control = { path = "spiderhead/control" }
 spiderhead-core = { path = "spiderhead/core" }
 spiderhead-formats = { path = "spiderhead/formats" }
 spiderhead-store = { path = "spiderhead/store" }

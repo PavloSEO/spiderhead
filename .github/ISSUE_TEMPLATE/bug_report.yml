@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible CLI, MCP, or desktop problem.
+description: Report a reproducible CLI or MCP problem.
 title: "[Bug]: "
 labels: [bug]
 body:
@@ -24,7 +24,7 @@ body:
     id: surface
     attributes:
       label: Surface
-      options: [CLI, MCP, Desktop]
+      options: [CLI, MCP]
     validations:
       required: true
   - type: textarea

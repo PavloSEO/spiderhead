@@ -17,7 +17,7 @@ in [SECURITY.md](SECURITY.md).
 spiderhead/            product crates (crate = spiderhead-<dir>)
   core formats store parse checks render fetch crawl log-analyzer
   reports sf-import catalog projects sources semantics recon
-  control mcp cli tui desktop
+  mcp cli tui
 testdata/golden/       frozen baselines, synthetic sites, structural differ
 xtask/                 repo automation
 packaging/ docs/       installers, documentation
@@ -36,8 +36,8 @@ Crates are layered; a crate may depend only on crates of the same or a lower lay
 | `cargo xtask rebaseline` | regenerates the frozen fixtures and baselines (`SPIDERHEAD_BLESS=1`), compresses large JSON fixtures, refreshes the raw-scan checksums |
 | `cargo xtask version <show\|set X.Y.Z\|check [--tag T]>` | every spelling of the product version (workspace `Cargo.toml`, README badge, `CITATION.cff`, user-agent presets); `check` fails on a mismatch and runs first in `ci` |
 | `cargo xtask golden --slice <id> [--site S]` | structural diff of output against the frozen baselines (`--self-test` checks the differ) |
-| `cargo xtask dist [--profile P] [--target T]` | release builds into `target/dist/<version>/<profile>/` with `MANIFEST.json` and `SHA256SUMS` |
-| `cargo xtask package macos\|linux\|windows` | installers from the dist folders (`windows` only on a Windows host) |
+| `cargo xtask dist [--target T]` | release build into `target/dist/<version>/cli/` with `MANIFEST.json` and `SHA256SUMS` |
+| `cargo xtask package macos\|linux\|windows` | installers from the dist folder (`windows` only on a Windows host) |
 
 `.cargo/config.toml` defines the `xtask` alias and turns incremental builds off (they roughly double `target/`). Run `ci` and `layers` before every commit.
 

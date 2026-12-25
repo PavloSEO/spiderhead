@@ -30,11 +30,6 @@ pub enum InstallKind {
         /// The file to replace.
         exe: PathBuf,
     },
-    /// A Linux AppImage (`$APPIMAGE`): the file is replaced in place.
-    AppImage {
-        /// The `.AppImage` file.
-        file: PathBuf,
-    },
     /// A per-user `install.sh` layout (`<prefix>/lib/spiderhead/bin`) the user can write: the
     /// `bin` directory is replaced as a whole.
     Prefix {
@@ -60,7 +55,6 @@ impl InstallKind {
     pub fn label(&self) -> &'static str {
         match self {
             Self::Standalone { .. } => "standalone",
-            Self::AppImage { .. } => "appimage",
             Self::Prefix { .. } => "prefix",
             Self::Managed { .. } => "managed",
             Self::DevBuild => "dev_build",
@@ -73,7 +67,6 @@ impl InstallKind {
 pub fn target_of(kind: &InstallKind) -> Option<PathBuf> {
     match kind {
         InstallKind::Standalone { exe } => Some(exe.clone()),
-        InstallKind::AppImage { file } => Some(file.clone()),
         InstallKind::Prefix { prefix, .. } => Some(prefix.join("lib/spiderhead/bin")),
         _ => None,
     }
@@ -95,19 +88,18 @@ fn writable(dir: &Path) -> bool {
     }
 }
 
-/// The profile id in `<prefix>/share/spiderhead/profile.toml`, when it names a known profile.
+/// The profile id in `<prefix>/share/spiderhead/profile.toml`, when it is one this version installs.
 fn read_profile(prefix: &Path) -> Option<String> {
     let text = std::fs::read_to_string(prefix.join("share/spiderhead/profile.toml")).ok()?;
     let value = text.lines().find_map(|line| {
         let (key, value) = line.split_once('=')?;
         (key.trim() == "profile").then(|| value.trim().trim_matches('"').to_owned())
     })?;
-    matches!(value.as_str(), "lite" | "cli" | "desktop" | "all").then_some(value)
+    (value == "cli").then_some(value)
 }
 
-/// Classify the running binary. `exe` is the canonical path of the current executable and
-/// `appimage` the value of `$APPIMAGE`.
-pub fn detect(exe: &Path, appimage: Option<&Path>) -> InstallKind {
+/// Classify the running binary by the canonical path of its executable.
+pub fn detect(exe: &Path) -> InstallKind {
     let parts: Vec<_> = exe
         .components()
         .map(|c| c.as_os_str().to_string_lossy())
@@ -117,11 +109,6 @@ pub fn detect(exe: &Path, appimage: Option<&Path>) -> InstallKind {
         .any(|w| w[0] == "target" && matches!(&*w[1], "debug" | "release"))
     {
         return InstallKind::DevBuild;
-    }
-    if let Some(file) = appimage.filter(|f| f.is_file()) {
-        return InstallKind::AppImage {
-            file: file.to_path_buf(),
-        };
     }
     if parts
         .windows(3)
@@ -167,9 +154,6 @@ pub fn asset_for(kind: &InstallKind, version: &str) -> Option<String> {
         InstallKind::Standalone { .. } => Some(format!("spiderhead-{version}-{triple}")),
         InstallKind::Prefix { profile, .. } => {
             Some(format!("spiderhead-{version}-{profile}-{os}-{arch}.tar.gz"))
-        }
-        InstallKind::AppImage { .. } if os == "linux" => {
-            Some(format!("SpiderHead-{version}-linux-{arch}.AppImage"))
         }
         InstallKind::Managed { installer: "deb" } => {
             let deb = if arch == "aarch64" { "arm64" } else { "amd64" };
@@ -544,7 +528,7 @@ mod tests {
 
     #[test]
     fn install_kind_follows_the_path() {
-        let standalone = detect(Path::new("/home/u/.local/bin/spiderhead"), None);
+        let standalone = detect(Path::new("/home/u/.local/bin/spiderhead"));
         assert_eq!(
             standalone,
             InstallKind::Standalone {
@@ -552,46 +536,36 @@ mod tests {
             }
         );
         assert_eq!(
-            detect(Path::new("/w/repo/target/release/spiderhead"), None),
+            detect(Path::new("/w/repo/target/release/spiderhead")),
             InstallKind::DevBuild
         );
-        let bundle = detect(
-            Path::new("/x/SpiderHead.app/Contents/MacOS/spiderhead"),
-            None,
-        );
+        let bundle = detect(Path::new("/x/SpiderHead.app/Contents/MacOS/spiderhead"));
         assert!(matches!(bundle, InstallKind::Unsupported(_)));
     }
 
     #[test]
-    fn appimage_and_prefix_and_managed_are_told_apart() {
+    fn prefix_and_managed_are_told_apart() {
         let tmp = tempfile::tempdir().expect("tmp");
-        let image = tmp.path().join("SpiderHead.AppImage");
-        std::fs::write(&image, b"x").expect("image");
-        assert_eq!(
-            detect(Path::new("/tmp/.mount_x/usr/bin/spiderhead"), Some(&image)),
-            InstallKind::AppImage { file: image }
-        );
-
         // A writable prefix with a profile is a Prefix install; without one it is refused.
         let prefix = tmp.path().join("p");
         let bin = prefix.join("lib/spiderhead/bin");
         std::fs::create_dir_all(&bin).expect("bin");
         let exe = bin.join("spiderhead");
-        assert!(matches!(detect(&exe, None), InstallKind::Unsupported(_)));
+        assert!(matches!(detect(&exe), InstallKind::Unsupported(_)));
         std::fs::create_dir_all(prefix.join("share/spiderhead")).expect("share");
         std::fs::write(
             prefix.join("share/spiderhead/profile.toml"),
-            "profile = \"desktop\"\nversion = \"1\"\n",
+            "profile = \"cli\"\nversion = \"1\"\n",
         )
         .expect("profile");
         assert_eq!(
-            detect(&exe, None),
+            detect(&exe),
             InstallKind::Prefix {
                 prefix: prefix.clone(),
-                profile: "desktop".into()
+                profile: "cli".into()
             }
         );
-        assert_eq!(target_of(&detect(&exe, None)), Some(bin.clone()));
+        assert_eq!(target_of(&detect(&exe)), Some(bin.clone()));
 
         // The same layout the user cannot write belongs to a package manager.
         #[cfg(unix)]
@@ -600,7 +574,7 @@ mod tests {
             let lib = prefix.join("lib/spiderhead");
             std::fs::set_permissions(&lib, std::fs::Permissions::from_mode(0o555)).expect("chmod");
             let denied = !writable(&lib);
-            let kind = detect(&exe, None);
+            let kind = detect(&exe);
             std::fs::set_permissions(&lib, std::fs::Permissions::from_mode(0o755)).expect("chmod");
             // root ignores permission bits, so assert only where they apply.
             if denied {

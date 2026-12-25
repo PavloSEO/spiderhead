@@ -1,6 +1,6 @@
 //! Read-only reader of a `scan.v1` file: header, URL table and page rows.
 //!
-//! Reads only what the desktop URL table needs: the header, the URL table and the page rows.
+//! Reads only what a URL table needs: the header, the URL table and the page rows.
 //! The file is opened read-only and never migrated. Full validation (object inventory, scalar
 //! storage checks) is done elsewhere; this reader checks only the header identity.
 

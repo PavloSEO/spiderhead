@@ -36,7 +36,6 @@ const LAYERS: &[(&str, u8)] = &[
     ("spiderhead-cli", 7),
     ("spiderhead-golden", 7),
     ("spiderhead-testkit", 7),
-    ("spiderhead-desktop", 8),
 ];
 
 fn main() {

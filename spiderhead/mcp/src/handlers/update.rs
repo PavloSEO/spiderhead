@@ -521,8 +521,7 @@ fn install_kind(bin_dir: Option<&Path>) -> Result<InstallKind, ToolError> {
     let exe = std::env::current_exe()
         .and_then(|exe| exe.canonicalize())
         .map_err(|e| ToolError::Failed(format!("cannot locate the running binary: {e}")))?;
-    let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from);
-    Ok(install::detect(&exe, appimage.as_deref()))
+    Ok(install::detect(&exe))
 }
 
 /// `spiderhead update`: the one command that reads the network by itself being typed. Finds the
