@@ -1,20 +1,20 @@
 <p align="center"><img src="docs/assets/spiderhead-hero.svg" alt="SpiderHead: SEO toolkit for people and AI agents. Command line and MCP server" width="100%"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Rust-stable-1565C0">
-<img src="https://img.shields.io/badge/version-0.9.1-0B4A94">
-<img src="https://img.shields.io/badge/MCP-local%20stdio-151A25">
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1565C0"></a>
-<img src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-supported-0B4A94">
+<img src="https://img.shields.io/badge/Rust-stable-131a17">
+<img src="https://img.shields.io/badge/version-0.9.1-131a17">
+<img src="https://img.shields.io/badge/MCP-local%20stdio-17693f">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17693f"></a>
+<img src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-supported-17693f">
 <img src="https://img.shields.io/badge/Windows-in%20progress-lightgrey">
 </p>
 
 <p align="center">
 <a href="https://github.com/PavloSEO/spiderhead"><b>GitHub</b></a> &nbsp;·&nbsp;
 <a href="https://spiderhead.dev"><b>Website</b></a> &nbsp;·&nbsp;
-<a href="docs/COMPONENTS.md"><b>Docs</b></a> &nbsp;·&nbsp;
+<a href="https://spiderhead.dev/guide"><b>Docs</b></a> &nbsp;·&nbsp;
 <a href="ROADMAP.md"><b>Roadmap</b></a> &nbsp;·&nbsp;
-<a href="CHANGELOG.md"><b>Changelog</b></a> &nbsp;·&nbsp;
+<a href="https://spiderhead.dev/changelog"><b>Changelog</b></a> &nbsp;·&nbsp;
 <a href="CONTRIBUTING.md"><b>Contributing</b></a>
 </p>
 
