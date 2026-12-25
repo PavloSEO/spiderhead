@@ -3228,6 +3228,86 @@
   "project_aware": true
  },
  {
+  "name": "seo_report_deck",
+  "command": "report-deck",
+  "summary": "Write a finished report as slides: PDF, HTML or JSON. Call it with list=true to see the templates, the question each one answers and the command whose JSON answer it reads. Pass that answer as data (an object, JSON text or a file path); site-audit also takes a scan or a project, agent-readiness a url. To report anything else, pass deck: your own slides in the spiderhead.deck/1 format: {schema, lang, title, site, period: {label}, summary: [3-5 strings], slides: [{title, points: [0-3], kpis: [0-3 {label, value, delta: {text, good}, note}], chart {kind: line|bar, labels, series: [{name, values, role: accent|previous|google|yandex|neutral}], unit} or table {columns: [{label, align}], rows (up to 8), total}, source, unavailable}], appendix: [slides with long tables], method: [strings]}. A slide title states a conclusion, not a topic. A missing figure goes to unavailable with the reason; nothing is measured or invented here. The PDF needs a local Chrome, Edge or Chromium; without one the HTML is kept and named in the answer.",
+  "notes": "",
+  "arguments": [
+   {
+    "name": "list",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "template",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "data",
+    "type": "dict | str | None",
+    "default": "None"
+   },
+   {
+    "name": "scan",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "project",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "url",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "deck",
+    "type": "dict | str | None",
+    "default": "None"
+   },
+   {
+    "name": "lang",
+    "type": "Literal['en', 'ru']",
+    "default": "'en'"
+   },
+   {
+    "name": "brand",
+    "type": "dict | str | None",
+    "default": "None"
+   },
+   {
+    "name": "title",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "site",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "period",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "out",
+    "type": "str | None",
+    "default": "None"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": false,
+  "idempotent": false,
+  "paid": false,
+  "category": "report",
+  "project_aware": true
+ },
+ {
   "name": "seo_facts_export",
   "command": "facts-export",
   "summary": "Build one comparable facts table (schema facts.v1) across several sites from crawl/site audits you already produced. Each site is {label, crawl_audit?, site_audit?} -- crawl_audit is an Export Analyzer audit.json (dict or path), site_audit is a seo_site_audit document (dict or path), both optional but at least one is needed for real facts; a site with neither still gets a full row of unavailable facts, named. Reads documents only: zero network requests, zero paid calls. Every leaf is a fact with one of five states -- measured, absent (a true 0/[]), partial (bounded, e.g. a crawl that stopped early), unavailable (the source did not answer), or not_requested (this tool never asks, as for Google/Yandex index counts: no configured provider returns a result count) -- plus an is_not line saying what it must not be read as. This tool computes no score, rank, ratio or winner: it exports operands, not quotients, so a language model can compare the sites itself. Refuses before doing any work when a document's own domain does not match the label it is filed under, or when two labels resolve to the exact same domain; two subdomains of one registrable domain are allowed, only noted.",

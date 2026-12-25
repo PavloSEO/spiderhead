@@ -15,11 +15,12 @@ pub mod rules;
 
 use serde_json::Value;
 
+pub use aggregate::aggregate;
 pub use context::{AuditContext, Thresholds};
-pub use document::{assemble, audit_v2_parts, write_audit_v2, AuditDoc};
+pub use document::{assemble, audit_v2_parts, finalize, write_audit_v2, AuditDoc};
 pub use load::{load_pages, scan_run, LoadError, ScanRun};
 pub use model::{norm_url, Group, Issue, Page, SkippedCheck};
-pub use orchestrate::{native_check_ids, skip_unsupported_set};
+pub use orchestrate::{native_check_ids, run_rules, skip_unsupported_set};
 
 /// Fill run metadata and effective config from the stored scan (`hydrate`):
 /// `ctx.start_url`, the run columns, `ctx.config` and the retained

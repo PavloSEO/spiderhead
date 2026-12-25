@@ -147,6 +147,13 @@ pub(super) const COMMANDS: &[CommandContract] = &[
         form(InputKind::Selector, &["offset"], "Optional stable finding-view page offset."),
         form(InputKind::Selector, &["pdf_policy"], "Explicit overview-v1 for PDF + retained audit.v2 only: bounded PDF with complete mandatory JSON/CSV/manifest companions; never inferred."),
     ], ""),
+    command("report-deck", Some("report_deck"), &[
+        form(InputKind::LocalFile, &["scan"], "Scan for the site-audit template."),
+        form(InputKind::ProjectDirectory, &["project"], "Project whose latest scan the site-audit template reads."),
+        form(InputKind::LiveUrl, &["url"], "Site for the agent-readiness template."),
+        form(InputKind::LocalFile, &["data"], "JSON answer of the command a template reads."),
+        form(InputKind::LocalFile, &["deck"], "Slides in the spiderhead.deck/1 format."),
+    ], ""),
     command("facts-export", Some("facts_export"), &[
         form(InputKind::InlineJson, &["sites"], ""),
     ], ""),

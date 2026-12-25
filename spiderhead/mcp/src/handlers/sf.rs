@@ -1,10 +1,8 @@
 //! External-crawl audit tool handlers: export discovery, the health summary,
 //! bounded issue pages, the task backlog builder, the snippet-edit importer
 //! and the run entry point. Everything here reads local exports, audits and
-//! retained scans — only `sf_audit_run` drives a live crawl, and it is a
-//! validation shell in this build: it refuses malformed requests with the
-//! same texts the runner would, then reports the crawl itself as not yet
-//! available.
+//! retained scans; only `sf_audit_run` in a crawl mode starts a crawler (see
+//! [`super::sf_run`]).
 
 use std::path::Path;
 use std::rc::Rc;
@@ -117,10 +115,27 @@ fn font_stub(_font_path: &str, _font_size: i64) -> Result<Rc<dyn TextMeasure>, S
     Err("font_path could not be loaded".into())
 }
 
-/// `sf_audit_run`: validate the request exactly as the runner would, then
-/// report the live crawl as not yet available. No crawl is started.
+/// The CLI spells the mode and its input as one flag per source.
+const SOURCE_FLAGS: [(&str, &str); 4] = [
+    ("exports_dir", "parse-exports"),
+    ("load_crawl", "load-crawl"),
+    ("crawl", "crawl"),
+    ("crawl_list", "crawl-list"),
+];
+
+/// `sf_audit_run`: validate the request, then audit the exports, starting the
+/// crawler first in the crawl modes.
 pub fn sf_audit_run(args: &Value) -> Result<Value, ToolError> {
-    let args = super::kwargs(args);
+    let mut args = super::kwargs(args);
+    if !args.contains_key("mode") {
+        let source = SOURCE_FLAGS
+            .iter()
+            .find_map(|(flag, mode)| opt_str(&args, flag).map(|input| (*mode, input.to_owned())));
+        if let Some((mode, input)) = source {
+            args.insert("mode".into(), json!(mode));
+            args.insert("input".into(), json!(input));
+        }
+    }
     let mode = opt(&args, "mode").cloned().unwrap_or(Value::Null);
     if !mode
         .as_str()
@@ -160,7 +175,9 @@ pub fn sf_audit_run(args: &Value) -> Result<Value, ToolError> {
             ));
         }
     }
-    Err(ToolError::NotYetAvailable("sf_audit_run".to_owned()))
+    let mode = mode.as_str().unwrap_or_default();
+    let input = opt_str(&args, "input").map(str::trim).unwrap_or_default();
+    super::sf_run::run(mode, input, &args)
 }
 
 /// `sf_audit_summary`: the compact health card — project, score, severity

@@ -331,7 +331,7 @@ impl<'b> Fmt<'b> {
 }
 
 /// Insert `,` group separators into the integer part of a formatted number.
-fn comma_group(text: &str) -> String {
+pub(crate) fn comma_group(text: &str) -> String {
     let (sign, rest) = match text.strip_prefix('-') {
         Some(rest) => ("-", rest),
         None => ("", text),

@@ -6,7 +6,6 @@ license.workspace = true
 description = "SpiderHead reports (xlsx, docx, pdf)."
 
 [dependencies]
-krilla.workspace = true
 calamine.workspace = true
 csv.workspace = true
 indexmap.workspace = true

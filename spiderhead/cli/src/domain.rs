@@ -77,9 +77,10 @@ impl CommandHandler for CrawlProfile {
 }
 
 /// Nested spellings whose flat handler has a different name.
-const GROUPED_RENAMES: [(&str, &str, &str); 4] = [
+const GROUPED_RENAMES: [(&str, &str, &str); 5] = [
     ("sf run", "sf-audit-run", "sf_audit_run"),
     ("sf tasks", "sf-audit-tasks", "sf_audit_tasks"),
+    ("sf save-config", "sf-save-config", "sf_save_config"),
     ("sf snippet-edits", "sf-snippet-edits", "sf_snippet_edits"),
     ("scenario list", "scenario-list", "scenario_list"),
 ];

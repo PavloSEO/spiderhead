@@ -408,6 +408,12 @@ impl AuditContext {
         true
     }
 
+    /// Take over a finding another rule pass already built; the check counts as fired.
+    pub fn adopt(&mut self, issue: Issue) {
+        self.fired.insert(issue.check.clone());
+        self.issues.push(issue);
+    }
+
     /// Record a finding that carries a location sample.
     pub fn add_located(
         &mut self,

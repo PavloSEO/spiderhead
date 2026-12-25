@@ -16874,6 +16874,185 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
+   "description": "Write a finished report as slides: PDF, HTML or JSON. Call it with list=true to see the templates, the question each one answers and the command whose JSON answer it reads. Pass that answer as data (an object, JSON text or a file path); site-audit also takes a scan or a project, agent-readiness a url. To report anything else, pass deck: your own slides in the spiderhead.deck/1 format: {schema, lang, title, site, period: {label}, summary: [3-5 strings], slides: [{title, points: [0-3], kpis: [0-3 {label, value, delta: {text, good}, note}], chart {kind: line|bar, labels, series: [{name, values, role: accent|previous|google|yandex|neutral}], unit} or table {columns: [{label, align}], rows (up to 8), total}, source, unavailable}], appendix: [slides with long tables], method: [strings]}. A slide title states a conclusion, not a topic. A missing figure goes to unavailable with the reason; nothing is measured or invented here. The PDF needs a local Chrome, Edge or Chromium; without one the HTML is kept and named in the answer.",
+   "inputSchema": {
+    "properties": {
+     "brand": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Brand"
+     },
+     "data": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Data"
+     },
+     "deck": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Deck"
+     },
+     "lang": {
+      "default": "en",
+      "enum": [
+       "en",
+       "ru"
+      ],
+      "title": "Lang",
+      "type": "string"
+     },
+     "list": {
+      "default": false,
+      "title": "List",
+      "type": "boolean"
+     },
+     "out": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Out"
+     },
+     "period": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Period"
+     },
+     "project": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Project"
+     },
+     "scan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Scan"
+     },
+     "site": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Site"
+     },
+     "template": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Template"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Title"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Url"
+     }
+    },
+    "title": "seo_report_deckArguments",
+    "type": "object"
+   },
+   "name": "seo_report_deck",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_report_deckDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
    "description": "Use a closed project workflow: status, bounded start/prepare, or an evidence-backed report.\n\nA report without ``audit`` is built from the project's latest complete audited scan.\n\nEvery answer names the ``seo_audit_brief`` call that explains the latest scan.\n``status`` leaves the checklist rows out (over a megabyte) unless ``full`` is true.\n",
    "inputSchema": {
     "properties": {

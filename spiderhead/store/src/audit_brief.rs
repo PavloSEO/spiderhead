@@ -12,7 +12,7 @@ use spiderhead_formats::check_registry;
 
 use crate::audit_v2::{audit_v2_path, AuditV2Reader};
 use crate::error::StoreError;
-use crate::finding_page::{grouped_findings, section};
+use crate::finding_page::{grouped_findings, grouped_issues, section};
 
 /// Problems a brief explains unless told otherwise.
 pub const BRIEF_PROBLEMS: i64 = 10;
@@ -35,6 +35,7 @@ fn invalid(message: impl Into<String>) -> StoreError {
 /// The scan facts the brief needs beside its audit.
 struct ScanFacts {
     start_url: String,
+    date: Option<String>,
     pages: i64,
     queued: i64,
     /// Site section → `(pages, first page URL)`, largest first.
@@ -66,6 +67,13 @@ fn scan_facts(path: &Path) -> Result<ScanFacts, StoreError> {
         start_url: con.query_row("SELECT start_url FROM scan WHERE singleton=1", [], |row| {
             row.get(0)
         })?,
+        date: con
+            .query_row(
+                "SELECT COALESCE(finished_at, created_at) FROM scan WHERE singleton=1",
+                [],
+                |row| row.get::<_, Option<String>>(0),
+            )?
+            .and_then(|stamp| stamp.get(..10).map(str::to_owned)),
         pages: count("SELECT COUNT(*) FROM pages")?,
         queued: count("SELECT COUNT(*) FROM frontier WHERE state='queued'")?,
         sections,
@@ -96,18 +104,23 @@ fn problem(row: &Value, sections: &[Value], share: Option<f64>, target: &HintTar
     for key in ["check", "severity", "message", "findings"] {
         out.insert(key.into(), row[key].clone());
     }
-    let counts: Map<String, Value> = places
+    let counts: Vec<Value> = places
         .iter()
         .take(PROBLEM_SECTIONS)
         .map(|place| {
-            let name = place["section"].as_str().unwrap_or_default().to_owned();
-            (name, place["findings"].clone())
+            json!({
+                "section": place["section"],
+                "findings": place["findings"],
+                "example": place["example_urls"][0],
+            })
         })
         .collect();
-    out.insert("sections".into(), Value::Object(counts));
+    out.insert("sections".into(), json!(counts));
+    out.insert("sections_total".into(), json!(places.len()));
     out.insert("example_urls".into(), shown["example_urls"].clone());
     out.insert("evidence".into(), shown["example_details"].clone());
     if let Some(share) = share {
+        out.insert("share_of_pages".into(), json!(share));
         out.insert(
             "caution".into(),
             json!(format!(
@@ -178,6 +191,7 @@ fn manual_review(facts: &ScanFacts) -> Value {
 /// The steps after the crawl, as commands for this site.
 fn next_steps(facts: &ScanFacts, scan: &str, partial: bool) -> Vec<Value> {
     let site = shell_word(&facts.start_url);
+    let from_document = scan.ends_with(".json");
     let scan = shell_word(scan);
     let mut steps = Vec::new();
     let mut step = |why: &str, command: String| {
@@ -217,23 +231,141 @@ fn next_steps(facts: &ScanFacts, scan: &str, partial: bool) -> Vec<Value> {
     );
     step(
         "Every finding of one check with its details.",
-        format!("spiderhead scan-findings-page --scan {scan} --query <CHECK>"),
+        if from_document {
+            format!("spiderhead audit-brief --scan {scan} --check <CHECK>")
+        } else {
+            format!("spiderhead scan-findings-page --scan {scan} --query <CHECK>")
+        },
+    );
+    step(
+        "A finished report for the client: PDF, HTML, English or Russian.",
+        format!("spiderhead report-deck --template site-audit --scan {scan} --out audit.pdf"),
     );
     steps
 }
 
+fn check_limit(limit: i64) -> Result<(), StoreError> {
+    if (1..=MAX_BRIEF_PROBLEMS).contains(&limit) {
+        return Ok(());
+    }
+    Err(invalid(format!(
+        "brief limit must be from 1 to {MAX_BRIEF_PROBLEMS}"
+    )))
+}
+
+/// What an audit holds, whichever file it was read from.
+struct Audit {
+    path: String,
+    facts: ScanFacts,
+    total: i64,
+    /// `grouped_findings` rows: by check, and by check and section.
+    problems: Vec<Value>,
+    sections: Vec<Value>,
+    run: Value,
+    implausible: Value,
+    skipped: Vec<Value>,
+}
+
+fn brief_of(audit: &Audit, limit: i64, check: Option<&str>) -> Map<String, Value> {
+    let Audit {
+        path,
+        facts,
+        problems,
+        sections,
+        run,
+        ..
+    } = audit;
+    let shares: BTreeMap<&str, f64> = audit
+        .implausible
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|row| Some((row["check"].as_str()?, row["share"].as_f64()?)))
+        .collect();
+    let count = |row: &Value| row["findings"].as_i64().unwrap_or(0);
+    let mut by_severity: IndexMap<&str, i64> = IndexMap::new();
+    let mut kinds_by_severity: IndexMap<&str, i64> = IndexMap::new();
+    for row in problems {
+        let severity = row["severity"].as_str().unwrap_or_default();
+        *kinds_by_severity.entry(severity).or_default() += 1;
+        *by_severity.entry(severity).or_default() += count(row);
+    }
+    let target = HintTarget {
+        site: facts.start_url.clone(),
+        scan: path.clone(),
+        ..HintTarget::default()
+    };
+    // What fires on most pages is a template or noise: it follows the specific problems.
+    let share_of = |row: &Value| row["check"].as_str().and_then(|id| shares.get(id)).copied();
+    let (specific, sitewide): (Vec<&Value>, Vec<&Value>) =
+        problems.iter().partition(|row| share_of(row).is_none());
+    let site_wide: Vec<Value> = sitewide
+        .iter()
+        .map(|row| {
+            json!({"check": row["check"], "severity": row["severity"],
+                   "findings": row["findings"], "share_of_pages": share_of(row)})
+        })
+        .collect();
+    let ordered: Vec<&Value> = specific.into_iter().chain(sitewide).collect();
+    let explained: Vec<Value> = ordered
+        .iter()
+        .take(limit as usize)
+        .map(|row| problem(row, sections, share_of(row), &target))
+        .collect();
+    let rest: Map<String, Value> = ordered
+        .iter()
+        .skip(limit as usize)
+        .map(|row| {
+            let id = row["check"].as_str().unwrap_or_default().to_owned();
+            (id, row["findings"].clone())
+        })
+        .collect();
+    let partial = run["crawl_partial"].as_bool().unwrap_or(false);
+    let mut out = json!({
+        "ok": true,
+        "scan": {
+            "path": path,
+            "site": facts.start_url,
+            "date": facts.date,
+            "pages": facts.pages,
+            "known_but_not_crawled": facts.queued,
+            "partial": partial,
+            "stopped_reason": run["crawl_stopped_reason"],
+        },
+        "findings": {
+            "total": audit.total,
+            "matched": problems.iter().map(count).sum::<i64>(),
+            "checks": problems.len(),
+            "by_severity": by_severity,
+            "checks_by_severity": kinds_by_severity,
+        },
+        "site_wide": site_wide,
+        "problems": explained,
+        "more_problems": rest,
+    });
+    if check.is_none() {
+        out["review_by_hand"] = manual_review(facts);
+        out["not_measured"] = not_measured(&audit.skipped);
+        out["next_steps"] = json!(next_steps(facts, path, partial));
+    }
+    out.as_object().cloned().unwrap_or_default()
+}
+
 /// The brief of the scan at `path`: `limit` problems, or only those of `check`.
+/// A `.json` path is the `audit.json` that `sf run` writes.
 pub fn audit_brief(
     path: &str,
     limit: i64,
     check: Option<&str>,
 ) -> Result<Map<String, Value>, StoreError> {
-    if !(1..=MAX_BRIEF_PROBLEMS).contains(&limit) {
-        return Err(invalid(format!(
-            "brief limit must be from 1 to {MAX_BRIEF_PROBLEMS}"
-        )));
-    }
+    check_limit(limit)?;
     let scan = std::path::absolute(path).map_err(|e| invalid(format!("{path}: {e}")))?;
+    if scan.extension().is_some_and(|ext| ext == "json") {
+        let shown = scan.display().to_string();
+        let text = std::fs::read_to_string(&scan).map_err(|e| invalid(format!("{shown}: {e}")))?;
+        let document = serde_json::from_str(&text).map_err(|e| invalid(format!("{shown}: {e}")))?;
+        return document_brief(&document, &shown, limit, check);
+    }
     if !audit_v2_path(&scan).exists() {
         return Err(invalid(format!(
             "{} has no saved audit; finish the crawl or reanalyze the scan first",
@@ -249,7 +381,7 @@ pub fn audit_brief(
         ),
         None => ("pointer='/issues'", Vec::new()),
     };
-    let (total, matched, kinds, problems) =
+    let (total, _, _, problems) =
         grouped_findings(&reader, 0, i64::MAX, false, filter, &parameters)?;
     let (.., sections) = grouped_findings(&reader, 0, i64::MAX, true, filter, &parameters)?;
     let header = reader.header.clone();
@@ -262,62 +394,87 @@ pub fn audit_brief(
             .unwrap_or_default()
     };
     reader.close();
-    let shares: BTreeMap<&str, f64> = header["summary"]["implausible_checks"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|row| Some((row["check"].as_str()?, row["share"].as_f64()?)))
-        .collect();
-    let mut by_severity: IndexMap<String, i64> = IndexMap::new();
-    for row in &problems {
-        let severity = row["severity"].as_str().unwrap_or_default().to_owned();
-        *by_severity.entry(severity).or_default() += row["findings"].as_i64().unwrap_or(0);
-    }
-    let scan_text = scan.display().to_string();
-    let target = HintTarget {
-        site: facts.start_url.clone(),
-        scan: scan_text.clone(),
-        ..HintTarget::default()
+    let audit = Audit {
+        path: scan.display().to_string(),
+        facts,
+        total,
+        problems,
+        sections,
+        run: header["run"].clone(),
+        implausible: header["summary"]["implausible_checks"].clone(),
+        skipped,
     };
-    // What fires on most pages is a template or noise: it follows the specific problems.
-    let share_of = |row: &Value| row["check"].as_str().and_then(|id| shares.get(id)).copied();
-    let (specific, sitewide): (Vec<&Value>, Vec<&Value>) =
-        problems.iter().partition(|row| share_of(row).is_none());
-    let ordered: Vec<&Value> = specific.into_iter().chain(sitewide).collect();
-    let explained: Vec<Value> = ordered
-        .iter()
-        .take(limit as usize)
-        .map(|row| problem(row, &sections, share_of(row), &target))
-        .collect();
-    let rest: Map<String, Value> = ordered
-        .iter()
-        .skip(limit as usize)
-        .map(|row| {
-            let id = row["check"].as_str().unwrap_or_default().to_owned();
-            (id, row["findings"].clone())
-        })
-        .collect();
-    let partial = header["run"]["crawl_partial"].as_bool().unwrap_or(false);
-    let mut out = json!({
-        "ok": true,
-        "scan": {
-            "path": scan_text,
-            "site": facts.start_url,
-            "pages": facts.pages,
-            "known_but_not_crawled": facts.queued,
-            "partial": partial,
-            "stopped_reason": header["run"]["crawl_stopped_reason"],
-        },
-        "findings": {
-            "total": total, "matched": matched, "checks": kinds, "by_severity": by_severity
-        },
-        "problems": explained,
-        "more_problems": rest,
-    });
-    if check.is_none() {
-        out["review_by_hand"] = manual_review(&facts);
-        out["not_measured"] = not_measured(&skipped);
-        out["next_steps"] = json!(next_steps(&facts, &scan.display().to_string(), partial));
+    Ok(brief_of(&audit, limit, check))
+}
+
+/// The brief of an `audit.json` document already in memory; `path` names it in commands.
+pub fn document_brief(
+    document: &Value,
+    path: &str,
+    limit: i64,
+    check: Option<&str>,
+) -> Result<Map<String, Value>, StoreError> {
+    check_limit(limit)?;
+    let (Some(issues), Some(pages)) = (document["issues"].as_array(), document["pages"].as_array())
+    else {
+        return Err(invalid(format!(
+            "{path} is not an audit with issues and pages, such as the audit.json of `sf run`"
+        )));
+    };
+    let run = &document["run"];
+    let mut sections: IndexMap<String, (i64, String)> = IndexMap::new();
+    for page in pages.iter().filter(|page| {
+        page["status_code"] == 200
+            && page["content_type"]
+                .as_str()
+                .is_some_and(|kind| kind.to_ascii_lowercase().contains("html"))
+    }) {
+        let url = page["url"].as_str().unwrap_or_default();
+        let entry = sections
+            .entry(section(url))
+            .or_insert_with(|| (0, url.to_owned()));
+        entry.0 += 1;
     }
-    Ok(out.as_object().cloned().unwrap_or_default())
+    let mut sections: Vec<(String, i64, String)> = sections
+        .into_iter()
+        .map(|(name, (pages, url))| (name, pages, url))
+        .collect();
+    sections.sort_by_key(|(_, pages, _)| -pages);
+    let start_url = pages
+        .iter()
+        .find_map(|page| page["url"].as_str())
+        .and_then(|url| {
+            let host = url.find("://")? + 3;
+            let end = url[host..].find('/').map_or(url.len(), |at| host + at);
+            Some(format!("{}/", &url[..end]))
+        })
+        .ok_or_else(|| invalid(format!("{path} holds no pages")))?;
+    let matched: Vec<&Value> = issues
+        .iter()
+        .filter(|issue| check.is_none_or(|check| issue["check"] == check))
+        .collect();
+    let audit = Audit {
+        path: path.to_owned(),
+        facts: ScanFacts {
+            start_url,
+            date: run["generated_at"]
+                .as_str()
+                .and_then(|stamp| stamp.get(..10).map(str::to_owned)),
+            pages: document["summary"]["totals"]["urls_crawled"]
+                .as_i64()
+                .unwrap_or(pages.len() as i64),
+            queued: 0,
+            sections,
+        },
+        total: issues.len() as i64,
+        problems: grouped_issues(&matched, false),
+        sections: grouped_issues(&matched, true),
+        run: run.clone(),
+        implausible: document["summary"]["implausible_checks"].clone(),
+        skipped: run["checks_skipped"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default(),
+    };
+    Ok(brief_of(&audit, limit, check))
 }

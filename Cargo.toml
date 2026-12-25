@@ -10,7 +10,6 @@ repository = "https://github.com/PavloSEO/spiderhead"
 
 [workspace.dependencies]
 chromiumoxide = "0.9"
-krilla = "0.8"
 encoding_rs = "0.8"
 fancy-regex = "0.20"
 futures = "0.3"

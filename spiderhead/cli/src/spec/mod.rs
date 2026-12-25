@@ -68,12 +68,11 @@ pub fn command() -> Command {
 
 /// Declared commands with no code behind them yet. They stay out of `--help`:
 /// an agent must not plan its work around a command that only refuses.
-pub const NOT_BUILT: [&[&str]; 5] = [
+pub const NOT_BUILT: [&[&str]; 4] = [
     &["gsc-archive"],
     &["images-optimize"],
     &["scan-structured-blocks"],
     &["sf", "import"],
-    &["sf", "save-config"],
 ];
 
 fn hidden(cmd: Command, path: &'static [&'static str]) -> Command {
