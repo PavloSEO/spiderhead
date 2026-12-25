@@ -8,6 +8,8 @@
 //! * every paid call is written to the spend log ([`spend`]);
 //! * this layer does not own project state.
 
+/// Credential accounts: which key serves which site.
+pub mod accounts;
 pub mod analytics_findings;
 pub mod arsenkin;
 pub mod backlink_history;

@@ -271,8 +271,13 @@ pub fn fetch_metrika_result(result: Result<Value, MetrikaFail>) -> Value {
                             dimensions.iter().map(|item| item["name"].clone()).collect();
                         let mut out = Map::new();
                         out.insert("date".to_owned(), dims[0].clone());
-                        out.insert("traffic_source".to_owned(), dims[1].clone());
-                        out.insert("landing_page".to_owned(), dims[2].clone());
+                        // Visits without an entry page or a known source carry a null name.
+                        let named = |name: &Value| match name {
+                            Value::Null => json!(""),
+                            name => name.clone(),
+                        };
+                        out.insert("traffic_source".to_owned(), named(&dims[1]));
+                        out.insert("landing_page".to_owned(), named(&dims[2]));
                         out.insert("visits".to_owned(), metrics[0].clone());
                         out.insert("users".to_owned(), metrics[1].clone());
                         out.insert("bounce_rate".to_owned(), metrics[2].clone());

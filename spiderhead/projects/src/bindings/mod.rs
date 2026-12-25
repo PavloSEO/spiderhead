@@ -124,7 +124,7 @@ fn read_bindings(root: &Path) -> ProjectsResult<Vec<Value>> {
     };
     let keys: BTreeSet<&str> = obj.keys().map(String::as_str).collect();
     if keys != ["format", "version", "bindings"].into_iter().collect()
-        || document["format"].as_str() != Some(SOURCES_FORMAT)
+        || !spiderhead_core::formats::matches(document["format"].as_str(), SOURCES_FORMAT)
         || document["version"].as_i64() != Some(SOURCES_VERSION)
         || !document["bindings"].is_array()
         || document["bindings"].as_array().map_or(0, Vec::len) > MAX_BINDINGS

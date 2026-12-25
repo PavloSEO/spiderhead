@@ -520,6 +520,74 @@
     {
      "id": "EXTERNAL_NO_RESPONSE",
      "reason": "native external destination checks were not captured; enable discovery.external.crawl"
+    },
+    {
+     "id": "GSC_ORPHAN",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NO_SEARCH_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NON_INDEXABLE_WITH_SEARCH_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_INDEXED_WITH_ISSUES",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_AMP_INVALID",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_RICH_RESULTS_INVALID",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_INDEXABLE_NOT_INDEXED",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_USER_CANONICAL_NOT_SELECTED",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_URL_NOT_ON_GOOGLE",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GA_ORPHAN_URL",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NO_GA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NON_INDEXABLE_WITH_GA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "BOUNCE_RATE_ABOVE_70",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "METRIKA_ORPHAN_URL",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NO_METRIKA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NON_INDEXABLE_WITH_METRIKA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "METRIKA_BOUNCE_RATE_ABOVE_70",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
     }
    ],
    "collector": "spiderhead.crawl",
@@ -927,7 +995,7 @@
     "checks_disabled": 0,
     "checks_disabled_ids": [],
     "checks_fired": 30,
-    "checks_silent": 149,
+    "checks_silent": 132,
     "checks_silent_ids": [
      "A11Y_FORM_LABEL_MISSING",
      "A11Y_HEADING_ORDER",
@@ -941,7 +1009,6 @@
      "BODY_MIME_MISMATCH",
      "BODY_MISSING",
      "BODY_MULTIPLE",
-     "BOUNCE_RATE_ABOVE_70",
      "BROKEN_BOOKMARK",
      "CANONICALISED",
      "CANONICAL_CROSS_ORIGIN",
@@ -969,15 +1036,7 @@
      "FOLLOW_AND_NOFOLLOW_INLINKS",
      "FORM_ON_HTTP_URL",
      "FORM_URL_INSECURE",
-     "GA_ORPHAN_URL",
      "GENERIC_ANCHOR_TEXT",
-     "GSC_AMP_INVALID",
-     "GSC_INDEXABLE_NOT_INDEXED",
-     "GSC_INDEXED_WITH_ISSUES",
-     "GSC_ORPHAN",
-     "GSC_RICH_RESULTS_INVALID",
-     "GSC_URL_NOT_ON_GOOGLE",
-     "GSC_USER_CANONICAL_NOT_SELECTED",
      "H1_ALT_TEXT_ONLY",
      "H1_DUPLICATE",
      "H1_MULTIPLE",
@@ -1019,8 +1078,6 @@
      "LOW_LINK_SCORE",
      "META_LANGUAGE_MISMATCH",
      "META_REFRESH_REDIRECT",
-     "METRIKA_BOUNCE_RATE_ABOVE_70",
-     "METRIKA_ORPHAN_URL",
      "MISSING_CHARSET",
      "MISSING_DOCTYPE",
      "MOBILE_ALTERNATE_LINK",
@@ -1029,18 +1086,12 @@
      "NOIMAGEINDEX",
      "NOINDEX",
      "NON_INDEXABLE_LINKED",
-     "NON_INDEXABLE_WITH_GA_DATA",
-     "NON_INDEXABLE_WITH_METRIKA_DATA",
-     "NON_INDEXABLE_WITH_SEARCH_DATA",
      "NOODP",
      "NOSNIPPET",
      "NOTRANSLATE",
      "NOYDIR",
      "NO_COMPRESSION",
-     "NO_GA_DATA",
-     "NO_METRIKA_DATA",
      "NO_RESPONSE",
-     "NO_SEARCH_DATA",
      "ONLY_NOFOLLOW_INLINKS",
      "ONLY_NONINDEXABLE_SOURCE_INLINKS",
      "ORPHAN_PAGE",
@@ -1079,9 +1130,9 @@
      "URL_UPPERCASE",
      "YMYL_REVIEW_CANDIDATE"
     ],
-    "checks_skipped": 121,
+    "checks_skipped": 138,
     "checks_total": 300,
-    "coverage": 0.597
+    "coverage": 0.54
    },
    "evidence_contract": {
     "audit_schema_version": "2.0",
@@ -2095,7 +2146,7 @@
       "state": "measured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "BOUNCE_RATE_ABOVE_70",
       "prerequisites": {
        "issue_map_refs": [
@@ -2127,9 +2178,9 @@
        },
        "source_tag": "provider:metrika_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:metrika_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "ran_without_finding",
@@ -3752,7 +3803,7 @@
       "state": "measured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GA_ORPHAN_URL",
       "prerequisites": {
        "issue_map_refs": [
@@ -3784,9 +3835,9 @@
        },
        "source_tag": "provider:ga4_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:ga4_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "ran_without_finding",
@@ -3868,7 +3919,7 @@
       "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GSC_AMP_INVALID",
       "prerequisites": {
        "issue_map_refs": [
@@ -3900,12 +3951,12 @@
        },
        "source_tag": "provider:gsc_url_inspection"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_url_inspection",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GSC_INDEXABLE_NOT_INDEXED",
       "prerequisites": {
        "issue_map_refs": [
@@ -3937,12 +3988,12 @@
        },
        "source_tag": "provider:gsc_url_inspection"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_url_inspection",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GSC_INDEXED_WITH_ISSUES",
       "prerequisites": {
        "issue_map_refs": [
@@ -3974,12 +4025,12 @@
        },
        "source_tag": "provider:gsc_url_inspection"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_url_inspection",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GSC_ORPHAN",
       "prerequisites": {
        "issue_map_refs": [
@@ -4011,12 +4062,12 @@
        },
        "source_tag": "provider:gsc_search_analytics"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_search_analytics",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GSC_RICH_RESULTS_INVALID",
       "prerequisites": {
        "issue_map_refs": [
@@ -4048,12 +4099,12 @@
        },
        "source_tag": "provider:gsc_url_inspection"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_url_inspection",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GSC_URL_NOT_ON_GOOGLE",
       "prerequisites": {
        "issue_map_refs": [
@@ -4085,12 +4136,12 @@
        },
        "source_tag": "provider:gsc_url_inspection"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_url_inspection",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "GSC_USER_CANONICAL_NOT_SELECTED",
       "prerequisites": {
        "issue_map_refs": [
@@ -4122,9 +4173,9 @@
        },
        "source_tag": "provider:gsc_url_inspection"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_url_inspection",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "ran_without_finding",
@@ -6874,7 +6925,7 @@
       "state": "measured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "METRIKA_BOUNCE_RATE_ABOVE_70",
       "prerequisites": {
        "issue_map_refs": [
@@ -6906,12 +6957,12 @@
        },
        "source_tag": "provider:metrika_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:metrika_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "METRIKA_ORPHAN_URL",
       "prerequisites": {
        "issue_map_refs": [
@@ -6943,9 +6994,9 @@
        },
        "source_tag": "provider:metrika_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:metrika_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "finding_recorded",
@@ -7839,7 +7890,7 @@
       "state": "measured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "NON_INDEXABLE_WITH_GA_DATA",
       "prerequisites": {
        "issue_map_refs": [
@@ -7871,12 +7922,12 @@
        },
        "source_tag": "provider:ga4_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:ga4_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "NON_INDEXABLE_WITH_METRIKA_DATA",
       "prerequisites": {
        "issue_map_refs": [
@@ -7908,12 +7959,12 @@
        },
        "source_tag": "provider:metrika_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:metrika_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "NON_INDEXABLE_WITH_SEARCH_DATA",
       "prerequisites": {
        "issue_map_refs": [
@@ -7945,9 +7996,9 @@
        },
        "source_tag": "provider:gsc_search_analytics"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_search_analytics",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "ran_without_finding",
@@ -8171,7 +8222,7 @@
       "state": "unmeasured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "NO_GA_DATA",
       "prerequisites": {
        "issue_map_refs": [
@@ -8203,9 +8254,9 @@
        },
        "source_tag": "provider:ga4_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:ga4_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "finding_recorded",
@@ -8245,7 +8296,7 @@
       "state": "measured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "NO_METRIKA_DATA",
       "prerequisites": {
        "issue_map_refs": [
@@ -8277,9 +8328,9 @@
        },
        "source_tag": "provider:metrika_history"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:metrika_history",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "ran_without_finding",
@@ -8319,7 +8370,7 @@
       "state": "measured"
      },
      {
-      "capability": "ran_without_finding",
+      "capability": "skipped",
       "check": "NO_SEARCH_DATA",
       "prerequisites": {
        "issue_map_refs": [
@@ -8351,9 +8402,9 @@
        },
        "source_tag": "provider:gsc_search_analytics"
       },
-      "reason": "",
+      "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
       "source": "provider:gsc_search_analytics",
-      "state": "measured"
+      "state": "unmeasured"
      },
      {
       "capability": "skipped",
@@ -11203,7 +11254,7 @@
     }
    },
    "health_score": 0,
-   "health_score_basis": "179 of 300 checks could run; the score is not comparable to a run with full evidence",
+   "health_score_basis": "162 of 300 checks could run; the score is not comparable to a run with full evidence",
    "implausible_checks": [
     {
      "check": "CANONICAL_MISSING",

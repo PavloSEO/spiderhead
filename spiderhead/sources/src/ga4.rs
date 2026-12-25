@@ -115,6 +115,21 @@ pub(crate) async fn bearer_token<T: Transport>(
     }
 }
 
+/// The stored access token, else the service account; a failure keeps the message that says
+/// what to configure.
+async fn bearer_or_service_account<T: Transport>(
+    env: &Ga4Env<'_, T>,
+    token: Option<&str>,
+) -> Result<Result<String, String>, Ga4Error> {
+    let missing = match bearer_token(env, token).await? {
+        Ok(token) => return Ok(Ok(token)),
+        Err(missing) => missing,
+    };
+    Ok(service_account_token(env)
+        .await?
+        .map_err(|error| if error.is_empty() { missing } else { error }))
+}
+
 /// Service-account fallback, used when a service account is configured, with the read-only scope.
 /// `Err("")` means the account is absent entirely; the upstream missing-credential message wins.
 async fn service_account_token<T: Transport>(
@@ -168,7 +183,7 @@ pub async fn run_report<T: Transport>(
         metrics,
         max_rows: resolve_max_rows(&max_rows)?,
     };
-    let bearer = match bearer_token(env, args.token).await? {
+    let bearer = match bearer_or_service_account(env, args.token).await? {
         Ok(token) => token,
         Err(missing) => {
             return Ok(json!({"ok": false, "state": "not_configured", "error": missing}))

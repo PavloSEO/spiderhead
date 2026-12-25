@@ -17,10 +17,10 @@ use serde_json::Value;
 
 pub use aggregate::aggregate;
 pub use context::{AuditContext, Thresholds};
-pub use document::{assemble, audit_v2_parts, finalize, write_audit_v2, AuditDoc};
+pub use document::{assemble, audit_v2_parts, finalize, write_audit_v2, AuditDoc, AuditParts};
 pub use load::{load_pages, scan_run, LoadError, ScanRun};
 pub use model::{norm_url, Group, Issue, Page, SkippedCheck};
-pub use orchestrate::{native_check_ids, run_rules, skip_unsupported_set};
+pub use orchestrate::{native_check_ids, run_provider, run_rules, skip_unsupported_set};
 
 /// Fill run metadata and effective config from the stored scan (`hydrate`):
 /// `ctx.start_url`, the run columns, `ctx.config` and the retained
@@ -93,6 +93,19 @@ fn hydrate(ctx: &mut AuditContext) -> Result<(), LoadError> {
 /// `run_inlinks`, `run_eeat`, `run_heuristics`, retained sitemap, the
 /// link/console/security/retained/fragment phases, then `aggregate`.
 pub fn audit_scan(path: &std::path::Path) -> Result<AuditContext, LoadError> {
+    audit_scan_with(path, None)
+}
+
+/// Reads the retained Search Console, GA4 and Metrika history of the scan's project for the
+/// crawled pages (`{"url", "indexability"}`) and whether the crawl is partial, as a
+/// `provider_findings.v1` document.
+pub type ProviderReader<'a> = &'a dyn Fn(&[serde_json::Value], bool) -> serde_json::Value;
+
+/// [`audit_scan`] with the project's retained provider history joined to the crawl.
+pub fn audit_scan_with(
+    path: &std::path::Path,
+    provider: Option<ProviderReader>,
+) -> Result<AuditContext, LoadError> {
     let pages = load_pages(path)?;
     let mut ctx = AuditContext::new(pages);
     let con =
@@ -129,6 +142,7 @@ pub fn audit_scan(path: &std::path::Path) -> Result<AuditContext, LoadError> {
     ctx.sitemap_summary = rules::sitemap::run_retained_sitemap(&mut ctx);
     ctx.link_rel = orchestrate::run_late(&mut ctx, path);
     ctx.fragment_links = orchestrate::run_fragment(&mut ctx);
+    orchestrate::run_provider(&mut ctx, provider);
     aggregate::aggregate(&mut ctx);
     Ok(ctx)
 }
@@ -138,6 +152,14 @@ pub fn audit_scan(path: &std::path::Path) -> Result<AuditContext, LoadError> {
 /// the JSON header plus the ordered collections — with the evidence contract and
 /// saved-corpus derivations attached, exactly as the reference streaming handler.
 pub fn audit_v2_document(path: &std::path::Path) -> Result<document::AuditParts, String> {
-    let mut ctx = audit_scan(path).map_err(|e| e.to_string())?;
+    audit_v2_document_with(path, None)
+}
+
+/// [`audit_v2_document`] with the project's retained provider history joined to the crawl.
+pub fn audit_v2_document_with(
+    path: &std::path::Path,
+    provider: Option<ProviderReader>,
+) -> Result<document::AuditParts, String> {
+    let mut ctx = audit_scan_with(path, provider).map_err(|e| e.to_string())?;
     document::assemble(&mut ctx, path)
 }

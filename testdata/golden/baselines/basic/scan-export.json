@@ -39,7 +39,7 @@
    }
   },
   "checks": {
-   "coverage": 0.613,
+   "coverage": 0.557,
    "disabled": [],
    "ran": [
     "A11Y_FORM_LABEL_MISSING",
@@ -55,7 +55,6 @@
     "BODY_MIME_MISMATCH",
     "BODY_MISSING",
     "BODY_MULTIPLE",
-    "BOUNCE_RATE_ABOVE_70",
     "BROKEN_BOOKMARK",
     "BROKEN_INTERNAL_LINK",
     "BROKEN_PAGE_4XX",
@@ -89,15 +88,7 @@
     "FOLLOW_AND_NOFOLLOW_INLINKS",
     "FORM_ON_HTTP_URL",
     "FORM_URL_INSECURE",
-    "GA_ORPHAN_URL",
     "GENERIC_ANCHOR_TEXT",
-    "GSC_AMP_INVALID",
-    "GSC_INDEXABLE_NOT_INDEXED",
-    "GSC_INDEXED_WITH_ISSUES",
-    "GSC_ORPHAN",
-    "GSC_RICH_RESULTS_INVALID",
-    "GSC_URL_NOT_ON_GOOGLE",
-    "GSC_USER_CANONICAL_NOT_SELECTED",
     "H1_ALT_TEXT_ONLY",
     "H1_DUPLICATE",
     "H1_MISSING",
@@ -144,8 +135,6 @@
     "LOW_TEXT_RATIO",
     "META_LANGUAGE_MISMATCH",
     "META_REFRESH_REDIRECT",
-    "METRIKA_BOUNCE_RATE_ABOVE_70",
-    "METRIKA_ORPHAN_URL",
     "MISSING_ABOUT_PAGE",
     "MISSING_CHARSET",
     "MISSING_CONTACT_PAGE",
@@ -164,19 +153,13 @@
     "NOIMAGEINDEX",
     "NOINDEX",
     "NON_INDEXABLE_LINKED",
-    "NON_INDEXABLE_WITH_GA_DATA",
-    "NON_INDEXABLE_WITH_METRIKA_DATA",
-    "NON_INDEXABLE_WITH_SEARCH_DATA",
     "NOODP",
     "NOSNIPPET",
     "NOTRANSLATE",
     "NOYDIR",
     "NO_COMPRESSION",
-    "NO_GA_DATA",
     "NO_INTERNAL_OUTLINKS",
-    "NO_METRIKA_DATA",
     "NO_RESPONSE",
-    "NO_SEARCH_DATA",
     "ONLY_NOFOLLOW_INLINKS",
     "ONLY_NONINDEXABLE_SOURCE_INLINKS",
     "ORPHAN_PAGE",
@@ -294,6 +277,10 @@
      "reason": "not fully measured by this native crawl: declared-resource evidence is absent, unavailable, partial or omits declarations; enable scan.v2 resources.fetch within explicit graph budgets"
     },
     {
+     "id": "BOUNCE_RATE_ABOVE_70",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
      "id": "BROKEN_EXTERNAL_LINK",
      "reason": "not measured by this native check: external response status aggregates are not projected"
     },
@@ -362,8 +349,40 @@
      "reason": "not fully measured by this native crawl: supply input.lighthouse_reports with matching per-URL Lighthouse JSON for every eligible HTML page; no trace was collected for missing reports"
     },
     {
+     "id": "GA_ORPHAN_URL",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
      "id": "GRAMMAR_ERRORS",
      "reason": "no Grammar Errors column (enable grammar-check in SF)"
+    },
+    {
+     "id": "GSC_AMP_INVALID",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_INDEXABLE_NOT_INDEXED",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_INDEXED_WITH_ISSUES",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_ORPHAN",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_RICH_RESULTS_INVALID",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_URL_NOT_ON_GOOGLE",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "GSC_USER_CANONICAL_NOT_SELECTED",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
     },
     {
      "id": "H1_LOW_SEMANTIC_RELEVANCE",
@@ -510,6 +529,14 @@
      "reason": "no Meta Keywords 1 column in Internal:All"
     },
     {
+     "id": "METRIKA_BOUNCE_RATE_ABOVE_70",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "METRIKA_ORPHAN_URL",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
      "id": "MISSING_HSTS_ON_REDIRECT_HOP",
      "reason": "opt-in probe disabled; enable analysis.redirect_hop_hsts_probe"
     },
@@ -546,12 +573,36 @@
      "reason": "no retained raw-versus-rendered element comparisons were available"
     },
     {
+     "id": "NON_INDEXABLE_WITH_GA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NON_INDEXABLE_WITH_METRIKA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NON_INDEXABLE_WITH_SEARCH_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
      "id": "NO_AUTHOR_BYLINE",
      "reason": "no article-scope pages (no declared article markers and no content-path URL) -- the check did not apply"
     },
     {
      "id": "NO_CONTENT_DATES",
      "reason": "no article-scope pages (no declared article markers and no content-path URL) -- the check did not apply"
+    },
+    {
+     "id": "NO_GA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NO_METRIKA_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
+    },
+    {
+     "id": "NO_SEARCH_DATA",
+     "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data"
     },
     {
      "id": "OG_MISSING",
@@ -698,8 +749,8 @@
    "totals": {
     "checks_disabled": 0,
     "checks_fired": 39,
-    "checks_silent": 145,
-    "checks_skipped": 116,
+    "checks_silent": 128,
+    "checks_skipped": 133,
     "checks_total": 300
    },
    "unaccounted": []

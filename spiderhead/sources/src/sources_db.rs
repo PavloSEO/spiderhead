@@ -16,6 +16,7 @@ use thiserror::Error;
 use crate::{datetime, json_wire, text_rules};
 
 mod catalog;
+mod window;
 pub use catalog::*;
 mod periods;
 pub use periods::*;
@@ -511,3 +512,4 @@ mod sync_ops;
 
 pub use query_ops::{query, status, QueryArgs};
 pub use sync_ops::{sync, Fetcher, SyncArgs, SyncEnv};
+pub use window::page_window;

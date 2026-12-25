@@ -71,7 +71,8 @@ pub fn read_document(root: &Path, name: &str) -> ProjectsResult<Option<Value>> {
         return Err(crate::error::value(format!("unsafe or oversized {name}")));
     }
     let text = io(fs::read_to_string(&path))?;
-    let data: Value = serde_json::from_str(&text).map_err(ProjectsError::Json)?;
+    let mut data: Value = serde_json::from_str(&text).map_err(ProjectsError::Json)?;
+    spiderhead_core::formats::normalize_document(&mut data);
     if !data.is_object() {
         return Err(crate::error::value(format!(
             "{name} must contain an object"

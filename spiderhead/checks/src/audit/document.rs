@@ -20,6 +20,9 @@ const UNLINKED: &[&str] = &[
     "UNLINKED_CANONICAL",
     "HREFLANG_UNLINKED_TARGET",
     "UNLINKED_PAGINATION_SERIES",
+    "GSC_ORPHAN",
+    "GA_ORPHAN_URL",
+    "METRIKA_ORPHAN_URL",
 ];
 
 /// See `UNLINKED`.
@@ -440,6 +443,9 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
     }
     if !ctx.link_rel.is_empty() {
         summary.insert("link_rel".into(), Value::Object(ctx.link_rel.clone()));
+    }
+    if let Some(evidence) = &ctx.provider_evidence {
+        summary.insert("provider_findings".into(), evidence.clone());
     }
     if !ctx.fragment_links.is_empty() {
         // The streaming handler projects the evaluation down to its three

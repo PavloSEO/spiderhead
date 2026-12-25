@@ -36,6 +36,9 @@ pub const API_REPORTS: &str = "stat/v1/data";
 /// Provider label written to the spend log.
 pub const SOURCE: &str = "metrika";
 
+/// The largest `total_rows` the Reporting API returns, however many rows a report has.
+const API_ROW_CEILING: i64 = 100_000;
+
 /// Per-request timeout in seconds.
 pub const TIMEOUT: f64 = 30.0;
 /// HTTP 429/5xx retry count (attempts beyond this re-raise).
@@ -570,6 +573,8 @@ impl<'e, T: Transport> MetrikaClient<'e, T> {
         let total = or_get(&first, "total_rows")?;
         let capped = downloaded >= budget
             && match total {
+                // The API reports at most this many rows, so a total at the ceiling is a floor.
+                Some(total) if total.as_i64() == Some(API_ROW_CEILING) => true,
                 Some(total) if is_number(total) => !py_ge_i64(offset - 1 + downloaded, total)?,
                 _ => true,
             };

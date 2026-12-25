@@ -3062,6 +3062,7 @@ dependencies = [
  "spiderhead-parse",
  "spiderhead-store",
  "spiderhead-testkit",
+ "tempfile",
  "thiserror",
  "tokio",
  "unicode-general-category",

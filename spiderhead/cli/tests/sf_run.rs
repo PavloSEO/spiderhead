@@ -82,6 +82,17 @@ fn sf_run_audits_exports_and_drives_a_stand_in_crawler() {
     ));
     assert_eq!(cli["project"], "example.test");
     assert!(cli["coverage"]["checks_skipped"].is_object());
+    // Checks on provider data cannot run on exports and must not count as clean.
+    let skipped: Vec<&str> = cli["coverage"]["checks_skipped"]
+        .as_object()
+        .expect("skipped by reason")
+        .values()
+        .flat_map(|ids| ids.as_array().into_iter().flatten())
+        .filter_map(|id| id.as_str())
+        .collect();
+    for check in ["NO_SEARCH_DATA", "GA_ORPHAN_URL", "METRIKA_ORPHAN_URL"] {
+        assert!(skipped.contains(&check), "{check}: {skipped:?}");
+    }
     assert!(root.join("report/audit.md").is_file());
 
     // The handler the MCP tool calls answers with the same document.
