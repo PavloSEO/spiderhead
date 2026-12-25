@@ -1487,29 +1487,6 @@
         "internal_linking": {},
         "issues": [
           {
-            "check": "MISSING_CONTACT_PAGE",
-            "details": {
-              "crawl_pages": 2,
-              "discovered_not_crawled": [
-                "https://gen.example/contact"
-              ],
-              "evidence": [],
-              "indexability": null,
-              "matched": [],
-              "state": "discovered_not_crawled",
-              "vocabulary": "whole path segments and anchor texts from a fixed EN/RU list"
-            },
-            "fingerprint": null,
-            "fix_hint": "If a Contact page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-            "id": null,
-            "message": "No indexable Contact page was found in the crawl's scope",
-            "occurrences_count": 1,
-            "severity": "notice",
-            "source": "SF-derived",
-            "status_code": null,
-            "target_url": null
-          },
-          {
             "check": "MISSING_PRIVACY_POLICY",
             "details": {
               "crawl_pages": 2,
@@ -1654,6 +1631,10 @@
           {
             "id": "NO_CONTENT_DATES",
             "reason": "no article-scope pages (no declared article markers and no content-path URL) -- the check did not apply"
+          },
+          {
+            "id": "MISSING_CONTACT_PAGE",
+            "reason": "a link to the page was found, but the crawl did not fetch it"
           },
           {
             "id": "FEW_CITATIONS",

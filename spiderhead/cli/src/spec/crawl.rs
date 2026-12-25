@@ -16,7 +16,7 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("project", "--project", "project directory: default target and scan location", Py::TEXT))
         .arg(v("urls", "--urls", "comma-separated URL list: list mode, no discovery", Py::TEXT))
         .arg(v("urls_file", "--urls-file", "list mode: TXT/CSV/XLSX/XML URL file", Py::TEXT))
-        .arg(v("max_urls", "--max-urls", "URL cap: 1..1,000,000; 0=full SQLite (default 200; with --project, unbounded 0 or over the default 1000-page threshold needs --approve-large-crawl)", Py::INT))
+        .arg(v("max_urls", "--max-urls", "URL cap: 1..1,000,000; 0=full SQLite (default 50,000; with --project, unbounded 0 or over the default 50,000-page threshold needs --approve-large-crawl)", Py::INT))
         .arg(v("retry_server_errors", "--retry-server-errors", "retry page-level 5xx up to N times (0-3, default 0); each try is a real request", Py::INT))
         .arg(v("out_dir", "--out-dir", "legacy directory output; disables default scan", Py::TEXT))
         .arg(v("scan_out", "--scan-out", "SQLite output: site crawl or URL list", Py::TEXT).vm("FILE"))

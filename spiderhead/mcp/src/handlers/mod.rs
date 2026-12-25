@@ -71,6 +71,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("scan_body_read", scan::scan_body_read),
         ("scan_export", scan::scan_export),
         ("scan_findings_page", scan::scan_findings_page),
+        ("audit_brief", scan::audit_brief),
         ("duplicate_check", scan::duplicate_check),
         ("scan_rendered_routes", scan_ops::scan_rendered_routes),
         ("scan_snapshot", scan_ops::scan_snapshot),

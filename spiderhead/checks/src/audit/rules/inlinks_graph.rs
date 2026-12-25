@@ -20,6 +20,14 @@ const MAX_PATH_URLS: i64 = 20;
 /// `_PATH_END_URLS`.
 const PATH_END_URLS: usize = 5;
 const DEPTH_MARKS: [i64; 3] = [3, 5, 10];
+/// Checks `check_internal_link_graph` decides.
+const GRAPH_CHECKS: [&str; 3] = [
+    "DEEP_CLICK_DEPTH",
+    "DUPLICATE_INTERNAL_LINK",
+    "UNREACHABLE_FROM_START",
+];
+/// Linking pages an `UNREACHABLE_FROM_START` finding quotes.
+const LINKED_FROM_URLS: i64 = 5;
 
 fn norm(url: &str) -> String {
     crate::audit::norm_url(url)
@@ -478,8 +486,26 @@ pub fn check_discovery_path(ctx: &mut AuditContext) {
     }
 }
 
+/// The pages linking to `url`: how many there are and the first few.
+fn linking_pages(con: &rusqlite::Connection, url: &str) -> rusqlite::Result<(i64, Vec<String>)> {
+    const FROM: &str = "FROM links l JOIN urls d ON d.url_id=l.destination_url_id \
+         JOIN urls s ON s.url_id=l.source_url_id WHERE d.url=?1";
+    let total = con.query_row(
+        &format!("SELECT COUNT(DISTINCT s.url_id) {FROM}"),
+        [url],
+        |row| row.get(0),
+    )?;
+    let sources = con
+        .prepare_cached(&format!(
+            "SELECT DISTINCT s.url {FROM} ORDER BY s.url LIMIT {LINKED_FROM_URLS}"
+        ))?
+        .query_map([url], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok((total, sources))
+}
+
 /// `check_internal_link_graph` (graph path): `ctx.internal_linking`,
-/// `DUPLICATE_INTERNAL_LINK`, `DEEP_CLICK_DEPTH`.
+/// `DUPLICATE_INTERNAL_LINK`, `DEEP_CLICK_DEPTH`, `UNREACHABLE_FROM_START`.
 pub fn check_internal_link_graph(ctx: &mut AuditContext) {
     // `floor = int(ctx.thresholds.get("click_depth_max", DEFAULT_CLICK_DEPTH_FLOOR))`
     let floor = ctx
@@ -488,7 +514,7 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
         .map_or(CLICK_DEPTH_FLOOR, |v| v as i64);
     if !ctx.graph_access {
         let reason = "no all_inlinks export (needed for the complete internal edge list)";
-        for check in ["DEEP_CLICK_DEPTH", "DUPLICATE_INTERNAL_LINK"] {
+        for check in GRAPH_CHECKS {
             ctx.skip(check, reason);
         }
         ctx.internal_linking = unmeasured(reason);
@@ -496,7 +522,7 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
     }
     let Some(con) = ctx.scan.take() else {
         let reason = "no all_inlinks export (needed for the complete internal edge list)";
-        for check in ["DEEP_CLICK_DEPTH", "DUPLICATE_INTERNAL_LINK"] {
+        for check in GRAPH_CHECKS {
             ctx.skip(check, reason);
         }
         ctx.internal_linking = unmeasured(reason);
@@ -517,7 +543,7 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
     ctx.scan = Some(con);
     let Some((positions, groups)) = measured else {
         let reason = "all_inlinks export has no internal hyperlinks";
-        for check in ["DEEP_CLICK_DEPTH", "DUPLICATE_INTERNAL_LINK"] {
+        for check in GRAPH_CHECKS {
             ctx.skip(check, reason);
         }
         ctx.internal_linking = unmeasured(reason);
@@ -590,6 +616,7 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
     let click_depth = match seed {
         None => {
             ctx.skip("DEEP_CLICK_DEPTH", &reason);
+            ctx.skip("UNREACHABLE_FROM_START", &reason);
             Value::Object(unmeasured(&reason))
         }
         Some(seed) => {
@@ -599,8 +626,16 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
                 let mut graph = AnalysisGraph::shared(&con, |u: &str| norm(u), &host).ok()?;
                 let session = graph.begin_paths(&seed).ok().flatten()?;
                 let mut fired: Vec<(String, i64, Option<Vec<String>>)> = Vec::new();
+                let mut cut_off: Vec<(String, i64, Vec<String>)> = Vec::new();
                 for (key, url) in &indexable_keys {
                     let depth = session.depth_for(key).ok().flatten();
+                    if depth.is_none() {
+                        // A page nothing links to is ORPHAN_PAGE or SITEMAP_ORPHAN.
+                        let (total, sources) = linking_pages(&con, url).unwrap_or_default();
+                        if total > 0 {
+                            cut_off.push((url.clone(), total, sources));
+                        }
+                    }
                     if depth.is_none_or(|d| d <= floor) {
                         continue;
                     }
@@ -610,16 +645,28 @@ pub fn check_internal_link_graph(ctx: &mut AuditContext) {
                 }
                 let depth_closure = |key: &str| session.depth_for(key).ok().flatten();
                 let result = summarize_depth(&depth_closure, &page_keys, &seed_label, floor);
-                Some((fired, result))
+                Some((fired, cut_off, result))
             })();
             ctx.scan = Some(con);
             match walked {
                 None => {
                     let reason = "all_inlinks export has no internal hyperlinks";
                     ctx.skip("DEEP_CLICK_DEPTH", reason);
+                    ctx.skip("UNREACHABLE_FROM_START", reason);
                     Value::Object(unmeasured(reason))
                 }
-                Some((fired, result)) => {
+                Some((fired, cut_off, result)) => {
+                    for (url, total, sources) in cut_off {
+                        ctx.add(
+                            "UNREACHABLE_FROM_START",
+                            Some(&url),
+                            details([
+                                ("start_url", Value::from(seed_label.clone())),
+                                ("linked_from_total", Value::from(total)),
+                                ("linked_from", Value::from(sources)),
+                            ]),
+                        );
+                    }
                     for (url, depth, route) in fired {
                         let mut d = Map::new();
                         d.insert("click_depth".into(), Value::from(depth));

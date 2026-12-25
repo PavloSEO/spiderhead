@@ -372,6 +372,64 @@ pub fn append_task_comment(
     coverage_status(directory, true)
 }
 
+/// The checklist row of `item_id` in a status document.
+fn checklist_row(view: &Value, item_id: &str) -> ProjectsResult<Value> {
+    view["items"]
+        .as_array()
+        .and_then(|rows| rows.iter().find(|r| r["id"].as_str() == Some(item_id)))
+        .cloned()
+        .ok_or_else(|| crate::error::value("unknown checklist item"))
+}
+
+/// Append one attempt to an item of `document`; `current` is its checklist row.
+fn append_record(
+    root: &Path,
+    document: &mut Value,
+    catalogue: &Map<String, Value>,
+    current: &Value,
+    item_id: &str,
+    record: &Value,
+) -> ProjectsResult<()> {
+    if record["status"].as_str() == Some("succeeded")
+        && !current["blocked_by"]
+            .as_array()
+            .unwrap_or(&Vec::new())
+            .is_empty()
+    {
+        return Err(crate::error::value("dependencies are not complete"));
+    }
+    let item = document["items"][item_id].clone();
+    if item["definition"]["enabled"].as_bool() == Some(false)
+        && record["status"].as_str() != Some("not_applicable")
+    {
+        return Err(crate::error::value("item is disabled"));
+    }
+    if record["status"].as_str() == Some("succeeded") {
+        document::definition(&item["definition"], catalogue, false)?;
+        if item["definition"]["kind"].as_str() != Some("custom")
+            && item["definition"]["source_hash"].as_str()
+                != catalogue
+                    .get(item_id)
+                    .and_then(|e| e["definition_hash"].as_str())
+        {
+            return Err(crate::error::value(
+                "source definition changed; reconcile checklist first",
+            ));
+        }
+    }
+    let mut entry = crate::evidence::validate_record(root, &item["definition"], record)?;
+    entry["definition_hash"] = json!(completion_hash(&item["definition"])?);
+    entry["recorded_at"] = json!(now());
+    entry["revision"] = json!(document["revision"].as_i64().unwrap_or(0) + 1);
+    let mut records = document["items"][item_id]["records"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    records.push(entry);
+    document["items"][item_id]["records"] = Value::Array(records);
+    Ok(())
+}
+
 /// `record_execution`: record an attempt or applicability review; never executes anything.
 pub fn record_execution(
     directory: &Path,
@@ -396,51 +454,8 @@ pub fn record_execution(
             }
             let catalogue = crate::catalogue::catalogue()?.clone();
             let view = status(root, document.clone(), &catalogue, Some(project), true)?;
-            let current = view["items"]
-                .as_array()
-                .and_then(|rows| rows.iter().find(|r| r["id"].as_str() == Some(item_id)))
-                .cloned()
-                .ok_or_else(|| crate::error::value("unknown checklist item"))?;
-            if record["status"].as_str() == Some("succeeded")
-                && !current["blocked_by"]
-                    .as_array()
-                    .unwrap_or(&Vec::new())
-                    .is_empty()
-            {
-                return Err(crate::error::value("dependencies are not complete"));
-            }
-            let item = document["items"][item_id].clone();
-            if item["definition"]["enabled"].as_bool() == Some(false)
-                && record["status"].as_str() != Some("not_applicable")
-            {
-                return Err(crate::error::value("item is disabled"));
-            }
-            if record["status"].as_str() == Some("succeeded") {
-                document::definition(&item["definition"], &catalogue, false)?;
-                if item["definition"]["kind"].as_str() != Some("custom")
-                    && item["definition"]["source_hash"].as_str()
-                        != catalogue
-                            .get(item_id)
-                            .and_then(|e| e["definition_hash"].as_str())
-                {
-                    return Err(crate::error::value(
-                        "source definition changed; reconcile checklist first",
-                    ));
-                }
-            }
-            let validated = crate::evidence::validate_record(root, &item["definition"], record)?;
-            let records = document["items"][item_id]["records"]
-                .as_array()
-                .cloned()
-                .unwrap_or_default();
-            let mut records = records;
-            let mut entry = validated;
-            entry["definition_hash"] = json!(completion_hash(&item["definition"])?);
-            entry["recorded_at"] = json!(now());
-            entry["revision"] = json!(document["revision"].as_i64().unwrap_or(0) + 1);
-            records.push(entry);
-            document["items"][item_id]["records"] = Value::Array(records);
-            Ok(())
+            let current = checklist_row(&view, item_id)?;
+            append_record(root, document, &catalogue, &current, item_id, record)
         },
     )?;
     crate::journal::note(
@@ -453,4 +468,67 @@ pub fn record_execution(
         ),
     );
     coverage_status(directory, true)
+}
+
+/// Record one crawl's outcome for many built-in checks in one pass over the checklist.
+///
+/// Recording them one by one reads, validates and publishes the whole document for
+/// every check, which took minutes after a crawl of seconds. A record that cannot be
+/// accepted is returned with its reason and does not stop the others.
+pub fn record_executions(
+    directory: &Path,
+    records: &[(String, Value)],
+) -> ProjectsResult<Vec<(String, String)>> {
+    if records.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut refused = Vec::new();
+    transaction(directory, None, |root, project, document| {
+        for (item_id, _) in records {
+            materialize_builtin(document, item_id, project)?;
+        }
+        let catalogue = crate::catalogue::catalogue()?.clone();
+        let view = status(root, document.clone(), &catalogue, Some(project), true)?;
+        let mut accepted = 0;
+        for (item_id, record) in records {
+            let outcome = checklist_row(&view, item_id).and_then(|current| {
+                append_record(root, document, &catalogue, &current, item_id, record)
+            });
+            match outcome {
+                Ok(()) => {
+                    accepted += 1;
+                    // Every record keeps its own revision; the transaction adds the last.
+                    document["revision"] = json!(document["revision"].as_i64().unwrap_or(0) + 1);
+                }
+                Err(e @ (ProjectsError::Value(_) | ProjectsError::Json(_))) => {
+                    let (_, message) = crate::error::py_exception_name(&e);
+                    refused.push((item_id.clone(), message));
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        if accepted > 0 {
+            document["revision"] = json!(document["revision"].as_i64().unwrap_or(1) - 1);
+        }
+        Ok(())
+    })?;
+    let mut counts: std::collections::BTreeMap<&str, usize> = Default::default();
+    for (item_id, record) in records {
+        if !refused.iter().any(|(id, _)| id == item_id) {
+            *counts
+                .entry(record["status"].as_str().unwrap_or_default())
+                .or_default() += 1;
+        }
+    }
+    let counts: Vec<String> = counts
+        .iter()
+        .map(|(status, count)| format!("{count} {status}"))
+        .collect();
+    crate::journal::note(
+        directory,
+        "agent",
+        "agent",
+        &format!("checklist checks recorded: {}", counts.join(", ")),
+    );
+    Ok(refused)
 }

@@ -203,7 +203,7 @@ mod tests {
     #[test]
     fn profile_counts_match_the_reference_registry() {
         let catalog = Catalog::global();
-        assert_eq!(catalog.names_for_profile(Profile::Full).len(), 280);
+        assert_eq!(catalog.names_for_profile(Profile::Full).len(), 281);
         assert_eq!(catalog.names_for_profile(Profile::Audit).len(), 11);
         assert_eq!(catalog.names_for_profile(Profile::Infra).len(), 11);
         assert_eq!(catalog.names_for_profile(Profile::QuickCheck).len(), 10);

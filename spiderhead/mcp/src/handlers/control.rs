@@ -266,9 +266,10 @@ pub fn workflow_resume(args: &Value) -> Result<Value, ToolError> {
 /// action answered by the handler it names.
 pub fn audit_workflow(args: &Value) -> Result<Value, ToolError> {
     let args = kwargs(args);
-    const ACCEPTED: [&str; 10] = [
+    const ACCEPTED: [&str; 11] = [
         "directory",
         "action",
+        "full",
         "target",
         "competitors",
         "template",
@@ -280,21 +281,27 @@ pub fn audit_workflow(args: &Value) -> Result<Value, ToolError> {
     ];
     let directory = need_str(&args, "directory", "audit-workflow", &ACCEPTED)?;
     match opt_str(&args, "action").unwrap_or("status") {
-        "status" => dispatch("project_status", &json!({"directory": directory})),
+        "status" => {
+            let mut status = dispatch("project_status", &json!({"directory": directory}))?;
+            if !opt_bool(&args, "full").unwrap_or(false) {
+                shorten_checklist(&mut status);
+            }
+            Ok(with_brief(status, directory))
+        }
         "start" => {
             let Some(target) = opt_str(&args, "target").filter(|target| !target.is_empty()) else {
                 return Err(ToolError::Failed("start requires a target URL".to_owned()));
             };
             let mut call = json!({"directory": directory, "target": target});
-            carry(&args, &mut call, &["template", "competitors"]);
+            carry(&args, &mut call, &["template", "competitors", "max_urls"]);
             carry_bool(&args, &mut call, "approve_large_crawl");
-            dispatch("project_start", &call)
+            Ok(with_brief(dispatch("project_start", &call)?, directory))
         }
         "prepare" => {
             let mut call = json!({"directory": directory});
             carry(&args, &mut call, &["template", "competitors", "max_urls"]);
             carry_bool(&args, &mut call, "approve_large_crawl");
-            dispatch("project_prepare", &call)
+            Ok(with_brief(dispatch("project_prepare", &call)?, directory))
         }
         "report" => {
             let audit = match opt(&args, "audit") {
@@ -313,6 +320,34 @@ pub fn audit_workflow(args: &Value) -> Result<Value, ToolError> {
             "action must be status, start, prepare, or report".to_owned(),
         )),
     }
+}
+
+/// Replace the checklist rows, more than a megabyte on any project, by their counts.
+fn shorten_checklist(status: &mut Value) {
+    let Some(checklist) = status.get_mut("checklist").and_then(Value::as_object_mut) else {
+        return;
+    };
+    checklist.remove("items");
+    if let Some(views) = checklist.get_mut("views").and_then(Value::as_object_mut) {
+        for view in views.values_mut() {
+            *view = json!(view.as_array().map_or(0, Vec::len));
+        }
+    }
+    checklist.insert(
+        "note".to_owned(),
+        json!("rows are left out and views show counts; full=true returns them"),
+    );
+}
+
+/// Point from the project to the command that says what its latest scan found.
+fn with_brief(mut result: Value, directory: &str) -> Value {
+    if result["ok"] == json!(true) {
+        result["next"] = json!(spiderhead_store::audit_brief::brief_command(
+            "--project",
+            directory
+        ));
+    }
+    result
 }
 
 /// The newest retained scan of the project, as the path the report reads.

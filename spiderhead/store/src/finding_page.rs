@@ -7,6 +7,7 @@
 
 use std::path::Path;
 
+use indexmap::IndexMap;
 use serde_json::{json, Map, Value};
 
 use crate::audit_v2::{audit_v2_path, AuditV2Reader};
@@ -17,6 +18,23 @@ use crate::history::catalog;
 pub const FINDING_PAGE_SIZE: i64 = 50;
 /// Page size ceiling (`MAX_FINDING_PAGE_SIZE`).
 pub const MAX_FINDING_PAGE_SIZE: i64 = 100;
+/// Ways a findings page can group its rows.
+pub const FINDING_GROUPS: [&str; 2] = ["check", "section"];
+/// Items a list inside a finding's `details` keeps.
+const DETAIL_LIST_ITEMS: usize = 5;
+/// Characters a text inside a finding's `details` keeps.
+const DETAIL_TEXT_CHARS: usize = 500;
+/// Example URLs a finding group quotes.
+const GROUP_EXAMPLES: usize = 3;
+/// Severities, most serious first.
+const SEVERITIES: [&str; 6] = [
+    "critical",
+    "error",
+    "warning",
+    "notice",
+    "opportunity",
+    "info",
+];
 /// Sort fields a findings page accepts.
 pub const FINDING_SORTS: [&str; 4] = ["severity", "check", "target_url", "id"];
 
@@ -230,17 +248,13 @@ type FindingsPage = Result<
     StoreError,
 >;
 
-/// One findings page over the audit v2 companion.
-#[allow(clippy::too_many_arguments)]
-fn v2_findings_page(
+/// The `items` predicate selecting findings by text and URL, its parameters, and
+/// the ids of the groups that match only through a member URL.
+fn finding_filter(
     reader: &AuditV2Reader,
-    offset: i64,
-    limit: i64,
     query: &str,
     url: Option<&str>,
-    sort: &str,
-    descending: bool,
-) -> FindingsPage {
+) -> (String, Vec<Value>, Vec<String>) {
     let fields = [
         "id",
         "check",
@@ -275,6 +289,19 @@ fn v2_findings_page(
         parameters.push(json!(url));
         parameters.extend(via_group_ids.iter().map(|id| json!(id.clone())));
     }
+    (predicate, parameters, via_group_ids)
+}
+
+/// One findings page over the audit v2 companion.
+fn v2_findings_page(
+    reader: &AuditV2Reader,
+    offset: i64,
+    limit: i64,
+    filter: (String, Vec<Value>, Vec<String>),
+    sort: &str,
+    descending: bool,
+) -> FindingsPage {
+    let (predicate, mut parameters, via_group_ids) = filter;
     let matched: i64 = reader
         .con
         .query_row(
@@ -292,7 +319,7 @@ fn v2_findings_page(
         format!("json_extract(value_json,'$.{sort}')")
     };
     let value = if sort == "severity" {
-        let cases = ["critical", "error", "warning", "notice", "info"]
+        let cases = SEVERITIES
             .iter()
             .enumerate()
             .map(|(rank, name)| format!("WHEN '{name}' THEN {rank}"))
@@ -369,6 +396,153 @@ fn json_to_sql(value: &Value) -> rusqlite::types::Value {
     }
 }
 
+/// `value` with long texts and lists cut; `truncated` collects the paths that lost content.
+fn bounded(value: &Value, path: &str, truncated: &mut Vec<String>) -> Value {
+    match value {
+        Value::String(text) if text.chars().count() > DETAIL_TEXT_CHARS => {
+            truncated.push(path.to_owned());
+            let cut: String = text.chars().take(DETAIL_TEXT_CHARS).collect();
+            json!(format!("{cut}\u{2026}"))
+        }
+        Value::Array(items) => {
+            if items.len() > DETAIL_LIST_ITEMS {
+                truncated.push(path.to_owned());
+            }
+            items
+                .iter()
+                .take(DETAIL_LIST_ITEMS)
+                .map(|item| bounded(item, path, truncated))
+                .collect()
+        }
+        Value::Object(map) => map
+            .iter()
+            .map(|(key, item)| {
+                let item = bounded(item, &format!("{path}.{key}"), truncated);
+                (key.clone(), item)
+            })
+            .collect(),
+        other => other.clone(),
+    }
+}
+
+/// The part of a site a URL belongs to: its first folder, without a leading
+/// two-letter language folder (`/ru/blog/a` and `/blog/b` are both `/blog/*`).
+/// A finding without a URL concerns the whole site.
+pub(crate) fn section(url: &str) -> String {
+    if url.is_empty() {
+        return "whole site".to_owned();
+    }
+    let path = url.split_once("://").map_or(url, |(_, rest)| {
+        rest.find(['/', '?', '#']).map_or("", |at| &rest[at..])
+    });
+    let path = path.split(['?', '#']).next().unwrap_or("");
+    let mut parts: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
+    let is_language = |part: &str| {
+        let (language, region) = part.split_once('-').unwrap_or((part, "xx"));
+        [language, region]
+            .iter()
+            .all(|code| code.len() == 2 && code.bytes().all(|b| b.is_ascii_alphabetic()))
+    };
+    if parts.first().is_some_and(|part| is_language(part)) {
+        parts.remove(0);
+    }
+    match parts.as_slice() {
+        [] => "/".to_owned(),
+        [page] => format!("/{page}"),
+        [folder, ..] => format!("/{folder}/*"),
+    }
+}
+
+/// Findings of one check, on the whole site or in one section of it.
+struct FindingGroup {
+    check: String,
+    severity: String,
+    section: Option<String>,
+    findings: i64,
+    examples: Vec<String>,
+    first: i64,
+}
+
+/// Findings grouped by check and severity, and by site section when `by_section`:
+/// the most serious first, then the largest. Returns the source, matched and group counts with one page of groups.
+pub(crate) fn grouped_findings(
+    reader: &AuditV2Reader,
+    offset: i64,
+    limit: i64,
+    by_section: bool,
+    predicate: &str,
+    parameters: &[Value],
+) -> Result<(i64, i64, i64, Vec<Value>), StoreError> {
+    let mut statement = reader.con.prepare(&format!(
+        "SELECT ordinal,COALESCE(json_extract(value_json,'$.check'),''),\
+         COALESCE(json_extract(value_json,'$.severity'),''),\
+         COALESCE(NULLIF(json_extract(value_json,'$.target_url'),''),\
+         json_extract(value_json,'$.url'),'') FROM items WHERE {predicate} ORDER BY ordinal"
+    ))?;
+    let mut rows = statement.query(rusqlite::params_from_iter(
+        parameters.iter().map(json_to_sql),
+    ))?;
+    let mut groups: IndexMap<(String, String, Option<String>), FindingGroup> = IndexMap::new();
+    let mut matched = 0;
+    while let Some(row) = rows.next()? {
+        let (ordinal, check, severity, url): (i64, String, String, String) =
+            (row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?);
+        matched += 1;
+        let section = by_section.then(|| section(&url));
+        let group = groups
+            .entry((check.clone(), severity.clone(), section.clone()))
+            .or_insert_with(|| FindingGroup {
+                check,
+                severity,
+                section,
+                findings: 0,
+                examples: Vec::new(),
+                first: ordinal,
+            });
+        group.findings += 1;
+        if !url.is_empty()
+            && group.examples.len() < GROUP_EXAMPLES
+            && !group.examples.contains(&url)
+        {
+            group.examples.push(url);
+        }
+    }
+    let mut groups: Vec<FindingGroup> = groups.into_values().collect();
+    let rank = |severity: &str| {
+        SEVERITIES
+            .iter()
+            .position(|known| *known == severity)
+            .unwrap_or(SEVERITIES.len())
+    };
+    groups.sort_by_key(|group| (rank(&group.severity), -group.findings, group.first));
+    let total = groups.len() as i64;
+    let items = groups
+        .into_iter()
+        .skip(offset as usize)
+        .take(limit as usize)
+        .map(|group| {
+            let first: String = reader.con.query_row(
+                "SELECT value_json FROM items WHERE pointer='/issues' AND ordinal=?1",
+                [group.first],
+                |row| row.get(0),
+            )?;
+            let first: Value = serde_json::from_str(&first)
+                .map_err(|e| scan_issue("retained finding is not an object", &e))?;
+            let mut truncated = Vec::new();
+            Ok(json!({
+                "check": group.check,
+                "severity": group.severity,
+                "message": first["message"],
+                "section": group.section,
+                "findings": group.findings,
+                "example_urls": group.examples,
+                "example_details": bounded(&first["details"], "details", &mut truncated),
+            }))
+        })
+        .collect::<Result<Vec<_>, StoreError>>()?;
+    Ok((reader.count("/issues")?, matched, total, items))
+}
+
 /// The bounded finding row a page returns.
 fn finding_summary(
     issue: &Map<String, Value>,
@@ -424,6 +598,10 @@ fn finding_summary(
         "fingerprint",
         issue.get("fingerprint").cloned().unwrap_or(Value::Null),
     );
+    if let Some(details) = issue.get("details").filter(|details| !details.is_null()) {
+        let details = bounded(details, "details", &mut truncated);
+        result.insert("details".into(), details);
+    }
     if let Some(affected) = affected_urls {
         result.insert("affected_urls".into(), affected.clone());
     }
@@ -454,6 +632,7 @@ pub fn findings_page(
     url: Option<&str>,
     sort: &str,
     descending: bool,
+    group_by: Option<&str>,
 ) -> Result<Map<String, Value>, StoreError> {
     if offset < 0 {
         return Err(invalid("finding offset must be non-negative"));
@@ -478,6 +657,9 @@ pub fn findings_page(
             "finding sort must be severity, check, target_url or id",
         ));
     }
+    if group_by.is_some_and(|group| !FINDING_GROUPS.contains(&group)) {
+        return Err(invalid("finding group must be check or section"));
+    }
     let root = load_project(directory)?;
     let row = scan_row(&root, scan_uuid)?;
     let path = Path::new(row["path"].as_str().unwrap_or_default());
@@ -485,24 +667,42 @@ pub fn findings_page(
         return Err(invalid("retained scan audit has no readable finding list"));
     }
     let reader = AuditV2Reader::new(path, true, true, None)?;
-    let (source_count, matched_count, selected, sizes, via) =
-        v2_findings_page(&reader, offset, limit, query, url, sort, descending)?;
+    let filter = finding_filter(&reader, query, url);
+    let (source_count, matched_count, group_count, items) = if let Some(group) = group_by {
+        let by_section = group == "section";
+        let (source, matched, groups, items) =
+            grouped_findings(&reader, offset, limit, by_section, &filter.0, &filter.1)?;
+        (source, matched, Some(groups), items)
+    } else {
+        let (source, matched, selected, sizes, via) =
+            v2_findings_page(&reader, offset, limit, filter, sort, descending)?;
+        let items = selected
+            .iter()
+            .map(|(ordinal, issue)| {
+                let group_id = issue.get("group_id").and_then(Value::as_str);
+                let affected = group_id.and_then(|id| sizes.get(id));
+                let via_flag = group_id.is_some_and(|id| via.iter().any(|v| v == id));
+                Value::Object(finding_summary(issue, *ordinal, affected, via_flag))
+            })
+            .collect();
+        (source, matched, None, items)
+    };
     reader.close();
-    let items: Vec<Value> = selected
-        .iter()
-        .map(|(ordinal, issue)| {
-            let group_id = issue.get("group_id").and_then(Value::as_str);
-            let affected = group_id.and_then(|id| sizes.get(id));
-            let via_flag = group_id.is_some_and(|id| via.iter().any(|v| v == id));
-            Value::Object(finding_summary(issue, *ordinal, affected, via_flag))
-        })
-        .collect();
     let returned = items.len() as i64;
-    let next = if offset + returned < matched_count {
+    let row_count = group_count.unwrap_or(matched_count);
+    let next = if offset + returned < row_count {
         Value::from(offset + returned)
     } else {
         Value::Null
     };
+    let mut counts = json!({
+        "source": source_count, "matched": matched_count, "returned": returned
+    });
+    let mut order = json!({"field": sort, "direction": if descending { "desc" } else { "asc" }});
+    if let Some(groups) = group_count {
+        counts["groups"] = json!(groups);
+        order = json!({"field": "severity, findings", "direction": "desc"});
+    }
     Ok(json!({
         "ok": true,
         "scan": {
@@ -513,20 +713,26 @@ pub fn findings_page(
             "path": row.get("path").cloned().unwrap_or(Value::Null),
         },
         "query": query,
-        "sort": {"field": sort, "direction": if descending { "desc" } else { "asc" }},
-        "counts": {"source": source_count, "matched": matched_count, "returned": returned},
+        "sort": order,
+        "counts": counts,
         "pagination": {
             "offset": offset,
             "limit": limit,
             "next_offset": next,
             "previous_offset": if offset > 0 { Value::from(offset.saturating_sub(limit)) } else { Value::Null },
-            "truncated": offset + returned < matched_count,
+            "truncated": offset + returned < row_count,
         },
         "items": items,
     })
     .as_object()
     .cloned()
     .unwrap_or_default())
+}
+
+/// The file of a project's named scan, the latest one by default.
+pub fn project_scan(directory: &str, scan_uuid: Option<&str>) -> Result<String, StoreError> {
+    let row = scan_row(&load_project(directory)?, scan_uuid)?;
+    Ok(row["path"].as_str().unwrap_or_default().to_owned())
 }
 
 #[cfg(test)]
@@ -573,19 +779,45 @@ mod tests {
 
     #[test]
     fn page_bounds_reject_bad_offset_and_sort() {
-        let error = findings_page("x", None, -1, 50, "", None, "severity", false)
+        let error = findings_page("x", None, -1, 50, "", None, "severity", false, None)
             .unwrap_err()
             .to_string();
         assert_eq!(
             error,
             "invalid artifact: finding offset must be non-negative"
         );
-        let error = findings_page("x", None, 0, 50, "", None, "bogus", false)
+        let error = findings_page("x", None, 0, 50, "", None, "bogus", false, None)
             .unwrap_err()
             .to_string();
         assert_eq!(
             error,
             "invalid artifact: finding sort must be severity, check, target_url or id"
         );
+    }
+
+    #[test]
+    fn sections_ignore_the_language_folder() {
+        for (url, expected) in [
+            ("https://a.test", "/"),
+            ("https://a.test/ru", "/"),
+            ("https://a.test/ru/blog/post", "/blog/*"),
+            ("https://a.test/pt-br/blog/post?x=/y/z", "/blog/*"),
+            ("https://a.test/blog/post", "/blog/*"),
+            ("https://a.test/about?from=/ru/x", "/about"),
+            ("https://a.test/seo-tools/x", "/seo-tools/*"),
+        ] {
+            assert_eq!(section(url), expected, "{url}");
+        }
+    }
+
+    #[test]
+    fn long_details_are_cut_and_named() {
+        let mut truncated = Vec::new();
+        let details = json!({"a": [1, 2, 3, 4, 5, 6], "b": {"c": "x".repeat(600)}, "d": 1});
+        let cut = bounded(&details, "details", &mut truncated);
+        assert_eq!(cut["a"], json!([1, 2, 3, 4, 5]));
+        assert_eq!(cut["b"]["c"].as_str().unwrap().chars().count(), 501);
+        assert_eq!(cut["d"], 1);
+        assert_eq!(truncated, ["details.a", "details.b.c"]);
     }
 }

@@ -1,4 +1,4 @@
-//! The 298 SEO checks of the reference `checks/` package.
+//! The 300 SEO checks of the reference `checks/` package.
 
 pub mod ai_column;
 /// CSS/JS weight and delivery analysis for one page.

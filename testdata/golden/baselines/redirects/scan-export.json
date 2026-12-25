@@ -39,7 +39,7 @@
    }
   },
   "checks": {
-   "coverage": 0.607,
+   "coverage": 0.61,
    "disabled": [],
    "ran": [
     "A11Y_FORM_LABEL_MISSING",
@@ -142,6 +142,7 @@
     "LOW_LINK_SCORE",
     "LOW_RELEVANCE_CONTENT",
     "LOW_TEXT_RATIO",
+    "META_LANGUAGE_MISMATCH",
     "META_REFRESH_REDIRECT",
     "METRIKA_BOUNCE_RATE_ABOVE_70",
     "METRIKA_ORPHAN_URL",
@@ -206,6 +207,7 @@
     "TITLE_TOO_LONG",
     "TITLE_TOO_SHORT",
     "UNAVAILABLE_AFTER",
+    "UNREACHABLE_FROM_START",
     "UNSAFE_CROSS_ORIGIN_LINK",
     "UNSUPPORTED_PLUGIN",
     "URL_CONTAINS_SPACE",
@@ -699,9 +701,9 @@
    "totals": {
     "checks_disabled": 0,
     "checks_fired": 27,
-    "checks_silent": 154,
+    "checks_silent": 156,
     "checks_skipped": 117,
-    "checks_total": 298
+    "checks_total": 300
    },
    "unaccounted": []
   },

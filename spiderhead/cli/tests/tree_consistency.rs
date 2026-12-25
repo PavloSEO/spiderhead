@@ -87,7 +87,7 @@ fn tree_covers_exactly_the_catalogued_commands() {
     assert_eq!(flat_set, direct_set);
     assert_eq!(flat.len(), flat_set.len());
     assert_eq!(direct.len(), direct_set.len());
-    assert_eq!(flat.len(), 259);
+    assert_eq!(flat.len(), 260);
 }
 
 #[test]
@@ -316,4 +316,36 @@ fn every_declared_flag_is_accepted_by_the_parser() {
         }
     }
     assert!(checked > 1000, "checked {checked}");
+}
+
+/// Every command a check hint or the brief suggests parses: a renamed command or
+/// option would otherwise send an agent to a dead end.
+#[test]
+fn hint_commands_are_real_commands() {
+    use spiderhead_formats::check_hints::{for_check, HintTarget};
+
+    let registry = spiderhead_formats::check_registry::builtin().expect("registry");
+    let target = HintTarget {
+        url: "https://a.test/p".into(),
+        page: "https://a.test/p".into(),
+        site: "https://a.test/".into(),
+        scan: "/tmp/scan.sqlite".into(),
+    };
+    let mut commands = std::collections::BTreeSet::new();
+    for check in registry.checks() {
+        let hint = for_check(&check.id).expect("hint");
+        commands.extend(hint.commands(&target));
+        if let Some(options) = hint.enable.as_deref().filter(|text| text.starts_with("--")) {
+            commands.insert(format!("spiderhead crawl-site {options}"));
+        }
+    }
+    // Placeholders the reader fills in stand for one value, an integer or a date.
+    let placeholder = regex::Regex::new("<[^>]+>").expect("pattern");
+    for command in commands {
+        let line = placeholder.replace_all(&command, "1");
+        let argv: Vec<&str> = line.split_whitespace().collect();
+        if let Err(error) = spiderhead_cli::spec::command().try_get_matches_from(argv) {
+            panic!("{command}\n{error}");
+        }
+    }
 }

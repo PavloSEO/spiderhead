@@ -13,6 +13,7 @@ pub mod link_composition;
 pub mod link_predicates;
 pub mod links;
 pub mod markup;
+pub mod meta_language;
 pub mod mobile_checks;
 pub mod native;
 pub mod pagination;

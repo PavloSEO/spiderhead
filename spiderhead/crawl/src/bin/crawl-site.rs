@@ -42,7 +42,7 @@ fn parse_args() -> Result<Args, String> {
     let mut args = std::env::args().skip(1);
     let mut url = None;
     let mut scan_out = None;
-    let mut max_urls = 200i64;
+    let mut max_urls = 50_000i64;
     let mut rate = 50.0f64;
     let mut sitemaps = Vec::new();
     while let Some(arg) = args.next() {
@@ -139,9 +139,9 @@ fn run() -> Result<Value, String> {
         min_delay: number("speed.min_delay_seconds", 0.5),
         max_delay: number("speed.max_delay_seconds", 60.0),
         concurrency: int("speed.concurrency", 1).max(1) as u32,
-        max_urls: int("limits.max_urls", 200),
+        max_urls: int("limits.max_urls", 50_000),
         max_depth: int("limits.max_depth", 5),
-        max_requests: int("limits.max_requests", 20000),
+        max_requests: int("limits.max_requests", 200_000),
         max_crawl_seconds: number("limits.max_crawl_seconds", 0.0),
         timeout_seconds: number("http.timeout_seconds", 15.0),
         retry_on_timeout: int("http.retry_on_timeout", 0) as u32,

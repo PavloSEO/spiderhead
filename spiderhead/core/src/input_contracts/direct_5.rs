@@ -142,9 +142,14 @@ pub(super) const COMMANDS: &[CommandContract] = &[
         form(InputKind::ScanArtifact, &["input_path"], ""),
         form(InputKind::Selector, &["url", "representation", "variant_key", "offset", "length", "max_decoded_bytes"], "Exact retained URL; body output is bounded and read-only."),
     ], ""),
+    command("audit-brief", Some("audit_brief"), &[
+        form(InputKind::ScanArtifact, &["input_path"], ""),
+        form(InputKind::ProjectDirectory, &["project"], "Its latest scan."),
+        form(InputKind::Selector, &["limit", "check"], ""),
+    ], ""),
     command("scan-findings-page", Some("scan_findings_page"), &[
         form(InputKind::ProjectDirectory, &["project"], ""),
-        form(InputKind::Selector, &["scan_uuid", "offset", "limit", "query", "url", "sort", "descending"], ""),
+        form(InputKind::Selector, &["scan_uuid", "offset", "limit", "query", "url", "sort", "descending", "group_by"], ""),
     ], ""),
     command("scan-url-counts", Some("scan_url_counts"), &[
         form(InputKind::ScanArtifact, &["input_path"], ""),

@@ -52,7 +52,7 @@ fn profile_name_re() -> &'static Regex {
 pub fn default_policy() -> Value {
     json!({
         "evidence_hash": {"max_bytes": 1073741824, "max_seconds": 5},
-        "approval_thresholds": {"pages": 1000, "requests": 3000, "seconds": 600},
+        "approval_thresholds": {"pages": 50000, "requests": 200000, "seconds": 100000},
         "quick_crawl": {"pages": 50, "requests": 150, "seconds": 60},
         "crawl_profile": null,
         "crawl_overrides": {},

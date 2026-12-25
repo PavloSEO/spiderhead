@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use crate::coverage::{coverage_status, record_execution};
+use crate::coverage::{coverage_status, record_executions};
 use crate::error::{value, ProjectsError, ProjectsResult};
 use crate::schedule::falsy;
 
@@ -55,15 +55,14 @@ fn key_error(key: &str) -> ProjectsError {
 
 /// Mark every automatic check failed when a crawl did not finish.
 pub fn record_failure(root: &Path, reason: &str) -> ProjectsResult<Value> {
-    let mut status = coverage_status(root, true)?;
+    let status = coverage_status(root, true)?;
     if status.get("items").is_none() {
         return Ok(serde_json::json!({
             "skipped": status.get("reason").cloned().unwrap_or_else(|| Value::String("checklist not initialized".into()))
         }));
     }
     let items = check_items(&status);
-    let mut failed = Vec::new();
-    let mut refused = Vec::new();
+    let mut records = Vec::new();
     for item in &items {
         if item.get("execution_kind").and_then(Value::as_str) != Some("automatic") {
             continue;
@@ -76,27 +75,39 @@ pub fn record_failure(root: &Path, reason: &str) -> ProjectsResult<Value> {
             "status": "failed",
             "reason": reason.chars().take(500).collect::<String>(),
         });
-        let revision = status
-            .get("revision")
-            .and_then(Value::as_i64)
-            .ok_or_else(|| key_error("revision"))?;
-        match record_execution(root, id, &entry, revision) {
-            Ok(updated) => {
-                status = updated;
-                failed.push(id.to_string());
-            }
-            Err(ProjectsError::Value(message)) => {
-                refused.push(serde_json::json!({"id": id, "reason": message}));
-            }
-            Err(error) => return Err(error),
-        }
+        records.push((id.to_string(), entry));
     }
-    Ok(serde_json::json!({"failed": failed, "refused": refused}))
+    let refused = record_executions(root, &records)?;
+    let failed = accepted(&records, &refused, "failed");
+    Ok(serde_json::json!({"failed": failed, "refused": refusals(&refused)}))
+}
+
+/// Ids recorded with `status`, in the order given.
+fn accepted(
+    records: &[(String, Value)],
+    refused: &[(String, String)],
+    status: &str,
+) -> Vec<String> {
+    records
+        .iter()
+        .filter(|(id, entry)| {
+            entry["status"].as_str() == Some(status) && !refused.iter().any(|(r, _)| r == id)
+        })
+        .map(|(id, _)| id.clone())
+        .collect()
+}
+
+/// Refused records as `{id, reason}` rows.
+fn refusals(refused: &[(String, String)]) -> Vec<Value> {
+    refused
+        .iter()
+        .map(|(id, reason)| serde_json::json!({"id": id, "reason": reason}))
+        .collect()
 }
 
 /// Record a saved project crawl as evidence for the automatic checks it measured
 pub fn record_scan(root: &Path, scan: &Path) -> ProjectsResult<Value> {
-    let mut status = coverage_status(root, true)?;
+    let status = coverage_status(root, true)?;
     if status.get("items").is_none() {
         return Ok(serde_json::json!({
             "skipped": status.get("reason").cloned().unwrap_or_else(|| Value::String("checklist not initialized".into()))
@@ -171,10 +182,8 @@ pub fn record_scan(root: &Path, scan: &Path) -> ProjectsResult<Value> {
         }
     }
     let items = check_items(&status);
-    let mut recorded = Vec::new();
-    let mut unavailable_items = Vec::new();
+    let mut records = Vec::new();
     let mut unmeasured = Vec::new();
-    let mut refused = Vec::new();
     for item in &items {
         if item.get("execution_kind").and_then(Value::as_str) != Some("automatic") {
             continue;
@@ -202,29 +211,13 @@ pub fn record_scan(root: &Path, scan: &Path) -> ProjectsResult<Value> {
             unmeasured.push(item_id.to_string());
             continue;
         };
-        let succeeded = entry.get("status").and_then(Value::as_str) == Some("succeeded");
-        let revision = status
-            .get("revision")
-            .and_then(Value::as_i64)
-            .ok_or_else(|| key_error("revision"))?;
-        match record_execution(root, item_id, &entry, revision) {
-            Ok(updated) => status = updated,
-            Err(ProjectsError::Value(message)) => {
-                refused.push(serde_json::json!({"id": item_id, "reason": message}));
-                continue;
-            }
-            Err(error) => return Err(error),
-        }
-        if succeeded {
-            recorded.push(item_id.to_string());
-        } else {
-            unavailable_items.push(item_id.to_string());
-        }
+        records.push((item_id.to_string(), entry));
     }
+    let refused = record_executions(root, &records)?;
     Ok(serde_json::json!({
-        "succeeded": recorded,
-        "unavailable": unavailable_items,
+        "succeeded": accepted(&records, &refused, "succeeded"),
+        "unavailable": accepted(&records, &refused, "unavailable"),
         "unmeasured": unmeasured,
-        "refused": refused,
+        "refused": refusals(&refused),
     }))
 }

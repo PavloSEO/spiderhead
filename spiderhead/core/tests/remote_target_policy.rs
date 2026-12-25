@@ -47,7 +47,10 @@ fn load_config(overrides: &[(&str, Value)]) -> Value {
 
 /// reference `_config()`: the default settings with a bounded request budget.
 fn config() -> Value {
-    load_config(&[("limits.max_requests", json!(20))])
+    load_config(&[
+        ("limits.max_urls", json!(20)),
+        ("limits.max_requests", json!(20)),
+    ])
 }
 
 /// reference `RemoteEgressPolicy("project-a", ...)` with its default caps and a total of 200.

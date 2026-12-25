@@ -7,6 +7,7 @@ pub mod analysis_graph;
 pub mod analysis_paths;
 pub mod analysis_score;
 pub mod asset_delivery;
+pub mod audit_brief;
 pub mod audit_v2;
 pub mod bodies;
 pub mod body_diff;

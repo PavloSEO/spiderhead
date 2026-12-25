@@ -4505,6 +4505,10 @@
             "reason": "no all_inlinks export (needed for the complete internal edge list)"
           },
           {
+            "id": "UNREACHABLE_FROM_START",
+            "reason": "no all_inlinks export (needed for the complete internal edge list)"
+          },
+          {
             "id": "GENERIC_ANCHOR_TEXT",
             "reason": "no *:Inlinks export available (export 'All Inlinks' or any *:Inlinks report)"
           },

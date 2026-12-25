@@ -270,6 +270,13 @@
    "doc_url": "scenarios/meta-descriptions.md"
   },
   {
+   "id": "META_LANGUAGE_MISMATCH",
+   "severity": "warning",
+   "source": "crawl:language_evidence",
+   "message": "Title or description is written in another language than the page declares",
+   "fix": "Translate the field, or correct the lang attribute when the text is right and the attribute is wrong. The finding names the field, the text and the script it uses."
+  },
+  {
    "id": "DESC_TOO_LONG",
    "severity": "opportunity",
    "source": "SF-derived",
@@ -1251,6 +1258,14 @@
    "source": "inlinks:All Inlinks",
    "message": "The page is more clicks from the crawl's start URL than the configured floor",
    "fix": "Link the page from a hub, category or related page nearer the start URL. A page linked only by a chain of next-post links is reachable and still effectively invisible, which no orphan count reports.",
+   "doc_url": "scenarios/crawl-depth.md"
+  },
+  {
+   "id": "UNREACHABLE_FROM_START",
+   "severity": "warning",
+   "source": "inlinks:All Inlinks",
+   "message": "Page is linked, but no path of followed links leads to it from the crawl's start URL",
+   "fix": "Link the page from a page visitors can reach, such as its parent section. Pages that only link to each other, for example the translations of one page, are found by search engines through the sitemap alone.",
    "doc_url": "scenarios/crawl-depth.md"
   },
   {

@@ -31,7 +31,7 @@ const GRAPH_WIDE: &[&str] = &[
 ];
 
 /// See `UNLINKED`.
-const DEPTH: &[&str] = &["DEEP_CLICK_DEPTH"];
+const DEPTH: &[&str] = &["DEEP_CLICK_DEPTH", "UNREACHABLE_FROM_START"];
 
 /// `PARTIAL_DEPTH_REASON` (the reference suite).
 const PARTIAL_DEPTH_REASON: &str = "crawl is partial: a click-depth verdict cannot be proven \

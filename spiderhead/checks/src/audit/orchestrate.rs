@@ -223,6 +223,7 @@ pub fn run_rules(ctx: &mut AuditContext) {
         ],
     );
     rules::content_meta::check_descriptions(ctx);
+    rules::meta_language::check_meta_language(ctx);
     stub(
         ctx,
         &[

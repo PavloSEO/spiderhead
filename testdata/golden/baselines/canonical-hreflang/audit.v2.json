@@ -567,7 +567,7 @@
     "resources.graph.max_redirects": 0,
     "resources.graph.max_requests": 2000,
     "resources.graph.max_seconds": 0,
-    "resources.max_requests": 20000,
+    "resources.max_requests": 200000,
     "resources.max_response_bytes": 5242880,
     "robots.policy": "respect",
     "robots.unavailable_means_stop": true,
@@ -867,7 +867,7 @@
     "checks_disabled": 0,
     "checks_disabled_ids": [],
     "checks_fired": 29,
-    "checks_silent": 166,
+    "checks_silent": 168,
     "checks_silent_ids": [
      "A11Y_FORM_LABEL_MISSING",
      "A11Y_HEADING_ORDER",
@@ -970,6 +970,7 @@
      "LOREM_IPSUM_PLACEHOLDER",
      "LOW_LINK_SCORE",
      "LOW_RELEVANCE_CONTENT",
+     "META_LANGUAGE_MISMATCH",
      "META_REFRESH_REDIRECT",
      "METRIKA_BOUNCE_RATE_ABOVE_70",
      "METRIKA_ORPHAN_URL",
@@ -1019,6 +1020,7 @@
      "TITLE_TOO_LONG",
      "UNAVAILABLE_AFTER",
      "UNLINKED_CANONICAL",
+     "UNREACHABLE_FROM_START",
      "UNSAFE_CROSS_ORIGIN_LINK",
      "UNSUPPORTED_PLUGIN",
      "URL_CONTAINS_SPACE",
@@ -1037,8 +1039,8 @@
      "YMYL_REVIEW_CANDIDATE"
     ],
     "checks_skipped": 103,
-    "checks_total": 298,
-    "coverage": 0.654
+    "checks_total": 300,
+    "coverage": 0.657
    },
    "evidence_contract": {
     "audit_schema_version": "2.0",
@@ -6764,6 +6766,37 @@
      },
      {
       "capability": "ran_without_finding",
+      "check": "META_LANGUAGE_MISMATCH",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:language_evidence"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:language_evidence"
+      },
+      "reason": "",
+      "source": "crawl:language_evidence",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
       "check": "META_REFRESH_REDIRECT",
       "prerequisites": {
        "issue_map_refs": [
@@ -10424,6 +10457,37 @@
      },
      {
       "capability": "ran_without_finding",
+      "check": "UNREACHABLE_FROM_START",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "inlink relation rows"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "screaming_frog_inlinks_export",
+          "source": "inlinks:All Inlinks"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "inlinks:All Inlinks"
+      },
+      "reason": "",
+      "source": "inlinks:All Inlinks",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
       "check": "UNSAFE_CROSS_ORIGIN_LINK",
       "prerequisites": {
        "issue_map_refs": [
@@ -11098,7 +11162,7 @@
     }
    },
    "health_score": 0,
-   "health_score_basis": "195 of 298 checks could run; the score is not comparable to a run with full evidence",
+   "health_score_basis": "197 of 300 checks could run; the score is not comparable to a run with full evidence",
    "implausible_checks": [
     {
      "check": "HTTP_URL",

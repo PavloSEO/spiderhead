@@ -20,6 +20,11 @@ pub fn admission(directory: &Path, settings: &Value, approved: bool) -> Projects
             Value::Number(n) => n.as_f64().unwrap_or(f64::NAN),
             _ => f64::NAN,
         };
+        // Without a time limit the page limit still bounds the crawl.
+        let page_bound = requested["pages"].as_f64().is_some_and(|pages| pages > 0.0);
+        if key == "seconds" && number == 0.0 && page_bound {
+            continue;
+        }
         if !number.is_finite() || number <= 0.0 {
             exceeded.push(json!({
                 "budget": key,
