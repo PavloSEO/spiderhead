@@ -90,9 +90,9 @@ pub fn default_settings(project_uuid: &str) -> Value {
             "mode": "spider",
             "sitemap_url": null,
             "urls": [],
-            "max_urls": 500,
-            "max_requests": 2_000,
-            "min_delay_seconds": 1.0,
+            "max_urls": 50_000,
+            "max_requests": 200_000,
+            "min_delay_seconds": 1.0 / 3.0,
             "slice": false,
         },
         "user_agent": {"preset": "spiderhead", "custom": null},
@@ -284,8 +284,9 @@ pub fn validate(settings: &Value) -> ProjectsResult<Value> {
         return Err(value("crawl.slice must be boolean"));
     }
     match crawl["min_delay_seconds"].as_f64() {
-        Some(delay) if (0.5..=60.0).contains(&delay) && crawl["min_delay_seconds"].is_number() => {}
-        _ => return Err(value("crawl.min_delay_seconds must be between 0.5 and 60")),
+        Some(delay) if (0.02..=60.0).contains(&delay) && crawl["min_delay_seconds"].is_number() => {
+        }
+        _ => return Err(value("crawl.min_delay_seconds must be between 0.02 and 60")),
     }
     let agent = out
         .get("user_agent")

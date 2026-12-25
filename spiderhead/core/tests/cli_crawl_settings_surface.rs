@@ -177,13 +177,13 @@ fn a_dotted_override_leaves_its_siblings_alone() {
 
 // (warning text only; the stderr routing is the CLI half and is deferred)
 #[test]
-fn a_rate_above_two_prints_a_warning() {
+fn a_rate_above_three_prints_a_warning() {
     // 4 requests per second is a 0.25 s minimum delay.
     let resolved = load_with(&[("speed.min_delay_seconds", json!(0.25))]).unwrap();
     let warnings = rate_warnings(&resolved);
     assert_eq!(warnings.len(), 1, "{warnings:?}");
     assert!(
-        warnings[0].contains("effective rate 4.00 req/s is above 2 req/s"),
+        warnings[0].contains("effective rate 4.00 req/s is above 3 req/s"),
         "{warnings:?}"
     );
 }

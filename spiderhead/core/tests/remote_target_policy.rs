@@ -61,7 +61,7 @@ fn policy(hosts: &[&str]) -> RemoteEgressPolicy {
         1000,
         200,
         4,
-        0.5,
+        1.0 / 3.0,
         false,
     )
     .expect("policy")

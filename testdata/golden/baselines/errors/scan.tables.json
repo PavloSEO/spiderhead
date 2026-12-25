@@ -68,7 +68,7 @@
    "item_key": "run",
    "kind": "native_config_extension",
    "payload_json": {
-    "effective_fingerprint": "cb00b3b3b0be1104696a25e65904ee8b40c59db67d52f9300043fe769d8ad88c",
+    "effective_fingerprint": "97495b79b6c6d41ac8dc0ed0201266f748869dd61a68c2c92193bcb4259f3873",
     "schema_version": "native_config_extension.v1",
     "settings": {
      "http.auth": [],
@@ -3706,7 +3706,7 @@
     },
     "speed": {
      "adaptive": true,
-     "concurrency": 1,
+     "concurrency": 4,
      "max_delay_seconds": 60.0,
      "min_delay_seconds": 0.02,
      "stop_after_consecutive_timeouts": 5

@@ -653,7 +653,7 @@ fn project_run(
     let pacer = ProjectOriginPacer::new(
         Some(project_root),
         url,
-        setting("speed", "min_delay_seconds", 0.5),
+        setting("speed", "min_delay_seconds", 1.0 / 3.0),
         ceiling,
     )
     .map_err(|e| ToolError::Failed(e.to_string()))?;
@@ -1131,7 +1131,7 @@ fn resume_scan(
                 .get("speed")
                 .and_then(|s| s.get("min_delay_seconds"))
                 .and_then(Value::as_f64)
-                .unwrap_or(0.5),
+                .unwrap_or(1.0 / 3.0),
         };
         // A stored delay of 0 means "unpaced"; only the concurrency is checked then.
         let rate = if delay > 0.0 { 1.0 / delay } else { 1.0 };
@@ -1324,13 +1324,13 @@ fn spider_options(
             .to_owned(),
         min_delay: get(speed, "min_delay_seconds")
             .and_then(Value::as_f64)
-            .unwrap_or(0.5),
+            .unwrap_or(1.0 / 3.0),
         max_delay: get(speed, "max_delay_seconds")
             .and_then(Value::as_f64)
             .unwrap_or(60.0),
         concurrency: get(speed, "concurrency")
             .and_then(Value::as_i64)
-            .unwrap_or(1) as u32,
+            .unwrap_or(4) as u32,
         max_urls: get(limits, "max_urls")
             .and_then(Value::as_i64)
             .unwrap_or(50_000),

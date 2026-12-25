@@ -35,7 +35,7 @@ fn set_of(names: &[&str]) -> BTreeSet<String> {
 }
 
 #[test]
-fn page_budget_derives_request_and_time_budgets_for_small_crawls() {
+fn page_budget_derives_the_request_budget_and_no_time_budget() {
     let input = LoadInput {
         overrides: overrides(&[("limits.max_urls", json!(300))]),
         ..LoadInput::default()
@@ -45,7 +45,7 @@ fn page_budget_derives_request_and_time_budgets_for_small_crawls() {
     assert_eq!(settings.pointer("/limits/max_requests"), Some(&json!(900)));
     assert_eq!(
         settings.pointer("/limits/max_crawl_seconds"),
-        Some(&json!(600))
+        Some(&json!(0))
     );
 }
 

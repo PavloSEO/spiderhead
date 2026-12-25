@@ -1,8 +1,8 @@
 {
  "baseline": {
-  "audit_sha256": "2583c2cd5cf04968007ed689e8aa45d7d0c16bd8eeb26b077213ed7e82196c7b",
+  "audit_sha256": "531f9fd9c973674419edb9c4e71f145c5da2153610b528eb36365232dac8bac7",
   "results_policy_fingerprint": "b397ea3686513a0a",
-  "scan_uuid": "f72c1385-ae6f-4675-b33e-c5c783e0684c"
+  "scan_uuid": "beeaeb05-164f-4383-b0c3-7e1054d7f9c9"
  },
  "collection": {
   "state": "measured"

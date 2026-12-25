@@ -21,8 +21,7 @@ use crate::envvar::read_env_named;
 use crate::finding_exclusions::validate_rules;
 use crate::host::Host;
 use crate::settings_data::{
-    self, BUDGET_REQUESTS_PER_PAGE, BUDGET_SECONDS_PER_PAGE, MAX_MATERIALIZED_URLS,
-    MAX_REQUESTS_CEILING, MAX_URLS_CEILING,
+    self, BUDGET_REQUESTS_PER_PAGE, MAX_MATERIALIZED_URLS, MAX_REQUESTS_CEILING, MAX_URLS_CEILING,
 };
 
 pub use report::{
@@ -211,7 +210,8 @@ pub fn checked_url_budget(max_urls: u64, materialized: bool) -> Result<u64, Conf
     Ok(budget)
 }
 
-/// Fills unset request and time budgets from an explicit page budget, in place.
+/// Fills an unset request budget from an explicit page budget, in place. Time stays
+/// unlimited: a slow site must not end the crawl before its pages do.
 pub fn bind_budgets_to_page_budget(settings: &mut Value, explicit: &BTreeSet<String>) {
     let pages = settings
         .pointer("/limits/max_urls")
@@ -222,19 +222,10 @@ pub fn bind_budgets_to_page_budget(settings: &mut Value, explicit: &BTreeSet<Str
     }
     let defaults = settings_data::defaults();
     let default_requests = defaults.pointer("/limits/max_requests").cloned();
-    let default_seconds = defaults.pointer("/limits/max_crawl_seconds").cloned();
     let current_requests = settings.pointer("/limits/max_requests").cloned();
-    let current_seconds = settings.pointer("/limits/max_crawl_seconds").cloned();
     if !explicit.contains("limits.max_requests") && current_requests == default_requests {
         let value = (BUDGET_REQUESTS_PER_PAGE * pages).min(MAX_REQUESTS_CEILING);
         set_path(settings, "limits.max_requests", Value::from(value));
-    }
-    if !explicit.contains("limits.max_crawl_seconds") && current_seconds == default_seconds {
-        set_path(
-            settings,
-            "limits.max_crawl_seconds",
-            Value::from(BUDGET_SECONDS_PER_PAGE * pages),
-        );
     }
 }
 

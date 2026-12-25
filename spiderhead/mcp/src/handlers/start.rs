@@ -127,8 +127,8 @@ fn first_crawl(url: &str) -> (&'static str, Vec<Value>) {
         "Ready for the first crawl.",
         vec![
             step(
-                "Read the whole site by its links and its sitemap: titles, markup, errors. It waits half a second \
-                 between requests, so 1,000 pages take about ten minutes.",
+                "Read the whole site by its links and its sitemap: titles, markup, errors. It reads up to \
+                 three pages a second, so 1,000 pages take about six minutes.",
                 format!("spiderhead crawl-site --url {site} --scan-out {scan}"),
                 "seo_crawl_site",
                 json!({"url": url, "scan_out": scan}),
