@@ -128,7 +128,9 @@ pub(super) fn gsc_service_account_status(host: &SystemHost, root: &Path) -> Stri
 /// collect/dispatch paths these handlers never reach.
 fn with_provider_env<T>(f: impl FnOnce(&spiderhead_sources::providers::ProviderEnv) -> T) -> T {
     let host = SystemHost;
-    let root = spiderhead_sources::credentials::default_config_root(&host);
+    let root = spiderhead_sources::accounts::credential_root(
+        spiderhead_sources::credentials::default_config_root(&host),
+    );
     let service_account_available =
         || gsc_service_account_status(&host, &root) == "configured_unverified";
     let service_account_status = || gsc_service_account_status(&host, &root);
@@ -167,7 +169,8 @@ fn with_provider_env<T>(f: impl FnOnce(&spiderhead_sources::providers::ProviderE
 pub fn sources_doctor(_args: &Value) -> Result<Value, ToolError> {
     use spiderhead_sources::credentials;
     let host = SystemHost;
-    let root = credentials::default_config_root(&host);
+    let config_root = credentials::default_config_root(&host);
+    let root = spiderhead_sources::accounts::credential_root(config_root.clone());
     let checks: [(&str, &str, &str); 9] = [
         ("arsenkin", "arsenkin/token", "ARSENKIN_TOKEN"),
         (
@@ -221,6 +224,8 @@ pub fn sources_doctor(_args: &Value) -> Result<Value, ToolError> {
     }
     Ok(json!({
         "ok": true,
+        "account": spiderhead_sources::accounts::active().unwrap_or_else(|| "default".to_owned()),
+        "accounts": spiderhead_sources::accounts::overview(&config_root),
         "sources": sources,
         "provider_status": provider_status["providers"],
         "spend_log": spiderhead_sources::spend::log_path(&host).to_string_lossy(),

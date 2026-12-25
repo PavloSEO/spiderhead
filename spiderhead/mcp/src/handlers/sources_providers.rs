@@ -339,7 +339,8 @@ pub(super) fn live_dispatch(route: &str, request: Option<&Value>) -> Result<Valu
 /// grant state, live dispatch).
 pub(super) fn with_live_env<T>(f: impl FnOnce(&ProviderEnv) -> T) -> T {
     let host = SystemHost;
-    let root = credentials::default_config_root(&host);
+    let root =
+        spiderhead_sources::accounts::credential_root(credentials::default_config_root(&host));
     let service_account_available =
         || super::sources::gsc_service_account_status(&host, &root) == "configured_unverified";
     let service_account_status = || super::sources::gsc_service_account_status(&host, &root);

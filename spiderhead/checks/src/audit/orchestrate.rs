@@ -614,3 +614,26 @@ pub fn run_fragment(ctx: &mut AuditContext) -> Map<String, Value> {
     }
     evaluation
 }
+
+/// Search Console, GA4 and Metrika findings from the project's retained history. Without a
+/// project every one of these checks is a stated skip, never a silent pass.
+pub fn run_provider(ctx: &mut AuditContext, provider: Option<super::ProviderReader>) {
+    let evidence = match provider {
+        Some(read) => {
+            let pages: Vec<Value> = ctx
+                .pages
+                .iter()
+                .map(|p| serde_json::json!({"url": p.url, "indexability": p.indexability}))
+                .collect();
+            read(&pages, ctx.crawl_partial)
+        }
+        None => serde_json::json!({
+            "schema_version": "provider_findings.v1",
+            "state": "unavailable",
+            "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+            "sources": {},
+        }),
+    };
+    rules::provider::emit_provider_issues(ctx, &evidence);
+    ctx.provider_evidence = provider.is_some().then_some(evidence);
+}

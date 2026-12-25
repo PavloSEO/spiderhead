@@ -363,11 +363,12 @@ fn document(root: &Path, project: &Value) -> ProjectsResult<Value> {
             "project inbox is missing, unsafe, or exceeds its byte limit",
         ));
     }
-    let document: Value = serde_json::from_str(
+    let mut document: Value = serde_json::from_str(
         &std::fs::read_to_string(&path)
             .map_err(|_| crate::error::value("project inbox is not valid JSON"))?,
     )
     .map_err(|_| crate::error::value("project inbox is not valid JSON"))?;
+    spiderhead_core::formats::normalize_document(&mut document);
     let object = document.as_object().filter(|o| {
         o.keys()
             .map(String::as_str)

@@ -430,6 +430,8 @@ fn analyze(
         ctx.skip(&check.id, &check.reason);
     }
     engine::run_rules(&mut ctx);
+    // An export run has no project, so no synced provider data to join.
+    engine::run_provider(&mut ctx, None);
     // Stubs written for native scans do not describe an export run: a measured
     // column is not skipped, and the rest say where the evidence is missing.
     let measured: HashMap<&str, bool> = [

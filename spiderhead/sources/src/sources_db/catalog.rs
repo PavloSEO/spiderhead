@@ -57,7 +57,8 @@ pub static SOURCES: &[(&str, Source)] = &[
             dimensions: &["traffic_source", "landing_page"],
             metrics: &["visits", "users", "bounce_rate"],
             lag_days: 1,
-            chunk_days: 31,
+            // A day fits the API row ceiling where a month of a large site does not.
+            chunk_days: 1,
             resource_hint: "Metrika counter ID",
             non_additive: &["users", "bounce_rate"],
             date_timezone: "provider_resource",

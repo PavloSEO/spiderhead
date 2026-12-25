@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use serde_json::{json, Map, Value};
 
 use spiderhead_core::host::SystemHost;
+use spiderhead_sources::accounts;
 use spiderhead_sources::credentials::default_config_root;
 
 use crate::error::ToolError;
@@ -17,7 +18,7 @@ use super::{kwargs, opt, opt_bool, opt_str};
 /// The host and credential root every handler resolves secrets against.
 pub(super) fn environment() -> (SystemHost, PathBuf) {
     let host = SystemHost;
-    let root = default_config_root(&host);
+    let root = accounts::credential_root(default_config_root(&host));
     (host, root)
 }
 

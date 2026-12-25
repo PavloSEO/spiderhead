@@ -720,8 +720,7 @@ pub fn scan_reanalyze(args: &Value) -> Result<Value, ToolError> {
         reason = "reanalysis unavailable: start-page raw evidence is not_in_corpus".to_owned();
     } else {
         let scan_path = writer.path().to_path_buf();
-        let audit =
-            spiderhead_checks::audit::audit_v2_document(&scan_path).map_err(ToolError::Failed);
+        let audit = super::provider_evidence::audit_document(&scan_path).map_err(ToolError::Failed);
         match audit {
             Ok((mut header, collections)) => {
                 let run = header

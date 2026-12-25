@@ -326,7 +326,7 @@ fn gsc_findings(
         "collection": {
             "state": if coverage_complete { "complete" } else { "partial" },
             "sampled": false,
-            "thresholded": false,
+            "thresholded": text_rules::truthy(history.get("thresholded")),
             "truncated": text_rules::truthy(history.get("truncated")),
             "reason": if coverage_complete { Value::Null } else {
                 json!("retained GSC coverage has gaps or is truncated")

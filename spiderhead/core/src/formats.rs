@@ -19,9 +19,30 @@ pub fn matches(actual: Option<&str>, expected: &str) -> bool {
     actual.is_some_and(|tag| normalize(tag) == expected)
 }
 
+/// Rewrite the top-level `format` of a document read from disk to its current spelling, so the
+/// checks behind the reader know one name only.
+pub fn normalize_document(document: &mut serde_json::Value) {
+    if let Some(serde_json::Value::String(tag)) = document.get_mut("format") {
+        *tag = normalize(tag);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_document_gets_the_current_tag_and_keeps_the_rest() {
+        let mut document = serde_json::json!({"format": "seohead.coverage.v1", "revision": 2});
+        normalize_document(&mut document);
+        assert_eq!(
+            document,
+            serde_json::json!({"format": "spiderhead.coverage.v1", "revision": 2})
+        );
+        let mut other = serde_json::json!([1]);
+        normalize_document(&mut other);
+        assert_eq!(other, serde_json::json!([1]));
+    }
 
     // Behaviour of normalize.
     #[test]

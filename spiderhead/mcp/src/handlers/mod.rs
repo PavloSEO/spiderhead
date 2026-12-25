@@ -23,6 +23,7 @@ pub mod net;
 pub mod parse;
 pub mod project_ops;
 pub mod projects;
+mod provider_evidence;
 pub mod render_check;
 pub mod report_deck;
 pub mod reports;
@@ -430,7 +431,11 @@ pub fn dispatch(name: &str, args: &Value) -> Result<Value, ToolError> {
     let Some(handler) = registry().into_iter().find(|(key, _)| *key == name) else {
         return Err(ToolError::NotYetAvailable(name.to_string()));
     };
-    handler.1(args)
+    let host = spiderhead_core::host::SystemHost;
+    let root = spiderhead_sources::credentials::default_config_root(&host);
+    let account = spiderhead_sources::accounts::resolve(&host, &root, args)
+        .map_err(|error| ToolError::Failed(error.to_string()))?;
+    spiderhead_sources::accounts::scoped(account, || handler.1(args))
 }
 
 /// The command's keyword arguments, dropping keys the caller left unset (`None`

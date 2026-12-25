@@ -21,8 +21,9 @@ pub fn read(root: &Path, project: &Value) -> ProjectsResult<Option<Value>> {
         ));
     }
     let text = io(std::fs::read_to_string(&path))?;
-    let document: Value = serde_json::from_str(&text)
+    let mut document: Value = serde_json::from_str(&text)
         .map_err(|_| crate::error::value("coverage.json is not valid JSON"))?;
+    spiderhead_core::formats::normalize_document(&mut document);
     validate_document(&document, project).map(Some)
 }
 
