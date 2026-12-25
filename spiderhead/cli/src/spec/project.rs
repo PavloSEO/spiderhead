@@ -220,9 +220,13 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("directory", "--directory", "project directory", Py::TEXT))
         .arg(v("goal_id", "--goal-id", "accepted owner goal id (inbox:...); the prompt and goal task are derived", Py::TEXT)),
-        c("workflow-checkpoint", "Workflow checkpoint.")
+        c("workflow-checkpoint", "Workflow checkpoint.").after_help("--input also takes evidence, review and phase.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
-        .arg(v("directory", "--directory", "project directory", Py::TEXT)),
+        .arg(v("directory", "--directory", "project directory", Py::TEXT))
+        .arg(v("run_id", "--run-id", "workflow run to update", Py::TEXT))
+        .arg(v("step_id", "--step-id", "step to record", Py::TEXT))
+        .arg(v("state", "--state", "new state of the step", Py::TEXT))
+        .arg(v("expected_revision", "--expected-revision", "run revision last read", Py::INT)),
         c("workflow-status", "Workflow status.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("directory", "--directory", "project directory", Py::TEXT)),
@@ -231,7 +235,9 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("directory", "--directory", "project directory", Py::TEXT)),
         c("workflow-resume", "Workflow resume.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
-        .arg(v("directory", "--directory", "project directory", Py::TEXT)),
+        .arg(v("directory", "--directory", "project directory", Py::TEXT))
+        .arg(v("run_id", "--run-id", "workflow run to resume", Py::TEXT))
+        .arg(v("expected_revision", "--expected-revision", "run revision last read", Py::INT)),
         c("project-facts", "Project facts.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("directory", "--directory", "project directory", Py::TEXT))

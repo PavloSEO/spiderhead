@@ -48,6 +48,18 @@ struct CatalogServer {
 #[error("embedded tool catalog is invalid: {0}")]
 pub struct CatalogError(#[from] serde_json::Error);
 
+/// Declared tools with no code behind them yet: described here, not advertised.
+pub const NOT_BUILT: [&str; 3] = [
+    "seo_gsc_archive",
+    "seo_images_optimize",
+    "seo_scan_structured_blocks",
+];
+
+/// Whether an agent can actually call this tool.
+pub fn is_built(name: &str) -> bool {
+    !NOT_BUILT.contains(&name)
+}
+
 impl Catalog {
     /// Parse the embedded catalog. Infallible in practice — `data/tools.json` is
     /// generated, and `test_embedded_catalog_parses` pins it.
@@ -86,7 +98,10 @@ impl Catalog {
         let name = profile.as_str();
         self.tools
             .iter()
-            .filter(move |entry| entry.profiles.iter().any(|p| p == name))
+            .filter(move |entry| {
+                entry.profiles.iter().any(|p| p == name)
+                    && entry.spec["name"].as_str().is_some_and(is_built)
+            })
             .map(|entry| &entry.spec)
     }
 
@@ -178,7 +193,6 @@ mod tests {
         let expected: &[(&str, bool, bool, bool, bool)] = &[
             // (tool, readOnlyHint, destructiveHint, idempotentHint, openWorldHint)
             ("seo_parse", true, false, true, true), // fetch
-            ("seo_images_optimize", false, true, false, true), // rewrite_files_from_web
             ("seo_indexnow_submit", false, false, true, true), // submit
             ("seo_spend_report", true, false, true, false), // read_files
             // the reference suite defines its own create_files with openWorldHint=true.
@@ -203,7 +217,7 @@ mod tests {
     #[test]
     fn profile_counts_match_the_reference_registry() {
         let catalog = Catalog::global();
-        assert_eq!(catalog.names_for_profile(Profile::Full).len(), 281);
+        assert_eq!(catalog.names_for_profile(Profile::Full).len(), 278);
         assert_eq!(catalog.names_for_profile(Profile::Audit).len(), 11);
         assert_eq!(catalog.names_for_profile(Profile::Infra).len(), 11);
         assert_eq!(catalog.names_for_profile(Profile::QuickCheck).len(), 10);

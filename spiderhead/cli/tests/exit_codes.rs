@@ -180,14 +180,7 @@ fn deprecated_scan_flags_warn_after_a_successful_parse() {
 #[test]
 fn bare_sf_help_lists_the_forwarded_subcommands() {
     let got = common::invoke(&["sf".into(), "--help".into()]);
-    for sub in [
-        "run",
-        "tasks",
-        "doctor",
-        "save-config",
-        "snippet-edits",
-        "import",
-    ] {
+    for sub in ["run", "tasks", "doctor", "snippet-edits"] {
         assert!(got.stdout.contains(sub), "{sub}");
     }
 }

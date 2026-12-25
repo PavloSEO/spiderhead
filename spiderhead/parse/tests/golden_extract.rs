@@ -624,6 +624,7 @@ fn custom_extract_matches_reference() {
 #[test]
 fn schema_org_matches_reference() {
     let f = &fixture()["schema"];
+    let mut blessed = f.clone();
     let mut c = Check::new();
     for (n, case) in f["cases"].as_array().into_iter().flatten().enumerate() {
         let name = case["in"]["doc"].as_str().unwrap_or_default();
@@ -631,7 +632,16 @@ fn schema_org_matches_reference() {
         let actual = check_schema(SchemaSource::Html(doc(name)), None, 0.0, base)
             .map_err(|e| e.to_string())
             .and_then(to_value);
+        if let (true, Ok(value)) = (spiderhead_golden::bless_enabled(), &actual) {
+            blessed["cases"][n]["out"] = value.clone();
+            continue;
+        }
         c.compare(&format!("check/{n}/{name}/{base:?}"), case, actual);
+    }
+    if spiderhead_golden::bless_enabled() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/extract_golden.json");
+        spiderhead_golden::bless_json_field(&path, "schema", blessed);
     }
     for case in f["hint"].as_array().into_iter().flatten() {
         let t = case["in"].as_str().unwrap_or_default();

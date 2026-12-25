@@ -41,8 +41,7 @@
   "/.svn/entries",
   "/phpinfo.php",
   "/server-status",
-  "/backup.sql",
-  "/.well-known/security.txt"
+  "/backup.sql"
  ],
  "path_markers": {
   "/.git/HEAD": "ref:",

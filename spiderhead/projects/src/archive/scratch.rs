@@ -64,7 +64,7 @@ pub fn archive_project(
         return Err(value("archive output must be a plain file path"));
     }
     let parent = safe_directory(
-        target.parent().unwrap_or_else(|| Path::new(".")),
+        spiderhead_core::filesystem::parent_dir(&target),
         "archive output parent",
     )?;
     let (included, skipped) = plan(&root, keep_newest_scans)?;
@@ -311,7 +311,7 @@ pub fn restore_project(archive: &Path, to: &Path) -> ProjectsResult<Value> {
         return Err(value("restore target must be a new path"));
     }
     let parent = safe_directory(
-        dest.parent().unwrap_or_else(|| Path::new(".")),
+        spiderhead_core::filesystem::parent_dir(&dest),
         "restore parent",
     )?;
     let file = File::open(archive)?;

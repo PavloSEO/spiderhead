@@ -732,6 +732,28 @@ pub fn build_schema(
     timeout: f64,
     override_type: Option<&str>,
 ) -> Result<Value> {
+    // Markup supplied without a URL: the address the page declares for itself
+    // anchors the graph's `@id` values.
+    let declared = match (url, html) {
+        (None | Some(""), Some(page)) => {
+            let facts = extract(page, "")?;
+            let declared = [&facts["canonical"], &facts["og"]["og:url"]]
+                .into_iter()
+                .filter_map(Value::as_str)
+                .find(|u| u.starts_with("https://") || u.starts_with("http://"))
+                .map(str::to_owned);
+            if declared.is_none() {
+                return Ok(json!({
+                    "ok": false,
+                    "error": "Pass url with html: the page declares no absolute canonical or \
+                              og:url, and the graph's @id values need the page address",
+                }));
+            }
+            declared
+        }
+        _ => None,
+    };
+    let url = declared.as_deref().or(url);
     let Some(target) = resolve_target(fetcher, url, html, timeout) else {
         let shown = url
             .map(spiderhead_parse::strings::repr)
@@ -1340,6 +1362,19 @@ mod tests {
         let ed = &r["diff_vs_existing"]["entity_diff"];
         assert_eq!(ed["no_jsonld"], Value::Bool(true));
         assert_eq!(ed["property_mismatches"], json!([]));
+    }
+
+    #[test]
+    fn html_without_a_url_uses_the_declared_canonical() {
+        let html = "<html><head><link rel=\"canonical\" href=\"https://example.test/a\"></head>\
+                    <body><h1>A</h1></body></html>";
+        let built = build_schema(None, None, Some(html), 25.0, None).expect("build");
+        assert_eq!(built["url"].as_str(), Some("https://example.test/a"));
+        let refused = build_schema(None, None, Some("<h1>A</h1>"), 25.0, None).expect("build");
+        assert!(refused["error"]
+            .as_str()
+            .unwrap_or_default()
+            .starts_with("Pass url with html"));
     }
 
     // from tests/test_schema_build.py::test_entity_diff_clean_when_jsonld_matches_facts

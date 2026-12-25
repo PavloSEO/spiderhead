@@ -367,29 +367,38 @@ pub fn scan_export(args: &Value) -> Result<Value, ToolError> {
     )))
 }
 
-/// `scan_findings_page`: browse one retained scan's findings through a project.
+/// `scan_findings_page`: browse one retained scan's findings, through a project or
+/// from one scan file (`scan_file`, the CLI's `--scan`).
 pub fn scan_findings_page(args: &Value) -> Result<Value, ToolError> {
     let args = super::kwargs(args);
-    let Some(project) = opt_str(&args, "project").map(str::to_owned) else {
-        return Err(missing_option(
-            "scan-findings-page",
-            "project",
-            &[
+    use spiderhead_store::finding_page::ScanSource;
+    let source = if let Some(file) = opt_str(&args, "scan_file") {
+        ScanSource::File(Path::new(file))
+    } else {
+        let Some(directory) = opt_str(&args, "project") else {
+            return Err(missing_option(
+                "scan-findings-page",
                 "project",
-                "scan_uuid",
-                "offset",
-                "limit",
-                "query",
-                "url",
-                "sort",
-                "descending",
-                "group_by",
-            ],
-        ));
+                &[
+                    "project",
+                    "scan_uuid",
+                    "offset",
+                    "limit",
+                    "query",
+                    "url",
+                    "sort",
+                    "descending",
+                    "group_by",
+                ],
+            ));
+        };
+        ScanSource::Project {
+            directory,
+            scan_uuid: opt_str(&args, "scan_uuid"),
+        }
     };
     spiderhead_store::finding_page::findings_page(
-        &project,
-        opt_str(&args, "scan_uuid"),
+        source,
         opt_int(&args, "offset").unwrap_or(0),
         opt_int(&args, "limit").unwrap_or(50),
         opt_str(&args, "query").unwrap_or(""),

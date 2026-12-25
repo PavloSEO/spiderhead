@@ -115,11 +115,12 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("url", "--url", "target URL", Py::TEXT))
         .arg(v("brand", "--brand", "brand name that llms.txt should mention", Py::TEXT)),
-        c("agent-readiness-check", "Score a site for AI-agent readiness: discoverability, markdown content, bot access control, capabilities and server basics.")
+        c("agent-readiness-check", "Check what a site offers AI agents: level 0-5, what is there and what is not, agent DNS records, markdown, MCP and A2A cards, product data and payment.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("url", "--url", "target URL", Py::TEXT))
         .arg(v("brand", "--brand", "brand name that llms.txt should mention", Py::TEXT))
         .arg(v("config", "--config", "crawl config file whose host-bound http.auth credentials are used for the site (staging)", Py::TEXT))
+        .arg(v("pages", "--pages", "pages sampled from the sitemap, 0 to 50 (default 5)", Py::INT))
         .arg(sw("no_mcp_probe", "--no-mcp-probe", "do not probe a declared MCP endpoint live")),
         c("citability-check", "Score whether content is self-contained and evidence-rich enough to support a cited AI a")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))

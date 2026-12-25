@@ -7,7 +7,7 @@
     "openWorldHint": true,
     "readOnlyHint": true
    },
-   "description": "Score a site for AI-agent readiness across discoverability, content, bot access control and capabilities, plus server basics (compression, caching, HTTP/2, TLS, security headers). Checks robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown negotiation, .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, MCP server card and a live MCP initialize/tools/list probe, API catalog, agent skills index, OAuth discovery, search endpoint, WebMCP; x402/UCP/ACP are informational. Returns per-check pass/fail/na with evidence, a 0-100 score per dimension and overall, and a fix hint per failing check. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
+   "description": "Check what a site offers AI agents. Returns level 0-5 with what the next level needs, an inventory (group, item, state: yes, no, broken, not measured), a 0-100 score per dimension and overall, and per-check pass/fail/na with evidence and a fix hint. Covers robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown on the page and on pages sampled from the sitemap (pages, 0-50, default 5), .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, AI catalog, MCP server card and a live initialize/tools/list probe, A2A agent card, API catalog, agent skills index, OAuth discovery, auth.md, agent DNS records (DNS-AID SVCB, catalog TXT, search SRV), search endpoint, WebMCP; for a shop also name, price and availability in JSON-LD and the payment protocols UCP, ACP, MPP and x402. Server basics (compression, caching, HTTP/2, TLS, security headers) are scored apart. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
    "inputSchema": {
     "properties": {
      "brand": {
@@ -20,6 +20,14 @@
       "description": "crawl config file with http.auth for staging",
       "title": "Config",
       "type": "string"
+     },
+     "pages": {
+      "default": 5,
+      "description": "pages sampled from the sitemap",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Pages",
+      "type": "integer"
      },
      "probe_mcp": {
       "default": true,

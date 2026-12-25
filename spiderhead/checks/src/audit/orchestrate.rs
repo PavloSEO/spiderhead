@@ -151,7 +151,11 @@ pub fn skip_unsupported_set(
                 .missing_requirements(check_id, &available_refs)
                 .is_empty()
         {
-            ctx.skip(check_id, "not measured by this native crawl");
+            let reason = match check_id {
+                "MIXED_CONTENT" => "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)",
+                _ => "not measured by this native crawl",
+            };
+            ctx.skip(check_id, reason);
         }
     }
 }

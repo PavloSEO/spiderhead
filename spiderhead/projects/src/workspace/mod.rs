@@ -304,7 +304,7 @@ pub fn create_project(
         ));
     }
     let parent = self::directory(
-        root.parent().unwrap_or_else(|| Path::new("")),
+        spiderhead_core::filesystem::parent_dir(root),
         "project parent",
     )?;
     if root.file_name().is_none()

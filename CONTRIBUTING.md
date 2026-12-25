@@ -17,7 +17,7 @@ in [SECURITY.md](SECURITY.md).
 spiderhead/            product crates (crate = spiderhead-<dir>)
   core formats store parse checks render fetch crawl log-analyzer
   reports sf-import catalog projects sources semantics recon
-  mcp cli tui
+  mcp cli
 testdata/golden/       frozen baselines, synthetic sites, structural differ
 xtask/                 repo automation
 packaging/ docs/       installers, documentation

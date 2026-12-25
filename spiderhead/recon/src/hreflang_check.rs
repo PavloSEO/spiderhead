@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use serde_json::{json, Value as Json};
 use spiderhead_core::url_normalize::norm_url;
 use spiderhead_parse::dom::{attr, find_all, Soup};
-use spiderhead_parse::hreflang_code::code_error;
+use spiderhead_parse::hreflang_code::{code_error, region_google_ignores};
 use spiderhead_parse::parser::tokenize::{document_base_url, DocumentSource};
 use spiderhead_parse::url_parse::urljoin;
 
@@ -58,6 +58,11 @@ pub fn validate(alternates: &[Json], page_url: &str) -> Vec<String> {
         if let Some(reason) = code_error(lang) {
             issues.push(format!(
                 "malformed hreflang code: {} ({reason})",
+                py_repr(lang)
+            ));
+        } else if let Some(region) = region_google_ignores(lang) {
+            issues.push(format!(
+                "hreflang code not supported by Google: {} (region {region} is a UN M.49 area; Google reads ISO 3166-1 alpha-2 country codes only)",
                 py_repr(lang)
             ));
         }

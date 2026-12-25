@@ -16,8 +16,54 @@ pub fn register(registry: &mut Registry) {
     // `sf doctor` takes the same --config / --sf-cli and reports the same checks.
     registry.register("sf doctor", Box::new(Doctor));
     registry.register("version", Box::new(Version));
+    registry.register("mcp", Box::new(Mcp));
     registry.register("update-check", Box::new(Update("update_check")));
     registry.register("update-download", Box::new(Update("update_download")));
+}
+
+/// `spiderhead mcp`: the stdio server with a profile, or the client settings.
+struct Mcp;
+
+impl CommandHandler for Mcp {
+    fn run(&self, cmd: &ParsedCommand, out: &mut Output) -> Result<ExitCode, CliError> {
+        let text = |name: &str| cmd.values.get(name).and_then(Value::as_str);
+        let mut args = Vec::new();
+        if let Some(profile) = text("profile") {
+            args.extend(["--profile".to_owned(), profile.to_owned()]);
+        }
+        if text("action") != Some("config") {
+            return Ok(ExitCode(spiderhead_mcp::stdio::run(
+                "spiderhead mcp",
+                args.into_iter(),
+            )));
+        }
+        let program = std::env::current_exe()
+            .map_or_else(|_| "spiderhead".to_owned(), |p| p.display().to_string());
+        out.println(&client_settings(
+            text("client").unwrap_or("claude-code"),
+            &program,
+            &args,
+        ));
+        Ok(ExitCode::SUCCESS)
+    }
+}
+
+/// What to run or paste so that `client` starts this program as an MCP server.
+fn client_settings(client: &str, program: &str, args: &[String]) -> String {
+    let mut words = vec!["mcp".to_owned()];
+    words.extend_from_slice(args);
+    if let "claude-code" | "codex" = client {
+        let tool = if client == "codex" { "codex" } else { "claude" };
+        // A single-quoted path survives spaces in any POSIX shell.
+        let program = if program.contains([' ', '\'']) {
+            format!("'{}'", program.replace('\'', "'\\''"))
+        } else {
+            program.to_owned()
+        };
+        return format!("{tool} mcp add spiderhead -- {program} {}", words.join(" "));
+    }
+    let entry = json!({"mcpServers": {"spiderhead": {"command": program, "args": words}}});
+    serde_json::to_string_pretty(&entry).unwrap_or_default()
 }
 
 /// `spiderhead version`: the core version, output formats and command count of
@@ -148,5 +194,25 @@ impl CommandHandler for Update {
             }
             Err(error) => Ok(handler_error(error, out)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn client_settings_start_this_program() {
+        let profile = ["--profile".to_owned(), "audit".to_owned()];
+        assert_eq!(
+            client_settings("claude-code", "/opt/my apps/spiderhead", &profile),
+            "claude mcp add spiderhead -- '/opt/my apps/spiderhead' mcp --profile audit"
+        );
+        let cursor: Value =
+            serde_json::from_str(&client_settings("cursor", "/bin/spiderhead", &[])).unwrap();
+        assert_eq!(
+            cursor["mcpServers"]["spiderhead"],
+            json!({"command": "/bin/spiderhead", "args": ["mcp"]})
+        );
     }
 }

@@ -129,10 +129,7 @@ pub fn build_worksheets(
     if destination.is_symlink() || destination.exists() {
         return Err(err("worksheet output directory must be a new path"));
     }
-    let parent = destination
-        .parent()
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| PathBuf::from("."));
+    let parent = spiderhead_core::filesystem::parent_dir(destination);
     if !parent.is_dir() || parent.is_symlink() {
         return Err(err("worksheet output parent must be a real directory"));
     }
@@ -141,7 +138,7 @@ pub fn build_worksheets(
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let work = unique_temp_dir(&parent, &format!(".{leaf}-"))?;
+    let work = unique_temp_dir(parent, &format!(".{leaf}-"))?;
     let outcome = (|| -> Result<Value, ReportingPackError> {
         let mut normalized: Vec<PathBuf> = Vec::with_capacity(provider_inputs.len());
         for (index, path) in provider_inputs.iter().enumerate() {

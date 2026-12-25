@@ -561,3 +561,17 @@ fn provider_and_representation_bases_compare_by_value() {
     assert_eq!(basis(&a, &b, "provider")["state"], "incompatible");
     assert_eq!(basis(&a, &b, "representation")["state"], "compatible");
 }
+
+#[test]
+fn a_native_run_does_not_claim_screaming_frog_evidence() {
+    let rows = rows_by_check(json!({"summary": {}, "run": {"source_kind": "native"}}));
+    let prerequisites = &rows["BLOCKED_BY_ROBOTS"]["prerequisites"];
+    assert_eq!(
+        prerequisites["population"]["value"],
+        "native crawl evidence records"
+    );
+    assert_eq!(
+        prerequisites["required_evidence"]["items"][0]["kind"],
+        "native_crawl_evidence"
+    );
+}

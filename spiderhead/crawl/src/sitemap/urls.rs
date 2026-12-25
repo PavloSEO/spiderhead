@@ -7,10 +7,11 @@ use spiderhead_parse::url_parse;
 pub const MAX_SITEMAPS: usize = 5000;
 /// `MAX_URLS`: the crawler-wide retained-member ceiling.
 pub const MAX_URLS: usize = 1_000_000;
-/// `MAX_XML_BYTES`: document cap, compressed or decompressed.
-pub const MAX_XML_BYTES: usize = 12 * 1024 * 1024;
+/// `MAX_XML_BYTES`: document cap, compressed or decompressed: the 50 MB
+/// (52,428,800 bytes) uncompressed limit of the sitemaps protocol.
+pub const MAX_XML_BYTES: usize = 52_428_800;
 /// The one "too large" message, raised whichever stage catches the overflow.
-pub const TOO_LARGE_MSG: &str = "Response too large (> 12582912 bytes)";
+pub const TOO_LARGE_MSG: &str = "Response too large (> 52428800 bytes)";
 /// `TIMEOUT_S`: one sitemap document fetch.
 pub const TIMEOUT_SECONDS: f64 = 25.0;
 

@@ -458,7 +458,7 @@ fn publish_inner(
         unlink_owned(&temporary, owned)?;
     }
     if let Some(first) = files.values().next() {
-        fsync_directory(first.parent().unwrap_or(Path::new(".")))?;
+        fsync_directory(spiderhead_core::filesystem::parent_dir(first))?;
     }
     Ok(())
 }

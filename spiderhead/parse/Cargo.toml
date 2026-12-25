@@ -23,4 +23,5 @@ unicode-general-category = { workspace = true }
 url = { workspace = true }
 
 [dev-dependencies]
+spiderhead-golden.workspace = true
 spiderhead-testkit.workspace = true

@@ -7,7 +7,7 @@
  },
  "collections": {
   "/groups": 0,
-  "/issues": 84,
+  "/issues": 83,
   "/pages": 5,
   "/summary/saved_corpus_derivations/duplicates/exact_groups": 0,
   "/summary/saved_corpus_derivations/duplicates/excluded": 5,
@@ -30,7 +30,7 @@
   },
   "issues": {
    "$audit_v2_collection": "/issues",
-   "count": 84
+   "count": 83
   },
   "pages": {
    "$audit_v2_collection": "/pages",
@@ -43,7 +43,7 @@
    "checks_skipped": [
     {
      "id": "MIXED_CONTENT",
-     "reason": "not measured by this native crawl"
+     "reason": "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)"
     },
     {
      "id": "HREFLANG_BROKEN_TARGET",
@@ -251,7 +251,7 @@
     },
     {
      "id": "HTTP1_ONLY",
-     "reason": "no HTTP Version column in Internal:All"
+     "reason": "the native crawl does not record the HTTP protocol version, and no crawl option adds it"
     },
     {
      "id": "AMP_NON_200",
@@ -399,7 +399,7 @@
     },
     {
      "id": "INSECURE_SUBRESOURCE",
-     "reason": "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)"
+     "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2"
     },
     {
      "id": "PAGINATION_URL_NOT_IN_ANCHOR",
@@ -431,19 +431,19 @@
     },
     {
      "id": "SITEMAP_TOO_MANY_URLS",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_TOO_LARGE",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_URL_DUPLICATED",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_STALE_LASTMOD",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "HTTP_LINK_ON_HTTPS",
@@ -839,7 +839,6 @@
     "DESC_TOO_SHORT": 5,
     "HTTP_URL": 5,
     "INTERNALLY_LINKED_ROBOTS_BLOCKED": 1,
-    "LARGE_HTML": 1,
     "MISSING_ABOUT_PAGE": 1,
     "MISSING_CONTACT_PAGE": 1,
     "MISSING_CSP": 5,
@@ -865,13 +864,13 @@
    "by_severity": {
     "critical": 0,
     "notice": 40,
-    "warning": 24
+    "warning": 23
    },
    "check_coverage": {
     "checks_disabled": 0,
     "checks_disabled_ids": [],
-    "checks_fired": 26,
-    "checks_silent": 167,
+    "checks_fired": 25,
+    "checks_silent": 168,
     "checks_silent_ids": [
      "A11Y_FORM_LABEL_MISSING",
      "A11Y_HEADING_ORDER",
@@ -961,6 +960,7 @@
      "INVALID_DOCTYPE",
      "INVALID_HEAD_ELEMENT",
      "INVALID_VIEWPORT",
+     "LARGE_HTML",
      "LINK_INSIDE_HEADING",
      "LINK_TO_5XX",
      "LONG_SENTENCES",
@@ -1927,7 +1927,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -1937,7 +1937,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:Blocked by Robots.txt"
          }
         ],
@@ -2149,7 +2149,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2159,7 +2159,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Client Error (4xx) Inlinks"
          }
         ],
@@ -2186,7 +2186,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2196,7 +2196,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Client Error (4xx) Inlinks"
          }
         ],
@@ -2223,7 +2223,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2233,7 +2233,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:4xx"
          }
         ],
@@ -2508,7 +2508,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2518,7 +2518,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Canonicals:Multiple"
          }
         ],
@@ -2641,7 +2641,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2651,7 +2651,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Canonicals:Canonical Is Relative"
          }
         ],
@@ -2787,7 +2787,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2797,7 +2797,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -2856,7 +2856,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2866,7 +2866,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -3339,7 +3339,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3349,7 +3349,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -3401,7 +3401,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3411,7 +3411,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Redirection (3xx) Inlinks"
          }
         ],
@@ -3769,7 +3769,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3779,7 +3779,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Anchor Text"
          }
         ],
@@ -3806,7 +3806,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3816,7 +3816,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Content:Grammar Errors"
          }
         ],
@@ -4229,7 +4229,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4239,7 +4239,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:H1:Multiple"
          }
         ],
@@ -4753,7 +4753,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4763,7 +4763,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Links:Pages With High External Outlinks"
          }
         ],
@@ -4790,7 +4790,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4800,7 +4800,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Links:Pages With High Outlinks"
          }
         ],
@@ -4827,7 +4827,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4837,7 +4837,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -4858,7 +4858,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4868,7 +4868,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Hreflang"
          }
         ],
@@ -4895,7 +4895,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4905,7 +4905,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -4932,7 +4932,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4942,7 +4942,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -4969,7 +4969,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4979,7 +4979,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5006,7 +5006,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5016,7 +5016,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5043,7 +5043,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5053,7 +5053,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5080,7 +5080,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5090,7 +5090,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5159,7 +5159,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5169,7 +5169,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5332,7 +5332,7 @@
        },
        "source_tag": "SF-derived"
       },
-      "reason": "no HTTP Version column in Internal:All",
+      "reason": "the native crawl does not record the HTTP protocol version, and no crawl option adds it",
       "source": "SF-derived",
       "state": "unmeasured"
      },
@@ -5714,7 +5714,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5724,7 +5724,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Images:Over X KB"
          }
         ],
@@ -5851,7 +5851,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5861,7 +5861,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -5870,7 +5870,7 @@
        },
        "source_tag": "inlinks:All Inlinks"
       },
-      "reason": "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)",
+      "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2",
       "source": "inlinks:All Inlinks",
       "state": "unmeasured"
      },
@@ -5987,7 +5987,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5997,7 +5997,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Redirection (3xx) Inlinks"
          }
         ],
@@ -6313,7 +6313,7 @@
       "state": "unmeasured"
      },
      {
-      "capability": "finding_recorded",
+      "capability": "ran_without_finding",
       "check": "LARGE_HTML",
       "prerequisites": {
        "issue_map_refs": [
@@ -6485,7 +6485,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -6495,7 +6495,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Server Error (5xx) Inlinks"
          }
         ],
@@ -6585,7 +6585,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -6595,7 +6595,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -6812,7 +6812,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -6822,7 +6822,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:Refresh"
          }
         ],
@@ -7076,7 +7076,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7086,7 +7086,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Security:Missing HSTS Header"
          }
         ],
@@ -7307,7 +7307,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7317,7 +7317,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Security:Mixed Content"
          }
         ],
@@ -7326,7 +7326,7 @@
        },
        "source_tag": "SF:Security:Mixed Content"
       },
-      "reason": "not measured by this native crawl",
+      "reason": "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)",
       "source": "SF:Security:Mixed Content",
       "state": "unmeasured"
      },
@@ -7566,7 +7566,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7576,7 +7576,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:NoArchive"
          }
         ],
@@ -7640,7 +7640,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7650,7 +7650,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:Nofollow"
          }
         ],
@@ -7677,7 +7677,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7687,7 +7687,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:NoImageIndex"
          }
         ],
@@ -7719,7 +7719,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7729,7 +7729,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:Noindex"
          }
         ],
@@ -7957,7 +7957,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7967,7 +7967,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:NoSnippet"
          }
         ],
@@ -8183,7 +8183,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8193,7 +8193,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Links:Pages Without Internal Outlinks"
          }
         ],
@@ -8257,7 +8257,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8267,7 +8267,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:No Response"
          }
         ],
@@ -8325,7 +8325,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8335,7 +8335,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Social:Open Graph"
          }
         ],
@@ -8362,7 +8362,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8372,7 +8372,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -8399,7 +8399,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8409,7 +8409,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -8759,7 +8759,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8769,7 +8769,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -8896,7 +8896,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8906,7 +8906,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:report Redirect Chains"
          }
         ],
@@ -8933,7 +8933,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8943,7 +8943,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:report Redirect Chains"
          }
         ],
@@ -9150,7 +9150,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9160,7 +9160,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Structured Data:Validation Errors"
          }
         ],
@@ -9250,7 +9250,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9260,7 +9260,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:5xx"
          }
         ],
@@ -9430,7 +9430,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9467,7 +9467,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9504,7 +9504,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9634,7 +9634,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9758,7 +9758,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9768,7 +9768,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Content:Spelling Errors"
          }
         ],
@@ -9795,7 +9795,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9805,7 +9805,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Structured Data:Missing"
          }
         ],
@@ -10116,7 +10116,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10126,7 +10126,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Page Titles:Multiple"
          }
         ],
@@ -10466,7 +10466,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10476,7 +10476,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -10614,7 +10614,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10624,7 +10624,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Contains Space"
          }
         ],
@@ -10741,7 +10741,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10751,7 +10751,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Multiple Slashes"
          }
         ],
@@ -10847,7 +10847,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10857,7 +10857,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Repetitive Path"
          }
         ],
@@ -11000,7 +11000,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -11010,7 +11010,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Underscores"
          }
         ],
@@ -11487,7 +11487,7 @@
     "groups_total": 0,
     "html_indexable": 5,
     "html_pages": 5,
-    "issues_total": 84,
+    "issues_total": 83,
     "pages_by_representation": {
      "static": 5
     },
@@ -12328,83 +12328,6 @@
     "target_url": "{BASE}/private/secret.html"
    },
    {
-    "check": "LARGE_HTML",
-    "details": {
-     "abs_threshold_kb": 200,
-     "outlier": true,
-     "rank": 1,
-     "ratio": 1.75,
-     "site_median": 261,
-     "size_bytes": 458
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000012",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:2",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:1",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:1",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fingerprint": "8b11f59c9d24",
-    "fix_hint": "Reduce HTML size by removing unnecessary markup, extracting inline styles or scripts, and avoiding embedded base64 assets.",
-    "id": "ISSUE-000012",
-    "message": "HTML document is large in absolute terms or relative to the site",
-    "occurrences_count": 1,
-    "severity": "warning",
-    "source": "SF-derived+heuristic",
-    "status_code": null,
-    "target_url": "{BASE}/"
-   },
-   {
     "check": "NO_INTERNAL_OUTLINKS",
     "details": {
      "external_outlinks": 0,
@@ -12414,7 +12337,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000013",
+       "observation_id": "issue:ISSUE-000012",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12469,7 +12392,7 @@
     },
     "fingerprint": "9bd59dda10eb",
     "fix_hint": "Add relevant internal links to help users and crawlers continue through the site.",
-    "id": "ISSUE-000013",
+    "id": "ISSUE-000012",
     "message": "Dead-end page has no internal outlinks",
     "occurrences_count": 1,
     "severity": "warning",
@@ -12487,7 +12410,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000014",
+       "observation_id": "issue:ISSUE-000013",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12542,7 +12465,7 @@
     },
     "fingerprint": "a1697f4f2f8c",
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000014",
+    "id": "ISSUE-000013",
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -12560,7 +12483,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000015",
+       "observation_id": "issue:ISSUE-000014",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12615,7 +12538,7 @@
     },
     "fingerprint": "8a29b8dbf785",
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000015",
+    "id": "ISSUE-000014",
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -12633,7 +12556,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000016",
+       "observation_id": "issue:ISSUE-000015",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12688,7 +12611,7 @@
     },
     "fingerprint": "bff689063aa1",
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000016",
+    "id": "ISSUE-000015",
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -12706,7 +12629,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000017",
+       "observation_id": "issue:ISSUE-000016",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12761,7 +12684,7 @@
     },
     "fingerprint": "638b622c5306",
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000017",
+    "id": "ISSUE-000016",
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -12789,7 +12712,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000018",
+       "observation_id": "issue:ISSUE-000017",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12844,7 +12767,7 @@
     },
     "fingerprint": "4dfc39c8ddb9",
     "fix_hint": "Synchronize the sitemap with the site's actual set of canonical, indexable pages.",
-    "id": "ISSUE-000018",
+    "id": "ISSUE-000017",
     "message": "Sitemap and crawl URL sets are out of sync",
     "occurrences_count": 1,
     "severity": "warning",
@@ -12866,7 +12789,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000019",
+       "observation_id": "issue:ISSUE-000018",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12921,7 +12844,7 @@
     },
     "fingerprint": "42d140a05372",
     "fix_hint": "Add relevant internal links to the page or remove it from the sitemap if it should not be discoverable.",
-    "id": "ISSUE-000019",
+    "id": "ISSUE-000018",
     "message": "Sitemap URL has no internal inlinks",
     "occurrences_count": 1,
     "severity": "warning",
@@ -12939,7 +12862,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000020",
+       "observation_id": "issue:ISSUE-000019",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12994,7 +12917,7 @@
     },
     "fingerprint": "573d923b05a1",
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000020",
+    "id": "ISSUE-000019",
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -13012,7 +12935,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000021",
+       "observation_id": "issue:ISSUE-000020",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13067,7 +12990,7 @@
     },
     "fingerprint": "e7a0df6dcbe1",
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000021",
+    "id": "ISSUE-000020",
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -13085,7 +13008,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000022",
+       "observation_id": "issue:ISSUE-000021",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13140,7 +13063,7 @@
     },
     "fingerprint": "2beecea2308d",
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000022",
+    "id": "ISSUE-000021",
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -13158,7 +13081,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000023",
+       "observation_id": "issue:ISSUE-000022",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13213,7 +13136,7 @@
     },
     "fingerprint": "02c4fb47120a",
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000023",
+    "id": "ISSUE-000022",
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -13231,7 +13154,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000024",
+       "observation_id": "issue:ISSUE-000023",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13286,7 +13209,7 @@
     },
     "fingerprint": "69e39cd89cb1",
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000024",
+    "id": "ISSUE-000023",
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
     "severity": "warning",
@@ -13296,6 +13219,42 @@
    },
    {
     "check": "MISSING_ABOUT_PAGE",
+    "details": {
+     "crawl_pages": 5,
+     "discovered_not_crawled": [],
+     "evidence": [],
+     "indexability": null,
+     "matched": [],
+     "state": "not_discovered",
+     "vocabulary": "whole path segments and anchor texts from a fixed EN/RU list"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000024",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "observations": [],
+      "reason": "no retained page/document/response observation matches this finding",
+      "state": "unavailable"
+     }
+    },
+    "fingerprint": "1f393f281e57",
+    "fix_hint": "If an About page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
+    "id": "ISSUE-000024",
+    "message": "No indexable About page was found in the crawl's scope",
+    "occurrences_count": 1,
+    "severity": "notice",
+    "source": "SF-derived",
+    "status_code": null,
+    "target_url": null
+   },
+   {
+    "check": "MISSING_CONTACT_PAGE",
     "details": {
      "crawl_pages": 5,
      "discovered_not_crawled": [],
@@ -13320,45 +13279,9 @@
       "state": "unavailable"
      }
     },
-    "fingerprint": "1f393f281e57",
-    "fix_hint": "If an About page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000025",
-    "message": "No indexable About page was found in the crawl's scope",
-    "occurrences_count": 1,
-    "severity": "notice",
-    "source": "SF-derived",
-    "status_code": null,
-    "target_url": null
-   },
-   {
-    "check": "MISSING_CONTACT_PAGE",
-    "details": {
-     "crawl_pages": 5,
-     "discovered_not_crawled": [],
-     "evidence": [],
-     "indexability": null,
-     "matched": [],
-     "state": "not_discovered",
-     "vocabulary": "whole path segments and anchor texts from a fixed EN/RU list"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000026",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "observations": [],
-      "reason": "no retained page/document/response observation matches this finding",
-      "state": "unavailable"
-     }
-    },
     "fingerprint": "d29a63940840",
     "fix_hint": "If a Contact page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000026",
+    "id": "ISSUE-000025",
     "message": "No indexable Contact page was found in the crawl's scope",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13376,7 +13299,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000027",
+       "observation_id": "issue:ISSUE-000026",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13431,7 +13354,7 @@
     },
     "fingerprint": "42fb1f7e728f",
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000027",
+    "id": "ISSUE-000026",
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13449,7 +13372,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000028",
+       "observation_id": "issue:ISSUE-000027",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13504,7 +13427,7 @@
     },
     "fingerprint": "10215082f136",
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000028",
+    "id": "ISSUE-000027",
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13522,7 +13445,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000029",
+       "observation_id": "issue:ISSUE-000028",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13577,7 +13500,7 @@
     },
     "fingerprint": "451db038301f",
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000029",
+    "id": "ISSUE-000028",
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13595,7 +13518,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000030",
+       "observation_id": "issue:ISSUE-000029",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13650,7 +13573,7 @@
     },
     "fingerprint": "5d23d4139f7d",
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000030",
+    "id": "ISSUE-000029",
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13668,7 +13591,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000031",
+       "observation_id": "issue:ISSUE-000030",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13723,7 +13646,7 @@
     },
     "fingerprint": "83e444248e26",
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000031",
+    "id": "ISSUE-000030",
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13741,7 +13664,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000032",
+       "observation_id": "issue:ISSUE-000031",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13796,7 +13719,7 @@
     },
     "fingerprint": "67043b0a23f6",
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000032",
+    "id": "ISSUE-000031",
     "message": "HSTS header is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13814,7 +13737,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000033",
+       "observation_id": "issue:ISSUE-000032",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13869,7 +13792,7 @@
     },
     "fingerprint": "57b849879d96",
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000033",
+    "id": "ISSUE-000032",
     "message": "HSTS header is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13887,7 +13810,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000034",
+       "observation_id": "issue:ISSUE-000033",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -13942,7 +13865,7 @@
     },
     "fingerprint": "86a27e7cc4a7",
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000034",
+    "id": "ISSUE-000033",
     "message": "HSTS header is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -13960,7 +13883,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000035",
+       "observation_id": "issue:ISSUE-000034",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14015,7 +13938,7 @@
     },
     "fingerprint": "36128afd4ccf",
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000035",
+    "id": "ISSUE-000034",
     "message": "HSTS header is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14033,7 +13956,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000036",
+       "observation_id": "issue:ISSUE-000035",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14088,7 +14011,7 @@
     },
     "fingerprint": "de5eb7613db7",
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000036",
+    "id": "ISSUE-000035",
     "message": "HSTS header is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14111,7 +14034,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000037",
+       "observation_id": "issue:ISSUE-000036",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14124,7 +14047,7 @@
     },
     "fingerprint": "dd21bf44c3b7",
     "fix_hint": "If a privacy policy exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000037",
+    "id": "ISSUE-000036",
     "message": "No indexable privacy policy page was found in the crawl's scope",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14142,7 +14065,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000038",
+       "observation_id": "issue:ISSUE-000037",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14197,7 +14120,7 @@
     },
     "fingerprint": "ea070898cc0e",
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000038",
+    "id": "ISSUE-000037",
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14215,7 +14138,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000039",
+       "observation_id": "issue:ISSUE-000038",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14270,7 +14193,7 @@
     },
     "fingerprint": "5d157ce574b6",
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000039",
+    "id": "ISSUE-000038",
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14288,7 +14211,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000040",
+       "observation_id": "issue:ISSUE-000039",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14343,7 +14266,7 @@
     },
     "fingerprint": "ca871af7a79b",
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000040",
+    "id": "ISSUE-000039",
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14361,7 +14284,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000041",
+       "observation_id": "issue:ISSUE-000040",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14416,7 +14339,7 @@
     },
     "fingerprint": "c3c6936c5ef6",
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000041",
+    "id": "ISSUE-000040",
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14434,7 +14357,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000042",
+       "observation_id": "issue:ISSUE-000041",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14489,7 +14412,7 @@
     },
     "fingerprint": "d8e8eb95557f",
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000042",
+    "id": "ISSUE-000041",
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14512,7 +14435,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000043",
+       "observation_id": "issue:ISSUE-000042",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14525,7 +14448,7 @@
     },
     "fingerprint": "e1161beb307e",
     "fix_hint": "If a terms page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000043",
+    "id": "ISSUE-000042",
     "message": "No indexable terms-of-use page was found in the crawl's scope",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14543,7 +14466,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000044",
+       "observation_id": "issue:ISSUE-000043",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14598,7 +14521,7 @@
     },
     "fingerprint": "bdb0959e305e",
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000044",
+    "id": "ISSUE-000043",
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14616,7 +14539,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000045",
+       "observation_id": "issue:ISSUE-000044",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14671,7 +14594,7 @@
     },
     "fingerprint": "5052d92e5854",
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000045",
+    "id": "ISSUE-000044",
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14689,7 +14612,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000046",
+       "observation_id": "issue:ISSUE-000045",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14744,7 +14667,7 @@
     },
     "fingerprint": "a38d8eade88a",
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000046",
+    "id": "ISSUE-000045",
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14762,7 +14685,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000047",
+       "observation_id": "issue:ISSUE-000046",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14817,7 +14740,7 @@
     },
     "fingerprint": "1ce53e6377a8",
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000047",
+    "id": "ISSUE-000046",
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14835,7 +14758,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000048",
+       "observation_id": "issue:ISSUE-000047",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14890,7 +14813,7 @@
     },
     "fingerprint": "77168ee730a5",
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000048",
+    "id": "ISSUE-000047",
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14908,7 +14831,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000049",
+       "observation_id": "issue:ISSUE-000048",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -14963,7 +14886,7 @@
     },
     "fingerprint": "b81f18223515",
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000049",
+    "id": "ISSUE-000048",
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
     "severity": "notice",
@@ -14981,7 +14904,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000050",
+       "observation_id": "issue:ISSUE-000049",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15036,7 +14959,7 @@
     },
     "fingerprint": "f4736c0f5885",
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000050",
+    "id": "ISSUE-000049",
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15054,7 +14977,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000051",
+       "observation_id": "issue:ISSUE-000050",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15109,7 +15032,7 @@
     },
     "fingerprint": "e6541bcdd60a",
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000051",
+    "id": "ISSUE-000050",
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15127,7 +15050,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000052",
+       "observation_id": "issue:ISSUE-000051",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15182,7 +15105,7 @@
     },
     "fingerprint": "ab48edd37c6d",
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000052",
+    "id": "ISSUE-000051",
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15200,7 +15123,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000053",
+       "observation_id": "issue:ISSUE-000052",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15255,7 +15178,7 @@
     },
     "fingerprint": "dbce88e67f9e",
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000053",
+    "id": "ISSUE-000052",
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15272,7 +15195,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000054",
+       "observation_id": "issue:ISSUE-000053",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15327,7 +15250,7 @@
     },
     "fingerprint": "e26476d4bcde",
     "fix_hint": "Confirm the directive is intentional and review its effect on crawling and internal link equity.",
-    "id": "ISSUE-000054",
+    "id": "ISSUE-000053",
     "message": "Page-level nofollow directive is present",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15341,7 +15264,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000055",
+       "observation_id": "issue:ISSUE-000054",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15396,7 +15319,7 @@
     },
     "fingerprint": "b5fd5e6f6c01",
     "fix_hint": "Add relevant, accurate Schema.org markup that reflects visible page content.",
-    "id": "ISSUE-000055",
+    "id": "ISSUE-000054",
     "message": "Structured data is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15410,7 +15333,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000056",
+       "observation_id": "issue:ISSUE-000055",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15465,7 +15388,7 @@
     },
     "fingerprint": "743295a9746a",
     "fix_hint": "Add relevant, accurate Schema.org markup that reflects visible page content.",
-    "id": "ISSUE-000056",
+    "id": "ISSUE-000055",
     "message": "Structured data is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15479,7 +15402,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000057",
+       "observation_id": "issue:ISSUE-000056",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15534,7 +15457,7 @@
     },
     "fingerprint": "707dad6c22cc",
     "fix_hint": "Add relevant, accurate Schema.org markup that reflects visible page content.",
-    "id": "ISSUE-000057",
+    "id": "ISSUE-000056",
     "message": "Structured data is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15548,7 +15471,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000058",
+       "observation_id": "issue:ISSUE-000057",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15603,7 +15526,7 @@
     },
     "fingerprint": "c009141ae306",
     "fix_hint": "Add relevant, accurate Schema.org markup that reflects visible page content.",
-    "id": "ISSUE-000058",
+    "id": "ISSUE-000057",
     "message": "Structured data is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15617,7 +15540,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000059",
+       "observation_id": "issue:ISSUE-000058",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15672,7 +15595,7 @@
     },
     "fingerprint": "4683a38eed35",
     "fix_hint": "Add relevant, accurate Schema.org markup that reflects visible page content.",
-    "id": "ISSUE-000059",
+    "id": "ISSUE-000058",
     "message": "Structured data is missing",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15689,7 +15612,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000060",
+       "observation_id": "issue:ISSUE-000059",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15744,7 +15667,7 @@
     },
     "fingerprint": "57870df9e6b4",
     "fix_hint": "Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` to the document head.",
-    "id": "ISSUE-000060",
+    "id": "ISSUE-000059",
     "message": "No <meta name=viewport> tag at all",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15761,7 +15684,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000061",
+       "observation_id": "issue:ISSUE-000060",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15816,7 +15739,7 @@
     },
     "fingerprint": "d0aad4200f1d",
     "fix_hint": "Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` to the document head.",
-    "id": "ISSUE-000061",
+    "id": "ISSUE-000060",
     "message": "No <meta name=viewport> tag at all",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15833,7 +15756,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000062",
+       "observation_id": "issue:ISSUE-000061",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15888,7 +15811,7 @@
     },
     "fingerprint": "2dd31095dcf8",
     "fix_hint": "Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` to the document head.",
-    "id": "ISSUE-000062",
+    "id": "ISSUE-000061",
     "message": "No <meta name=viewport> tag at all",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15905,7 +15828,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000063",
+       "observation_id": "issue:ISSUE-000062",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -15960,7 +15883,7 @@
     },
     "fingerprint": "e291f23cb8c9",
     "fix_hint": "Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` to the document head.",
-    "id": "ISSUE-000063",
+    "id": "ISSUE-000062",
     "message": "No <meta name=viewport> tag at all",
     "occurrences_count": 1,
     "severity": "notice",
@@ -15977,7 +15900,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000064",
+       "observation_id": "issue:ISSUE-000063",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16032,7 +15955,7 @@
     },
     "fingerprint": "f53a8251fe20",
     "fix_hint": "Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` to the document head.",
-    "id": "ISSUE-000064",
+    "id": "ISSUE-000063",
     "message": "No <meta name=viewport> tag at all",
     "occurrences_count": 1,
     "severity": "notice",
@@ -16050,7 +15973,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000065",
+       "observation_id": "issue:ISSUE-000064",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16105,7 +16028,7 @@
     },
     "fingerprint": "196fddbef6f1",
     "fix_hint": "Expand the description with specific, useful page information.",
-    "id": "ISSUE-000065",
+    "id": "ISSUE-000064",
     "message": "Meta description falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16123,7 +16046,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000066",
+       "observation_id": "issue:ISSUE-000065",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16178,7 +16101,7 @@
     },
     "fingerprint": "c189114d2cae",
     "fix_hint": "Expand the description with specific, useful page information.",
-    "id": "ISSUE-000066",
+    "id": "ISSUE-000065",
     "message": "Meta description falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16196,7 +16119,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000067",
+       "observation_id": "issue:ISSUE-000066",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16251,7 +16174,7 @@
     },
     "fingerprint": "ca895383784f",
     "fix_hint": "Expand the description with specific, useful page information.",
-    "id": "ISSUE-000067",
+    "id": "ISSUE-000066",
     "message": "Meta description falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16269,7 +16192,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000068",
+       "observation_id": "issue:ISSUE-000067",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16324,7 +16247,7 @@
     },
     "fingerprint": "dcde27c3f15d",
     "fix_hint": "Expand the description with specific, useful page information.",
-    "id": "ISSUE-000068",
+    "id": "ISSUE-000067",
     "message": "Meta description falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16342,7 +16265,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000069",
+       "observation_id": "issue:ISSUE-000068",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16397,7 +16320,7 @@
     },
     "fingerprint": "a337bc4a9bd2",
     "fix_hint": "Expand the description with specific, useful page information.",
-    "id": "ISSUE-000069",
+    "id": "ISSUE-000068",
     "message": "Meta description falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16416,7 +16339,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000070",
+       "observation_id": "issue:ISSUE-000069",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16471,7 +16394,7 @@
     },
     "fingerprint": "acb1fc9a8074",
     "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000070",
+    "id": "ISSUE-000069",
     "message": "Text is difficult to read (low Flesch score)",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16490,7 +16413,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000071",
+       "observation_id": "issue:ISSUE-000070",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16545,7 +16468,7 @@
     },
     "fingerprint": "efe83ef0585a",
     "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000071",
+    "id": "ISSUE-000070",
     "message": "Text is difficult to read (low Flesch score)",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16564,7 +16487,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000072",
+       "observation_id": "issue:ISSUE-000071",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16619,7 +16542,7 @@
     },
     "fingerprint": "445a71a7f119",
     "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000072",
+    "id": "ISSUE-000071",
     "message": "Text is difficult to read (low Flesch score)",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16636,7 +16559,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000073",
+       "observation_id": "issue:ISSUE-000072",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16691,7 +16614,7 @@
     },
     "fingerprint": "d2fc2cac7b99",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000073",
+    "id": "ISSUE-000072",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16708,7 +16631,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000074",
+       "observation_id": "issue:ISSUE-000073",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16763,7 +16686,7 @@
     },
     "fingerprint": "19029ce76ea2",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000074",
+    "id": "ISSUE-000073",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16780,7 +16703,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000075",
+       "observation_id": "issue:ISSUE-000074",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16835,7 +16758,7 @@
     },
     "fingerprint": "a3087cbc587b",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000075",
+    "id": "ISSUE-000074",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16852,7 +16775,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000076",
+       "observation_id": "issue:ISSUE-000075",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16907,7 +16830,7 @@
     },
     "fingerprint": "2e90bbeb635c",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000076",
+    "id": "ISSUE-000075",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16924,7 +16847,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000077",
+       "observation_id": "issue:ISSUE-000076",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -16979,7 +16902,7 @@
     },
     "fingerprint": "91b35c9bfb33",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000077",
+    "id": "ISSUE-000076",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -16998,7 +16921,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000078",
+       "observation_id": "issue:ISSUE-000077",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -17053,7 +16976,7 @@
     },
     "fingerprint": "5fcca14680c0",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000078",
+    "id": "ISSUE-000077",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -17072,7 +16995,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000079",
+       "observation_id": "issue:ISSUE-000078",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -17127,7 +17050,7 @@
     },
     "fingerprint": "a6a5b0161346",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000079",
+    "id": "ISSUE-000078",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -17146,7 +17069,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000080",
+       "observation_id": "issue:ISSUE-000079",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -17201,7 +17124,7 @@
     },
     "fingerprint": "f0fc58c5488f",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000080",
+    "id": "ISSUE-000079",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -17220,7 +17143,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000081",
+       "observation_id": "issue:ISSUE-000080",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -17275,7 +17198,7 @@
     },
     "fingerprint": "ac155a44f04d",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000081",
+    "id": "ISSUE-000080",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -17294,7 +17217,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000082",
+       "observation_id": "issue:ISSUE-000081",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -17349,7 +17272,7 @@
     },
     "fingerprint": "2d691f05a297",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000082",
+    "id": "ISSUE-000081",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -17370,7 +17293,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000083",
+       "observation_id": "issue:ISSUE-000082",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -17425,7 +17348,7 @@
     },
     "fingerprint": "869ce354d02f",
     "fix_hint": "Add the canonical page URL to the appropriate sitemap.",
-    "id": "ISSUE-000083",
+    "id": "ISSUE-000082",
     "message": "Indexable page is missing from the sitemap",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -17446,7 +17369,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000084",
+       "observation_id": "issue:ISSUE-000083",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -17501,7 +17424,7 @@
     },
     "fingerprint": "21545301ff10",
     "fix_hint": "Add the canonical page URL to the appropriate sitemap.",
-    "id": "ISSUE-000084",
+    "id": "ISSUE-000083",
     "message": "Indexable page is missing from the sitemap",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -17518,26 +17441,24 @@
     "issue_ids": [
      "ISSUE-000001",
      "ISSUE-000006",
-     "ISSUE-000012",
-     "ISSUE-000014",
-     "ISSUE-000018",
-     "ISSUE-000020",
-     "ISSUE-000027",
-     "ISSUE-000032",
-     "ISSUE-000038",
-     "ISSUE-000044",
-     "ISSUE-000049",
-     "ISSUE-000055",
-     "ISSUE-000060",
-     "ISSUE-000065",
-     "ISSUE-000070",
-     "ISSUE-000073",
-     "ISSUE-000078"
+     "ISSUE-000013",
+     "ISSUE-000017",
+     "ISSUE-000019",
+     "ISSUE-000026",
+     "ISSUE-000031",
+     "ISSUE-000037",
+     "ISSUE-000043",
+     "ISSUE-000048",
+     "ISSUE-000054",
+     "ISSUE-000059",
+     "ISSUE-000064",
+     "ISSUE-000069",
+     "ISSUE-000072",
+     "ISSUE-000077"
     ],
     "issues": [
      "CANONICAL_MISSING",
      "HTTP_URL",
-     "LARGE_HTML",
      "OUTLINK_TO_LOCALHOST",
      "SITEMAP_DESYNC",
      "THIN_CONTENT",
@@ -17595,18 +17516,18 @@
     "issue_ids": [
      "ISSUE-000002",
      "ISSUE-000007",
-     "ISSUE-000015",
-     "ISSUE-000021",
-     "ISSUE-000028",
-     "ISSUE-000033",
-     "ISSUE-000039",
-     "ISSUE-000045",
-     "ISSUE-000050",
-     "ISSUE-000056",
-     "ISSUE-000061",
-     "ISSUE-000066",
-     "ISSUE-000074",
-     "ISSUE-000079"
+     "ISSUE-000014",
+     "ISSUE-000020",
+     "ISSUE-000027",
+     "ISSUE-000032",
+     "ISSUE-000038",
+     "ISSUE-000044",
+     "ISSUE-000049",
+     "ISSUE-000055",
+     "ISSUE-000060",
+     "ISSUE-000065",
+     "ISSUE-000073",
+     "ISSUE-000078"
     ],
     "issues": [
      "CANONICAL_MISSING",
@@ -17666,20 +17587,20 @@
     "issue_ids": [
      "ISSUE-000005",
      "ISSUE-000010",
-     "ISSUE-000013",
-     "ISSUE-000019",
-     "ISSUE-000024",
-     "ISSUE-000031",
-     "ISSUE-000036",
-     "ISSUE-000042",
-     "ISSUE-000048",
-     "ISSUE-000053",
-     "ISSUE-000059",
-     "ISSUE-000064",
-     "ISSUE-000069",
-     "ISSUE-000072",
-     "ISSUE-000077",
-     "ISSUE-000082"
+     "ISSUE-000012",
+     "ISSUE-000018",
+     "ISSUE-000023",
+     "ISSUE-000030",
+     "ISSUE-000035",
+     "ISSUE-000041",
+     "ISSUE-000047",
+     "ISSUE-000052",
+     "ISSUE-000058",
+     "ISSUE-000063",
+     "ISSUE-000068",
+     "ISSUE-000071",
+     "ISSUE-000076",
+     "ISSUE-000081"
     ],
     "issues": [
      "CANONICAL_MISSING",
@@ -17741,19 +17662,19 @@
     "issue_ids": [
      "ISSUE-000003",
      "ISSUE-000008",
-     "ISSUE-000016",
-     "ISSUE-000022",
-     "ISSUE-000029",
-     "ISSUE-000034",
-     "ISSUE-000040",
-     "ISSUE-000046",
-     "ISSUE-000051",
-     "ISSUE-000057",
-     "ISSUE-000062",
-     "ISSUE-000067",
-     "ISSUE-000075",
-     "ISSUE-000080",
-     "ISSUE-000083"
+     "ISSUE-000015",
+     "ISSUE-000021",
+     "ISSUE-000028",
+     "ISSUE-000033",
+     "ISSUE-000039",
+     "ISSUE-000045",
+     "ISSUE-000050",
+     "ISSUE-000056",
+     "ISSUE-000061",
+     "ISSUE-000066",
+     "ISSUE-000074",
+     "ISSUE-000079",
+     "ISSUE-000082"
     ],
     "issues": [
      "CANONICAL_MISSING",
@@ -17814,21 +17735,21 @@
     "issue_ids": [
      "ISSUE-000004",
      "ISSUE-000009",
-     "ISSUE-000017",
-     "ISSUE-000023",
-     "ISSUE-000030",
-     "ISSUE-000035",
-     "ISSUE-000041",
-     "ISSUE-000047",
-     "ISSUE-000052",
-     "ISSUE-000054",
-     "ISSUE-000058",
-     "ISSUE-000063",
-     "ISSUE-000068",
-     "ISSUE-000071",
-     "ISSUE-000076",
-     "ISSUE-000081",
-     "ISSUE-000084"
+     "ISSUE-000016",
+     "ISSUE-000022",
+     "ISSUE-000029",
+     "ISSUE-000034",
+     "ISSUE-000040",
+     "ISSUE-000046",
+     "ISSUE-000051",
+     "ISSUE-000053",
+     "ISSUE-000057",
+     "ISSUE-000062",
+     "ISSUE-000067",
+     "ISSUE-000070",
+     "ISSUE-000075",
+     "ISSUE-000080",
+     "ISSUE-000083"
     ],
     "issues": [
      "CANONICAL_MISSING",

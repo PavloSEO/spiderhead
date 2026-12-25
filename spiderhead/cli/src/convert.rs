@@ -18,8 +18,6 @@ pub enum Kind {
     Float,
     /// `_json_list`: a JSON array literal.
     JsonList,
-    /// `_mcp_http_port`: an int in 1..=65535.
-    Port,
 }
 
 /// Convert one command-line string; `Err` carries the reference message part.
@@ -34,17 +32,6 @@ pub fn convert_kind(kind: Kind, text: &str) -> Result<Value, String> {
             repr(text)
         )),
         Kind::JsonList => json_list(text),
-        Kind::Port => {
-            if !int_accepts(text) {
-                return Err(format!("invalid port: {}", repr(text)));
-            }
-            let n: i128 = text.trim().replace('_', "").parse().unwrap_or(i128::MAX);
-            if (1..=65535).contains(&n) {
-                Ok(Value::from(n as i64))
-            } else {
-                Err(format!("port must be 1-65535, got {n}"))
-            }
-        }
     }
 }
 
@@ -184,10 +171,5 @@ mod tests {
             serde_json::json!([1, 2])
         );
         assert!(convert_kind(Kind::JsonList, "{}").is_err());
-        assert_eq!(
-            convert_kind(Kind::Port, "8321").unwrap(),
-            serde_json::json!(8321)
-        );
-        assert!(convert_kind(Kind::Port, "70000").is_err());
     }
 }

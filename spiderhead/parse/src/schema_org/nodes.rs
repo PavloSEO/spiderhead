@@ -288,6 +288,61 @@ pub fn flatten(
     }
 }
 
+/// The rule of `name`; LocalBusiness also covers its subtypes, unless the node
+/// declares LocalBusiness itself.
+fn rule_for(name: &str, declared: &[String]) -> Option<&'static Json> {
+    let by_type = &rules()["rules"];
+    by_type
+        .get(name)
+        .or_else(|| {
+            let inherited = !declared.iter().any(|t| t == "LocalBusiness")
+                && type_chain(name, vocab())
+                    .iter()
+                    .any(|t| t == "LocalBusiness");
+            inherited.then(|| &by_type["LocalBusiness"])
+        })
+        .filter(|s| truthy(s))
+}
+
+/// Whether an offer (or one of a list, or the node an `@id` points at) states a price.
+fn has_price(offer: &Json, nodes: &[Node], depth: usize) -> bool {
+    match offer {
+        Value::Array(list) => list.iter().any(|o| has_price(o, nodes, depth)),
+        // A reference written as a bare IRI (RDFa `href`).
+        Value::String(id) => {
+            depth < 3
+                && nodes
+                    .iter()
+                    .filter(|n| n.get("@id").and_then(Value::as_str) == Some(id))
+                    .any(|n| has_price(&Value::Object(n.clone()), nodes, depth + 1))
+        }
+        Value::Object(map) => {
+            let stated = ["price", "lowPrice"].iter().any(|key| match map.get(*key) {
+                Some(Value::String(s)) => !strip(s).is_empty(),
+                Some(value) => !value.is_null(),
+                None => false,
+            });
+            if stated || depth >= 3 {
+                return stated;
+            }
+            if map
+                .get("priceSpecification")
+                .is_some_and(|spec| has_price(spec, nodes, depth + 1))
+            {
+                return true;
+            }
+            let Some(id) = map.get("@id") else {
+                return false;
+            };
+            nodes
+                .iter()
+                .filter(|n| n.get("@id") == Some(id))
+                .any(|n| has_price(&Value::Object(n.clone()), nodes, depth + 1))
+        }
+        _ => false,
+    }
+}
+
 /// Rich-result candidates checked against locally verifiable requirements.
 pub(super) fn rich_results(nodes: &[Node]) -> Vec<Json> {
     let mut out = Vec::new();
@@ -297,10 +352,10 @@ pub(super) fn rich_results(nodes: &[Node]) -> Vec<Json> {
             continue;
         }
         for t in types_of(node) {
-            let Some(spec) = rules()["rules"].get(&t).filter(|s| truthy(s)) else {
+            let Some(spec) = rule_for(&t, &types_of(node)) else {
                 continue;
             };
-            let present: HashSet<&str> = node
+            let mut present: HashSet<&str> = node
                 .iter()
                 .filter(|(k, v)| {
                     !k.starts_with(['@', '_'])
@@ -311,6 +366,14 @@ pub(super) fn rich_results(nodes: &[Node]) -> Vec<Json> {
                 })
                 .map(|(k, _)| k.as_str())
                 .collect();
+            // Google takes a product snippet from a review, a rating or a priced offer.
+            let unpriced = spec["google_feature"] == "Product snippets"
+                && node
+                    .get("offers")
+                    .is_some_and(|offers| !has_price(offers, nodes, 0));
+            if unpriced {
+                present.remove("offers");
+            }
             let missing = |key: &str| -> Vec<String> {
                 strings(&spec[key])
                     .into_iter()
@@ -355,11 +418,11 @@ pub(super) fn rich_results(nodes: &[Node]) -> Vec<Json> {
             if spec.get("deprecated_for_rich").is_some_and(truthy) {
                 entry.insert(
                     "note".into(),
-                    json!(
-                        "Google no longer shows a rich result for this type, but the markup \
-                         remains useful for AI content extraction"
-                    ),
+                    json!("Google no longer shows a rich result for this type"),
                 );
+            }
+            if unpriced && !missing_any.is_empty() {
+                entry.insert("note".into(), json!("offers carries no price"));
             }
             out.push(Value::Object(entry));
         }

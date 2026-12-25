@@ -57,6 +57,14 @@
    "doc_url": "scenarios/agent-readiness.md"
   },
   {
+   "id": "AGENT_MARKDOWN_PAGES_MISSING",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "Some pages from the sitemap do not return markdown, though others do",
+   "fix": "Apply the markdown negotiation to every template; the evidence lists the pages without it.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
    "id": "AGENT_MARKDOWN_URL_MISSING",
    "severity": "notice",
    "source": "agent-readiness",
@@ -105,6 +113,14 @@
    "doc_url": "scenarios/agent-readiness.md"
   },
   {
+   "id": "AGENT_PRODUCT_DATA_INCOMPLETE",
+   "severity": "warning",
+   "source": "agent-readiness",
+   "message": "A product page does not state its name, price or availability in JSON-LD",
+   "fix": "Add Product with offers.price, offers.priceCurrency and offers.availability to the server HTML, equal to what the buyer sees.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
    "id": "AGENT_CONTENT_SIGNAL_ROBOTS_MISSING",
    "severity": "notice",
    "source": "agent-readiness",
@@ -137,6 +153,14 @@
    "doc_url": "scenarios/agent-readiness.md"
   },
   {
+   "id": "AGENT_AI_CATALOG_INVALID",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "The AI catalog is published but has no entries or broken ones",
+   "fix": "Give each entry in /.well-known/ai-catalog.json an identifier, a type and either url or data, never both.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
    "id": "AGENT_MCP_ENDPOINT_FAILS",
    "severity": "warning",
    "source": "agent-readiness",
@@ -153,6 +177,14 @@
    "doc_url": "scenarios/agent-readiness.md"
   },
   {
+   "id": "AGENT_A2A_CARD_INVALID",
+   "severity": "notice",
+   "source": "agent-readiness",
+   "message": "The A2A agent card is published without required fields",
+   "fix": "Fill name, version, description, supportedInterfaces, capabilities and skills in /.well-known/agent-card.json.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
    "id": "AGENT_SKILLS_INDEX_MISSING",
    "severity": "opportunity",
    "source": "agent-readiness",
@@ -166,6 +198,22 @@
    "source": "agent-readiness",
    "message": "An MCP or API surface is published without OAuth discovery metadata",
    "fix": "Serve /.well-known/oauth-authorization-server (RFC 8414) and /.well-known/oauth-protected-resource (RFC 9728).",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_AUTH_MD_INVALID",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "/auth.md answers, but it is not an auth.md document",
+   "fix": "Start the file with a heading that names auth.md, or stop serving the address.",
+   "doc_url": "scenarios/agent-readiness.md"
+  },
+  {
+   "id": "AGENT_DNS_RECORDS_MISSING",
+   "severity": "opportunity",
+   "source": "agent-readiness",
+   "message": "An agent endpoint is published, but no agent record in DNS points to it",
+   "fix": "Add an SVCB record at _mcp._agents or _a2a._agents that points to the host of the endpoint. The DNS-AID draft is young: do it after the card works.",
    "doc_url": "scenarios/agent-readiness.md"
   },
   {
@@ -188,8 +236,8 @@
    "id": "AGENT_COMMERCE_SIGNALS",
    "severity": "opportunity",
    "source": "agent-readiness",
-   "message": "No agentic-commerce signals found (informational)",
-   "fix": "Only relevant to shops: publish the x402, UCP or ACP discovery documents you support.",
+   "message": "The shop offers no working way for an agent to pay (informational)",
+   "fix": "If agents should buy on the site, publish one protocol your payment provider supports: UCP at /.well-known/ucp, ACP at /.well-known/acp.json, MPP in /openapi.json, or x402 on paid API routes. Product data in JSON-LD comes first.",
    "doc_url": "scenarios/agent-readiness.md"
   },
   {

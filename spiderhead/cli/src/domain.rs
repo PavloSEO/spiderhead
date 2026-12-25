@@ -218,8 +218,10 @@ fn command_kwargs(cmd: &ParsedCommand) -> Result<Map<String, Value>, String> {
     apply_set_settings(&mut kwargs)?;
     crate::sources_kwargs::apply(command, &cmd.values, &base, &mut kwargs)?;
     if cmd.path == ["scan-findings-page"] {
-        derive_findings_project(&mut kwargs)?;
+        findings_scan_file(&mut kwargs)?;
     }
+    renamed_flags(&cmd.path, &mut kwargs);
+    snippet_file_kwargs(&cmd.path, &mut kwargs)?;
     workflow_start_kwargs(&cmd.path, &mut kwargs);
     bi_kwargs(&cmd.path, &mut kwargs)?;
     if cmd.path == ["redirects-generate"] {
@@ -247,6 +249,51 @@ fn command_kwargs(cmd: &ParsedCommand) -> Result<Map<String, Value>, String> {
     list_flags(&cmd.path.join("-"), &mut kwargs);
     remediation_kwargs(&cmd.path.join("-"), &mut kwargs);
     Ok(kwargs)
+}
+
+/// Flags whose dest is not the handler's parameter name.
+fn renamed_flags(path: &[String], kwargs: &mut Map<String, Value>) {
+    let renames: &[(&str, &str)] = match path {
+        [command] if command == "sf-audit-tasks" => &[("audit_json", "json_path")],
+        [command] if command == "sf-snippet-edits" => &[
+            ("scan", "retained_scan"),
+            ("max_body_bytes", "max_decoded_bytes"),
+        ],
+        [command] if command == "crawl-import" => &[("manifest", "manifest_path")],
+        _ => return,
+    };
+    for (flag, parameter) in renames {
+        if let Some(value) = kwargs.remove(*flag) {
+            kwargs.insert((*parameter).to_owned(), value);
+        }
+    }
+}
+
+/// `sf snippet-edits` names local files; the handler takes their contents.
+fn snippet_file_kwargs(path: &[String], kwargs: &mut Map<String, Value>) -> Result<(), String> {
+    if path != ["sf-snippet-edits"] {
+        return Ok(());
+    }
+    for (flag, parameter, json) in [
+        ("csv", "csv_text", false),
+        ("metrics_json", "metrics", true),
+        ("content_area_json", "content_area", true),
+    ] {
+        let Some(Value::String(file)) = kwargs.remove(flag) else {
+            continue;
+        };
+        let option = flag.replace('_', "-");
+        let text = std::fs::read_to_string(&file)
+            .map_err(|error| format!("--{option}: cannot read {file}: {error}"))?;
+        let value = if json {
+            serde_json::from_str(&text)
+                .map_err(|error| format!("--{option}: {file} is not valid JSON: {error}"))?
+        } else {
+            Value::String(text)
+        };
+        kwargs.insert(parameter.to_owned(), value);
+    }
+    Ok(())
 }
 
 /// `--set PATH=VALUE` (repeatable) becomes the handler's `overrides` object of
@@ -427,46 +474,22 @@ pub(crate) fn split_list(val: Option<&str>) -> Vec<String> {
         .collect()
 }
 
-/// `scan-findings-page --scan FILE` resolves the file's project and scan UUID
-/// `--project` keeps working as-is.
-fn derive_findings_project(kwargs: &mut Map<String, Value>) -> Result<(), String> {
-    let Some(scan_file) = kwargs
-        .remove("scan_file")
-        .and_then(|v| v.as_str().map(str::to_owned))
-    else {
+/// `scan-findings-page --scan FILE` reads that file itself, in a project or not.
+fn findings_scan_file(kwargs: &mut Map<String, Value>) -> Result<(), String> {
+    let Some(scan_file) = kwargs.get("scan_file").and_then(Value::as_str) else {
         return Ok(());
     };
     if kwargs.contains_key("scan_uuid") {
         return Err("use --scan or --project + --scan-uuid, not both".to_owned());
     }
-    // A `project` without a scan UUID is the working-directory project the
-    // CLI filled in; the named scan file decides which project it belongs to.
-    kwargs.remove("project");
-    let absolute = std::path::absolute(&scan_file)
+    let absolute = std::path::absolute(scan_file)
         .map_err(|error| format!("not a retained scan file: {scan_file}: {error}"))?;
-    let path = absolute.as_path();
-    let uuid = read_scan_uuid(path)
-        .map_err(|error| format!("not a retained scan file: {}: {error}", path.display()))?;
-    let project = path
-        .parent()
-        .and_then(std::path::Path::parent)
-        .map(|p| p.to_string_lossy().into_owned())
-        .ok_or_else(|| format!("not a retained scan file: {scan_file}"))?;
-    kwargs.insert("project".into(), Value::String(project));
-    kwargs.insert("scan_uuid".into(), Value::String(uuid));
+    let absolute = absolute.to_string_lossy().into_owned();
+    // A `project` without a scan UUID is the working-directory project the
+    // CLI filled in; the named scan file is what gets read.
+    kwargs.remove("project");
+    kwargs.insert("scan_file".into(), Value::String(absolute));
     Ok(())
-}
-
-/// The `scan_uuid` header cell of one scan file.
-fn read_scan_uuid(path: &std::path::Path) -> Result<String, String> {
-    let connection =
-        rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
-            .map_err(|error| error.to_string())?;
-    connection
-        .query_row("SELECT scan_uuid FROM scan WHERE singleton=1", [], |row| {
-            row.get::<_, String>(0)
-        })
-        .map_err(|error| error.to_string())
 }
 
 /// `project-archive` / `project-restore`: their own commands — no
@@ -1141,5 +1164,47 @@ mod set_settings_tests {
         let mut kwargs = Map::new();
         kwargs.insert("set_settings".into(), serde_json::json!(["nope.x=1"]));
         assert!(apply_set_settings(&mut kwargs).is_err());
+    }
+
+    fn kwargs_of(argv: &[&str]) -> Map<String, Value> {
+        let argv: Vec<String> = argv.iter().map(|word| (*word).to_owned()).collect();
+        let crate::parse::Outcome::Run(mut cmd) = crate::parse::parse(&argv) else {
+            panic!("{argv:?} did not parse");
+        };
+        let typed = cmd.path.join(" ");
+        if let Some((_, flat, _)) = GROUPED_RENAMES.iter().find(|(name, _, _)| *name == typed) {
+            cmd.path = vec![(*flat).to_owned()];
+        }
+        command_kwargs(&cmd).expect("kwargs")
+    }
+
+    #[test]
+    fn sf_and_import_flags_reach_their_handler_parameters() {
+        let tasks = kwargs_of(&["sf", "tasks", "--json", "audit.json"]);
+        assert_eq!(tasks["json_path"], "audit.json");
+
+        let csv = std::env::temp_dir().join(format!("snippets-{}.csv", std::process::id()));
+        std::fs::write(&csv, "url,title\nhttps://example.test/,New\n").expect("write");
+        let file = csv.to_string_lossy().into_owned();
+        let edits = kwargs_of(&["sf", "snippet-edits", "--csv", &file, "--out", "t.json"]);
+        let _ = std::fs::remove_file(&csv);
+        assert_eq!(edits["csv_text"], "url,title\nhttps://example.test/,New\n");
+        assert_eq!(edits["max_decoded_bytes"], 8_388_608);
+
+        let import = kwargs_of(&["crawl-import", "--manifest", "bundle.json"]);
+        assert_eq!(import["manifest_path"], "bundle.json");
+    }
+
+    #[test]
+    fn workflow_run_flags_reach_their_handler_parameters() {
+        let resume = kwargs_of(&[
+            "workflow-resume",
+            "--run-id",
+            "run-1",
+            "--expected-revision",
+            "2",
+        ]);
+        assert_eq!(resume["run_id"], "run-1");
+        assert_eq!(resume["expected_revision"], 2);
     }
 }

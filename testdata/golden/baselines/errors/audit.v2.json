@@ -39,7 +39,7 @@
    "checks_skipped": [
     {
      "id": "MIXED_CONTENT",
-     "reason": "not measured by this native crawl"
+     "reason": "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)"
     },
     {
      "id": "HREFLANG_BROKEN_TARGET",
@@ -247,7 +247,7 @@
     },
     {
      "id": "HTTP1_ONLY",
-     "reason": "no HTTP Version column in Internal:All"
+     "reason": "the native crawl does not record the HTTP protocol version, and no crawl option adds it"
     },
     {
      "id": "AMP_NON_200",
@@ -395,7 +395,7 @@
     },
     {
      "id": "INSECURE_SUBRESOURCE",
-     "reason": "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)"
+     "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2"
     },
     {
      "id": "PAGINATION_URL_NOT_IN_ANCHOR",
@@ -447,19 +447,19 @@
     },
     {
      "id": "SITEMAP_TOO_MANY_URLS",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_TOO_LARGE",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_URL_DUPLICATED",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_STALE_LASTMOD",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_URL_3XX",
@@ -1965,7 +1965,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -1975,7 +1975,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:Blocked by Robots.txt"
          }
         ],
@@ -2187,7 +2187,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2197,7 +2197,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Client Error (4xx) Inlinks"
          }
         ],
@@ -2224,7 +2224,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2234,7 +2234,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Client Error (4xx) Inlinks"
          }
         ],
@@ -2261,7 +2261,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2271,7 +2271,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:4xx"
          }
         ],
@@ -2546,7 +2546,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2556,7 +2556,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Canonicals:Multiple"
          }
         ],
@@ -2679,7 +2679,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2689,7 +2689,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Canonicals:Canonical Is Relative"
          }
         ],
@@ -2825,7 +2825,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2835,7 +2835,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -2894,7 +2894,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -2904,7 +2904,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -3377,7 +3377,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3387,7 +3387,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -3439,7 +3439,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3449,7 +3449,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Redirection (3xx) Inlinks"
          }
         ],
@@ -3807,7 +3807,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3817,7 +3817,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Anchor Text"
          }
         ],
@@ -3844,7 +3844,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -3854,7 +3854,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Content:Grammar Errors"
          }
         ],
@@ -4267,7 +4267,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4277,7 +4277,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:H1:Multiple"
          }
         ],
@@ -4791,7 +4791,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4801,7 +4801,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Links:Pages With High External Outlinks"
          }
         ],
@@ -4828,7 +4828,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4838,7 +4838,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Links:Pages With High Outlinks"
          }
         ],
@@ -4865,7 +4865,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4875,7 +4875,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -4896,7 +4896,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4906,7 +4906,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Hreflang"
          }
         ],
@@ -4933,7 +4933,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4943,7 +4943,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -4970,7 +4970,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -4980,7 +4980,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5007,7 +5007,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5017,7 +5017,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5044,7 +5044,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5054,7 +5054,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5081,7 +5081,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5091,7 +5091,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5118,7 +5118,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5128,7 +5128,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5197,7 +5197,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5207,7 +5207,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Hreflang"
          }
         ],
@@ -5370,7 +5370,7 @@
        },
        "source_tag": "SF-derived"
       },
-      "reason": "no HTTP Version column in Internal:All",
+      "reason": "the native crawl does not record the HTTP protocol version, and no crawl option adds it",
       "source": "SF-derived",
       "state": "unmeasured"
      },
@@ -5752,7 +5752,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5762,7 +5762,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Images:Over X KB"
          }
         ],
@@ -5889,7 +5889,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -5899,7 +5899,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -5908,7 +5908,7 @@
        },
        "source_tag": "inlinks:All Inlinks"
       },
-      "reason": "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)",
+      "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2",
       "source": "inlinks:All Inlinks",
       "state": "unmeasured"
      },
@@ -6025,7 +6025,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -6035,7 +6035,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Redirection (3xx) Inlinks"
          }
         ],
@@ -6523,7 +6523,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -6533,7 +6533,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:Server Error (5xx) Inlinks"
          }
         ],
@@ -6623,7 +6623,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -6633,7 +6633,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -6850,7 +6850,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -6860,7 +6860,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:Refresh"
          }
         ],
@@ -7114,7 +7114,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7124,7 +7124,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Security:Missing HSTS Header"
          }
         ],
@@ -7345,7 +7345,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7355,7 +7355,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Security:Mixed Content"
          }
         ],
@@ -7364,7 +7364,7 @@
        },
        "source_tag": "SF:Security:Mixed Content"
       },
-      "reason": "not measured by this native crawl",
+      "reason": "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)",
       "source": "SF:Security:Mixed Content",
       "state": "unmeasured"
      },
@@ -7604,7 +7604,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7614,7 +7614,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:NoArchive"
          }
         ],
@@ -7678,7 +7678,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7688,7 +7688,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:Nofollow"
          }
         ],
@@ -7715,7 +7715,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7725,7 +7725,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:NoImageIndex"
          }
         ],
@@ -7757,7 +7757,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -7767,7 +7767,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:Noindex"
          }
         ],
@@ -7995,7 +7995,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8005,7 +8005,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Directives:NoSnippet"
          }
         ],
@@ -8221,7 +8221,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8231,7 +8231,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Links:Pages Without Internal Outlinks"
          }
         ],
@@ -8295,7 +8295,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8305,7 +8305,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:No Response"
          }
         ],
@@ -8363,7 +8363,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8373,7 +8373,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Social:Open Graph"
          }
         ],
@@ -8400,7 +8400,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8410,7 +8410,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -8437,7 +8437,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8447,7 +8447,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -8797,7 +8797,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8807,7 +8807,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -8934,7 +8934,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8944,7 +8944,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:report Redirect Chains"
          }
         ],
@@ -8971,7 +8971,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -8981,7 +8981,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:report Redirect Chains"
          }
         ],
@@ -9188,7 +9188,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9198,7 +9198,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Structured Data:Validation Errors"
          }
         ],
@@ -9288,7 +9288,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9298,7 +9298,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Response Codes:5xx"
          }
         ],
@@ -9468,7 +9468,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9505,7 +9505,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9542,7 +9542,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9672,7 +9672,7 @@
        },
        "source_tag": "sitemap"
       },
-      "reason": "retained sitemap membership does not include protocol size or lastmod evidence",
+      "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
       "source": "sitemap",
       "state": "unmeasured"
      },
@@ -9796,7 +9796,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9806,7 +9806,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Content:Spelling Errors"
          }
         ],
@@ -9833,7 +9833,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -9843,7 +9843,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Structured Data:Missing"
          }
         ],
@@ -10154,7 +10154,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10164,7 +10164,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:Page Titles:Multiple"
          }
         ],
@@ -10504,7 +10504,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "inlink relation rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10514,7 +10514,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_inlinks_export",
+          "kind": "native_crawl_evidence",
           "source": "inlinks:All Inlinks"
          }
         ],
@@ -10652,7 +10652,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10662,7 +10662,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Contains Space"
          }
         ],
@@ -10779,7 +10779,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10789,7 +10789,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Multiple Slashes"
          }
         ],
@@ -10885,7 +10885,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -10895,7 +10895,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Repetitive Path"
          }
         ],
@@ -11038,7 +11038,7 @@
        "population": {
         "reason": "",
         "state": "derived",
-        "value": "Screaming Frog export rows"
+        "value": "native crawl evidence records"
        },
        "representation": {
         "reason": "registry source does not declare this prerequisite",
@@ -11048,7 +11048,7 @@
        "required_evidence": {
         "items": [
          {
-          "kind": "screaming_frog_export",
+          "kind": "native_crawl_evidence",
           "source": "SF:URL:Underscores"
          }
         ],

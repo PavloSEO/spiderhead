@@ -144,9 +144,9 @@ fn non_object_arguments_fail_request_validation() {
     );
 }
 
-// A valid call reaches the handler, which is NotYetAvailable everywhere in this build.
+// A tool with no code behind it is not offered, so a call to it is an unknown tool.
 #[test]
-fn valid_arguments_answer_not_yet_available() {
+fn an_unbuilt_tool_is_unknown() {
     let mut client = Client::spawn("full");
     client.initialize();
     let reply = client.call_tool("seo_images_optimize", json!({}));
@@ -154,7 +154,7 @@ fn valid_arguments_answer_not_yet_available() {
     assert_eq!(result["isError"], json!(true));
     assert_eq!(
         result["content"][0]["text"],
-        json!("seo_images_optimize is not yet available in this build")
+        json!("Unknown tool: seo_images_optimize")
     );
     assert!(
         result.get("structuredContent").is_none(),

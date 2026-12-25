@@ -2,7 +2,7 @@
 //!
 //! Paged findings for one project, resolved through its scan catalog.
 //! and its group and projection lookups.
-//! project's `scans/` catalog (never a caller path), the audit.v2 companion answers the
+//! project's `scans/` catalog or from one named scan file, the audit.v2 companion answers the
 //! page in SQL, and grouped findings answer for every member URL.
 
 use std::path::Path;
@@ -619,13 +619,22 @@ fn finding_summary(
     result
 }
 
+/// Which retained scan a findings page reads.
+pub enum ScanSource<'a> {
+    /// A scan from a project's history, the latest one by default.
+    Project {
+        directory: &'a str,
+        scan_uuid: Option<&'a str>,
+    },
+    /// One scan file, inside a project or not.
+    File(&'a Path),
+}
+
 /// Browse one retained scan's findings with bounded filter, sort and pagination
-/// (`projects.observer.findings_page`). Read-only: the scan comes from the project's
-/// retained history, never a caller path.
+/// (`projects.observer.findings_page`). Read-only.
 #[allow(clippy::too_many_arguments)]
 pub fn findings_page(
-    directory: &str,
-    scan_uuid: Option<&str>,
+    source: ScanSource<'_>,
     offset: i64,
     limit: i64,
     query: &str,
@@ -660,8 +669,13 @@ pub fn findings_page(
     if group_by.is_some_and(|group| !FINDING_GROUPS.contains(&group)) {
         return Err(invalid("finding group must be check or section"));
     }
-    let root = load_project(directory)?;
-    let row = scan_row(&root, scan_uuid)?;
+    let row = match source {
+        ScanSource::Project {
+            directory,
+            scan_uuid,
+        } => scan_row(&load_project(directory)?, scan_uuid)?,
+        ScanSource::File(path) => crate::history::metadata(path)?,
+    };
     let path = Path::new(row["path"].as_str().unwrap_or_default());
     if !audit_v2_path(path).exists() {
         return Err(invalid("retained scan audit has no readable finding list"));
@@ -779,16 +793,34 @@ mod tests {
 
     #[test]
     fn page_bounds_reject_bad_offset_and_sort() {
-        let error = findings_page("x", None, -1, 50, "", None, "severity", false, None)
-            .unwrap_err()
-            .to_string();
+        let error = findings_page(
+            ScanSource::File(Path::new("x")),
+            -1,
+            50,
+            "",
+            None,
+            "severity",
+            false,
+            None,
+        )
+        .unwrap_err()
+        .to_string();
         assert_eq!(
             error,
             "invalid artifact: finding offset must be non-negative"
         );
-        let error = findings_page("x", None, 0, 50, "", None, "bogus", false, None)
-            .unwrap_err()
-            .to_string();
+        let error = findings_page(
+            ScanSource::File(Path::new("x")),
+            0,
+            50,
+            "",
+            None,
+            "bogus",
+            false,
+            None,
+        )
+        .unwrap_err()
+        .to_string();
         assert_eq!(
             error,
             "invalid artifact: finding sort must be severity, check, target_url or id"
@@ -819,5 +851,30 @@ mod tests {
         assert_eq!(cut["b"]["c"].as_str().unwrap().chars().count(), 501);
         assert_eq!(cut["d"], 1);
         assert_eq!(truncated, ["details.a", "details.b.c"]);
+    }
+
+    #[test]
+    fn a_scan_file_outside_a_project_is_read_directly() {
+        let dir = std::env::temp_dir().join(format!("sh-finding-file-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let raw =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/golden/raw-scans/errors");
+        for name in ["scan.sqlite", "scan.sqlite.audit-v2.sqlite"] {
+            std::fs::copy(raw.join(name), dir.join(name)).unwrap();
+        }
+        let file = dir.join("scan.sqlite");
+        let page = findings_page(
+            ScanSource::File(&file),
+            0,
+            5,
+            "",
+            None,
+            "severity",
+            false,
+            None,
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(page.unwrap()["ok"], true);
     }
 }

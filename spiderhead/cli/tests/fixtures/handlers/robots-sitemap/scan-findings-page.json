@@ -1,6 +1,6 @@
 {
  "command": "scan-findings-page",
  "exit": 1,
- "stderr": "spiderhead: scan-findings-page\nerror: project scans directory is missing or unsafe\n",
+ "stderr": "spiderhead: scan-findings-page\nerror: retained scan audit has no readable finding list\n",
  "stdout": ""
 }

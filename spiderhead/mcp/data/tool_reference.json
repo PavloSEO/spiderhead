@@ -717,7 +717,7 @@
  {
   "name": "seo_agent_readiness_check",
   "command": "agent-readiness-check",
-  "summary": "Score a site for AI-agent readiness across discoverability, content, bot access control and capabilities, plus server basics (compression, caching, HTTP/2, TLS, security headers). Checks robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown negotiation, .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, MCP server card and a live MCP initialize/tools/list probe, API catalog, agent skills index, OAuth discovery, search endpoint, WebMCP; x402/UCP/ACP are informational. Returns per-check pass/fail/na with evidence, a 0-100 score per dimension and overall, and a fix hint per failing check. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
+  "summary": "Check what a site offers AI agents. Returns level 0-5 with what the next level needs, an inventory (group, item, state: yes, no, broken, not measured), a 0-100 score per dimension and overall, and per-check pass/fail/na with evidence and a fix hint. Covers robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown on the page and on pages sampled from the sitemap (pages, 0-50, default 5), .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, AI catalog, MCP server card and a live initialize/tools/list probe, A2A agent card, API catalog, agent skills index, OAuth discovery, auth.md, agent DNS records (DNS-AID SVCB, catalog TXT, search SRV), search endpoint, WebMCP; for a shop also name, price and availability in JSON-LD and the payment protocols UCP, ACP, MPP and x402. Server basics (compression, caching, HTTP/2, TLS, security headers) are scored apart. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
   "notes": "",
   "arguments": [
    {
@@ -739,6 +739,11 @@
     "name": "probe_mcp",
     "type": "bool",
     "default": "True"
+   },
+   {
+    "name": "pages",
+    "type": "int",
+    "default": "5"
    }
   ],
   "network": true,
@@ -857,7 +862,7 @@
  {
   "name": "seo_social_meta_check",
   "command": "social-meta-check",
-  "summary": "Check OpenGraph and Twitter Card tags against the minimum needed for a link preview to render: which required tags (og:title/type/url/image/image:alt, twitter:card/title/description/image/image:alt) are missing, and which recommended ones. Pass url to fetch and check, or hand in pre-extracted og/twitter dicts.",
+  "summary": "Check OpenGraph and Twitter Card tags against the minimum needed for a link preview to render: which required tags (og:title/type/url/image) are missing, and which recommended ones (the rest of Open Graph and twitter:*, which falls back to Open Graph). Pass url to fetch and check, or hand in pre-extracted og/twitter dicts.",
   "notes": "",
   "arguments": [
    {
@@ -2355,7 +2360,7 @@
  },
  {
   "name": "seo_boilerplate_report",
-  "command": "",
+  "command": "boilerplate-report",
   "summary": "Group a retained corpus by header/nav/footer hash and report minority template groups.",
   "notes": "Hashes the first header, the first nav and the last footer of every retained page body and groups pages by that triple; the largest group is the site template, every other group is a minority chrome variant (hand-built pages, split templates, broken chrome). Pages whose bodies were not retained are counted, not guessed from; a report over zero bodies says so.",
   "arguments": [
@@ -3295,7 +3300,7 @@
  {
   "name": "seo_compare_findings",
   "command": "compare-findings",
-  "summary": "Classify the findings delta between two audits by (check, target URL): which findings appeared or disappeared and whether the change helped. A critical finding that vanished is improved, a critical one that appeared is regressed; milder presence changes are resolved and added, and a persisting finding whose severity moved follows the same rule. Returns per-check and overall counts plus one row per changed finding with both severities. Read-only, no crawl: presence here never proves a fix, so pair it with compare-crawls when a release decision depends on which pages each scan actually reached.",
+  "summary": "Classify the findings delta between two audits by (check, target URL): which findings appeared or disappeared and whether the change helped. A critical finding that vanished is improved, a critical one that appeared is regressed; milder presence changes are resolved and added, and a persisting finding whose severity moved follows the same rule. Returns per-check and overall counts plus one row per changed finding with both severities. A finding on a page the second audit did not crawl is listed under not_measured, not as resolved. Read-only, no crawl: presence here never proves a fix, so pair it with compare-crawls when a release decision depends on which pages each scan actually reached.",
   "notes": "",
   "arguments": [
    {
@@ -3766,31 +3771,6 @@
    {
     "name": "n_clusters",
     "type": "int | None",
-    "default": "None"
-   }
-  ],
-  "network": false,
-  "writes": false,
-  "destructive": false,
-  "idempotent": true,
-  "paid": false,
-  "category": "other",
-  "project_aware": false
- },
- {
-  "name": "seo_boilerplate_report",
-  "command": "boilerplate-report",
-  "summary": "Answer \"is the boilerplate actually the same everywhere?\" across a crawled corpus. Hashes each page's header/nav/footer markup (structure kept, not just text, so a link dropped from a menu still changes the hash), groups pages by that hash, and reports every group that is not the dominant one -- with its fraction of the corpus and a sample URL. Catches a nav block that lost links on one template, a footer never migrated on old pages, or a menu that renders differently under one language branch. Each page is {\"url\", \"html\"}, or {\"url\", \"hash\"} when the hash was already computed upstream. Pass scan for a validated read-only scan.v1 corpus with retained page HTML. The corpus is streamed and only each page's digest is retained, so coverage does not depend on total HTML size; reaching the 10,000-document or 16 MiB retained-input bound reports the exact partial coverage.",
-  "notes": "",
-  "arguments": [
-   {
-    "name": "pages",
-    "type": "list[dict] | None",
-    "default": "None"
-   },
-   {
-    "name": "scan",
-    "type": "str | None",
     "default": "None"
    }
   ],

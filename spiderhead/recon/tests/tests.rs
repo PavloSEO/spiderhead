@@ -558,3 +558,40 @@ fn cdn_compression_is_judged_by_the_request_that_offers_it() {
     assert_eq!(judged(Some("gzip")), (json!("gzip"), false));
     assert_eq!(judged(None), (json!(null), true));
 }
+
+/// `security.txt` is a published contact file (RFC 9116), not an exposed service path.
+#[test]
+fn security_probe_does_not_report_security_txt_as_exposed() {
+    let mut client = net_client::FakeClient::default();
+    for (url, content_type) in [
+        ("https://example.com/", "text/html"),
+        ("https://example.com/.well-known/security.txt", "text/plain"),
+    ] {
+        client.responses.insert(
+            url.to_string(),
+            Response {
+                status_code: 200,
+                url: url.to_string(),
+                headers: vec![("content-type".to_string(), content_type.to_string())],
+                content: b"Contact: mailto:security@example.com".to_vec(),
+                cookies: vec![],
+                http_version: "HTTP/1.1".to_string(),
+                elapsed: std::time::Duration::ZERO,
+            },
+        );
+    }
+    let out = security::check_security_with(&client, "https://example.com/", true);
+    assert_eq!(out["exposed_paths"], serde_json::json!([]));
+}
+
+#[test]
+fn a_un_m49_region_is_unsupported_by_google_not_malformed() {
+    let alternates = [
+        serde_json::json!({"hreflang": "es-419", "href": "https://example.com/es"}),
+        serde_json::json!({"hreflang": "x-default", "href": "https://example.com/"}),
+    ];
+    let issues = spiderhead_recon::hreflang_check::validate(&alternates, "");
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert!(issues[0].contains("not supported by Google"));
+    assert!(!issues[0].contains("malformed"));
+}

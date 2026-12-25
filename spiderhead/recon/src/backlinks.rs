@@ -186,8 +186,6 @@ pub fn check_backlinks(target: &str, donors: &[String], concurrency: i64, timeou
         return json!({"ok": false, "error": "a non-empty list of donor page URLs is required"});
     }
     let dropped = donors.len() - urls.len();
-    let _concurrency = concurrency.clamp(1, 10);
-
     let Ok((client, _)) = http_client(timeout) else {
         return json!({"ok": false, "error": "HTTP client unavailable"});
     };
@@ -197,22 +195,34 @@ pub fn check_backlinks(target: &str, donors: &[String], concurrency: i64, timeou
         target_url.as_deref(),
         &urls,
         dropped,
+        concurrency.clamp(1, 10) as usize,
     )
 }
 
-/// [`check_backlinks`] with an injected client; donor order is preserved, though
-/// inspection runs sequentially.
+/// [`check_backlinks`] with an injected client; up to `concurrency` donor pages are
+/// fetched at once and donor order is preserved.
 pub fn check_backlinks_with(
-    client: &dyn ReconClient,
+    client: &(dyn ReconClient + Sync),
     target_domain: &str,
     target_url: Option<&str>,
     urls: &[String],
     dropped: usize,
+    concurrency: usize,
 ) -> Json {
-    let results: Vec<Json> = urls
-        .iter()
-        .map(|d| inspect_donor(d, target_domain, target_url, client))
-        .collect();
+    let mut results: Vec<Json> = Vec::with_capacity(urls.len());
+    for batch in urls.chunks(concurrency.max(1)) {
+        std::thread::scope(|scope| {
+            let running: Vec<_> = batch
+                .iter()
+                .map(|d| scope.spawn(move || inspect_donor(d, target_domain, target_url, client)))
+                .collect();
+            results.extend(running.into_iter().map(|thread| {
+                thread
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+            }));
+        });
+    }
     let alive: Vec<&Json> = results
         .iter()
         .filter(|r| r["found"].as_bool() == Some(true))

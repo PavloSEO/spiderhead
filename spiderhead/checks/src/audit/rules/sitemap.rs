@@ -126,7 +126,7 @@ pub fn run_retained_sitemap(ctx: &mut AuditContext) -> Map<String, Value> {
     ] {
         ctx.skip(
             check,
-            "retained sitemap membership does not include protocol size or lastmod evidence",
+            "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
         );
     }
     match &robots {

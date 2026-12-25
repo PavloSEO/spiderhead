@@ -1696,7 +1696,7 @@
       ],
       "spec": {
         "name": "seo_agent_readiness_check",
-        "description": "Score a site for AI-agent readiness across discoverability, content, bot access control and capabilities, plus server basics (compression, caching, HTTP/2, TLS, security headers). Checks robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown negotiation, .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, MCP server card and a live MCP initialize/tools/list probe, API catalog, agent skills index, OAuth discovery, search endpoint, WebMCP; x402/UCP/ACP are informational. Returns per-check pass/fail/na with evidence, a 0-100 score per dimension and overall, and a fix hint per failing check. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
+        "description": "Check what a site offers AI agents. Returns level 0-5 with what the next level needs, an inventory (group, item, state: yes, no, broken, not measured), a 0-100 score per dimension and overall, and per-check pass/fail/na with evidence and a fix hint. Covers robots.txt and AI bot rules, RFC 8288 Link headers, Accept: text/markdown on the page and on pages sampled from the sitemap (pages, 0-50, default 5), .md fallbacks, llms.txt, Content-Signal, Web Bot Auth, AI catalog, MCP server card and a live initialize/tools/list probe, A2A agent card, API catalog, agent skills index, OAuth discovery, auth.md, agent DNS records (DNS-AID SVCB, catalog TXT, search SRV), search endpoint, WebMCP; for a shop also name, price and availability in JSON-LD and the payment protocols UCP, ACP, MPP and x402. Server basics (compression, caching, HTTP/2, TLS, security headers) are scored apart. Optional config is a crawl config file whose host-bound http.auth credentials are sent to the site's own host (staging).",
         "inputSchema": {
           "properties": {
             "url": {
@@ -1718,6 +1718,14 @@
               "default": true,
               "title": "Probe Mcp",
               "type": "boolean"
+            },
+            "pages": {
+              "default": 5,
+              "title": "Pages",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50,
+              "description": "pages sampled from the sitemap"
             }
           },
           "required": [
@@ -1903,7 +1911,7 @@
       ],
       "spec": {
         "name": "seo_social_meta_check",
-        "description": "Check OpenGraph and Twitter Card tags against the minimum needed for a link\npreview to render: which required tags (og:title/type/url/image/image:alt,\ntwitter:card/title/description/image/image:alt) are missing, and which recommended\nones. Pass url to fetch and check, or hand in pre-extracted og/twitter dicts.",
+        "description": "Check OpenGraph and Twitter Card tags against the minimum needed for a link\npreview to render: which required tags (og:title/type/url/image) are missing,\nand which recommended ones (the rest of Open Graph and twitter:*, which falls back to\nOpen Graph). Pass url to fetch and check, or hand in pre-extracted og/twitter dicts.",
         "inputSchema": {
           "properties": {
             "url": {
@@ -5621,7 +5629,7 @@
       ],
       "spec": {
         "name": "seo_compare_findings",
-        "description": "Classify the findings delta between two audits by (check, target URL): which\nfindings appeared or disappeared and whether the change helped. A critical\nfinding that vanished is improved, a critical one that appeared is regressed;\nmilder presence changes are resolved and added, and a persisting finding whose\nseverity moved follows the same rule. Returns per-check and overall counts plus\none row per changed finding with both severities. Read-only, no crawl: presence\nhere never proves a fix, so pair it with compare-crawls when a release decision\ndepends on which pages each scan actually reached.\n",
+        "description": "Classify the findings delta between two audits by (check, target URL): which\nfindings appeared or disappeared and whether the change helped. A critical\nfinding that vanished is improved, a critical one that appeared is regressed;\nmilder presence changes are resolved and added, and a persisting finding whose\nseverity moved follows the same rule. Returns per-check and overall counts plus\none row per changed finding with both severities. A finding on a page the second\naudit did not crawl is listed under not_measured, not as resolved. Read-only, no crawl: presence\nhere never proves a fix, so pair it with compare-crawls when a release decision\ndepends on which pages each scan actually reached.\n",
         "inputSchema": {
           "properties": {
             "before": {

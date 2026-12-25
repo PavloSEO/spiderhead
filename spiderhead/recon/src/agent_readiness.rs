@@ -19,6 +19,8 @@ use crate::net_client::{http_client, normalize_url, FetchError, ReconClient, Res
 use crate::robots_txt::parse_robots;
 use crate::security::check_security_with;
 
+mod surface;
+
 /// Scored dimensions, in report order. `server` is reported beside them and
 /// never changes the agent score.
 const DIMENSIONS: [&str; 4] = ["discoverability", "content", "bot_access", "capabilities"];
@@ -328,6 +330,7 @@ pub fn check_agent_readiness_with(
     url: &str,
     brand: Option<&str>,
     probe_live_mcp: bool,
+    pages: usize,
 ) -> Json {
     let base = normalize_url(url);
     if base.is_empty() {
@@ -440,7 +443,15 @@ pub fn check_agent_readiness_with(
     let agent_rels: Vec<Json> = links
         .iter()
         .filter(|(_, rel, kind)| {
-            ["api-catalog", "describedby", "service-desc", "service-doc"].contains(&rel.as_str())
+            [
+                "api-catalog",
+                "ai-catalog",
+                "ard",
+                "describedby",
+                "service-desc",
+                "service-doc",
+            ]
+            .contains(&rel.as_str())
                 || (rel == "alternate" && kind.contains("markdown"))
         })
         .map(|(target, rel, kind)| json!({"rel": rel, "type": kind, "target": target}))
@@ -637,7 +648,7 @@ pub fn check_agent_readiness_with(
     );
 
     // Bot access control.
-    let signal_re = Regex::new(r"(?im)^\s*content-signal\s*:\s*(.+?)\s*$").ok();
+    let signal_re = Regex::new(r"(?im)^\s*content-(?:signal|usage)\s*:\s*(.+?)\s*$").ok();
     let signal_line = robots_text.as_deref().and_then(|t| {
         signal_re
             .as_ref()
@@ -661,7 +672,7 @@ pub fn check_agent_readiness_with(
         "content_signal_robots",
         "AGENT_CONTENT_SIGNAL_ROBOTS_MISSING",
         "bot_access",
-        "robots.txt declares Content-Signal (ai-train, ai-input, search)",
+        "robots.txt declares Content-Signal or Content-Usage",
         true,
         match robots_text {
             None => (Status::Na, json!({"reason": "robots.txt unavailable"})),
@@ -700,9 +711,17 @@ pub fn check_agent_readiness_with(
     );
 
     // Capabilities.
-    let card = ["/.well-known/mcp.json", "/.well-known/mcp/server-card.json"]
-        .iter()
-        .find_map(|p| site.json_at(p).map(|(_, body)| (*p, body)));
+    let (catalog_verdict, ai_catalog) = surface::ai_catalog(&site);
+    push(
+        &mut checks,
+        "ai_catalog",
+        "AGENT_AI_CATALOG_INVALID",
+        "capabilities",
+        "AI catalog lists the site's agent resources",
+        false,
+        catalog_verdict,
+    );
+    let card = surface::mcp_card(&site, ai_catalog.as_ref());
     push(
         &mut checks,
         "mcp_server_card",
@@ -712,11 +731,12 @@ pub fn check_agent_readiness_with(
         true,
         found(
             card.is_some(),
-            json!({"path": card.as_ref().map(|c| c.0),
-            "name": card.as_ref().and_then(|c| c.1["name"].as_str().or(c.1["serverInfo"]["name"].as_str()))}),
+            json!({"path": card.as_ref().map(|c| c.0.as_str()),
+            "legacy_path": card.as_ref().map(|c| c.1),
+            "name": card.as_ref().and_then(|c| c.2["name"].as_str().or(c.2["serverInfo"]["name"].as_str()))}),
         ),
     );
-    let endpoint = card.as_ref().and_then(|c| first_http_url(&c.1)).map(|e| {
+    let endpoint = card.as_ref().and_then(|c| first_http_url(&c.2)).map(|e| {
         if e.starts_with('/') {
             site.at(&e)
         } else {
@@ -801,6 +821,39 @@ pub fn check_agent_readiness_with(
             ),
         },
     );
+    push(
+        &mut checks,
+        "auth_md",
+        "AGENT_AUTH_MD_INVALID",
+        "capabilities",
+        "auth.md tells an agent how to sign in",
+        false,
+        surface::auth_md(&site),
+    );
+    let a2a = surface::a2a_card(&site);
+    let has_endpoint = card.is_some() || a2a.0 == Status::Pass;
+    push(
+        &mut checks,
+        "a2a_agent_card",
+        "AGENT_A2A_CARD_INVALID",
+        "capabilities",
+        "A2A agent card is published and complete",
+        false,
+        a2a,
+    );
+    push(
+        &mut checks,
+        "dns_agent_records",
+        "AGENT_DNS_RECORDS_MISSING",
+        "capabilities",
+        "DNS points agents to the site's endpoints",
+        false,
+        surface::dns(
+            client,
+            parts.netloc.split(':').next().unwrap_or_default(),
+            has_endpoint,
+        ),
+    );
     let search_url = site.at("/.well-known/search?q=test");
     let search = site
         .get(&search_url, Some("application/json"))
@@ -821,9 +874,11 @@ pub fn check_agent_readiness_with(
             json!({"get": search.is_some(), "query_status": query_status}),
         ),
     );
-    let webmcp = Regex::new(r"navigator\.modelContext|registerTool\s*\(|\btoolname\s*=")
-        .ok()
-        .is_some_and(|re| re.is_match(&html));
+    let webmcp = Regex::new(
+        r"(?:navigator|document)\.modelContext|\btoolManager\b|registerTool\s*\(|\btoolname\s*=",
+    )
+    .ok()
+    .is_some_and(|re| re.is_match(&html));
     push(
         &mut checks,
         "webmcp",
@@ -833,30 +888,34 @@ pub fn check_agent_readiness_with(
         false,
         found(webmcp, json!({"detected": webmcp})),
     );
-    let commerce: Vec<&str> = [
-        ("x402", "/.well-known/x402"),
-        ("ucp", "/.well-known/ucp"),
-        ("acp", "/.well-known/acp.json"),
-    ]
-    .iter()
-    .filter(|(_, p)| {
-        site.get(&site.at(p), None)
-            .is_some_and(|r| r.status_code == 200 && !looks_like_html(&r))
-    })
-    .map(|(n, _)| *n)
-    .collect();
+    let shop = surface::shop_signals(&html, &document);
+    let sampled = surface::sample(&site, &sitemaps, pages);
+    push(
+        &mut checks,
+        "product_data",
+        "AGENT_PRODUCT_DATA_INCOMPLETE",
+        "content",
+        "A product page states name, price and availability in JSON-LD",
+        false,
+        surface::catalogue(&site, &page_url, &html, &document, &shop, &sampled),
+    );
     push(
         &mut checks,
         "commerce",
         "AGENT_COMMERCE_SIGNALS",
         "capabilities",
-        "Agentic-commerce signals: x402, UCP, ACP (informational)",
+        "An agent can pay: UCP, ACP, MPP or x402 (informational)",
         false,
-        if commerce.is_empty() {
-            (Status::Na, json!({"protocols": commerce}))
-        } else {
-            (Status::Pass, json!({"protocols": commerce}))
-        },
+        surface::payments(&site, &shop),
+    );
+    push(
+        &mut checks,
+        "markdown_pages",
+        "AGENT_MARKDOWN_PAGES_MISSING",
+        "content",
+        "Pages sampled from the sitemap return markdown too",
+        false,
+        surface::pages(&site, &sampled, negotiation_ok),
     );
 
     // Server level.
@@ -1032,10 +1091,11 @@ fn report(url: &str, origin: &str, checks: Vec<Check>) -> Json {
     }
     let score = percent(passed, failed);
     json!({
-        "ok": true, "url": url, "origin": origin,
+        "ok": true, "url": url, "origin": origin, "level": surface::level(&checks),
         "score": score, "grade": grade(&score), "passed": passed, "failed": failed,
-        "dimensions": dimensions, "checks": rows, "findings": findings,
-        "commerce_note": "x402, UCP and ACP probes are informational and never scored",
+        "dimensions": dimensions, "inventory": surface::inventory(&checks),
+        "checks": rows, "findings": findings,
+        "commerce_note": "payment protocols are informational and never scored",
     })
 }
 
@@ -1046,6 +1106,7 @@ pub fn check_agent_readiness(
     brand: Option<&str>,
     headers: Vec<(String, String)>,
     probe_live_mcp: bool,
+    pages: usize,
     timeout: f64,
 ) -> Json {
     let Ok((client, _)) = http_client(timeout) else {
@@ -1055,10 +1116,10 @@ pub fn check_agent_readiness(
         .ok()
         .and_then(|u| u.host_str().map(str::to_owned));
     if headers.is_empty() {
-        check_agent_readiness_with(&client, url, brand, probe_live_mcp)
+        check_agent_readiness_with(&client, url, brand, probe_live_mcp, pages)
     } else {
         let wrapped = HostHeaders::new(&client, host.as_deref().unwrap_or_default(), headers);
-        check_agent_readiness_with(&wrapped, url, brand, probe_live_mcp)
+        check_agent_readiness_with(&wrapped, url, brand, probe_live_mcp, pages)
     }
 }
 
@@ -1172,7 +1233,7 @@ mod tests {
     #[test]
     fn ready_site_passes_the_agent_checks_with_evidence() {
         let report =
-            check_agent_readiness_with(&ready_site(), "https://site.test/", Some("Site"), true);
+            check_agent_readiness_with(&ready_site(), "https://site.test/", Some("Site"), true, 3);
         assert_eq!(report["ok"], json!(true));
         for id in [
             "robots_txt",
@@ -1226,7 +1287,7 @@ mod tests {
                 )
             })
         }));
-        let report = check_agent_readiness_with(&bare, "https://site.test/", None, true);
+        let report = check_agent_readiness_with(&bare, "https://site.test/", None, true, 3);
         assert_eq!(status_of(&report, "robots_txt"), "fail");
         assert_eq!(status_of(&report, "sitemap_declared"), "na");
         assert_eq!(status_of(&report, "mcp_live"), "na");
@@ -1269,7 +1330,7 @@ mod tests {
                 })
             }
         }));
-        let report = check_agent_readiness_with(&site, "https://site.test/", None, false);
+        let report = check_agent_readiness_with(&site, "https://site.test/", None, false, 3);
         assert_eq!(status_of(&report, "ai_bot_access"), "fail");
         assert_eq!(status_of(&report, "mcp_live"), "na");
     }

@@ -317,6 +317,22 @@ pub fn prerequisites(check_id: &str, source: &str) -> Obj {
     result
 }
 
+/// A native crawl evaluates the `SF:` and `inlinks:` checks on its own evidence: the tag
+/// names the Screaming Frog report a check mirrors, not an export this run read.
+fn native_prerequisites(row: &mut Obj, source: &str) {
+    if !(source.starts_with("SF:") || source.starts_with("inlinks:")) {
+        return;
+    }
+    row.insert(
+        "required_evidence".into(),
+        evidence("native_crawl_evidence", source, ""),
+    );
+    row.insert(
+        "population".into(),
+        state("derived", "native crawl evidence records".into(), ""),
+    );
+}
+
 fn id_list(value: Option<&Value>, registry: &CheckRegistry) -> Option<Vec<String>> {
     let list = value?.as_array()?;
     Some(
@@ -371,6 +387,7 @@ pub fn capability_rows(document: &Obj) -> Result<Vec<Obj>, StoreError> {
         }
     }
     let partial = truthy(run.and_then(|map| map.get("crawl_partial")));
+    let native = string(run.and_then(|map| map.get("source_kind"))) == Some("native");
     let mut ids: Vec<&str> = registry
         .checks()
         .iter()
@@ -386,10 +403,11 @@ pub fn capability_rows(document: &Obj) -> Result<Vec<Obj>, StoreError> {
         let mut row = Obj::new();
         row.insert("check".into(), check_id.into());
         row.insert("source".into(), source.into());
-        row.insert(
-            "prerequisites".into(),
-            Value::Object(prerequisites(check_id, source)),
-        );
+        let mut required = prerequisites(check_id, source);
+        if native {
+            native_prerequisites(&mut required, source);
+        }
+        row.insert("prerequisites".into(), Value::Object(required));
         let (state, capability, reason): (&str, &str, String) = if fired.contains(check_id) {
             ("measured", "finding_recorded", String::new())
         } else if let Some(reason) = disabled.get(check_id) {

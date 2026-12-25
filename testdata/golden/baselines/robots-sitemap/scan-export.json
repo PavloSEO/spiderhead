@@ -448,7 +448,7 @@
     },
     {
      "id": "HTTP1_ONLY",
-     "reason": "no HTTP Version column in Internal:All"
+     "reason": "the native crawl does not record the HTTP protocol version, and no crawl option adds it"
     },
     {
      "id": "HTTP_LINK_ON_HTTPS",
@@ -476,7 +476,7 @@
     },
     {
      "id": "INSECURE_SUBRESOURCE",
-     "reason": "all_inlinks export has no Type column (needed to tell a resource from a hyperlink)"
+     "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2"
     },
     {
      "id": "INVALID_LINK_TARGET",
@@ -524,7 +524,7 @@
     },
     {
      "id": "MIXED_CONTENT",
-     "reason": "not measured by this native crawl"
+     "reason": "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)"
     },
     {
      "id": "MIXED_LINK_REL",
@@ -612,19 +612,19 @@
     },
     {
      "id": "SITEMAP_STALE_LASTMOD",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_TOO_LARGE",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_TOO_MANY_URLS",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SITEMAP_URL_DUPLICATED",
-     "reason": "retained sitemap membership does not include protocol size or lastmod evidence"
+     "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them"
     },
     {
      "id": "SPELLING_ERRORS",
@@ -670,8 +670,8 @@
    "state": "complete",
    "totals": {
     "checks_disabled": 0,
-    "checks_fired": 26,
-    "checks_silent": 167,
+    "checks_fired": 25,
+    "checks_silent": 168,
     "checks_skipped": 107,
     "checks_total": 300
    },
@@ -684,7 +684,7 @@
    "findings": {
     "exported": true,
     "reason": "",
-    "source_rows": 84,
+    "source_rows": 83,
     "state": "complete"
    },
    "links": {
@@ -1603,83 +1603,6 @@
     "target_url": "{BASE}/private/secret.html"
    },
    {
-    "check": "LARGE_HTML",
-    "details": {
-     "abs_threshold_kb": 200,
-     "outlier": true,
-     "rank": 1,
-     "ratio": 1.75,
-     "site_median": 261,
-     "size_bytes": 458
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000012",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:2",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:1",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:1",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Reduce HTML size by removing unnecessary markup, extracting inline styles or scripts, and avoiding embedded base64 assets.",
-    "id": "ISSUE-000012",
-    "locations": null,
-    "message": "HTML document is large in absolute terms or relative to the site",
-    "occurrences_count": 1,
-    "severity": "warning",
-    "source": "SF-derived+heuristic",
-    "status_code": null,
-    "target_url": "{BASE}/"
-   },
-   {
     "check": "NO_INTERNAL_OUTLINKS",
     "details": {
      "external_outlinks": 0,
@@ -1689,7 +1612,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000013",
+       "observation_id": "issue:ISSUE-000012",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -1743,7 +1666,7 @@
      }
     },
     "fix_hint": "Add relevant internal links to help users and crawlers continue through the site.",
-    "id": "ISSUE-000013",
+    "id": "ISSUE-000012",
     "locations": null,
     "message": "Dead-end page has no internal outlinks",
     "occurrences_count": 1,
@@ -1762,7 +1685,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000014",
+       "observation_id": "issue:ISSUE-000013",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -1816,7 +1739,7 @@
      }
     },
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000014",
+    "id": "ISSUE-000013",
     "locations": null,
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
@@ -1835,7 +1758,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000015",
+       "observation_id": "issue:ISSUE-000014",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -1889,7 +1812,7 @@
      }
     },
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000015",
+    "id": "ISSUE-000014",
     "locations": null,
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
@@ -1908,7 +1831,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000016",
+       "observation_id": "issue:ISSUE-000015",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -1962,7 +1885,7 @@
      }
     },
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000016",
+    "id": "ISSUE-000015",
     "locations": null,
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
@@ -1981,7 +1904,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000017",
+       "observation_id": "issue:ISSUE-000016",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2035,7 +1958,7 @@
      }
     },
     "fix_hint": "Replace the development/staging reference with the production URL.",
-    "id": "ISSUE-000017",
+    "id": "ISSUE-000016",
     "locations": null,
     "message": "A link points at a loopback address (localhost, 127.0.0.1, ::1, ...)",
     "occurrences_count": 1,
@@ -2064,7 +1987,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000018",
+       "observation_id": "issue:ISSUE-000017",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2118,7 +2041,7 @@
      }
     },
     "fix_hint": "Synchronize the sitemap with the site's actual set of canonical, indexable pages.",
-    "id": "ISSUE-000018",
+    "id": "ISSUE-000017",
     "locations": null,
     "message": "Sitemap and crawl URL sets are out of sync",
     "occurrences_count": 1,
@@ -2141,7 +2064,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000019",
+       "observation_id": "issue:ISSUE-000018",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2195,7 +2118,7 @@
      }
     },
     "fix_hint": "Add relevant internal links to the page or remove it from the sitemap if it should not be discoverable.",
-    "id": "ISSUE-000019",
+    "id": "ISSUE-000018",
     "locations": null,
     "message": "Sitemap URL has no internal inlinks",
     "occurrences_count": 1,
@@ -2214,7 +2137,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000020",
+       "observation_id": "issue:ISSUE-000019",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2268,7 +2191,7 @@
      }
     },
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000020",
+    "id": "ISSUE-000019",
     "locations": null,
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
@@ -2287,7 +2210,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000021",
+       "observation_id": "issue:ISSUE-000020",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2341,7 +2264,7 @@
      }
     },
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000021",
+    "id": "ISSUE-000020",
     "locations": null,
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
@@ -2360,7 +2283,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000022",
+       "observation_id": "issue:ISSUE-000021",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2414,7 +2337,7 @@
      }
     },
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000022",
+    "id": "ISSUE-000021",
     "locations": null,
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
@@ -2433,7 +2356,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000023",
+       "observation_id": "issue:ISSUE-000022",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2487,7 +2410,7 @@
      }
     },
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000023",
+    "id": "ISSUE-000022",
     "locations": null,
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
@@ -2506,7 +2429,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000024",
+       "observation_id": "issue:ISSUE-000023",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2560,7 +2483,7 @@
      }
     },
     "fix_hint": "Add substantial, useful content or exclude the page from indexing when it has no standalone search value.",
-    "id": "ISSUE-000024",
+    "id": "ISSUE-000023",
     "locations": null,
     "message": "Thin content (low word count)",
     "occurrences_count": 1,
@@ -2571,6 +2494,42 @@
    },
    {
     "check": "MISSING_ABOUT_PAGE",
+    "details": {
+     "crawl_pages": 5,
+     "discovered_not_crawled": [],
+     "evidence": [],
+     "indexability": null,
+     "matched": [],
+     "state": "not_discovered",
+     "vocabulary": "whole path segments and anchor texts from a fixed EN/RU list"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000024",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "observations": [],
+      "reason": "no retained page/document/response observation matches this finding",
+      "state": "unavailable"
+     }
+    },
+    "fix_hint": "If an About page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
+    "id": "ISSUE-000024",
+    "locations": null,
+    "message": "No indexable About page was found in the crawl's scope",
+    "occurrences_count": 1,
+    "severity": "notice",
+    "source": "SF-derived",
+    "status_code": null,
+    "target_url": null
+   },
+   {
+    "check": "MISSING_CONTACT_PAGE",
     "details": {
      "crawl_pages": 5,
      "discovered_not_crawled": [],
@@ -2595,44 +2554,8 @@
       "state": "unavailable"
      }
     },
-    "fix_hint": "If an About page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000025",
-    "locations": null,
-    "message": "No indexable About page was found in the crawl's scope",
-    "occurrences_count": 1,
-    "severity": "notice",
-    "source": "SF-derived",
-    "status_code": null,
-    "target_url": null
-   },
-   {
-    "check": "MISSING_CONTACT_PAGE",
-    "details": {
-     "crawl_pages": 5,
-     "discovered_not_crawled": [],
-     "evidence": [],
-     "indexability": null,
-     "matched": [],
-     "state": "not_discovered",
-     "vocabulary": "whole path segments and anchor texts from a fixed EN/RU list"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000026",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "observations": [],
-      "reason": "no retained page/document/response observation matches this finding",
-      "state": "unavailable"
-     }
-    },
     "fix_hint": "If a Contact page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000026",
+    "id": "ISSUE-000025",
     "locations": null,
     "message": "No indexable Contact page was found in the crawl's scope",
     "occurrences_count": 1,
@@ -2651,7 +2574,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000027",
+       "observation_id": "issue:ISSUE-000026",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2690,6 +2613,79 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
+    "id": "ISSUE-000026",
+    "locations": null,
+    "message": "HTML page has no Content-Security-Policy header",
+    "occurrences_count": 1,
+    "severity": "notice",
+    "source": "crawl:security_headers",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "MISSING_CSP",
+    "details": {
+     "header": "content-security-policy",
+     "target_url": "{BASE}/a.html"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000027",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:3",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:2",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -2712,79 +2708,6 @@
     "severity": "notice",
     "source": "crawl:security_headers",
     "status_code": null,
-    "target_url": "{BASE}/"
-   },
-   {
-    "check": "MISSING_CSP",
-    "details": {
-     "header": "content-security-policy",
-     "target_url": "{BASE}/a.html"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000028",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:3",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000028",
-    "locations": null,
-    "message": "HTML page has no Content-Security-Policy header",
-    "occurrences_count": 1,
-    "severity": "notice",
-    "source": "crawl:security_headers",
-    "status_code": null,
     "target_url": "{BASE}/a.html"
    },
    {
@@ -2797,7 +2720,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000029",
+       "observation_id": "issue:ISSUE-000028",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2851,7 +2774,7 @@
      }
     },
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000029",
+    "id": "ISSUE-000028",
     "locations": null,
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
@@ -2870,7 +2793,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000030",
+       "observation_id": "issue:ISSUE-000029",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2924,7 +2847,7 @@
      }
     },
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000030",
+    "id": "ISSUE-000029",
     "locations": null,
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
@@ -2943,7 +2866,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000031",
+       "observation_id": "issue:ISSUE-000030",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -2997,7 +2920,7 @@
      }
     },
     "fix_hint": "Send a Content-Security-Policy header that names the script and style sources the page uses.",
-    "id": "ISSUE-000031",
+    "id": "ISSUE-000030",
     "locations": null,
     "message": "HTML page has no Content-Security-Policy header",
     "occurrences_count": 1,
@@ -3016,7 +2939,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000032",
+       "observation_id": "issue:ISSUE-000031",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3070,7 +2993,7 @@
      }
     },
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000032",
+    "id": "ISSUE-000031",
     "locations": null,
     "message": "HSTS header is missing",
     "occurrences_count": 1,
@@ -3089,7 +3012,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000033",
+       "observation_id": "issue:ISSUE-000032",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3143,7 +3066,7 @@
      }
     },
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000033",
+    "id": "ISSUE-000032",
     "locations": null,
     "message": "HSTS header is missing",
     "occurrences_count": 1,
@@ -3162,7 +3085,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000034",
+       "observation_id": "issue:ISSUE-000033",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3216,7 +3139,7 @@
      }
     },
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000034",
+    "id": "ISSUE-000033",
     "locations": null,
     "message": "HSTS header is missing",
     "occurrences_count": 1,
@@ -3235,7 +3158,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000035",
+       "observation_id": "issue:ISSUE-000034",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3289,7 +3212,7 @@
      }
     },
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000035",
+    "id": "ISSUE-000034",
     "locations": null,
     "message": "HSTS header is missing",
     "occurrences_count": 1,
@@ -3308,7 +3231,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000036",
+       "observation_id": "issue:ISSUE-000035",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3362,7 +3285,7 @@
      }
     },
     "fix_hint": "Add an appropriate Strict-Transport-Security header after confirming the entire site is HTTPS-ready.",
-    "id": "ISSUE-000036",
+    "id": "ISSUE-000035",
     "locations": null,
     "message": "HSTS header is missing",
     "occurrences_count": 1,
@@ -3386,7 +3309,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000037",
+       "observation_id": "issue:ISSUE-000036",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3398,7 +3321,7 @@
      }
     },
     "fix_hint": "If a privacy policy exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000037",
+    "id": "ISSUE-000036",
     "locations": null,
     "message": "No indexable privacy policy page was found in the crawl's scope",
     "occurrences_count": 1,
@@ -3417,7 +3340,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000038",
+       "observation_id": "issue:ISSUE-000037",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3471,7 +3394,7 @@
      }
     },
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000038",
+    "id": "ISSUE-000037",
     "locations": null,
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
@@ -3490,7 +3413,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000039",
+       "observation_id": "issue:ISSUE-000038",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3544,7 +3467,7 @@
      }
     },
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000039",
+    "id": "ISSUE-000038",
     "locations": null,
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
@@ -3563,7 +3486,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000040",
+       "observation_id": "issue:ISSUE-000039",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3617,7 +3540,7 @@
      }
     },
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000040",
+    "id": "ISSUE-000039",
     "locations": null,
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
@@ -3636,7 +3559,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000041",
+       "observation_id": "issue:ISSUE-000040",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3690,7 +3613,7 @@
      }
     },
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000041",
+    "id": "ISSUE-000040",
     "locations": null,
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
@@ -3709,7 +3632,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000042",
+       "observation_id": "issue:ISSUE-000041",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3763,7 +3686,7 @@
      }
     },
     "fix_hint": "Send a Referrer-Policy header, for example strict-origin-when-cross-origin.",
-    "id": "ISSUE-000042",
+    "id": "ISSUE-000041",
     "locations": null,
     "message": "HTML page has no Referrer-Policy header",
     "occurrences_count": 1,
@@ -3787,7 +3710,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000043",
+       "observation_id": "issue:ISSUE-000042",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3799,7 +3722,7 @@
      }
     },
     "fix_hint": "If a terms page exists, make it reachable and indexable; the finding's state says whether it was found non-indexable, broken, linked but never crawled, or not discovered at all.",
-    "id": "ISSUE-000043",
+    "id": "ISSUE-000042",
     "locations": null,
     "message": "No indexable terms-of-use page was found in the crawl's scope",
     "occurrences_count": 1,
@@ -3818,7 +3741,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000044",
+       "observation_id": "issue:ISSUE-000043",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -3857,6 +3780,79 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
+    "id": "ISSUE-000043",
+    "locations": null,
+    "message": "HTML page has no X-Content-Type-Options header",
+    "occurrences_count": 1,
+    "severity": "notice",
+    "source": "crawl:security_headers",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "MISSING_X_CONTENT_TYPE_OPTIONS",
+    "details": {
+     "header": "x-content-type-options",
+     "target_url": "{BASE}/a.html"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000044",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:3",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:2",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -3879,79 +3875,6 @@
     "severity": "notice",
     "source": "crawl:security_headers",
     "status_code": null,
-    "target_url": "{BASE}/"
-   },
-   {
-    "check": "MISSING_X_CONTENT_TYPE_OPTIONS",
-    "details": {
-     "header": "x-content-type-options",
-     "target_url": "{BASE}/a.html"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000045",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:3",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000045",
-    "locations": null,
-    "message": "HTML page has no X-Content-Type-Options header",
-    "occurrences_count": 1,
-    "severity": "notice",
-    "source": "crawl:security_headers",
-    "status_code": null,
     "target_url": "{BASE}/a.html"
    },
    {
@@ -3964,7 +3887,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000046",
+       "observation_id": "issue:ISSUE-000045",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4018,7 +3941,7 @@
      }
     },
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000046",
+    "id": "ISSUE-000045",
     "locations": null,
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
@@ -4037,7 +3960,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000047",
+       "observation_id": "issue:ISSUE-000046",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4091,7 +4014,7 @@
      }
     },
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000047",
+    "id": "ISSUE-000046",
     "locations": null,
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
@@ -4110,7 +4033,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000048",
+       "observation_id": "issue:ISSUE-000047",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4164,7 +4087,7 @@
      }
     },
     "fix_hint": "Send X-Content-Type-Options: nosniff so browsers do not sniff the response into another type.",
-    "id": "ISSUE-000048",
+    "id": "ISSUE-000047",
     "locations": null,
     "message": "HTML page has no X-Content-Type-Options header",
     "occurrences_count": 1,
@@ -4183,7 +4106,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000049",
+       "observation_id": "issue:ISSUE-000048",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4237,7 +4160,7 @@
      }
     },
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000049",
+    "id": "ISSUE-000048",
     "locations": null,
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
@@ -4256,7 +4179,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000050",
+       "observation_id": "issue:ISSUE-000049",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4310,7 +4233,7 @@
      }
     },
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000050",
+    "id": "ISSUE-000049",
     "locations": null,
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
@@ -4329,7 +4252,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000051",
+       "observation_id": "issue:ISSUE-000050",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4383,7 +4306,7 @@
      }
     },
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000051",
+    "id": "ISSUE-000050",
     "locations": null,
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
@@ -4402,7 +4325,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000052",
+       "observation_id": "issue:ISSUE-000051",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4456,7 +4379,7 @@
      }
     },
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000052",
+    "id": "ISSUE-000051",
     "locations": null,
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
@@ -4475,7 +4398,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000053",
+       "observation_id": "issue:ISSUE-000052",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4529,7 +4452,7 @@
      }
     },
     "fix_hint": "Send X-Frame-Options: SAMEORIGIN or a Content-Security-Policy frame-ancestors directive.",
-    "id": "ISSUE-000053",
+    "id": "ISSUE-000052",
     "locations": null,
     "message": "HTML page has neither X-Frame-Options nor a CSP frame-ancestors directive",
     "occurrences_count": 1,
@@ -4547,7 +4470,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000054",
+       "observation_id": "issue:ISSUE-000053",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4601,7 +4524,7 @@
      }
     },
     "fix_hint": "Confirm the directive is intentional and review its effect on crawling and internal link equity.",
-    "id": "ISSUE-000054",
+    "id": "ISSUE-000053",
     "locations": null,
     "message": "Page-level nofollow directive is present",
     "occurrences_count": 1,
@@ -4617,7 +4540,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000055",
+       "observation_id": "issue:ISSUE-000054",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -4656,6 +4579,76 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Add relevant, accurate Schema.org markup that reflects visible page content.",
+    "id": "ISSUE-000054",
+    "locations": null,
+    "message": "Structured data is missing",
+    "occurrences_count": 1,
+    "severity": "notice",
+    "source": "SF:Structured Data:Missing",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "STRUCTURED_DATA_MISSING",
+    "details": null,
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000055",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:3",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:2",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4678,7 +4671,7 @@
     "severity": "notice",
     "source": "SF:Structured Data:Missing",
     "status_code": null,
-    "target_url": "{BASE}/"
+    "target_url": "{BASE}/a.html"
    },
    {
     "check": "STRUCTURED_DATA_MISSING",
@@ -4694,11 +4687,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:3",
+      "observation_id": "url_id:5",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:3",
+        "observation_id": "url_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4707,7 +4700,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:3",
+        "observation_id": "url_id:5",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4716,7 +4709,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
+        "observation_id": "document_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4725,7 +4718,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
+        "observation_id": "response_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4748,7 +4741,7 @@
     "severity": "notice",
     "source": "SF:Structured Data:Missing",
     "status_code": null,
-    "target_url": "{BASE}/a.html"
+    "target_url": "{BASE}/b.html"
    },
    {
     "check": "STRUCTURED_DATA_MISSING",
@@ -4764,11 +4757,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:5",
+      "observation_id": "url_id:7",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:5",
+        "observation_id": "url_id:7",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4777,7 +4770,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:5",
+        "observation_id": "url_id:7",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4786,7 +4779,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:4",
+        "observation_id": "document_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4795,7 +4788,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:4",
+        "observation_id": "response_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4818,7 +4811,7 @@
     "severity": "notice",
     "source": "SF:Structured Data:Missing",
     "status_code": null,
-    "target_url": "{BASE}/b.html"
+    "target_url": "{BASE}/blocked-by-meta.html"
    },
    {
     "check": "STRUCTURED_DATA_MISSING",
@@ -4834,11 +4827,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:7",
+      "observation_id": "url_id:4",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4847,7 +4840,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4856,7 +4849,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:5",
+        "observation_id": "document_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4865,7 +4858,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:5",
+        "observation_id": "response_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -4888,76 +4881,6 @@
     "severity": "notice",
     "source": "SF:Structured Data:Missing",
     "status_code": null,
-    "target_url": "{BASE}/blocked-by-meta.html"
-   },
-   {
-    "check": "STRUCTURED_DATA_MISSING",
-    "details": null,
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000059",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:4",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Add relevant, accurate Schema.org markup that reflects visible page content.",
-    "id": "ISSUE-000059",
-    "locations": null,
-    "message": "Structured data is missing",
-    "occurrences_count": 1,
-    "severity": "notice",
-    "source": "SF:Structured Data:Missing",
-    "status_code": null,
     "target_url": "{BASE}/orphan.html"
    },
    {
@@ -4969,7 +4892,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000060",
+       "observation_id": "issue:ISSUE-000059",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -5008,6 +4931,78 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` to the document head.",
+    "id": "ISSUE-000059",
+    "locations": null,
+    "message": "No <meta name=viewport> tag at all",
+    "occurrences_count": 1,
+    "severity": "notice",
+    "source": "SF-derived",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "VIEWPORT_MISSING",
+    "details": {
+     "reason": "no viewport meta tag"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000060",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:3",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:2",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5030,7 +5025,7 @@
     "severity": "notice",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/"
+    "target_url": "{BASE}/a.html"
    },
    {
     "check": "VIEWPORT_MISSING",
@@ -5048,11 +5043,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:3",
+      "observation_id": "url_id:5",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:3",
+        "observation_id": "url_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5061,7 +5056,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:3",
+        "observation_id": "url_id:5",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5070,7 +5065,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
+        "observation_id": "document_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5079,7 +5074,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
+        "observation_id": "response_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5102,7 +5097,7 @@
     "severity": "notice",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/a.html"
+    "target_url": "{BASE}/b.html"
    },
    {
     "check": "VIEWPORT_MISSING",
@@ -5120,11 +5115,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:5",
+      "observation_id": "url_id:7",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:5",
+        "observation_id": "url_id:7",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5133,7 +5128,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:5",
+        "observation_id": "url_id:7",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5142,7 +5137,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:4",
+        "observation_id": "document_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5151,7 +5146,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:4",
+        "observation_id": "response_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5174,7 +5169,7 @@
     "severity": "notice",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/b.html"
+    "target_url": "{BASE}/blocked-by-meta.html"
    },
    {
     "check": "VIEWPORT_MISSING",
@@ -5192,11 +5187,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:7",
+      "observation_id": "url_id:4",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5205,7 +5200,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5214,7 +5209,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:5",
+        "observation_id": "document_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5223,7 +5218,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:5",
+        "observation_id": "response_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5246,78 +5241,6 @@
     "severity": "notice",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/blocked-by-meta.html"
-   },
-   {
-    "check": "VIEWPORT_MISSING",
-    "details": {
-     "reason": "no viewport meta tag"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000064",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:4",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` to the document head.",
-    "id": "ISSUE-000064",
-    "locations": null,
-    "message": "No <meta name=viewport> tag at all",
-    "occurrences_count": 1,
-    "severity": "notice",
-    "source": "SF-derived",
-    "status_code": null,
     "target_url": "{BASE}/orphan.html"
    },
    {
@@ -5330,7 +5253,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000065",
+       "observation_id": "issue:ISSUE-000064",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -5369,6 +5292,79 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Expand the description with specific, useful page information.",
+    "id": "ISSUE-000064",
+    "locations": null,
+    "message": "Meta description falls below the configured length threshold",
+    "occurrences_count": 1,
+    "severity": "opportunity",
+    "source": "SF-derived",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "DESC_TOO_SHORT",
+    "details": {
+     "length": 7,
+     "min_chars": 70
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000065",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:3",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:2",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5391,7 +5387,7 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/"
+    "target_url": "{BASE}/a.html"
    },
    {
     "check": "DESC_TOO_SHORT",
@@ -5410,11 +5406,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:3",
+      "observation_id": "url_id:5",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:3",
+        "observation_id": "url_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5423,7 +5419,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:3",
+        "observation_id": "url_id:5",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5432,7 +5428,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
+        "observation_id": "document_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5441,7 +5437,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
+        "observation_id": "response_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5464,12 +5460,12 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/a.html"
+    "target_url": "{BASE}/b.html"
    },
    {
     "check": "DESC_TOO_SHORT",
     "details": {
-     "length": 7,
+     "length": 24,
      "min_chars": 70
     },
     "evidence": {
@@ -5483,11 +5479,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:5",
+      "observation_id": "url_id:7",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:5",
+        "observation_id": "url_id:7",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5496,7 +5492,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:5",
+        "observation_id": "url_id:7",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5505,7 +5501,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:4",
+        "observation_id": "document_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5514,7 +5510,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:4",
+        "observation_id": "response_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5537,12 +5533,12 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/b.html"
+    "target_url": "{BASE}/blocked-by-meta.html"
    },
    {
     "check": "DESC_TOO_SHORT",
     "details": {
-     "length": 24,
+     "length": 12,
      "min_chars": 70
     },
     "evidence": {
@@ -5556,11 +5552,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:7",
+      "observation_id": "url_id:4",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5569,7 +5565,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5578,7 +5574,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:5",
+        "observation_id": "document_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5587,7 +5583,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:5",
+        "observation_id": "response_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5610,79 +5606,6 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/blocked-by-meta.html"
-   },
-   {
-    "check": "DESC_TOO_SHORT",
-    "details": {
-     "length": 12,
-     "min_chars": 70
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000069",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:4",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Expand the description with specific, useful page information.",
-    "id": "ISSUE-000069",
-    "locations": null,
-    "message": "Meta description falls below the configured length threshold",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
     "target_url": "{BASE}/orphan.html"
    },
    {
@@ -5696,7 +5619,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000070",
+       "observation_id": "issue:ISSUE-000069",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -5735,6 +5658,80 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
+    "id": "ISSUE-000069",
+    "locations": null,
+    "message": "Text is difficult to read (low Flesch score)",
+    "occurrences_count": 1,
+    "severity": "opportunity",
+    "source": "SF-derived",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "READABILITY_DIFFICULT",
+    "details": {
+     "flesch": 12.4,
+     "min": 30,
+     "readability": "very difficult"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000070",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:7",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:7",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:7",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:5",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:5",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5757,14 +5754,14 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/"
+    "target_url": "{BASE}/blocked-by-meta.html"
    },
    {
     "check": "READABILITY_DIFFICULT",
     "details": {
-     "flesch": 12.4,
+     "flesch": 37.9,
      "min": 30,
-     "readability": "very difficult"
+     "readability": "difficult"
     },
     "evidence": {
      "contract": {
@@ -5777,11 +5774,11 @@
        "state": "measured"
       },
       "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:7",
+      "observation_id": "url_id:4",
       "observations": [
        {
         "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5790,7 +5787,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:7",
+        "observation_id": "url_id:4",
         "representation": "",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5799,7 +5796,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:5",
+        "observation_id": "document_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5808,7 +5805,7 @@
        },
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:5",
+        "observation_id": "response_id:3",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5831,80 +5828,6 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/blocked-by-meta.html"
-   },
-   {
-    "check": "READABILITY_DIFFICULT",
-    "details": {
-     "flesch": 37.9,
-     "min": 30,
-     "readability": "difficult"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000072",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:4",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000072",
-    "locations": null,
-    "message": "Text is difficult to read (low Flesch score)",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
     "target_url": "{BASE}/orphan.html"
    },
    {
@@ -5916,7 +5839,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000073",
+       "observation_id": "issue:ISSUE-000072",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -5955,6 +5878,78 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
+    "id": "ISSUE-000072",
+    "locations": null,
+    "message": "Title is identical to the H1",
+    "occurrences_count": 1,
+    "severity": "opportunity",
+    "source": "SF-derived",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "TITLE_EQUALS_H1",
+    "details": {
+     "value": "Page A"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000073",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:3",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:3",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:2",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -5977,78 +5972,6 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/"
-   },
-   {
-    "check": "TITLE_EQUALS_H1",
-    "details": {
-     "value": "Page A"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000074",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:3",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000074",
-    "locations": null,
-    "message": "Title is identical to the H1",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
     "target_url": "{BASE}/a.html"
    },
    {
@@ -6060,7 +5983,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000075",
+       "observation_id": "issue:ISSUE-000074",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6114,7 +6037,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000075",
+    "id": "ISSUE-000074",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -6132,7 +6055,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000076",
+       "observation_id": "issue:ISSUE-000075",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6186,7 +6109,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000076",
+    "id": "ISSUE-000075",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -6204,7 +6127,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000077",
+       "observation_id": "issue:ISSUE-000076",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6258,7 +6181,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000077",
+    "id": "ISSUE-000076",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -6278,7 +6201,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000078",
+       "observation_id": "issue:ISSUE-000077",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6332,7 +6255,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000078",
+    "id": "ISSUE-000077",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -6352,7 +6275,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000079",
+       "observation_id": "issue:ISSUE-000078",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6406,7 +6329,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000079",
+    "id": "ISSUE-000078",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -6426,7 +6349,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000080",
+       "observation_id": "issue:ISSUE-000079",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6480,7 +6403,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000080",
+    "id": "ISSUE-000079",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -6500,7 +6423,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000081",
+       "observation_id": "issue:ISSUE-000080",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6554,7 +6477,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000081",
+    "id": "ISSUE-000080",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -6574,7 +6497,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000082",
+       "observation_id": "issue:ISSUE-000081",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6628,7 +6551,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000082",
+    "id": "ISSUE-000081",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -6650,7 +6573,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000083",
+       "observation_id": "issue:ISSUE-000082",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6704,7 +6627,7 @@
      }
     },
     "fix_hint": "Add the canonical page URL to the appropriate sitemap.",
-    "id": "ISSUE-000083",
+    "id": "ISSUE-000082",
     "locations": null,
     "message": "Indexable page is missing from the sitemap",
     "occurrences_count": 1,
@@ -6726,7 +6649,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000084",
+       "observation_id": "issue:ISSUE-000083",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -6780,7 +6703,7 @@
      }
     },
     "fix_hint": "Add the canonical page URL to the appropriate sitemap.",
-    "id": "ISSUE-000084",
+    "id": "ISSUE-000083",
     "locations": null,
     "message": "Indexable page is missing from the sitemap",
     "occurrences_count": 1,
@@ -7257,7 +7180,7 @@
    "findings"
   ],
   "rows": {
-   "findings": 84,
+   "findings": 83,
    "links": 7,
    "pages": 5
   },
@@ -7267,7 +7190,7 @@
     "groups_total": 0,
     "html_indexable": 5,
     "html_pages": 5,
-    "issues_total": 84,
+    "issues_total": 83,
     "pages_by_representation": {
      "static": 5
     },

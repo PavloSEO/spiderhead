@@ -17,6 +17,9 @@ use crate::audit::AuditContext;
 
 const SEPARATORS: [&str; 6] = [" | ", " — ", " - ", " · ", " :: ", " // "];
 const MIN_IQR_FRACTION_OF_MEDIAN: f64 = 0.10;
+/// A page under this size is not called large however it compares with the rest of the site:
+/// half the absolute threshold. Below it there is no parsing, transfer or indexing cost to fix.
+const LARGE_HTML_FLOOR_BYTES: f64 = 100.0 * 1024.0;
 const HTML_OVER_2MB_BYTES: f64 = 2.0 * 1024.0 * 1024.0;
 
 fn quantile(sorted: &[f64], q: f64) -> f64 {
@@ -105,7 +108,8 @@ pub fn check_html_weight(ctx: &mut AuditContext) {
             "size_vs_median_ratio".into(),
             Value::from(round_to(ratio, 2)),
         );
-        let outlier = size > med * t.large_html_x_median || tukey_upper.is_some_and(|u| size > u);
+        let outlier = size > LARGE_HTML_FLOOR_BYTES
+            && (size > med * t.large_html_x_median || tukey_upper.is_some_and(|u| size > u));
         if size > abs_bytes || outlier {
             ctx.add(
                 "LARGE_HTML",
@@ -505,6 +509,9 @@ pub fn check_content_duplication(ctx: &mut AuditContext) {
     }
 }
 
+/// A shared last segment this short is a brand name: the accepted way to sign a title.
+const BRAND_MAX_WORDS: usize = 4;
+
 /// `check_templated_titles`: one shared title prefix or suffix across most pages.
 pub fn check_templated_titles(ctx: &mut AuditContext) {
     let titles: Vec<String> = ctx
@@ -549,6 +556,9 @@ pub fn check_templated_titles(ctx: &mut AuditContext) {
         }) else {
             continue;
         };
+        if direction == "suffix" && top.0.split_whitespace().count() <= BRAND_MAX_WORDS {
+            continue;
+        }
         if best.as_ref().is_none_or(|b| top.1 > b.2) {
             best = Some((direction, top.0.clone(), top.1));
         }

@@ -259,6 +259,40 @@ fn golden_cdn() {
     }
 }
 
+/// Answers every donor slowly and records how many requests were open at once.
+#[derive(Default)]
+struct Slow {
+    open: std::sync::atomic::AtomicUsize,
+    peak: std::sync::atomic::AtomicUsize,
+}
+
+impl net_client::ReconClient for Slow {
+    fn get(
+        &self,
+        url: &str,
+        _headers: &[(String, String)],
+        _params: &[(String, String)],
+    ) -> Result<net_client::Response, net_client::FetchError> {
+        use std::sync::atomic::Ordering::SeqCst;
+        let open = self.open.fetch_add(1, SeqCst) + 1;
+        self.peak.fetch_max(open, SeqCst);
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        self.open.fetch_sub(1, SeqCst);
+        Err(net_client::FetchError::Transport(url.to_owned()))
+    }
+}
+
+#[test]
+fn backlinks_check_fetches_donors_concurrently_in_order() {
+    let client = Slow::default();
+    let urls: Vec<String> = (1..=4)
+        .map(|n| format!("https://donor{n}.example/"))
+        .collect();
+    let got = backlinks::check_backlinks_with(&client, "example.test", None, &urls, 0, 2);
+    assert_eq!(client.peak.load(std::sync::atomic::Ordering::SeqCst), 2);
+    assert_eq!(got["results"][3]["donor"], urls[3].as_str());
+}
+
 #[test]
 fn golden_backlinks() {
     for case in fixture("backlinks_golden.json")["cases"]
@@ -277,7 +311,7 @@ fn golden_backlinks() {
             })
             .collect();
         let dropped = case["donors"].as_array().unwrap().len() - urls.len();
-        let got = backlinks::check_backlinks_with(&client, &target_domain, None, &urls, dropped);
+        let got = backlinks::check_backlinks_with(&client, &target_domain, None, &urls, dropped, 3);
         assert_eq_diff(case["name"].as_str().unwrap(), &case["expected"], &got);
     }
 }
@@ -441,13 +475,22 @@ fn golden_redirects() {
 
 #[test]
 fn golden_llms_txt() {
-    for case in fixture("llms_txt_golden.json")["cases"].as_array().unwrap() {
+    let mut doc = fixture("llms_txt_golden.json");
+    for case in doc["cases"].as_array_mut().unwrap() {
         let client = client_of(&case["responses"]);
         let got = llms_txt::check_llms_txt_with(
             &client,
             case["url"].as_str().unwrap(),
             case["brand"].as_str(),
         );
+        if spiderhead_golden::bless_enabled() {
+            case["expected"] = got;
+            continue;
+        }
         assert_eq_diff(case["name"].as_str().unwrap(), &case["expected"], &got);
     }
+    spiderhead_golden::bless_json(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/llms_txt_golden.json"),
+        &doc,
+    );
 }

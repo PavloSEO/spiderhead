@@ -136,23 +136,18 @@ impl Walk {
     }
 }
 
-/// Fetch one sitemap document and stream it: index children enqueue and
-/// urlset entries accept as the parser yields them, so nothing buffers the
-/// document's tree (issue #46). Well-formed XML streams through quick-xml;
-/// anything it refuses falls back to the tolerant document parse, bounded by
-/// the fetched-body cap.
-async fn process_target(
+/// Stream one fetched sitemap document: index children enqueue and urlset
+/// entries accept as the parser yields them, so nothing buffers the document's
+/// tree (issue #46). Well-formed XML streams through quick-xml; anything it
+/// refuses falls back to the tolerant document parse, bounded by the
+/// fetched-body cap.
+fn parse_target(
     walk: &mut Walk,
     accepted: &mut Accepted,
-    client: &reqwest::Client,
-    user_agent: &str,
-    gate: Option<&mut spiderhead_fetch::throttle::Throttle>,
     target: &str,
+    fetched: Result<Document, String>,
 ) -> ParsedDoc {
-    if let Some(gate) = gate {
-        gate.wait().await;
-    }
-    let document = match fetch_document(client, user_agent, target).await {
+    let document = match fetched {
         Ok(document) => document,
         Err(error) => {
             return ParsedDoc {
@@ -452,7 +447,6 @@ pub async fn crawl(
     user_agent: &str,
     mut gate: Option<&mut spiderhead_fetch::throttle::Throttle>,
 ) -> Value {
-    let _ = concurrency;
     let root = match normalize_url(url) {
         Ok(root) => root,
         Err(error) => {
@@ -519,53 +513,66 @@ pub async fn crawl(
             walk.visited.insert(url.clone());
             walk.queued.remove(url);
         }
-        for target in &batch {
+        // A throttled walk fetches one document at a time; otherwise up to
+        // `concurrency` are fetched together and streamed in queue order.
+        let window = if gate.is_some() {
+            1
+        } else {
+            concurrency.clamp(1, 10)
+        };
+        for targets in batch.chunks(window) {
             if walk.truncated {
                 // The ceiling tripped earlier in this batch: drain, never append.
                 break;
             }
-            let before = accepted.urls.len();
-            let result = process_target(
-                &mut walk,
-                &mut accepted,
-                client,
-                user_agent,
-                gate.as_deref_mut(),
-                target,
+            if let Some(gate) = gate.as_deref_mut() {
+                gate.wait().await;
+            }
+            let documents = futures::future::join_all(
+                targets
+                    .iter()
+                    .map(|target| fetch_document(client, user_agent, target)),
             )
             .await;
-            match result.kind {
-                ParsedKind::Failed(error) => {
-                    walk.errors.push(json!({"url": result.url, "error": error}));
+            for (target, document) in targets.iter().zip(documents) {
+                if walk.truncated {
+                    break;
                 }
-                ParsedKind::Unknown => {
-                    walk.errors
-                        .push(json!({"url": result.url, "error": "Unknown sitemap format"}));
-                }
-                ParsedKind::Index { declared } => {
-                    walk.parsed_documents += 1;
-                    walk.sitemaps.push(json!({
-                        "url": result.url,
-                        "source": walk.source_of.get(&result.url).cloned().unwrap_or_else(|| "sitemap index".to_owned()),
-                        "type": "index",
-                        "count": declared,
-                        "bytes": result.bytes,
-                        "declared": declared,
-                    }));
-                }
-                ParsedKind::Entries { declared, doc_type } => {
-                    walk.parsed_documents += 1;
-                    if accepted.urls.len() >= MAX_URLS && accepted.urls.len() > before {
-                        walk.truncated = true;
+                let before = accepted.urls.len();
+                let result = parse_target(&mut walk, &mut accepted, target, document);
+                match result.kind {
+                    ParsedKind::Failed(error) => {
+                        walk.errors.push(json!({"url": result.url, "error": error}));
                     }
-                    walk.sitemaps.push(json!({
-                        "url": result.url,
-                        "source": walk.source_of.get(&result.url).cloned().unwrap_or_else(|| "sitemap index".to_owned()),
-                        "type": doc_type,
-                        "count": accepted.urls.len() - before,
-                        "declared": declared,
-                        "bytes": result.bytes,
-                    }));
+                    ParsedKind::Unknown => {
+                        walk.errors
+                            .push(json!({"url": result.url, "error": "Unknown sitemap format"}));
+                    }
+                    ParsedKind::Index { declared } => {
+                        walk.parsed_documents += 1;
+                        walk.sitemaps.push(json!({
+                            "url": result.url,
+                            "source": walk.source_of.get(&result.url).cloned().unwrap_or_else(|| "sitemap index".to_owned()),
+                            "type": "index",
+                            "count": declared,
+                            "bytes": result.bytes,
+                            "declared": declared,
+                        }));
+                    }
+                    ParsedKind::Entries { declared, doc_type } => {
+                        walk.parsed_documents += 1;
+                        if accepted.urls.len() >= MAX_URLS && accepted.urls.len() > before {
+                            walk.truncated = true;
+                        }
+                        walk.sitemaps.push(json!({
+                            "url": result.url,
+                            "source": walk.source_of.get(&result.url).cloned().unwrap_or_else(|| "sitemap index".to_owned()),
+                            "type": doc_type,
+                            "count": accepted.urls.len() - before,
+                            "declared": declared,
+                            "bytes": result.bytes,
+                        }));
+                    }
                 }
             }
         }

@@ -1259,3 +1259,49 @@ fn schema_findings_and_contexts() {
             && by_ctx.contains(&("https://example.org/x", false))
     );
 }
+
+#[test]
+fn local_business_rule_covers_its_subtypes() {
+    let r = check(&ld(
+        r#"{"@context": "https://schema.org", "@type": "Restaurant", "name": "Example Diner"}"#,
+    ));
+    assert_eq!(rich(&r, "Restaurant")["eligible"], false);
+    assert_eq!(
+        rich(&r, "Restaurant")["missing_required"],
+        json!(["address"])
+    );
+}
+
+#[test]
+fn a_product_offer_without_a_price_is_not_a_snippet() {
+    let product = |offers: &str| {
+        check(&ld(&format!(
+            r#"{{"@context": "https://schema.org", "@type": "Product", "name": "Widget", "offers": {offers}}}"#
+        )))
+    };
+    let r = product(r#"{"@type": "Offer", "availability": "InStock"}"#);
+    assert_eq!(rich(&r, "Product")["eligible"], false);
+    assert_eq!(rich(&r, "Product")["note"], "offers carries no price");
+    for offers in [
+        r#"{"@type": "Offer", "price": 0, "priceCurrency": "EUR"}"#,
+        r#"[{"@type": "AggregateOffer", "lowPrice": "5"}]"#,
+        r#"{"@type": "Offer", "priceSpecification": {"@type": "PriceSpecification", "price": 5}}"#,
+    ] {
+        assert_eq!(
+            rich(&product(offers), "Product")["eligible"],
+            true,
+            "{offers}"
+        );
+    }
+}
+
+#[test]
+fn retired_rich_results_make_no_ai_claim() {
+    let r = check(&ld(
+        r#"{"@context": "https://schema.org", "@type": "HowTo", "name": "Fix", "step": "Do"}"#,
+    ));
+    assert_eq!(
+        rich(&r, "HowTo")["note"],
+        "Google no longer shows a rich result for this type"
+    );
+}
