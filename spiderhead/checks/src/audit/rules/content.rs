@@ -106,8 +106,11 @@ pub fn check_content_quality(ctx: &mut AuditContext) {
         let readability = page.rec.get("readability").and_then(Value::as_str);
         if flesch.is_some() || readability.is_some() {
             has_read = true;
-            let difficult = flesch.is_some_and(|f| f < t.readability_flesch_min)
-                || readability.is_some_and(|r| r.to_lowercase().contains("difficult"));
+            // The label decides only without a score: "Fairly Difficult" starts at 50.
+            let difficult = match flesch {
+                Some(score) => score < t.readability_flesch_min,
+                None => readability.is_some_and(|r| r.to_lowercase().contains("difficult")),
+            };
             if difficult {
                 ctx.add(
                     "READABILITY_DIFFICULT",

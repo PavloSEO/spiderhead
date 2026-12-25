@@ -805,6 +805,15 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(sw("full", "--full", "status: include every checklist row"))
         .arg(v("out", "--out", "", Py::TEXT))
         .arg(v("format", "--format", "", Py::TEXT.ch(&["md", "csv", "xlsx", "docx", "json", "pdf"])).id_("fmt")),
+        c("start", "Start here: the next command for a site or a project, and which command does which job.")
+        .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(v("url", "--url", "address of the site to check", Py::TEXT))
+        .arg(v("project", "--project", "SpiderHead project directory", Py::TEXT)),
+        c("tool-run", "Run a tool by its MCP name with JSON arguments.")
+        .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
+        .arg(v("name", "--name", "tool name (seo_parse) or command (parse)", Py::TEXT))
+        .arg(v("arguments", "--arguments", "JSON object with the arguments of that tool", Py::TEXT))
+        .arg(sw("confirm", "--confirm", "the person agreed to a paid or destructive tool")),
         c("tool-catalog", "Discover source-derived tool metadata without advertising every schema up front.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("query", "--query", "", Py::TEXT))

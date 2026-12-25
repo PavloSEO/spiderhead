@@ -187,7 +187,8 @@ fn forbidden_styles_never_appear() {
 fn brief() -> Value {
     json!({
         "ok": true,
-        "scan": {"site": "https://example.com/", "date": "2026-03-05", "pages": 40, "partial": false},
+        "scan": {"site": "https://example.com/", "date": "2026-03-05", "pages": 40,
+                 "html_pages": 38, "partial": false},
         "findings": {"checks": 3, "checks_by_severity": {"warning": 2, "notice": 1}},
         "site_wide": [{"check": "H2_MULTIPLE", "severity": "notice", "findings": 40,
                        "share_of_pages": 1.0}],
@@ -233,4 +234,27 @@ fn site_audit_states_conclusions_in_both_languages() {
     assert!(build("site-audit", &refused, ReportLang::En).is_err());
     assert!(build("site-audit", &json!({}), ReportLang::En).is_err());
     assert!(build("other", &brief(), ReportLang::En).is_err());
+}
+
+/// A broken link is fixed on the pages that hold it, so the slide names them,
+/// and the broken page itself does not take a slide of its own.
+#[test]
+fn a_broken_link_slide_names_the_pages_with_the_link() {
+    use spiderhead_reports::deck::templates::{build, ReportLang};
+    let mut brief = brief();
+    let row = |check: &str| {
+        json!({"check": check, "severity": "critical", "findings": 1,
+               "sections": [{"section": "/gone", "findings": 1,
+                             "example": "https://example.com/gone"}],
+               "example_urls": ["https://example.com/gone"],
+               "linked_from": [{"url": "https://example.com/gone", "leads_to": null, "pages": 7,
+                                "examples": ["https://example.com/blog/a"]}]})
+    };
+    brief["problems"] = json!([row("BROKEN_INTERNAL_LINK"), row("BROKEN_PAGE_4XX")]);
+    brief["findings"]["checks_by_severity"]["critical"] = json!(2);
+    let html = render(&build("site-audit", &brief, ReportLang::Ru).expect("deck"));
+    assert!(html.contains("Страницы со ссылкой на https://example.com/gone: 7"));
+    assert!(html.contains("https://example.com/blog/a"));
+    assert_eq!(html.matches("Страницы со ссылкой на").count(), 1);
+    assert!(html.contains("Начать с критичного: 1 проблема"));
 }

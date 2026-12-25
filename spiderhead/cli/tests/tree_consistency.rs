@@ -17,7 +17,9 @@ fn flat_commands() -> Vec<String> {
 
 /// Commands the catalogue deliberately does not own: the structural group
 /// heads and the delegated/binary-surface commands.
-const STRUCTURAL: [&str; 10] = [
+const STRUCTURAL: [&str; 12] = [
+    "find",
+    "commands",
     "version",
     "scan",
     "logs",
@@ -85,7 +87,7 @@ fn tree_covers_exactly_the_catalogued_commands() {
     assert_eq!(flat_set, direct_set);
     assert_eq!(flat.len(), flat_set.len());
     assert_eq!(direct.len(), direct_set.len());
-    assert_eq!(flat.len(), 261);
+    assert_eq!(flat.len(), 263);
 }
 
 #[test]
@@ -344,6 +346,39 @@ fn hint_commands_are_real_commands() {
         let argv: Vec<&str> = line.split_whitespace().collect();
         if let Err(error) = spiderhead_cli::spec::command().try_get_matches_from(argv) {
             panic!("{command}\n{error}");
+        }
+    }
+}
+
+/// `find` and the first help screen know every command, and their examples run.
+#[test]
+fn the_guide_covers_every_command() {
+    use spiderhead_cli::spec::{about, repeats_name, NOT_BUILT};
+    let guide = spiderhead_mcp::guide::guide();
+    let listed: BTreeSet<&str> = guide.commands.iter().map(|e| e.command.as_str()).collect();
+    assert_eq!(
+        listed.len(),
+        guide.commands.len(),
+        "a command is listed twice"
+    );
+    let flat = flat_commands();
+    let real: BTreeSet<&str> = flat
+        .iter()
+        .map(String::as_str)
+        .filter(|name| !NOT_BUILT.contains(&&[*name][..]))
+        .collect();
+    assert_eq!(listed, real);
+    for name in &real {
+        assert!(!about(name).is_empty(), "{name} has no description");
+        assert!(!repeats_name(name, about(name)), "{name}: {}", about(name));
+    }
+    for entry in &guide.commands {
+        let argv = common::shell_split(&entry.example);
+        let parsed = spiderhead_cli::spec::command().try_get_matches_from(&argv);
+        if let Err(error) = parsed {
+            // `<command> --help` is the example where the input depends on the project.
+            let help = error.kind() == clap::error::ErrorKind::DisplayHelp;
+            assert!(help, "{}: {error}", entry.example);
         }
     }
 }

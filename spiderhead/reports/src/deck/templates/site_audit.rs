@@ -68,7 +68,7 @@ fn missing(enable: &str, lang: ReportLang) -> &'static str {
             "loading of images, styles and scripts",
             "загрузка картинок, стилей и скриптов",
         )
-    } else if enable.contains("--sitemap") {
+    } else if enable.contains("sitemap") {
         ("the sitemap", "карта сайта")
     } else if enable.contains("lighthouse") {
         ("speed measurements", "замеры скорости")
@@ -86,13 +86,55 @@ fn missing(enable: &str, lang: ReportLang) -> &'static str {
 }
 
 /// Where the problem sits: site sections with an example, else example pages.
-fn places(problem: &Value, lang: ReportLang) -> Value {
+fn places(problem: &Value, site: &str, lang: ReportLang) -> Value {
+    let linked = problem["linked_from"]
+        .as_array()
+        .map_or(&[][..], Vec::as_slice);
+    if let [one] = linked {
+        let total = one["pages"].as_i64().unwrap_or(0);
+        let target = one["url"].as_str().unwrap_or_default();
+        return json!({
+            "columns": [{"label": match lang {
+                ReportLang::En => format!("Pages that link to {target}: {total}"),
+                ReportLang::Ru => format!("Страницы со ссылкой на {target}: {total}"),
+            }}],
+            "rows": one["examples"].as_array().into_iter().flatten()
+                .map(|url| json!([url])).collect::<Vec<_>>(),
+        });
+    }
+    if !linked.is_empty() {
+        // Four columns hold paths, not whole addresses.
+        let short = |url: &Value| {
+            let url = url.as_str().unwrap_or("–");
+            url.strip_prefix(site.trim_end_matches('/'))
+                .filter(|path| path.starts_with('/'))
+                .unwrap_or(url)
+                .to_owned()
+        };
+        return json!({
+            "columns": [{"label": lang.pick("Address in the link", "Адрес в ссылке")},
+                        {"label": lang.pick("Leads to", "Куда ведёт")},
+                        {"label": lang.pick("Pages with it", "Страниц с ней"), "align": "right"},
+                        {"label": lang.pick("For example", "Например")}],
+            "rows": linked.iter().map(|row| json!([
+                short(&row["url"]), short(&row["leads_to"]), row["pages"],
+                short(&row["examples"][0]),
+            ])).collect::<Vec<_>>(),
+        });
+    }
     let sections = problem["sections"]
         .as_array()
         .map_or(&[][..], Vec::as_slice);
     if sections.len() > 1 {
+        let all = problem["sections_total"].as_u64().unwrap_or(0) as usize;
+        let shown = sections.len().min(SLIDE_ROWS);
+        let label = match lang {
+            _ if all <= shown => lang.pick("Section", "Раздел").to_owned(),
+            ReportLang::En => format!("Section ({shown} of {all})"),
+            ReportLang::Ru => format!("Раздел ({shown} из {all})"),
+        };
         return json!({
-            "columns": [{"label": lang.pick("Section", "Раздел")},
+            "columns": [{"label": label},
                         {"label": lang.pick("Findings", "Находок"), "align": "right"},
                         {"label": lang.pick("For example", "Например")}],
             "rows": sections.iter().take(SLIDE_ROWS).map(|place| json!([
@@ -130,6 +172,17 @@ fn conclusion(problem: &Value, name: &str, lang: ReportLang) -> String {
     let Some(top) = sections.first().and_then(|s| s["section"].as_str()) else {
         return name.to_owned();
     };
+    // One address is named as it is; "only in" is for a section of the site.
+    if sections.len() == 1 && !top.ends_with("/*") {
+        return match (problem["findings"].as_i64(), top) {
+            (Some(1), top) if top != "/" => format!("{name}: {top}"),
+            _ => name.to_owned(),
+        };
+    }
+    let leads = sections.len() < 2 || sections[0]["findings"] != sections[1]["findings"];
+    if !leads {
+        return name.to_owned();
+    }
     let top = section(top);
     match (sections.len() > 1, lang) {
         (true, ReportLang::En) => format!("{name}, mostly in {top}"),
@@ -143,16 +196,29 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
     let site = brief["scan"]["site"]
         .as_str()
         .ok_or("scan.site is missing")?;
-    let pages = number(brief, "/scan/pages")?;
+    let addresses = number(brief, "/scan/pages")?;
+    let pages = number(brief, "/scan/html_pages")?;
     let kinds = number(brief, "/findings/checks")?;
     let problems = brief["problems"].as_array().ok_or("problems are missing")?;
     let site_wide = brief["site_wide"]
         .as_array()
         .ok_or("site_wide is missing")?;
+    // A broken page and the links to it are one job: the links slide names both.
+    let twin = |row: &Value| {
+        row["check"] == "BROKEN_PAGE_4XX"
+            && problems.iter().any(|other| {
+                other["check"] == "BROKEN_INTERNAL_LINK"
+                    && other["example_urls"] == row["example_urls"]
+                    && other["findings"] == row["findings"]
+            })
+    };
+    let twins = problems.iter().filter(|row| twin(row)).count() as i64;
+    let kinds = kinds - twins;
     let of_level = |name: &str| {
-        brief["findings"]["checks_by_severity"][name]
+        let all = brief["findings"]["checks_by_severity"][name]
             .as_i64()
-            .unwrap_or(0)
+            .unwrap_or(0);
+        all - if name == "critical" { twins } else { 0 }
     };
     let check_of = |row: &Value| row["check"].as_str().unwrap_or_default().to_owned();
     let level_of =
@@ -185,7 +251,10 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
                 "важных проблем"
             )
         ),
-        (.., ReportLang::En) => format!("Start with {critical} critical problems of {kinds}"),
+        (.., ReportLang::En) => {
+            let noun = if critical == 1 { "problem" } else { "problems" };
+            format!("Start with {critical} critical {noun} of {kinds}")
+        }
         (.., ReportLang::Ru) => format!(
             "Начать с критичного: {} из {kinds}",
             count_ru(critical, "проблема", "проблемы", "проблем")
@@ -196,7 +265,7 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
     let specific: Vec<&Value> = problems
         .iter()
         .filter(serious)
-        .filter(|p| !everywhere(p))
+        .filter(|p| !everywhere(p) && !twin(p))
         .collect();
     if let Some(first) = specific.first().copied().or_else(|| problems.first()) {
         let name = mid_sentence(&conclusion(first, &title(&check_of(first), lang), lang));
@@ -267,7 +336,7 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
     if !problems.is_empty() {
         let first: Vec<&Value> = problems
             .iter()
-            .filter(|p| !everywhere(p))
+            .filter(|p| !everywhere(p) && !twin(p))
             .take(SLIDE_ROWS)
             .collect();
         if !first.is_empty() {
@@ -276,7 +345,7 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
                                    "Порядок работ: сначала важное на отдельных страницах"),
                 "table": {
                     "columns": [{"label": lang.pick("What to fix", "Что исправить")},
-                                {"label": lang.pick("Mostly in", "Чаще всего в")},
+                                {"label": lang.pick("Where", "Где")},
                                 {"label": lang.pick("Importance", "Важность")},
                                 {"label": lang.pick("Findings", "Находок"), "align": "right"}],
                     "rows": first.iter().map(|p| json!([
@@ -299,19 +368,25 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
         slides.push(json!({
             "title": conclusion(problem, &title(&check, lang), lang),
             "kpis": [{"label": match problem["severity"].as_str() {
-                          Some("critical") => lang.pick("critical findings", "критичных находок"),
-                          _ => lang.pick("important findings", "важных находок"),
+                          Some("critical") => lang.pick("found, critical", "найдено, критично"),
+                          _ => lang.pick("found, important", "найдено, важно"),
                       },
                       "value": problem["findings"]}],
             "points": points,
-            "table": places(problem, lang),
+            "table": places(problem, site, lang),
             "source": format!("{source}, {check}"),
         }));
     }
 
     if shared > 0 {
+        let hidden = site_wide.len().saturating_sub(SLIDE_ROWS);
         slides.push(json!({
             "title": shared_line,
+            "points": match (hidden, lang) {
+                (0, _) => json!([]),
+                (_, ReportLang::En) => json!([format!("{hidden} more are in the appendix")]),
+                (_, ReportLang::Ru) => json!([format!("Ещё {hidden} в приложении")]),
+            },
             "table": {
                 "columns": [{"label": lang.pick("What to fix", "Что исправить")},
                             {"label": lang.pick("Importance", "Важность")},
@@ -392,8 +467,12 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
     };
 
     let mut method = vec![match lang {
-        ReportLang::En => format!("SpiderHead crawled the site from {site}. {checked}."),
-        ReportLang::Ru => format!("SpiderHead обошёл сайт, начиная с {site}. {checked}."),
+        ReportLang::En => format!(
+            "SpiderHead crawled the site from {site}. {checked}, addresses in all: {addresses}."
+        ),
+        ReportLang::Ru => format!(
+            "SpiderHead обошёл сайт, начиная с {site}. {checked}, всего адресов: {addresses}."
+        ),
     }];
     if brief["scan"]["partial"] == json!(true) {
         let left = brief["scan"]["known_but_not_crawled"].as_i64().unwrap_or(0);
@@ -422,6 +501,19 @@ pub(super) fn build(brief: &Value, lang: ReportLang) -> Result<Value, String> {
         method.push(match lang {
             ReportLang::En => format!("Not measured: {waiting} checks. They need {needs}."),
             ReportLang::Ru => format!("Не измерено проверок: {waiting}. Для них нужны: {needs}."),
+        });
+    }
+    let unavailable = brief["not_measured"]["not_applicable_or_unavailable"]
+        .as_i64()
+        .unwrap_or(0);
+    if unavailable > 0 {
+        method.push(match lang {
+            ReportLang::En => format!(
+                "Another {unavailable} checks do not apply to this site or had no data for it."
+            ),
+            ReportLang::Ru => {
+                format!("Ещё проверок не подошло сайту или не получило данных: {unavailable}.")
+            }
         });
     }
     method.push(

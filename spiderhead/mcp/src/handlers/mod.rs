@@ -48,6 +48,7 @@ pub mod sources_net;
 pub mod sources_providers;
 pub mod sources_traffic;
 pub mod sources_yandex;
+pub mod start;
 pub mod update;
 pub mod url_checks;
 pub mod verification;
@@ -205,6 +206,8 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("update_check", update::update_check),
         ("update_download", update::update_download),
         ("tool_catalog", control::tool_catalog),
+        ("start", start::start),
+        ("tool_run", start::tool_run),
         ("skill_list", control::skill_list),
         ("skill_show", control::skill_show),
         ("scenario_list", control::scenario_list),

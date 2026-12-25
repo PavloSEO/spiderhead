@@ -762,7 +762,7 @@
    "findings": {
     "exported": true,
     "reason": "",
-    "source_rows": 155,
+    "source_rows": 154,
     "state": "complete"
    },
    "links": {
@@ -1023,7 +1023,7 @@
     "check": "BROKEN_PAGE_4XX",
     "details": {
      "inlinks": 1,
-     "status": null
+     "status": 404
     },
     "evidence": {
      "contract": {
@@ -10923,80 +10923,6 @@
     "target_url": "{BASE}/js.html"
    },
    {
-    "check": "READABILITY_DIFFICULT",
-    "details": {
-     "flesch": 32.0,
-     "min": 30,
-     "readability": "difficult"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000139",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:7",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:7",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:7",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:7",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:7",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000139",
-    "locations": null,
-    "message": "Text is difficult to read (low Flesch score)",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
-    "target_url": "{BASE}/large.html"
-   },
-   {
     "check": "TITLE_EQUALS_H1",
     "details": {
      "value": "Basic site home"
@@ -11005,7 +10931,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000140",
+       "observation_id": "issue:ISSUE-000139",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11044,6 +10970,78 @@
        {
         "id": "evidence:v1:<UUID:1>:responses:<HASH>",
         "observation_id": "response_id:1",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "responses",
+        "state": "measured"
+       }
+      ],
+      "representation": "static",
+      "role": "target",
+      "scan_uuid": "<UUID:1>",
+      "source_table": "pages",
+      "state": "measured"
+     }
+    },
+    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
+    "id": "ISSUE-000139",
+    "locations": null,
+    "message": "Title is identical to the H1",
+    "occurrences_count": 1,
+    "severity": "opportunity",
+    "source": "SF-derived",
+    "status_code": null,
+    "target_url": "{BASE}/"
+   },
+   {
+    "check": "TITLE_EQUALS_H1",
+    "details": {
+     "value": "About the basic site"
+    },
+    "evidence": {
+     "contract": {
+      "finding": {
+       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
+       "observation_id": "issue:ISSUE-000140",
+       "role": "finding_projection",
+       "scan_uuid": "<UUID:1>",
+       "source_table": "audit",
+       "state": "measured"
+      },
+      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+      "observation_id": "url_id:2",
+      "observations": [
+       {
+        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
+        "observation_id": "url_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "pages",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
+        "observation_id": "url_id:2",
+        "representation": "",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "urls",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
+        "observation_id": "document_id:2",
+        "representation": "static",
+        "role": "target",
+        "scan_uuid": "<UUID:1>",
+        "source_table": "documents",
+        "state": "measured"
+       },
+       {
+        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
+        "observation_id": "response_id:2",
         "representation": "static",
         "role": "target",
         "scan_uuid": "<UUID:1>",
@@ -11066,78 +11064,6 @@
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
-    "target_url": "{BASE}/"
-   },
-   {
-    "check": "TITLE_EQUALS_H1",
-    "details": {
-     "value": "About the basic site"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000141",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:2",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000141",
-    "locations": null,
-    "message": "Title is identical to the H1",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
     "target_url": "{BASE}/about.html"
    },
    {
@@ -11149,7 +11075,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000142",
+       "observation_id": "issue:ISSUE-000141",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11203,7 +11129,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000142",
+    "id": "ISSUE-000141",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -11221,7 +11147,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000143",
+       "observation_id": "issue:ISSUE-000142",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11275,7 +11201,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000143",
+    "id": "ISSUE-000142",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -11293,7 +11219,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000144",
+       "observation_id": "issue:ISSUE-000143",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11347,7 +11273,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000144",
+    "id": "ISSUE-000143",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -11365,7 +11291,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000145",
+       "observation_id": "issue:ISSUE-000144",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11419,7 +11345,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000145",
+    "id": "ISSUE-000144",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -11437,7 +11363,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000146",
+       "observation_id": "issue:ISSUE-000145",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11491,7 +11417,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000146",
+    "id": "ISSUE-000145",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -11509,7 +11435,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000147",
+       "observation_id": "issue:ISSUE-000146",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11563,7 +11489,7 @@
      }
     },
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000147",
+    "id": "ISSUE-000146",
     "locations": null,
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
@@ -11583,7 +11509,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000148",
+       "observation_id": "issue:ISSUE-000147",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11637,7 +11563,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000148",
+    "id": "ISSUE-000147",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -11657,7 +11583,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000149",
+       "observation_id": "issue:ISSUE-000148",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11711,7 +11637,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000149",
+    "id": "ISSUE-000148",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -11731,7 +11657,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000150",
+       "observation_id": "issue:ISSUE-000149",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11785,7 +11711,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000150",
+    "id": "ISSUE-000149",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -11805,7 +11731,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000151",
+       "observation_id": "issue:ISSUE-000150",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11859,7 +11785,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000151",
+    "id": "ISSUE-000150",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -11879,7 +11805,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000152",
+       "observation_id": "issue:ISSUE-000151",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -11933,7 +11859,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000152",
+    "id": "ISSUE-000151",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -11953,7 +11879,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000153",
+       "observation_id": "issue:ISSUE-000152",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12007,7 +11933,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000153",
+    "id": "ISSUE-000152",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -12027,7 +11953,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000154",
+       "observation_id": "issue:ISSUE-000153",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12081,7 +12007,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000154",
+    "id": "ISSUE-000153",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -12101,7 +12027,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000155",
+       "observation_id": "issue:ISSUE-000154",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -12155,7 +12081,7 @@
      }
     },
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000155",
+    "id": "ISSUE-000154",
     "locations": null,
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
@@ -13142,7 +13068,7 @@
    "findings"
   ],
   "rows": {
-   "findings": 155,
+   "findings": 154,
    "links": 19,
    "pages": 10
   },
@@ -13152,7 +13078,7 @@
     "groups_total": 6,
     "html_indexable": 8,
     "html_pages": 9,
-    "issues_total": 155,
+    "issues_total": 154,
     "pages_by_representation": {
      "static": 10
     },

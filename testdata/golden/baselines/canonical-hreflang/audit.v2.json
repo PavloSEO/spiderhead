@@ -7,7 +7,7 @@
  },
  "collections": {
   "/groups": 1,
-  "/issues": 137,
+  "/issues": 133,
   "/pages": 10,
   "/summary/saved_corpus_derivations/duplicates/exact_groups": 0,
   "/summary/saved_corpus_derivations/duplicates/excluded": 10,
@@ -39,7 +39,7 @@
   },
   "issues": {
    "$audit_v2_collection": "/issues",
-   "count": 137
+   "count": 133
   },
   "pages": {
    "$audit_v2_collection": "/pages",
@@ -918,7 +918,7 @@
     "MISSING_X_FRAME_OPTIONS": 10,
     "NON_INDEXABLE_LINKED": 4,
     "OUTLINK_TO_LOCALHOST": 10,
-    "READABILITY_DIFFICULT": 6,
+    "READABILITY_DIFFICULT": 2,
     "SITEMAP_NOT_IN_ROBOTS": 1,
     "STRUCTURED_DATA_MISSING": 6,
     "THIN_CONTENT": 6,
@@ -929,6 +929,7 @@
    "by_severity": {
     "critical": 0,
     "notice": 81,
+    "opportunity": 21,
     "warning": 31
    },
    "check_coverage": {
@@ -11261,11 +11262,6 @@
      "share": 0.6
     },
     {
-     "check": "READABILITY_DIFFICULT",
-     "pages": 6,
-     "share": 0.6
-    },
-    {
      "check": "STRUCTURED_DATA_MISSING",
      "pages": 6,
      "share": 0.6
@@ -11517,7 +11513,7 @@
     "groups_total": 1,
     "html_indexable": 6,
     "html_pages": 10,
-    "issues_total": 137,
+    "issues_total": 133,
     "pages_by_representation": {
      "static": 10
     },
@@ -20173,80 +20169,6 @@
    {
     "check": "READABILITY_DIFFICULT",
     "details": {
-     "flesch": 31.5,
-     "min": 30,
-     "readability": "difficult"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000120",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:1",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:1",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:1",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:1",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:1",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fingerprint": "0e9f0253af14",
-    "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000120",
-    "message": "Text is difficult to read (low Flesch score)",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
-    "target_url": "{BASE}/"
-   },
-   {
-    "check": "READABILITY_DIFFICULT",
-    "details": {
      "flesch": 0.0,
      "min": 30,
      "readability": "very difficult"
@@ -20255,7 +20177,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000121",
+       "observation_id": "issue:ISSUE-000120",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -20310,7 +20232,7 @@
     },
     "fingerprint": "e5b2b9fe591b",
     "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000121",
+    "id": "ISSUE-000120",
     "message": "Text is difficult to read (low Flesch score)",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -20329,7 +20251,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000122",
+       "observation_id": "issue:ISSUE-000121",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -20384,235 +20306,13 @@
     },
     "fingerprint": "36aa5dd1b81a",
     "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000122",
+    "id": "ISSUE-000121",
     "message": "Text is difficult to read (low Flesch score)",
     "occurrences_count": 1,
     "severity": "opportunity",
     "source": "SF-derived",
     "status_code": null,
     "target_url": "{BASE}/canon-self.html"
-   },
-   {
-    "check": "READABILITY_DIFFICULT",
-    "details": {
-     "flesch": 33.6,
-     "min": 30,
-     "readability": "difficult"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000123",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:3",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:3",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:3",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fingerprint": "02c7239b88d5",
-    "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000123",
-    "message": "Text is difficult to read (low Flesch score)",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
-    "target_url": "{BASE}/de/"
-   },
-   {
-    "check": "READABILITY_DIFFICULT",
-    "details": {
-     "flesch": 33.6,
-     "min": 30,
-     "readability": "difficult"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000124",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:2",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:2",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:2",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fingerprint": "ce2c6d76ffa5",
-    "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000124",
-    "message": "Text is difficult to read (low Flesch score)",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
-    "target_url": "{BASE}/en/"
-   },
-   {
-    "check": "READABILITY_DIFFICULT",
-    "details": {
-     "flesch": 30.5,
-     "min": 30,
-     "readability": "difficult"
-    },
-    "evidence": {
-     "contract": {
-      "finding": {
-       "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000125",
-       "role": "finding_projection",
-       "scan_uuid": "<UUID:1>",
-       "source_table": "audit",
-       "state": "measured"
-      },
-      "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-      "observation_id": "url_id:4",
-      "observations": [
-       {
-        "id": "evidence:v1:<UUID:1>:pages:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "pages",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:urls:<HASH>",
-        "observation_id": "url_id:4",
-        "representation": "",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "urls",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:documents:<HASH>",
-        "observation_id": "document_id:4",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "documents",
-        "state": "measured"
-       },
-       {
-        "id": "evidence:v1:<UUID:1>:responses:<HASH>",
-        "observation_id": "response_id:4",
-        "representation": "static",
-        "role": "target",
-        "scan_uuid": "<UUID:1>",
-        "source_table": "responses",
-        "state": "measured"
-       }
-      ],
-      "representation": "static",
-      "role": "target",
-      "scan_uuid": "<UUID:1>",
-      "source_table": "pages",
-      "state": "measured"
-     }
-    },
-    "fingerprint": "d7bd361c2af1",
-    "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-    "id": "ISSUE-000125",
-    "message": "Text is difficult to read (low Flesch score)",
-    "occurrences_count": 1,
-    "severity": "opportunity",
-    "source": "SF-derived",
-    "status_code": null,
-    "target_url": "{BASE}/fr/"
    },
    {
     "check": "TITLE_EQUALS_H1",
@@ -20623,7 +20323,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000126",
+       "observation_id": "issue:ISSUE-000122",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -20678,7 +20378,7 @@
     },
     "fingerprint": "598e4228da4e",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000126",
+    "id": "ISSUE-000122",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -20695,7 +20395,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000127",
+       "observation_id": "issue:ISSUE-000123",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -20750,7 +20450,7 @@
     },
     "fingerprint": "6d0f0a5acaad",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000127",
+    "id": "ISSUE-000123",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -20767,7 +20467,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000128",
+       "observation_id": "issue:ISSUE-000124",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -20822,7 +20522,7 @@
     },
     "fingerprint": "313514190164",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000128",
+    "id": "ISSUE-000124",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -20839,7 +20539,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000129",
+       "observation_id": "issue:ISSUE-000125",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -20894,7 +20594,7 @@
     },
     "fingerprint": "08a0ed966a45",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000129",
+    "id": "ISSUE-000125",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -20911,7 +20611,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000130",
+       "observation_id": "issue:ISSUE-000126",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -20966,7 +20666,7 @@
     },
     "fingerprint": "de3f92f0542e",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000130",
+    "id": "ISSUE-000126",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -20983,7 +20683,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000131",
+       "observation_id": "issue:ISSUE-000127",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -21038,7 +20738,7 @@
     },
     "fingerprint": "0675f2bbc078",
     "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-    "id": "ISSUE-000131",
+    "id": "ISSUE-000127",
     "message": "Title is identical to the H1",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -21057,7 +20757,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000132",
+       "observation_id": "issue:ISSUE-000128",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -21112,7 +20812,7 @@
     },
     "fingerprint": "22ee1ae8b7bf",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000132",
+    "id": "ISSUE-000128",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -21131,7 +20831,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000133",
+       "observation_id": "issue:ISSUE-000129",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -21186,7 +20886,7 @@
     },
     "fingerprint": "933facc2da50",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000133",
+    "id": "ISSUE-000129",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -21205,7 +20905,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000134",
+       "observation_id": "issue:ISSUE-000130",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -21260,7 +20960,7 @@
     },
     "fingerprint": "2b4e4fb55502",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000134",
+    "id": "ISSUE-000130",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -21279,7 +20979,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000135",
+       "observation_id": "issue:ISSUE-000131",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -21334,7 +21034,7 @@
     },
     "fingerprint": "42a8f8455df3",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000135",
+    "id": "ISSUE-000131",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -21353,7 +21053,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000136",
+       "observation_id": "issue:ISSUE-000132",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -21408,7 +21108,7 @@
     },
     "fingerprint": "fdcc5a2002ea",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000136",
+    "id": "ISSUE-000132",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -21427,7 +21127,7 @@
      "contract": {
       "finding": {
        "id": "evidence:v1:<UUID:1>:audit:<HASH>",
-       "observation_id": "issue:ISSUE-000137",
+       "observation_id": "issue:ISSUE-000133",
        "role": "finding_projection",
        "scan_uuid": "<UUID:1>",
        "source_table": "audit",
@@ -21482,7 +21182,7 @@
     },
     "fingerprint": "9dafbf549309",
     "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-    "id": "ISSUE-000137",
+    "id": "ISSUE-000133",
     "message": "Title falls below the configured length threshold",
     "occurrences_count": 1,
     "severity": "opportunity",
@@ -21509,9 +21209,8 @@
      "ISSUE-000097",
      "ISSUE-000103",
      "ISSUE-000113",
-     "ISSUE-000120",
-     "ISSUE-000126",
-     "ISSUE-000132"
+     "ISSUE-000122",
+     "ISSUE-000128"
     ],
     "issues": [
      "HTTP_URL",
@@ -21526,7 +21225,6 @@
      "STRUCTURED_DATA_MISSING",
      "VIEWPORT_MISSING",
      "DESC_TOO_SHORT",
-     "READABILITY_DIFFICULT",
      "TITLE_EQUALS_H1",
      "TITLE_TOO_SHORT"
     ],
@@ -21581,9 +21279,8 @@
      "ISSUE-000101",
      "ISSUE-000111",
      "ISSUE-000117",
-     "ISSUE-000124",
-     "ISSUE-000130",
-     "ISSUE-000136"
+     "ISSUE-000126",
+     "ISSUE-000132"
     ],
     "issues": [
      "HTTP_URL",
@@ -21597,7 +21294,6 @@
      "STRUCTURED_DATA_MISSING",
      "VIEWPORT_MISSING",
      "DESC_TOO_SHORT",
-     "READABILITY_DIFFICULT",
      "TITLE_EQUALS_H1",
      "TITLE_TOO_SHORT"
     ],
@@ -21653,9 +21349,8 @@
      "ISSUE-000110",
      "ISSUE-000116",
      "ISSUE-000119",
-     "ISSUE-000123",
-     "ISSUE-000129",
-     "ISSUE-000135"
+     "ISSUE-000125",
+     "ISSUE-000131"
     ],
     "issues": [
      "HTTP_URL",
@@ -21670,7 +21365,6 @@
      "VIEWPORT_MISSING",
      "DESC_TOO_SHORT",
      "LOW_TEXT_RATIO",
-     "READABILITY_DIFFICULT",
      "TITLE_EQUALS_H1",
      "TITLE_TOO_SHORT"
     ],
@@ -21728,9 +21422,8 @@
      "ISSUE-000102",
      "ISSUE-000112",
      "ISSUE-000118",
-     "ISSUE-000125",
-     "ISSUE-000131",
-     "ISSUE-000137"
+     "ISSUE-000127",
+     "ISSUE-000133"
     ],
     "issues": [
      "HREFLANG_INVALID_CODE",
@@ -21747,7 +21440,6 @@
      "STRUCTURED_DATA_MISSING",
      "VIEWPORT_MISSING",
      "DESC_TOO_SHORT",
-     "READABILITY_DIFFICULT",
      "TITLE_EQUALS_H1",
      "TITLE_TOO_SHORT"
     ],
@@ -21802,9 +21494,9 @@
      "ISSUE-000099",
      "ISSUE-000109",
      "ISSUE-000115",
-     "ISSUE-000122",
-     "ISSUE-000128",
-     "ISSUE-000134"
+     "ISSUE-000121",
+     "ISSUE-000124",
+     "ISSUE-000130"
     ],
     "issues": [
      "HTTP_URL",
@@ -22067,9 +21759,9 @@
      "ISSUE-000098",
      "ISSUE-000107",
      "ISSUE-000114",
-     "ISSUE-000121",
-     "ISSUE-000127",
-     "ISSUE-000133"
+     "ISSUE-000120",
+     "ISSUE-000123",
+     "ISSUE-000129"
     ],
     "issues": [
      "CANONICAL_MISSING",

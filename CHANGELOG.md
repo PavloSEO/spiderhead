@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- First steps: `start` (MCP `seo_start`) names the next command for a site or a project. `find` turns plain words, English or Russian, into the command with a line to run. `--help` opens with 15 task sections instead of 260 names; `commands` lists one section, one role or everything. Every command has a real description.
+- MCP: `seo_tool_run` calls any tool by name, so a client can list the eight tools of the `router` profile and reach the rest; paid and destructive tools need `confirm: true`. The server sends instructions on connect, and `mcp config` prints the `router` profile unless `--profile` says otherwise. A scan file is accepted as `scan`, `input_path` or `scan_file` alike, and `seo_scan_findings_page` reads a scan file outside a project.
+- CLI: `--input` with a key the command does not know is an error that names the key; a repeated option is an error instead of keeping the last value in silence.
+- Crawl: `sitemaps.auto_discover` works: the crawl reads the sitemaps robots.txt declares. The setting was documented and had no effect, so pages without internal links were missed. The answer of `crawl-site` leaves out the row per check (200 KB on any site); the saved audit keeps it.
+- Scan: `audit-brief` names each broken or redirected address, where it leads and the pages that link to it (`linked_from`), and places image findings on the page that holds the image. `scan-findings-page` reads crawls made with `resources.fetch`.
+- Reports: the site audit shows the pages to edit for broken and redirected links, counts HTML pages apart from other addresses and says how many checks had no data.
+- Checks: `READABILITY_DIFFICULT` goes by the measured score and no longer flags "Fairly Difficult" pages above the threshold. `summary.by_severity` counts opportunities.
 - Screaming Frog: `sf run` (MCP `sf_audit_run`) works. `--exports-dir` audits existing CSV/XLSX exports without Screaming Frog installed and writes `audit.json` and `audit.md` with severity counts and the checks it had to skip, with reasons; `--crawl`, `--crawl-list` and `--load-crawl` run the installed licensed Screaming Frog CLI first. `sf save-config` copies the latest crawl configuration.
 - Reports: `report-deck` (MCP `seo_report_deck`) writes a finished report as slides: PDF, HTML or JSON, English or Russian. The `site-audit` template takes a scan, a project or the `audit.json` of `sf run`; an agent can also pass its own slides in the `spiderhead.deck/1` format.
 - Reports: `report-build --format pdf` prints a crawl audit with that template: about 15 pages instead of 80. The browserless PDF writer, which left findings out and still answered "complete", is removed; a PDF needs a local Chrome, Edge or Chromium.

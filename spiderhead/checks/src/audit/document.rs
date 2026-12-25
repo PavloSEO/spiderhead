@@ -296,7 +296,7 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
     );
     summary.insert("totals".into(), Value::Object(totals));
     let mut sev_block = Map::new();
-    for sev in ["critical", "warning", "notice"] {
+    for sev in ["critical", "warning", "notice", "opportunity"] {
         sev_block.insert(
             sev.into(),
             Value::from(by_severity.get(sev).copied().unwrap_or(0)),

@@ -39,13 +39,48 @@ pub fn doctor(args: &Value) -> Result<Value, ToolError> {
 /// The source-derived reference of every tool, generated from the tool definitions.
 const TOOL_REFERENCE: &str = include_str!("../../data/tool_reference.json");
 
-fn tool_reference() -> &'static [Value] {
+pub(crate) fn tool_reference() -> &'static [Value] {
     static TOOLS: std::sync::LazyLock<Vec<Value>> = std::sync::LazyLock::new(|| {
         let mut tools: Vec<Value> = serde_json::from_str(TOOL_REFERENCE).unwrap_or_default();
         tools.retain(|tool| tool["name"].as_str().is_some_and(crate::catalog::is_built));
         tools
     });
     &TOOLS
+}
+
+/// The first sentence of a command's description, for `--help`.
+pub fn summary_of(command: &str) -> Option<String> {
+    let tool = tool_reference()
+        .iter()
+        .find(|tool| tool["command"] == command)?;
+    let text = tool["summary"].as_str()?.replace("``", "`");
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let end = text
+        .match_indices(". ")
+        .map(|(at, _)| at)
+        .find(|at| !text[..*at].ends_with("e.g") && !text[..*at].ends_with("i.e"));
+    Some(match end {
+        Some(at) => format!("{}.", &text[..at]),
+        None => text,
+    })
+}
+
+/// Every argument name a command's tool takes, or `None` for a command without a tool.
+pub fn arguments_of(command: &str) -> Option<Vec<&'static str>> {
+    let name = tool_reference()
+        .iter()
+        .find(|tool| tool["command"] == command)?["name"]
+        .as_str()?;
+    let catalog = crate::catalog::Catalog::global();
+    let spec = catalog.specs().find(|spec| spec["name"] == name)?;
+    let keys = |value: &'static Value| value.as_object().into_iter().flat_map(|map| map.keys());
+    let extra = catalog.input_extensions().get(name).unwrap_or(&Value::Null);
+    Some(
+        keys(&spec["inputSchema"]["properties"])
+            .chain(keys(extra))
+            .map(String::as_str)
+            .collect(),
+    )
 }
 
 /// `tool_catalog`: discover tool metadata without advertising every schema up front.
@@ -73,16 +108,19 @@ pub fn tool_catalog(args: &Value) -> Result<Value, ToolError> {
     }
     let folded = query.to_lowercase();
     let words: Vec<&str> = folded.split_whitespace().collect();
-    let mut matches: Vec<Value> = Vec::new();
+    let mut matches: Vec<(usize, Value)> = Vec::new();
     for tool in tool_reference() {
         let text = format!(
-            "{} {} {}",
+            "{} {} {} {} {}",
+            tool["command"].as_str().unwrap_or_default(),
+            crate::guide::words_of(tool["command"].as_str().unwrap_or_default()),
             tool["name"].as_str().unwrap_or_default(),
             tool["summary"].as_str().unwrap_or_default(),
             tool["notes"].as_str().unwrap_or_default()
         )
         .to_lowercase();
-        if !words.iter().all(|word| text.contains(word)) {
+        let found = words.iter().filter(|word| text.contains(*word)).count();
+        if found == 0 && !words.is_empty() {
             continue;
         }
         let mut row = tool.clone();
@@ -92,8 +130,16 @@ pub fn tool_catalog(args: &Value) -> Result<Value, ToolError> {
                 object.shift_remove("notes");
             }
         }
-        matches.push(row);
+        matches.push((found, row));
     }
+    // Tools that hold every word; when none does, the closest ones first.
+    let complete = matches.iter().any(|(found, _)| *found == words.len());
+    if complete {
+        matches.retain(|(found, _)| *found == words.len());
+    } else {
+        matches.sort_by_key(|(found, _)| std::cmp::Reverse(*found));
+    }
+    let matches: Vec<Value> = matches.into_iter().map(|(_, row)| row).collect();
     let total = matches.len();
     let (offset, limit) = (offset as usize, limit as usize);
     let items: Vec<Value> = matches.into_iter().skip(offset).take(limit).collect();
@@ -104,7 +150,8 @@ pub fn tool_catalog(args: &Value) -> Result<Value, ToolError> {
         "offset": offset,
         "limit": limit,
         "has_more": offset + limit < total,
-        "access": "Use the matching startup profile or full profile for direct low-level calls; high-level workflows invoke their bounded steps internally.",
+        "complete_match": complete,
+        "access": "Call a tool that your client does not list with seo_tool_run: name and arguments. On the command line run its command.",
     }))
 }
 
@@ -354,7 +401,7 @@ fn with_brief(mut result: Value, directory: &str) -> Value {
 }
 
 /// The newest retained scan of the project, as the path the report reads.
-fn latest_project_scan(directory: &str) -> Result<String, ToolError> {
+pub(super) fn latest_project_scan(directory: &str) -> Result<String, ToolError> {
     spiderhead_projects::runtime::latest_project_scan(Path::new(directory))
         .map(|path| path.to_string_lossy().into_owned())
         .map_err(|error| ToolError::Failed(error.to_string()))

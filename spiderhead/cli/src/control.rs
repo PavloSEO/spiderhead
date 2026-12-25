@@ -5,6 +5,7 @@
 use serde_json::{json, Map, Value};
 
 use spiderhead_mcp::error::ToolError;
+use spiderhead_mcp::guide;
 
 use crate::exit::handler_failed;
 use crate::registry::{CommandHandler, Registry};
@@ -17,8 +18,95 @@ pub fn register(registry: &mut Registry) {
     registry.register("sf doctor", Box::new(Doctor));
     registry.register("version", Box::new(Version));
     registry.register("mcp", Box::new(Mcp));
+    registry.register("find", Box::new(Find));
+    registry.register("commands", Box::new(Commands));
     registry.register("update-check", Box::new(Update("update_check")));
     registry.register("update-download", Box::new(Update("update_download")));
+}
+
+/// `spiderhead find <words>`: the command for a task, ready to run.
+struct Find;
+
+impl CommandHandler for Find {
+    fn run(&self, cmd: &ParsedCommand, out: &mut Output) -> Result<ExitCode, CliError> {
+        let words: Vec<&str> = cmd
+            .values
+            .get("words")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+        let query = words.join(" ");
+        let limit = cmd.values.get("limit").and_then(Value::as_u64).unwrap_or(5);
+        let found = guide::find(&query);
+        let complete = found.first().is_some_and(|m| m.complete);
+        let rows: Vec<Value> = found
+            .iter()
+            .take(limit as usize)
+            .map(|m| {
+                json!({
+                    "command": m.entry.command,
+                    "does": crate::spec::about(&m.entry.command),
+                    "run": m.entry.example,
+                    "tool": guide::tool_of(&m.entry.command),
+                    "section": m.entry.section,
+                })
+            })
+            .collect();
+        let mut answer = json!({
+            "ok": !rows.is_empty(), "query": query, "total": found.len(), "commands": rows,
+        });
+        if found.is_empty() {
+            answer["error"] = json!("no command matches; try other words or `spiderhead commands`");
+        } else if !complete {
+            answer["note"] = json!("no command holds every word; these come closest");
+        }
+        out.emit(&answer);
+        Ok(if found.is_empty() {
+            ExitCode::FAILURE
+        } else {
+            ExitCode::SUCCESS
+        })
+    }
+}
+
+/// `spiderhead commands`: the sections, one section, or everything.
+struct Commands;
+
+impl CommandHandler for Commands {
+    fn run(&self, cmd: &ParsedCommand, out: &mut Output) -> Result<ExitCode, CliError> {
+        let text = |name: &str| cmd.values.get(name).and_then(Value::as_str);
+        let all = cmd.values.get("all") == Some(&json!(true));
+        let guide = guide::guide();
+        let chosen = text("section");
+        if let Some(id) = chosen.filter(|id| !guide.sections.iter().any(|s| s.id == *id)) {
+            let known: Vec<&str> = guide.sections.iter().map(|s| s.id.as_str()).collect();
+            out.eprintln(&format!(
+                "error: no section named {id}; choose from {}",
+                known.join(", ")
+            ));
+            return Ok(ExitCode::FAILURE);
+        }
+        if chosen.is_none() && !all {
+            out.println(&crate::spec::sections_text(text("role")));
+            return Ok(ExitCode::SUCCESS);
+        }
+        for section in &guide.sections {
+            if chosen.is_some_and(|id| id != section.id)
+                || text("role").is_some_and(|role| !section.roles.iter().any(|r| r == role))
+            {
+                continue;
+            }
+            out.println(&format!("{}: {}", section.id, section.task));
+            for entry in guide.of_section(&section.id) {
+                let about = crate::spec::about(&entry.command);
+                out.println(&format!("  {:<30} {about}", entry.command));
+            }
+            out.println("");
+        }
+        Ok(ExitCode::SUCCESS)
+    }
 }
 
 /// `spiderhead mcp`: the stdio server with a profile, or the client settings.
@@ -36,6 +124,13 @@ impl CommandHandler for Mcp {
                 "spiderhead mcp",
                 args.into_iter(),
             )));
+        }
+        if args.is_empty() {
+            args.extend(["--profile".to_owned(), "router".to_owned()]);
+            out.eprintln(
+                "The small tool set; the agent finds and runs the rest with seo_tool_catalog and \
+                 seo_tool_run. Add --profile full to list every tool.",
+            );
         }
         let program = std::env::current_exe()
             .map_or_else(|_| "spiderhead".to_owned(), |p| p.display().to_string());

@@ -112,6 +112,14 @@ pub(super) const COMMANDS: &[CommandContract] = &[
     command("monitor-schedule", Some("monitor_schedule"), &[
         form_req(InputKind::ProjectDirectory, &["directory"], "Claims, cancels, backs off, or recovers a local bounded pass; it starts no timer.", &["action", "expected_revision"]),
     ], ""),
+    command("start", Some("start"), &[
+        form(InputKind::LiveUrl, &["url"], "Named in the next commands; nothing is fetched."),
+        form(InputKind::ProjectDirectory, &["project"], ""),
+    ], ""),
+    command("tool-run", Some("tool_run"), &[
+        form(InputKind::Selector, &["name", "confirm"], "Tool or command name; confirm after the person agreed to a paid or destructive tool."),
+        form(InputKind::InlineJson, &["arguments"], "Arguments of the named tool."),
+    ], ""),
     command("tool-catalog", Some("tool_catalog"), &[
         form(InputKind::InlineText, &["query"], "Optional bounded discovery query."),
         form(InputKind::Selector, &["limit", "offset", "include_arguments"], ""),

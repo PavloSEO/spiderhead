@@ -27,10 +27,13 @@ task list, a report for the client. People use the same commands in the terminal
 From a site to finished work in three commands:
 
 ```sh
-spiderhead crawl-site --url https://example.com --scan-out site.sqlite
+spiderhead crawl-site --url https://example.com --set sitemaps.auto_discover=true --scan-out site.sqlite
 spiderhead audit-brief --scan site.sqlite
 spiderhead report-deck --template site-audit --scan site.sqlite --out audit.pdf
 ```
+
+New here? `spiderhead start --url https://example.com` names the next step for a site, and
+`spiderhead find broken links` finds the command for a task, in English or Russian.
 
 - **Evidence, not opinions.** `audit-brief` orders the problems and gives each one its evidence, its
   fix, the command that confirms it and the pages a person should open.
@@ -98,7 +101,8 @@ checksum or the downloaded binary's reported version does not match.
 ## Quick start
 
 ```sh
-spiderhead --help
+spiderhead --help                  # the commands by task
+spiderhead commands --for devops   # the sections for one role
 
 # analyse server logs
 spiderhead logs-import --help
@@ -114,14 +118,15 @@ Use it from an AI client: add the server to the client's MCP settings.
 ```json
 {
   "mcpServers": {
-    "spiderhead": { "command": "spiderhead", "args": ["mcp"] }
+    "spiderhead": { "command": "spiderhead", "args": ["mcp", "--profile", "router"] }
   }
 }
 ```
 
-With Claude Code: `claude mcp add spiderhead -- spiderhead mcp`. `spiderhead mcp config --client cursor`
-prints the settings for Claude Code, Claude Desktop, Codex or Cursor with the full path to the program;
-`--profile audit` offers a smaller set of tools.
+With Claude Code: `claude mcp add spiderhead -- spiderhead mcp --profile router`. `spiderhead mcp config
+--client cursor` prints the settings for Claude Code, Claude Desktop, Codex or Cursor with the full path
+to the program. The `router` profile lists eight tools and reaches all the others: `seo_tool_catalog`
+finds a tool, `seo_tool_run` calls it. Without a profile the server lists every tool at once.
 
 ## Project model
 

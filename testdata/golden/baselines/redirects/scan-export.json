@@ -905,7 +905,7 @@
     "check": "BROKEN_PAGE_4XX",
     "details": {
      "inlinks": 0,
-     "status": null
+     "status": 404
     },
     "evidence": {
      "contract": {

@@ -2101,8 +2101,13 @@
   "arguments": [
    {
     "name": "project",
-    "type": "str",
-    "default": "required"
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "scan_file",
+    "type": "str | None",
+    "default": "None"
    },
    {
     "name": "scan_uuid",
@@ -6543,6 +6548,61 @@
   "project_aware": false
  },
  {
+  "name": "seo_start",
+  "command": "start",
+  "summary": "Start here: what to do next for a site or a project, as ready commands, and which command does which job. Call it with url for a site you have not crawled, with project for a SpiderHead project, or empty to learn what to ask.",
+  "notes": "",
+  "arguments": [
+   {
+    "name": "url",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "project",
+    "type": "str | None",
+    "default": "None"
+   }
+  ],
+  "network": false,
+  "writes": false,
+  "destructive": false,
+  "idempotent": true,
+  "paid": false,
+  "category": "other",
+  "project_aware": true
+ },
+ {
+  "name": "seo_tool_run",
+  "command": "tool-run",
+  "summary": "Run any SpiderHead tool by name, including those your client does not list. Find the name and its arguments with seo_tool_catalog (include_arguments: true). name takes a tool name (seo_parse) or a command (parse), arguments a JSON object. Unknown arguments are refused. A paid or destructive tool needs confirm: true, after the person agreed.",
+  "notes": "",
+  "arguments": [
+   {
+    "name": "name",
+    "type": "str",
+    "default": "required"
+   },
+   {
+    "name": "arguments",
+    "type": "dict | str | None",
+    "default": "None"
+   },
+   {
+    "name": "confirm",
+    "type": "bool",
+    "default": "False"
+   }
+  ],
+  "network": true,
+  "writes": true,
+  "destructive": true,
+  "idempotent": false,
+  "paid": false,
+  "category": "other",
+  "project_aware": false
+ },
+ {
   "name": "seo_tool_catalog",
   "command": "tool-catalog",
   "summary": "Search source-derived tool metadata with categories, project awareness, and bounded offset paging.",
@@ -9889,7 +9949,7 @@
  },
  {
   "name": "sf_audit_run",
-  "command": "",
+  "command": "sf run",
   "summary": "Run an SF audit and write audit.json plus audit.md.",
   "notes": "Use ``parse-exports`` with a directory of existing CSV/XLSX exports;\nthis mode does not require Screaming Frog to be installed. The\n``load-crawl``, ``crawl``, and ``crawl-list`` modes invoke the separately\ninstalled, licensed SF CLI. ``input`` is respectively an exports\ndirectory, .seospider path, start URL, or URL-list file. Returns a compact\nsummary and absolute file paths instead of embedding the large reports.\n\n``config`` may explicitly select ``semantic_similarity.adapter`` and\ncaller-supplied body/title/H1 vectors. No embedding model or provider\nis selected by default; absent bodies or adapters remain unavailable.\n\n``inspect_gsc`` explicitly enables a bounded live Search Console URL Inspection sample.\nIt requires a project-bound GSC property, stores results in that project's private local\ninspection history, and applies a local 2,000-request-per-property-per-UTC-day budget.\nBy default this run reads only retained GSC/analytics history and makes no provider call.\n\nA live crawl can run for a long time; this call runs off the server's\nevent loop, so other sf_* calls stay answerable while it is in\nprogress, and cancelling the request (an MCP CancelledNotification)\nstops the underlying Screaming Frog process instead of leaving it\nrunning. A cancelled or failed run never leaves a completed-looking\n``audit.json``/``audit.md`` behind; on either outcome, or a lost\nresponse, recover by pointing sf_list_exports/sf_audit_summary at the\nsame ``out`` path.",
   "arguments": [

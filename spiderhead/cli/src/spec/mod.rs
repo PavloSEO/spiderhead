@@ -14,7 +14,9 @@ mod semantics;
 mod sf;
 mod sources;
 
+use std::collections::HashMap;
 use std::ffi::OsStr;
+use std::sync::OnceLock;
 
 use clap::builder::{Arg, ArgAction, Command, PossibleValue, TypedValueParser};
 use clap::error::{Error as ClapError, ErrorKind};
@@ -63,7 +65,110 @@ pub fn command() -> Command {
     for path in NOT_BUILT {
         root = hidden(root, path);
     }
-    root
+    described(root).override_help(root_help())
+}
+
+/// What a command does, as `--help` lists it.
+pub fn about(name: &str) -> &'static str {
+    static ABOUT: OnceLock<HashMap<String, String>> = OnceLock::new();
+    ABOUT
+        .get_or_init(|| {
+            let root = command();
+            let text = |sub: &Command| sub.get_about().map(ToString::to_string);
+            root.get_subcommands()
+                .map(|sub| (sub.get_name().to_owned(), text(sub).unwrap_or_default()))
+                .collect()
+        })
+        .get(name)
+        .map_or("", String::as_str)
+}
+
+/// Whether a command has the flag `--<key>`, dashes or underscores alike.
+pub fn has_flag(path: &[String], key: &str) -> bool {
+    let mut sub = command();
+    for step in path {
+        match sub.find_subcommand(step) {
+            Some(next) => sub = next.clone(),
+            None => return false,
+        }
+    }
+    let flag = key.replace('_', "-");
+    let found = sub
+        .get_arguments()
+        .any(|arg| arg.get_long() == Some(flag.as_str()));
+    found
+}
+
+/// The first screen: tasks, not three hundred names.
+fn root_help() -> String {
+    format!(
+        "Local-first SEO toolkit: CLI and MCP server.\n\n\
+         Usage: spiderhead <command> [options]\n\n\
+         Start here:\n\
+         \x20 spiderhead start --url https://example.com/   the next step for a site\n\
+         \x20 spiderhead find broken links                  the command for a task, in English or Russian\n\
+         \x20 spiderhead <command> --help                   options of one command\n\n\
+         {}\n\n\
+         spiderhead commands crawl          one section\n\
+         spiderhead commands --for devops   sections for one role: {}\n\
+         spiderhead commands --all          everything\n",
+        sections_text(None),
+        spiderhead_mcp::guide::ROLES.join(", "),
+    )
+}
+
+/// The sections with their first commands, for everyone or for one role.
+pub fn sections_text(role: Option<&str>) -> String {
+    let guide = spiderhead_mcp::guide::guide();
+    let mut lines = vec!["Commands by task:".to_owned()];
+    for section in &guide.sections {
+        if role.is_some_and(|role| !section.roles.iter().any(|r| r == role)) {
+            continue;
+        }
+        let names: Vec<&str> = guide
+            .of_section(&section.id)
+            .map(|entry| entry.command.as_str())
+            .collect();
+        let shown = names.len().min(3);
+        let more = match names.len() - shown {
+            0 => String::new(),
+            rest => format!(" and {rest} more"),
+        };
+        lines.push(format!("  {:<9} {}", section.id, section.task));
+        lines.push(format!("            {}{more}", names[..shown].join(", ")));
+    }
+    lines.join("\n")
+}
+
+/// A listing line that only repeats the name, or was cut in the middle, gives
+/// way to the first sentence of the tool's own description.
+fn described(root: Command) -> Command {
+    let names: Vec<String> = root
+        .get_subcommands()
+        .filter(|sub| {
+            let about = sub.get_about().map(ToString::to_string).unwrap_or_default();
+            repeats_name(sub.get_name(), &about) || (about.len() > 90 && !about.ends_with('.'))
+        })
+        .map(|sub| sub.get_name().to_owned())
+        .collect();
+    names.into_iter().fold(
+        root,
+        |root, name| match spiderhead_mcp::handlers::control::summary_of(&name) {
+            Some(summary) => root.mut_subcommand(&name, |sub| sub.about(summary)),
+            None => root,
+        },
+    )
+}
+
+/// Whether a description says nothing beyond the name of the command.
+pub fn repeats_name(name: &str, about: &str) -> bool {
+    let letters = |text: &str| {
+        text.chars()
+            .filter(char::is_ascii_alphanumeric)
+            .collect::<String>()
+            .to_ascii_lowercase()
+    };
+    letters(name) == letters(about)
 }
 
 /// Declared commands with no code behind them yet. They stay out of `--help`:
@@ -91,13 +196,12 @@ fn version_flag() -> Arg {
 }
 
 /// A command with its listing label; every command wraps help at [`width`]
-/// and lets a repeated flag override an earlier one.
+/// and refuses a repeated flag: keeping only the last value dropped the others in silence.
 #[allow(non_snake_case)]
 fn c(name: &'static str, about: &'static str) -> Command {
     Command::new(name)
         .about(about)
         .infer_long_args(true)
-        .args_override_self(true)
         .term_width(width())
 }
 

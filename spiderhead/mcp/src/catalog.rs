@@ -217,11 +217,11 @@ mod tests {
     #[test]
     fn profile_counts_match_the_reference_registry() {
         let catalog = Catalog::global();
-        assert_eq!(catalog.names_for_profile(Profile::Full).len(), 279);
-        assert_eq!(catalog.names_for_profile(Profile::Audit).len(), 11);
-        assert_eq!(catalog.names_for_profile(Profile::Infra).len(), 11);
-        assert_eq!(catalog.names_for_profile(Profile::QuickCheck).len(), 10);
-        assert_eq!(catalog.names_for_profile(Profile::Router).len(), 4);
+        assert_eq!(catalog.names_for_profile(Profile::Full).len(), 281);
+        assert_eq!(catalog.names_for_profile(Profile::Audit).len(), 15);
+        assert_eq!(catalog.names_for_profile(Profile::Infra).len(), 13);
+        assert_eq!(catalog.names_for_profile(Profile::QuickCheck).len(), 12);
+        assert_eq!(catalog.names_for_profile(Profile::Router).len(), 8);
     }
 
     // (a client can only send what shows up in the published inputSchema)

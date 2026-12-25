@@ -533,6 +533,100 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
+   "description": "Start here: what to do next for a site or a project, as ready commands, and which command does which job. Call it with url for a site you have not crawled, with project for a SpiderHead project, or empty to learn what to ask.",
+   "inputSchema": {
+    "properties": {
+     "project": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Project"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Url"
+     }
+    },
+    "title": "seo_startArguments",
+    "type": "object"
+   },
+   "name": "seo_start",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_startDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "description": "Run any SpiderHead tool by name, including those your client does not list. Find the name and its arguments with seo_tool_catalog (include_arguments: true). name takes a tool name (seo_parse) or a command (parse), arguments a JSON object. Unknown arguments are refused. A paid or destructive tool needs confirm: true, after the person agreed.",
+   "inputSchema": {
+    "properties": {
+     "arguments": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Arguments"
+     },
+     "confirm": {
+      "default": false,
+      "title": "Confirm",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "seo_tool_runArguments",
+    "type": "object"
+   },
+   "name": "seo_tool_run",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_tool_runDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
    "description": "Search source-derived tool metadata with categories, project awareness, and bounded offset paging.",
    "inputSchema": {
     "properties": {

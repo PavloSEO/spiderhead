@@ -177,7 +177,9 @@ fn inspect(args: &Map<String, Value>, input: &str, view: &str) -> Result<Value, 
     let mut result = match view {
         "links" => {
             let Some(url) = url.filter(|u| !u.is_empty()) else {
-                return Err(Refusal::new("links view requires a url"));
+                return Err(Refusal::new(
+                    "links view requires a url; scan-broken-links lists every broken link of the site with its pages",
+                ));
             };
             if let Some(preset) = preset {
                 apply_preset(preset, &mut direction, &mut link_type, &mut status_class)?;

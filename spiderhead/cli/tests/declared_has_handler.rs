@@ -87,5 +87,5 @@ fn help_offers_no_command_without_a_handler() {
     let mut root = spiderhead_cli::spec::command();
     let help = root.render_help().to_string();
     assert!(!help.contains("gsc-archive"), "{help}");
-    assert!(help.contains("mcp"));
+    assert!(help.contains("spiderhead find"), "{help}");
 }

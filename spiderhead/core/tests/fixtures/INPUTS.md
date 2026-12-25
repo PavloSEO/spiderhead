@@ -226,6 +226,8 @@ and this decision makes no backend migration.
 | `monitor-collect` | Project directory (`directory`); requires `expected_revision`<br>Selector (`expected_revision, apply`) | Preview by default; explicit apply collects only an existing validated bounded claim. No timer or delivery starts. |
 | `monitor-local-deliver` | Project directory (`directory`); requires `scan_id, expected_revision`<br>Selector (`scan_id, expected_revision`) | Records a local:receipt only; no network, external transport or recipient delivery claim. |
 | `monitor-schedule` | Project directory (`directory`); requires `action, expected_revision` | Claims, cancels, backs off, or recovers a local bounded pass; it starts no timer. |
+| `start` | Live URL (`url`)<br>Project directory (`project`) | Named in the next commands; nothing is fetched. |
+| `tool-run` | Selector (`name, confirm`)<br>Inline JSON (`arguments`) | Tool or command name; confirm after the person agreed to a paid or destructive tool.; Arguments of the named tool. |
 | `tool-catalog` | Inline text (`query`)<br>Selector (`limit, offset, include_arguments`) | Optional bounded discovery query. |
 | `url-check-batch` | URL list (`urls`)<br>Selector (`checks`)<br>Inline JSON (`options`)<br>Scan artifact (`scan`)<br>Selector (`offset, max_urls`) | Shared options for the selected checks. |
 | `scan-inspect` | Scan artifact (`scan`) | — |

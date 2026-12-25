@@ -793,3 +793,68 @@ fn findings_name_the_defect_and_group_by_section() {
     assert!(brief(json!({"limit": 0})).is_err());
     let _ = std::fs::remove_dir_all(&work);
 }
+
+/// The path a newcomer takes: the crawl reads the sitemap robots.txt declares,
+/// answers briefly, and the brief says where a broken link sits.
+#[test]
+fn a_first_crawl_reads_the_sitemap_and_says_where_to_fix() {
+    let site = Site::start(
+        Behavior {
+            latency: Duration::ZERO,
+            recycle_after: None,
+        },
+        |origin, path| match path {
+            "/robots.txt" => Some((
+                "text/plain",
+                format!("User-agent: *\nSitemap: {origin}/map.xml\n"),
+            )),
+            "/map.xml" => Some((
+                "application/xml",
+                format!(
+                    "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\
+                     <url><loc>{origin}/</loc></url><url><loc>{origin}/hidden</loc></url></urlset>"
+                ),
+            )),
+            "/" => Some((
+                "text/html",
+                "<title>Home</title><a href=\"/gone\">gone</a>".to_owned(),
+            )),
+            "/hidden" => Some(("text/html", "<title>Hidden</title>".to_owned())),
+            _ => None,
+        },
+    );
+    let dir = std::env::temp_dir().join(format!("sh-first-crawl-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("scratch");
+    let scan = dir.join("site.sqlite").to_string_lossy().into_owned();
+    let answer = handlers::dispatch(
+        "crawl_site",
+        &json!({"url": format!("{}/", site.base), "scan_out": scan, "min_delay": 0,
+                "overrides": {"sitemaps.auto_discover": true}}),
+    )
+    .expect("crawl");
+    let contract = &answer["summary"]["evidence_contract"];
+    assert!(contract.get("capability_rows").is_none());
+    assert!(contract["capability_rows_total"].as_u64() > Some(100));
+
+    let brief = handlers::dispatch("audit_brief", &json!({"input_path": scan, "limit": 50}))
+        .expect("brief");
+    let problems = brief["problems"].as_array().expect("problems");
+    let of = |check: &str| {
+        problems
+            .iter()
+            .find(|p| p["check"] == check)
+            .unwrap_or_else(|| panic!("{check} is missing"))
+    };
+    assert_eq!(
+        of("SITEMAP_ORPHAN")["example_urls"][0],
+        json!(format!("{}/hidden", site.base))
+    );
+    let broken = of("BROKEN_INTERNAL_LINK");
+    assert_eq!(broken["linked_from"][0]["pages"], json!(1));
+    assert_eq!(
+        broken["linked_from"][0]["examples"][0],
+        json!(format!("{}/", site.base))
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

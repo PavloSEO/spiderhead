@@ -4,7 +4,7 @@
   "analyzer_version": "0.9.1",
   "created_at": "2026-12-24T20:44:33.621341Z",
   "schema_version": "2.0",
-  "sha256": "8a306f0235e2a34ee31fb4136668176d714c286e419a46306b9095bade833942"
+  "sha256": "ac9a41b017eed7e0938007d622318b7f20c2155b18460ded3daeb3c4dcb8dbfc"
  },
  "by_url": {},
  "canonical_audit_sha256": null,
@@ -16,7 +16,7 @@
   },
   "issues": {
    "$audit_v2_collection": "/issues",
-   "count": 155
+   "count": 154
   },
   "pages": {
    "$audit_v2_collection": "/pages",
@@ -955,7 +955,7 @@
     "NON_INDEXABLE_LINKED": 1,
     "NO_COMPRESSION": 1,
     "OUTLINK_TO_LOCALHOST": 9,
-    "READABILITY_DIFFICULT": 6,
+    "READABILITY_DIFFICULT": 5,
     "SEMANTICALLY_SIMILAR": 1,
     "SITEMAP_NOT_IN_ROBOTS": 1,
     "STRUCTURED_DATA_MISSING": 8,
@@ -968,6 +968,7 @@
    "by_severity": {
     "critical": 2,
     "notice": 75,
+    "opportunity": 34,
     "warning": 43
    },
    "check_coverage": {
@@ -11303,8 +11304,8 @@
     },
     {
      "check": "READABILITY_DIFFICULT",
-     "pages": 6,
-     "share": 0.667
+     "pages": 5,
+     "share": 0.556
     }
    ],
    "internal_linking": {
@@ -11569,7 +11570,7 @@
     "groups_total": 6,
     "html_indexable": 8,
     "html_pages": 9,
-    "issues_total": 155,
+    "issues_total": 154,
     "pages_by_representation": {
      "static": 10
     },
@@ -11751,7 +11752,7 @@
    "check": "BROKEN_PAGE_4XX",
    "details": {
     "inlinks": 1,
-    "status": null
+    "status": 404
    },
    "evidence": {
     "contract": {
@@ -16010,11 +16011,9 @@
    "target_url": "http://127.0.0.1:18701/js.html"
   },
   {
-   "check": "READABILITY_DIFFICULT",
+   "check": "TITLE_EQUALS_H1",
    "details": {
-    "flesch": 32.0,
-    "min": 30,
-    "readability": "difficult"
+    "value": "Basic site home"
    },
    "evidence": {
     "contract": {
@@ -16031,20 +16030,20 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "2650c530eaa3",
-   "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
+   "fingerprint": "c7e020f6c3bb",
+   "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
    "id": "ISSUE-000139",
-   "message": "Text is difficult to read (low Flesch score)",
+   "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
-   "target_url": "http://127.0.0.1:18701/large.html"
+   "target_url": "http://127.0.0.1:18701/"
   },
   {
    "check": "TITLE_EQUALS_H1",
    "details": {
-    "value": "Basic site home"
+    "value": "About the basic site"
    },
    "evidence": {
     "contract": {
@@ -16061,7 +16060,7 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "c7e020f6c3bb",
+   "fingerprint": "3a00c26496f4",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
    "id": "ISSUE-000140",
    "message": "Title is identical to the H1",
@@ -16069,12 +16068,12 @@
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
-   "target_url": "http://127.0.0.1:18701/"
+   "target_url": "http://127.0.0.1:18701/about.html"
   },
   {
    "check": "TITLE_EQUALS_H1",
    "details": {
-    "value": "About the basic site"
+    "value": "Duplicate title"
    },
    "evidence": {
     "contract": {
@@ -16091,7 +16090,7 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "3a00c26496f4",
+   "fingerprint": "98d7ee5c2100",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
    "id": "ISSUE-000141",
    "message": "Title is identical to the H1",
@@ -16099,7 +16098,7 @@
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
-   "target_url": "http://127.0.0.1:18701/about.html"
+   "target_url": "http://127.0.0.1:18701/dup-a.html"
   },
   {
    "check": "TITLE_EQUALS_H1",
@@ -16121,7 +16120,7 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "98d7ee5c2100",
+   "fingerprint": "a1bffb418066",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
    "id": "ISSUE-000142",
    "message": "Title is identical to the H1",
@@ -16129,12 +16128,12 @@
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
-   "target_url": "http://127.0.0.1:18701/dup-a.html"
+   "target_url": "http://127.0.0.1:18701/dup-b.html"
   },
   {
    "check": "TITLE_EQUALS_H1",
    "details": {
-    "value": "Duplicate title"
+    "value": "Images page"
    },
    "evidence": {
     "contract": {
@@ -16151,7 +16150,7 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "a1bffb418066",
+   "fingerprint": "e227d42d85e5",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
    "id": "ISSUE-000143",
    "message": "Title is identical to the H1",
@@ -16159,12 +16158,12 @@
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
-   "target_url": "http://127.0.0.1:18701/dup-b.html"
+   "target_url": "http://127.0.0.1:18701/images.html"
   },
   {
    "check": "TITLE_EQUALS_H1",
    "details": {
-    "value": "Images page"
+    "value": "JS-rendered page"
    },
    "evidence": {
     "contract": {
@@ -16181,7 +16180,7 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "e227d42d85e5",
+   "fingerprint": "0c6a3b42e696",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
    "id": "ISSUE-000144",
    "message": "Title is identical to the H1",
@@ -16189,12 +16188,12 @@
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
-   "target_url": "http://127.0.0.1:18701/images.html"
+   "target_url": "http://127.0.0.1:18701/js.html"
   },
   {
    "check": "TITLE_EQUALS_H1",
    "details": {
-    "value": "JS-rendered page"
+    "value": "Large page"
    },
    "evidence": {
     "contract": {
@@ -16211,7 +16210,7 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "0c6a3b42e696",
+   "fingerprint": "f37229dd53d4",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
    "id": "ISSUE-000145",
    "message": "Title is identical to the H1",
@@ -16219,12 +16218,12 @@
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
-   "target_url": "http://127.0.0.1:18701/js.html"
+   "target_url": "http://127.0.0.1:18701/large.html"
   },
   {
    "check": "TITLE_EQUALS_H1",
    "details": {
-    "value": "Large page"
+    "value": "\u0421\u0442\u0430\u0440\u0430\u044f \u043a\u043e\u0434\u0438\u0440\u043e\u0432\u043a\u0430"
    },
    "evidence": {
     "contract": {
@@ -16241,39 +16240,9 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "f37229dd53d4",
-   "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000146",
-   "message": "Title is identical to the H1",
-   "occurrences_count": 1,
-   "severity": "opportunity",
-   "source": "SF-derived",
-   "status_code": null,
-   "target_url": "http://127.0.0.1:18701/large.html"
-  },
-  {
-   "check": "TITLE_EQUALS_H1",
-   "details": {
-    "value": "\u0421\u0442\u0430\u0440\u0430\u044f \u043a\u043e\u0434\u0438\u0440\u043e\u0432\u043a\u0430"
-   },
-   "evidence": {
-    "contract": {
-     "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:dc64feb7872db8ab369a6ad5",
-      "observation_id": "issue:ISSUE-000147",
-      "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
-      "source_table": "audit",
-      "state": "measured"
-     },
-     "observations": [],
-     "reason": "underlying saved observations were not supplied",
-     "state": "unavailable"
-    }
-   },
    "fingerprint": "48492d32f6ba",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000147",
+   "id": "ISSUE-000146",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16291,8 +16260,8 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:eb77cc4ef54a9a5ca8f124fd",
-      "observation_id": "issue:ISSUE-000148",
+      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:dc64feb7872db8ab369a6ad5",
+      "observation_id": "issue:ISSUE-000147",
       "role": "finding_projection",
       "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
       "source_table": "audit",
@@ -16305,7 +16274,7 @@
    },
    "fingerprint": "aaa3af066973",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000148",
+   "id": "ISSUE-000147",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16323,8 +16292,8 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:3bbf1ccad1a093c0f2b5bc89",
-      "observation_id": "issue:ISSUE-000149",
+      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:eb77cc4ef54a9a5ca8f124fd",
+      "observation_id": "issue:ISSUE-000148",
       "role": "finding_projection",
       "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
       "source_table": "audit",
@@ -16337,13 +16306,45 @@
    },
    "fingerprint": "fa67028d07e6",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000149",
+   "id": "ISSUE-000148",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
    "source": "SF-derived",
    "status_code": null,
    "target_url": "http://127.0.0.1:18701/about.html"
+  },
+  {
+   "check": "TITLE_TOO_SHORT",
+   "details": {
+    "length": 15,
+    "min_chars": 30,
+    "title": "Duplicate title"
+   },
+   "evidence": {
+    "contract": {
+     "finding": {
+      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:3bbf1ccad1a093c0f2b5bc89",
+      "observation_id": "issue:ISSUE-000149",
+      "role": "finding_projection",
+      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "source_table": "audit",
+      "state": "measured"
+     },
+     "observations": [],
+     "reason": "underlying saved observations were not supplied",
+     "state": "unavailable"
+    }
+   },
+   "fingerprint": "01fd96c7e260",
+   "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
+   "id": "ISSUE-000149",
+   "message": "Title falls below the configured length threshold",
+   "occurrences_count": 1,
+   "severity": "opportunity",
+   "source": "SF-derived",
+   "status_code": null,
+   "target_url": "http://127.0.0.1:18701/dup-a.html"
   },
   {
    "check": "TITLE_TOO_SHORT",
@@ -16367,41 +16368,9 @@
      "state": "unavailable"
     }
    },
-   "fingerprint": "01fd96c7e260",
-   "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000150",
-   "message": "Title falls below the configured length threshold",
-   "occurrences_count": 1,
-   "severity": "opportunity",
-   "source": "SF-derived",
-   "status_code": null,
-   "target_url": "http://127.0.0.1:18701/dup-a.html"
-  },
-  {
-   "check": "TITLE_TOO_SHORT",
-   "details": {
-    "length": 15,
-    "min_chars": 30,
-    "title": "Duplicate title"
-   },
-   "evidence": {
-    "contract": {
-     "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4377530c3b855e2326bfec7d",
-      "observation_id": "issue:ISSUE-000151",
-      "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
-      "source_table": "audit",
-      "state": "measured"
-     },
-     "observations": [],
-     "reason": "underlying saved observations were not supplied",
-     "state": "unavailable"
-    }
-   },
    "fingerprint": "4bd80b8dc171",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000151",
+   "id": "ISSUE-000150",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16419,8 +16388,8 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:da0bd149766e63a7b57c9703",
-      "observation_id": "issue:ISSUE-000152",
+      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4377530c3b855e2326bfec7d",
+      "observation_id": "issue:ISSUE-000151",
       "role": "finding_projection",
       "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
       "source_table": "audit",
@@ -16433,7 +16402,7 @@
    },
    "fingerprint": "1fe45eb0ea78",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000152",
+   "id": "ISSUE-000151",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16451,8 +16420,8 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d66a2ef4bac78430616e16be",
-      "observation_id": "issue:ISSUE-000153",
+      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:da0bd149766e63a7b57c9703",
+      "observation_id": "issue:ISSUE-000152",
       "role": "finding_projection",
       "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
       "source_table": "audit",
@@ -16465,7 +16434,7 @@
    },
    "fingerprint": "15d2b3e3cc36",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000153",
+   "id": "ISSUE-000152",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16483,8 +16452,8 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9fb8138195f6c9d35ff38985",
-      "observation_id": "issue:ISSUE-000154",
+      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d66a2ef4bac78430616e16be",
+      "observation_id": "issue:ISSUE-000153",
       "role": "finding_projection",
       "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
       "source_table": "audit",
@@ -16497,7 +16466,7 @@
    },
    "fingerprint": "3d4e9f5e6250",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000154",
+   "id": "ISSUE-000153",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16515,8 +16484,8 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c160c5818e4769968c457475",
-      "observation_id": "issue:ISSUE-000155",
+      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9fb8138195f6c9d35ff38985",
+      "observation_id": "issue:ISSUE-000154",
       "role": "finding_projection",
       "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
       "source_table": "audit",
@@ -16529,7 +16498,7 @@
    },
    "fingerprint": "e62cd4aec2d0",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000155",
+   "id": "ISSUE-000154",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",

@@ -970,6 +970,7 @@
    "by_severity": {
     "critical": 3,
     "notice": 29,
+    "opportunity": 12,
     "warning": 22
    },
    "check_coverage": {
@@ -11598,7 +11599,7 @@
     "check": "BROKEN_PAGE_4XX",
     "details": {
      "inlinks": 0,
-     "status": null
+     "status": 404
     },
     "evidence": {
      "contract": {

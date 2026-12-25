@@ -515,12 +515,23 @@ fn group_row(group: FindingGroup, first: &Value) -> Value {
     })
 }
 
+/// The page that holds the image or other resource a finding is about: that is
+/// where it gets fixed.
+fn holder(issue: &Value) -> Option<String> {
+    let details = &issue["details"];
+    (details["status_scope"] == "resource")
+        .then(|| details["source_page"].as_str())
+        .flatten()
+        .filter(|page| !page.is_empty())
+        .map(str::to_owned)
+}
+
 /// `grouped_findings` over the `issues` of an audit document held in memory.
 pub(crate) fn grouped_issues(issues: &[&Value], by_section: bool) -> Vec<Value> {
     let text = |issue: &Value, key: &str| issue[key].as_str().unwrap_or_default().to_owned();
     let keys = issues.iter().enumerate().map(|(ordinal, issue)| {
-        let url = Some(text(issue, "target_url"))
-            .filter(|url| !url.is_empty())
+        let url = holder(issue)
+            .or_else(|| Some(text(issue, "target_url")).filter(|url| !url.is_empty()))
             .unwrap_or_else(|| text(issue, "url"));
         (
             ordinal as i64,
@@ -551,7 +562,9 @@ pub(crate) fn grouped_findings(
     let mut statement = reader.con.prepare(&format!(
         "SELECT ordinal,COALESCE(json_extract(value_json,'$.check'),''),\
          COALESCE(json_extract(value_json,'$.severity'),''),\
-         COALESCE(NULLIF(json_extract(value_json,'$.target_url'),''),\
+         COALESCE(CASE WHEN json_extract(value_json,'$.details.status_scope')='resource' \
+         THEN NULLIF(json_extract(value_json,'$.details.source_page'),'') END,\
+         NULLIF(json_extract(value_json,'$.target_url'),''),\
          json_extract(value_json,'$.url'),'') FROM items WHERE {predicate} ORDER BY ordinal"
     ))?;
     let mut rows = statement.query(rusqlite::params_from_iter(
@@ -713,7 +726,10 @@ pub fn findings_page(
             directory,
             scan_uuid,
         } => scan_row(&load_project(directory)?, scan_uuid)?,
-        ScanSource::File(path) => crate::history::metadata(path)?,
+        ScanSource::File(path) => match resource_scan(path)? {
+            Some(row) => row,
+            None => crate::history::metadata(path)?,
+        },
     };
     let path = Path::new(row["path"].as_str().unwrap_or_default());
     if !audit_v2_path(path).exists() {
@@ -780,6 +796,32 @@ pub fn findings_page(
     .as_object()
     .cloned()
     .unwrap_or_default())
+}
+
+/// The identity of a `scan.v2` file (a crawl with `resources.fetch`), which the
+/// history reader does not open; `None` for every other file.
+fn resource_scan(path: &Path) -> Result<Option<Map<String, Value>>, StoreError> {
+    let flags = rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY;
+    let Ok(con) = rusqlite::Connection::open_with_flags(path, flags) else {
+        return Ok(None);
+    };
+    let version = con.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0));
+    if version != Ok(2) {
+        return Ok(None);
+    }
+    let row = con.query_row(
+        "SELECT scan_uuid,source_kind,lifecycle,finish_reason FROM scan",
+        [],
+        |row| {
+            let text = |at: usize| row.get::<_, Option<String>>(at);
+            Ok(json!({"uuid": text(0)?, "source_kind": text(1)?,
+                      "lifecycle": text(2)?, "finish_reason": text(3)?}))
+        },
+    )?;
+    let mut row = row.as_object().cloned().unwrap_or_default();
+    let file = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    row.insert("path".into(), json!(file.display().to_string()));
+    Ok(Some(row))
 }
 
 /// The file of a project's named scan, the latest one by default.

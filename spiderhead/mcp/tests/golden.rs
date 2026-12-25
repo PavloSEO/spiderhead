@@ -56,10 +56,14 @@ fn real_stdio_server_lists_exactly_the_router_tools() {
     assert_eq!(
         names,
         vec![
+            "seo_audit_brief",
             "seo_audit_workflow",
+            "seo_crawl_site",
             "seo_doctor",
             "seo_inspect_url",
-            "seo_tool_catalog"
+            "seo_start",
+            "seo_tool_catalog",
+            "seo_tool_run"
         ]
     );
 }
