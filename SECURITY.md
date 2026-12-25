@@ -13,6 +13,7 @@ access logs or client crawl data.
 
 ## Security model
 
+SpiderHead is a local CLI and a stdio MCP server. It has no hosted control plane,
 user account, telemetry collector, automatic updater, or inbound network port.
 
 The main trust boundaries are:

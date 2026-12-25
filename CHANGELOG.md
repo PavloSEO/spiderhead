@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Packages: one package holds `spiderhead` and `spiderhead-mcp`: `.pkg` for macOS, `.tar.gz` with `install.sh` and `.deb` for Linux.
 - Playbooks: swarm audit. `workflow/swarm-audit` collects evidence once (native crawl, plus Screaming Frog for deep analysis) and fans out parallel specialists, each loaded as a brief `workflow/swarm-<role>` (technical, crawl-reconcile, content, schema, performance, ai-search, links, international, local, ecommerce, sxo, analytics, drift), then merges their findings files into a scored report, a fix kit with `TO CONFIRM` markers and an action plan with a verification command per item. New method skills `local-seo`, `ecommerce-seo`, `sxo`, `programmatic-seo` and `comparison-pages`; MCP prompt `swarm-audit`. Adapted from claude-seo by AgriciDaniel (MIT), see `docs/THIRD-PARTY-NOTICES.md`.
 - Agent readiness: `agent-readiness-check` (MCP `seo_agent_readiness_check`) scores a site for AI agents across discoverability, content, bot access control and capabilities, with a server-basics family beside them; each check is pass, fail or na with evidence and a registry fix hint (`AGENT_*` ids). It honours the crawl config's host-bound basic auth for staging and probes a declared MCP endpoint live.
 - AI bots: `ai-bots-check` also knows Claude-User, Claude-SearchBot, DuckAssistBot and MistralAI-User.
@@ -24,6 +25,7 @@
 - CLI: `version` command.
 - Logs: `log-analyze` takes `--date-from`/`--date-to` (inclusive UTC days); requests outside the window are counted under `date_filter.excluded`.
 - CLI: `update` is now a resumable, rollback-capable self-update engine — atomic replace of the running binary with a backup and a probe, automatic rollback and crash recovery; `--feed` accepts a local release feed and `--rollback` returns to the previous binary.
+- Update: prefix installs (`<prefix>/lib/spiderhead/bin`) update in place — the archive listing is checked before extraction, the inner `SHA256SUMS` is verified and a kept `.prev` generation enables recovery; read-only installs (`.deb`, `.pkg`) are downloaded, verified and reported as manual with the command to run.
 - Release workflow: `SHA256SUMS` covers every release asset, not only the `spiderhead-*` binaries.
 - CI: fixtures are host-independent; the Linux CI leg gates the build.
 

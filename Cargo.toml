@@ -1,5 +1,6 @@
 [workspace]
 resolver = "2"
+members = ["xtask", "spiderhead/core", "spiderhead/formats", "spiderhead/store", "spiderhead/parse", "spiderhead/checks", "spiderhead/log-analyzer", "spiderhead/render", "spiderhead/fetch", "spiderhead/crawl", "spiderhead/sf-import", "spiderhead/catalog", "spiderhead/reports", "spiderhead/projects", "spiderhead/sources", "spiderhead/semantics", "spiderhead/recon", "spiderhead/mcp", "spiderhead/tui", "spiderhead/cli", "testdata/golden/diff", "testdata/golden/testkit"]
 
 [workspace.package]
 version = "0.9.1"

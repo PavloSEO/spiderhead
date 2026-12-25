@@ -1,3 +1,4 @@
+<p align="center"><img src="docs/assets/spiderhead-hero.svg" alt="SpiderHead: SEO toolkit in Rust, command line and MCP server" width="100%"></p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/Rust-stable-1565C0">
@@ -17,49 +18,57 @@
 <a href="CONTRIBUTING.md"><b>Contributing</b></a>
 </p>
 
-**SpiderHead is a working environment for an SEO specialist and their AI agent.** Analyse server
-logs, crawl a site, parse pages and keep the results in a project on your own machine — from the
+**SpiderHead is an SEO toolkit for people and AI agents.** Crawl a site, analyse server logs, check
+pages and keep the results in a project on your own machine: from the terminal, or through an AI
+agent over MCP.
 
-  Rust core and the same projects.
+- **One core, two faces.** The `spiderhead` command line and the MCP server share the same Rust core
+  and the same projects.
+- **Made for agents too.** Playbooks tell an agent what to do step by step, and every finding keeps
+  its evidence, so an answer can be checked.
 - **Projects, not one-off runs.** Results live next to your site in a `seo/` folder, so the next
   session starts where the last one ended.
 - **Local-first.** No hosted account, no telemetry; paid providers run only with your key and your
   confirmation.
 
-> **Status: 0.9, first public snapshot.** The command line is the primary, working surface. The MCP
-> See [ROADMAP.md](ROADMAP.md).
-
+> **Status: 0.9, first public snapshot.** The command line is the primary, working surface; the MCP
+> server works through the same binary. See [ROADMAP.md](ROADMAP.md).
 
 ## What works today
 
 | Surface | State |
 |---|---|
-| `spiderhead` CLI | Primary and working. 250+ commands: **log analysis** (`logs-import`, `logs-summary`, `logs-bots` with IP-range, reverse-DNS and ASN verification of search and AI bots), **crawling** (`crawl-site`), **page parsing** (`parse`), **projects** (`seo/` autodiscovery, `spiderhead init`), data sources, semantics, audits and reports |
+| `spiderhead` CLI | Primary and working. 270+ commands: **log analysis** (`logs-import`, `logs-summary`, `logs-bots` with IP-range, reverse-DNS and ASN verification of search and AI bots), **crawling** (`crawl-site`), **page parsing** (`parse`), **projects** (`seo/` autodiscovery, `spiderhead init`), data sources, semantics, audits and reports |
 | MCP server | `spiderhead mcp` serves the same tools over stdio (`spiderhead-mcp` is kept as an alias) |
 
-Not finished yet (see the roadmap): some comparison commands, content and image tools, the
-Cloudflare Logpush / Instant Logs importers, and a Windows build of every component.
+Not finished yet: joining a crawl with Screaming Frog exports (`sf run`), the PDF report of a scan,
+`images-optimize`, the terminal UI (`tui`) and a Windows build. See the [roadmap](ROADMAP.md).
 
 <p align="center"><img src="docs/assets/cli-bots.svg" alt="Terminal: spiderhead logs-bots --help, showing bot verification options" width="100%"></p>
 
 ## Install
 
-Releases are cut by CI: a push to the `release` branch builds the CLI for four targets (macOS
-`.tar.gz` installers, and leaves the result as a draft GitHub Release that is published by hand.
-Every asset is checksummed in `SHA256SUMS`; the file is Ed25519-signed only when the signing key
-is configured — until then releases are unsigned. To build from source instead, use the Rust
-toolchain pinned in `rust-toolchain.toml`:
+Release 0.9.1 has a build for macOS on Apple silicon. Elsewhere build from source; the next release
+adds Intel Macs and Linux.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/PavloSEO/spiderhead/main/packaging/get.sh | sh
+```
+
+The script downloads the binary for your machine from the latest release, checks it against
+`SHA256SUMS` and puts `spiderhead` into `~/.local/bin`. Releases are not signed yet.
+
+To build from source, use the Rust toolchain pinned in `rust-toolchain.toml`:
 
 ```sh
 git clone https://github.com/PavloSEO/spiderhead.git
 cd spiderhead
-cargo build --release
+cargo install --path spiderhead/cli --locked
 ```
 
-`cargo xtask dist` and `cargo xtask package macos|linux|windows` produce profile archives and
-*Install command in terminal* (links the bundled `spiderhead` into a user-writable `PATH`
-directory) and *Connect to Claude* (copies the MCP config snippet; it never edits client
-configuration files).
+Releases are cut by CI: a push to the `release` branch builds four targets (macOS arm64 and x86_64,
+Linux x86_64 and aarch64), packs a `.pkg`, a `.deb` and a `.tar.gz`, and leaves a draft GitHub
+Release that is published by hand. See [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
 ### Updating
 
@@ -114,6 +123,7 @@ my-site/
 ```
 
 - `spiderhead init [--site URL]` creates `seo/` in the current directory. Without `--site` the directory name is used if it looks like a host name.
+- **Autodiscovery.** Like git finds `.git`, the CLI and the MCP server walk up from the current directory to the nearest `seo/project.json` (a `project.json` in the current directory also counts). An explicit `--project` or `--directory` always wins.
 - `project.json` carries a `schema_version`; manifests written before it existed load as version 1 and are migrated in memory.
 
 ## Roadmap

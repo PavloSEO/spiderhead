@@ -23,8 +23,8 @@ const TITLE: f32 = 18.0;
 /// Rows of findings the overview shows (the same bound as the Chromium path).
 const MAX_ROWS: usize = 32;
 
-const ROBOTO_REGULAR: &[u8] = include_bytes!("../../desktop/assets/fonts/Roboto-Regular.ttf");
-const ROBOTO_MEDIUM: &[u8] = include_bytes!("../../desktop/assets/fonts/Roboto-Medium.ttf");
+const ROBOTO_REGULAR: &[u8] = include_bytes!("../assets/fonts/Roboto-Regular.ttf");
+const ROBOTO_MEDIUM: &[u8] = include_bytes!("../assets/fonts/Roboto-Medium.ttf");
 
 /// One text line of the layout.
 struct LineSpec {

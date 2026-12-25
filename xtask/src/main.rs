@@ -15,6 +15,7 @@ use std::{
 /// Dependency layers: a crate may depend only on crates of the same or a lower layer.
 const LAYERS: &[(&str, u8)] = &[
     ("spiderhead-core", 0),
+    ("spiderhead-control", 0),
     ("spiderhead-formats", 1),
     ("spiderhead-store", 2),
     ("spiderhead-parse", 2),
