@@ -117,5 +117,183 @@
       {"name": "paid", "description": "Paid providers the requester approved, if any", "required": false}
     ],
     "template": "Audit {{url}} as a swarm.\n\n1. Load the skill `workflow/swarm-audit` (skill_show) and follow it.\n2. Collect once: native crawl of {{url}} (cap 10000 URLs unless approved), plus a Screaming Frog crawl when deep analysis is requested. Do not start specialists before the crawl has an audit.\n3. Pick the roles that apply, load each brief with skill_show `workflow/swarm-<role>` and start one subagent per role in a single batch. Without subagents, run the briefs in order.\n4. Merge the findings files, reproduce every critical and high finding yourself, score only measured categories, and keep unconfirmed facts in the fix kit as TO CONFIRM.\n\nPaid providers approved: {{paid}} (treat \"(not given)\" as none). Output: REPORT.md, ACTION-PLAN.md with a verification command per item, and the fixes folder."
+  },
+  {
+    "name": "gsc-export-plan",
+    "title": "Search Console export plan",
+    "description": "Pull Search Console data with totals that add up and limits stated.",
+    "arguments": [
+      {"name": "site_url", "description": "Search Console property, for example sc-domain:example.com", "required": true},
+      {"name": "question", "description": "What the data must answer, and for whom", "required": true},
+      {"name": "period", "description": "Dates to study, and the comparison dates", "required": false}
+    ],
+    "template": "Export Google Search Console data for {{site_url}}. Period: {{period}} (\"(not given)\" means the last full month and the same month a year earlier).\n\n1. State the question and the reader: {{question}}.\n2. Check access with `seo_provider_verify` (provider `gsc`). If it fails, stop and say what is missing.\n3. Totals: call `seo_gsc_query` with `dimensions` [\"date\"] and explicit `start_date` and `end_date`. Report totals only from this call. Query-level rows hide rare queries and add up to less.\n4. Detail: query again by [\"page\"], [\"query\"] and [\"page\",\"query\"]; raise `row_limit` and `max_rows`. If the answer is truncated, say so. For the queries of chosen pages use `mode` \"per_page\" with `urls`. For long ranges use `seo_gsc_archive` (prepare, then run) or `seo_sources_sync`.\n5. Compare periods with equal day counts and name both. Data lags 2 to 3 days and is kept about 16 months.\n6. Prove each figure: give the call, dimensions, filters and dates. Check one total by hand in the Search Console interface.\n7. Write conclusions with a number, then actions. A specialist does the final review.\n8. Anything missing is \"not measured\", with the reason. Never estimate it.\n\nSubmit nothing (sitemaps, indexing or removal requests) without the owner's explicit yes."
+  },
+  {
+    "name": "metrica-export-plan",
+    "title": "Yandex Metrica export plan",
+    "description": "Check the counter first, then pull visits with the method written down.",
+    "arguments": [
+      {"name": "counter_id", "description": "Yandex Metrica counter ID", "required": true},
+      {"name": "question", "description": "What the data must answer, and for whom", "required": true},
+      {"name": "period", "description": "Dates to study, and the comparison dates", "required": false}
+    ],
+    "template": "Export Yandex Metrica data from counter {{counter_id}}. Period: {{period}} (\"(not given)\" means the last full month and the same month a year earlier).\n\n1. State the question and the reader: {{question}}.\n2. Run `seo_metrika_setup` first. List goals, filters and data operations. No goals means conversions are not measured, not zero. Check that each goal fires on a real result, not on a button click.\n3. Run `seo_metrika_report` for `ym:s:robotPercentage` by month and source for both periods. Do this before any conclusion.\n4. Pull the data with `seo_metrika_report`: `metrics`, `dimensions`, `date1`, `date2`, `paginate` true, `filters` `ym:s:isRobot=='No'`. Use last significant source attribution (`ym:s:lastSignTrafficSource`, `ym:s:lastSignSearchEngineRoot`). Use `seo_metrika_logs` only if visit rows are needed; keep that file private, it holds client IDs.\n5. Compare equal day counts and name both periods.\n6. Prove each figure: metric, dimension, filter, accuracy, and whether `sampled` was set. Check one total by hand in the Metrica interface.\n7. Write conclusions with a number, then actions. Add a \"how it was counted\" note. A specialist does the final review.\n8. What cannot be read is \"not measured\", with the reason. Never fill the gap."
+  },
+  {
+    "name": "webmaster-export-plan",
+    "title": "Yandex Webmaster export plan",
+    "description": "Pull indexing, crawl and query data for one verified host.",
+    "arguments": [
+      {"name": "host_id", "description": "Yandex Webmaster host ID, for example https:example.com:443", "required": true},
+      {"name": "question", "description": "What the data must answer, and for whom", "required": true},
+      {"name": "period", "description": "Dates to study", "required": false}
+    ],
+    "template": "Export Yandex Webmaster data for {{host_id}}. Period: {{period}} (\"(not given)\" means the last three months).\n\n1. State the question and the reader: {{question}}.\n2. Check access with `seo_provider_verify` (provider `yandex_webmaster`). List operations with `seo_provider_registry`.\n3. Keep daily history with `seo_sources_sync` (`source` `webmaster` and `webmaster_history`), then read it with `seo_sources_export`.\n4. Pull the rest with `seo_provider_collect`: `summary`, `diagnostics`, `indexing_history`, `in_search_history`, `events_history`, `search_history`, `sitemaps`. Use `seo_webmaster_url_queries` for queries by page.\n5. To explain pages dropped from search, page through the event samples with offsets. Count by date, reason and section. The first 100 rows are not representative.\n6. Prove each cause: check example URLs live with `seo_inspect_url`. A status recorded in the past is not the status today. Say what caps cut off. Do not sum CTR or average position.\n7. Compare equal day counts and name both periods.\n8. Write \"what is urgent\" with numbers, then actions. A specialist does the final review.\n9. Missing data is \"not measured\", with the reason.\n\nDo not add sitemaps or request a recrawl without the owner's explicit yes."
+  },
+  {
+    "name": "keyword-core",
+    "title": "Keyword core collection",
+    "description": "Collect and cluster a keyword core, with every paid call quoted first.",
+    "arguments": [
+      {"name": "project", "description": "Semantic project directory", "required": true},
+      {"name": "site", "description": "Site the core is for, for example https://example.com", "required": true},
+      {"name": "market", "description": "Country, region and language", "required": false}
+    ],
+    "template": "Build a keyword core for {{site}} in {{project}}. Market: {{market}} (\"(not given)\": ask).\n\n1. Agree what the core is for, who will use it, and what is out of scope. Ask for existing keywords, Search Console and Webmaster exports, and competitor domains.\n2. Read `seo_semantics_status`. Set up with `seo_semantics_run` stage `init`. Import files with the CLI: `spiderhead semantics import`.\n3. Yandex: `seo_semantics_paid` with `dry_run` true for `collect`, then `synonyms` and `cluster`. Google: `seo_google_keywords`, then `seo_cluster_google`; sandbox answers are test data, not demand. Show the estimate. Send `confirm_paid` true only after the owner's explicit yes.\n4. Between rounds: `spiderhead semantics clean` (CLI), `seo_semantics_run` stages `sitematch` and `relevance`, `seo_semantics_mine`. Repeat while a round adds more than about 3% new useful phrases.\n5. Run stage `exact` once, at the end.\n6. Prove it: every frequency keeps its source, region and date. Read 20 phrases in the largest clusters by hand and check the results page where intent is unclear.\n7. Deliver clusters with demand, a landing URL or \"new page\", and priority. Queries at positions 4 to 20 come first. A specialist does the final review.\n8. Unknown frequency is \"not measured\", never zero."
+  },
+  {
+    "name": "competitor-benchmark",
+    "title": "Competitor benchmark",
+    "description": "Find who holds the search results and compare the same page types.",
+    "arguments": [
+      {"name": "url", "description": "Your site", "required": true},
+      {"name": "queries", "description": "5 to 10 queries that buyers use, comma separated", "required": true},
+      {"name": "competitors", "description": "Known competitor URLs", "required": false}
+    ],
+    "template": "Compare {{url}} with its search competitors. Queries: {{queries}}. Known competitors: {{competitors}} (\"(not given)\": take them from the results).\n\n1. State the decision this informs, and for whom. Fix the region and language.\n2. See who ranks: `seo_serp_fetch` (Yandex, set `region`) or `seo_google_serp` (`env` prod). Both cost money: show the estimate and wait for the owner's explicit yes. Separate direct rivals, resellers, aggregators and ads.\n3. Run `seo_tech_detect`, `seo_headers_check` and `seo_ai_bots_check` on each site and yours.\n4. Compare the same page types with `seo_parse`: title, H1 count, canonical, description, word count, JSON-LD, Open Graph.\n5. Only if agreed, `seo_crawl_site` each rival with a small `max_urls` and `robots` \"respect\". If blocked, record it. Do not pose as a search bot. Do not submit forms or open accounts.\n6. Prove each claim with a URL and a figure from a named tool. Open a few pages by hand.\n7. Write: where you are stronger, what rivals have that you lack, what to do, ordered by return. State sample size and region. A specialist does the final review.\n8. Rival traffic and conversions are \"not measured\" unless a source gave them."
+  },
+  {
+    "name": "traffic-drop",
+    "title": "Traffic drop analysis",
+    "description": "Date the drop, locate it, and rank causes by evidence.",
+    "arguments": [
+      {"name": "url", "description": "Site", "required": true},
+      {"name": "source", "description": "Where traffic fell, for example Google organic", "required": true},
+      {"name": "since", "description": "When the drop was noticed", "required": false}
+    ],
+    "template": "Explain the drop in {{source}} traffic to {{url}}. Noticed: {{since}} (\"(not given)\": find it in the data).\n\n1. State who needs the answer and which decision waits on it.\n2. Run `seo_metrika_setup`, then `seo_metrika_report` by day for 18 months, and `ym:s:robotPercentage` by month. Changed goals, filters or bot spikes can look like a drop.\n3. Search data: `seo_gsc_query` with `dimensions` [\"date\"] for totals, then by page and query. For Yandex use `seo_sources_sync` and `seo_sources_export`.\n4. Compare equal day counts, year on year. Name the periods. Decide: sudden step or slow slide, from which date, which sections, devices, engines.\n5. Check the top losing URLs live: `seo_inspect_url`, `seo_redirects_check`, `seo_robots_check`, `seo_sitemap_crawl`, `seo_render_check`. Use `seo_wayback_history` to date changes.\n6. Table the causes: cause, weight, evidence, how to confirm. A coincidence in time is not a cause. Without proof write \"hypothesis\".\n7. Write the finding with numbers, then actions, owners and the date to measure again. A specialist does the final review.\n8. No access means \"not measured\", with the reason. Never invent a figure.\n\nPaid calls and large crawls need the owner's explicit yes and an estimate. Only read the live site."
+  },
+  {
+    "name": "fix-check-live",
+    "title": "Live check of a fix",
+    "description": "Accept or reject a change on the live site, URL by URL.",
+    "arguments": [
+      {"name": "change", "description": "What was changed, with the yes/no acceptance criteria", "required": true},
+      {"name": "urls", "description": "Affected URLs, or a page template", "required": true},
+      {"name": "baseline", "description": "Saved audit or scan taken before the change", "required": false}
+    ],
+    "template": "Check on the live site that this change works: {{change}}. Pages: {{urls}}. Baseline: {{baseline}} (\"(not given)\": compare with an untouched page of the same template).\n\n1. State who accepts the work and what counts as done.\n2. Sample: all pages if 30 or fewer. Otherwise 30 per template and language, plus the first and last of the batch. Record the rule.\n3. Run `seo_url_check_batch` (`parse`, `headers-check`, `redirects-check`, `links-check`, `schema-check`; at most 50 URL and check pairs per call), then `seo_render_check` to see what exists only after JavaScript.\n4. With a baseline, run `seo_verify_fixes` (`baseline`, `urls`, `out_dir`), or `seo_compare_crawls`. A page that vanished from the new crawl is not a fixed page.\n5. Open the pages in a browser at desktop and mobile widths, beside an untouched page. These tools do not judge layout. Without a browser, say \"layout not checked\".\n6. A 200 status or a saved record proves nothing. Each criterion gets yes, no or partly, with the observed value.\n7. Deliver a table: URL, criterion, result, evidence, action (accept, fix, roll back). End with checked, accepted and rejected counts. A specialist does the final review.\n8. What could not be checked is \"not measured\", with the reason.\n\nRead only. Ask before writing to the live site, including a rollback."
+  },
+  {
+    "name": "fix-impact",
+    "title": "Impact of a shipped fix",
+    "description": "Measure a change against untouched pages, no sooner than 4 weeks after release.",
+    "arguments": [
+      {"name": "change", "description": "The change and its yes/no criteria", "required": true},
+      {"name": "pages", "description": "Affected URLs or template", "required": true},
+      {"name": "release_date", "description": "Date it went live", "required": false},
+      {"name": "control", "description": "Untouched pages to compare with", "required": false}
+    ],
+    "template": "Measure the effect of: {{change}}. Pages: {{pages}}. Live since: {{release_date}} (\"(not given)\": establish it). Control: {{control}} (\"(not given)\": pick a similar untouched section).\n\n1. State who asks and what they will decide.\n2. Confirm the change is live: `seo_parse`, `seo_render_check` and `seo_inspect_url` on 10 to 20 URLs. Do not measure what is not there.\n3. Date the release from a commit or ticket, else from `seo_wayback_history` or a scan. Mark a date taken on someone's word.\n4. Less than 4 weeks live: report \"not visible yet\" and give the recheck date.\n5. Use equal windows of 4 to 8 weeks before and after, and the same weeks a year earlier. Exclude the rollout days.\n6. Pull weekly clicks with `seo_gsc_query` (totals by date) and organic visits with `seo_metrika_report`, for both groups. Compare the change in affected pages with the change in the control.\n7. Note holidays, bot spikes and search updates. A coincidence in time is not a cause.\n8. Verdict: confirmed, not visible yet, or negative, with numbers, periods, next action and date. A specialist does the final review.\n9. No control, no baseline or no access: say \"not measured\" and why."
+  },
+  {
+    "name": "developer-task",
+    "title": "Developer task from findings",
+    "description": "Turn a finding into a task with proof, yes/no acceptance and rollback.",
+    "arguments": [
+      {"name": "problem", "description": "The finding or change needed", "required": true},
+      {"name": "url", "description": "An example URL", "required": true},
+      {"name": "source", "description": "Saved audit or scan holding the evidence", "required": false}
+    ],
+    "template": "Write a developer task for: {{problem}}. Example: {{url}}. Evidence: {{source}} (\"(not given)\": collect it now).\n\n1. State who will do it, who accepts it, and why the site owner should care, in one sentence.\n2. Reproduce the problem with `seo_inspect_url` or `seo_parse`, plus `seo_redirects_check`, `seo_headers_check`, `seo_render_check` or `seo_schema_check` as fits. With a saved audit, read it with `sf_audit_issues` or `seo_scan_url_query`.\n3. Count the affected URLs. Give up to 5 examples and attach the full list. If the count comes from a sample, say so. Open one example by hand: a tool can be wrong.\n4. For each task write: why, what to do, current and expected result, acceptance criteria answered yes or no, how to check, priority P0 to P3, rollback.\n5. For redirects use `seo_redirects_generate`. Treat its output as a draft.\n6. Write in the developer's terms. Do not require a particular tool to verify a criterion.\n7. State the expected effect with the figure behind it, or \"effect not measured\". Promise no traffic gain.\n8. Note unknown stack details or missing access as open questions. A specialist reviews the task before it is sent.\n\nDo not change the live site."
+  },
+  {
+    "name": "content-brief",
+    "title": "Content brief",
+    "description": "Brief a page from demand, current results and verifiable facts.",
+    "arguments": [
+      {"name": "topic", "description": "Topic or main query", "required": true},
+      {"name": "site", "description": "Site the page belongs to", "required": true},
+      {"name": "audience", "description": "Who reads it and what they need", "required": false}
+    ],
+    "template": "Write a content brief on \"{{topic}}\" for {{site}}. Reader: {{audience}} (\"(not given)\": infer it and mark it as an assumption).\n\n1. State the reader, the intent, and the action the page should lead to.\n2. Check for an existing page first: `seo_gsc_query` with `dimensions` [\"page\",\"query\"] filtered to the topic. Several URLs for one query are candidates for cannibalization, not proof. Prefer updating a page to adding one. Queries at positions 4 to 20 come first.\n3. See who ranks with `seo_serp_fetch` or `seo_google_serp`. Both are paid: show the estimate and wait for the owner's explicit yes.\n4. Read the top pages with `seo_markdown_extract` and `seo_parse`: questions answered, headings, gaps, dates. Do not copy text.\n5. Deliver: page URL or \"new\", title and H1 drafts, outline with the question each section answers, internal links, schema type, facts with their sources.\n6. Prove demand with a figure, its source, region and period. Check by hand that the results match the intent you chose.\n7. A fact without a source goes to \"to confirm\". Unknown demand is \"not measured\".\n8. A specialist reviews the brief and the finished text.\n\nPublish nothing without the owner's explicit yes."
+  },
+  {
+    "name": "monthly-seo-report",
+    "title": "Monthly SEO report",
+    "description": "One month of results and work, in the reader's language.",
+    "arguments": [
+      {"name": "site", "description": "Site", "required": true},
+      {"name": "month", "description": "Month as YYYY-MM", "required": true},
+      {"name": "work_log", "description": "What was shipped this month", "required": false}
+    ],
+    "template": "Prepare the SEO report for {{site}}, month {{month}}. Work done: {{work_log}} (\"(not given)\": ask; do not invent work).\n\n1. Name the reader and what they need to decide.\n2. Run `seo_metrika_setup`. Then `seo_metrika_report` for organic visits by engine, landing sections and goals, with robots excluded and the robot share shown beside it.\n3. `seo_gsc_query` with `dimensions` [\"date\"] for totals, then by page and query for detail. For Yandex, `seo_sources_sync` and `seo_sources_export`.\n4. Compare with the same month a year earlier; the previous month is background only. Use equal day counts and name both periods. A packaged dashboard is available from `seo_metrika_traffic_pdf`.\n5. Prove each figure from a named call, and check the headline numbers by hand in the source interface.\n6. Write: one-line result with a number; a short table; what was verified; hypotheses, labelled; what was shipped and why it matters; next month; what you need from the reader.\n7. Do not credit work for a change just because the dates match.\n8. Missing source or goal: \"not measured\", with the reason.\n\nA specialist does the final review. Send nothing to the client without the owner's explicit yes."
+  },
+  {
+    "name": "year-over-year-report",
+    "title": "Year over year SEO report",
+    "description": "Compare a month or year with the same period a year earlier.",
+    "arguments": [
+      {"name": "site", "description": "Site", "required": true},
+      {"name": "period", "description": "Month or range to compare, for example 2025-03", "required": true},
+      {"name": "changes", "description": "Releases and events during the year", "required": false}
+    ],
+    "template": "Compare {{period}} for {{site}} with the same period one year earlier. Known changes: {{changes}} (\"(not given)\": ask).\n\n1. Name the reader and the decision.\n2. Fix both date ranges with equal day counts. Name them on every table.\n3. Run `seo_metrika_setup`. A goal created or changed during the year cannot be compared across it.\n4. `seo_metrika_report` for both ranges: visits and users by source, organic by engine, top landing sections, goals, robot share by month. If bots spoil one side, say so instead of comparing silently.\n5. Search Console keeps about 16 months. Read totals with `seo_gsc_query` by [\"date\"], or from `seo_gsc_archive` or `seo_sources_export` if history was saved.\n6. Show a monthly series so steps and season are visible. Keep advertising apart from SEO.\n7. Each percent comes with both absolute numbers and its source. Check the totals by hand.\n8. Write: the result in one sentence, tables, verified reasons, hypotheses with a way to test them, shipped work, next actions. Timing alone does not prove a cause.\n9. Absent history is \"not measured\", never filled in.\n\nA specialist does the final review."
+  },
+  {
+    "name": "url-query-plan",
+    "title": "Query plan per URL",
+    "description": "Plan page edits from the queries each URL already ranks for.",
+    "arguments": [
+      {"name": "site_url", "description": "Search Console property", "required": true},
+      {"name": "section", "description": "URL prefix or list of pages", "required": true},
+      {"name": "host_id", "description": "Yandex Webmaster host ID", "required": false}
+    ],
+    "template": "Plan page improvements from real queries. Property: {{site_url}}. Pages: {{section}}. Webmaster host: {{host_id}} (\"(not given)\": Google only).\n\n1. Say who will edit the pages and what result matters.\n2. `seo_gsc_query` with `dimensions` [\"page\"] for the last 3 months and the 3 before. Then `mode` \"per_page\" with `urls` for each page's queries. For Yandex use `seo_webmaster_url_queries`.\n3. Get the URL list with `seo_sitemap_crawl`, crawl it with `seo_crawl_site` (`urls`, `scan_out`), read fields with `seo_scan_pages`.\n4. Per URL flag: queries at positions 4 to 20 (first), queries absent from title, H1 or text, low CTR at a good position, lost clicks, no impressions, status or indexing faults.\n5. Several URLs for one query are candidates for cannibalization, not proof. Compare intent and the results page before merging. Do not add a query another page already serves well.\n6. Each row: URL, query, impressions, clicks, position, period, action. Read the page before trusting \"absent from text\".\n7. A specialist approves the plan. Recheck after 4 weeks against untouched pages.\n8. Queries the engines hide or did not return are \"not measured\".\n\nDo not edit the live site without the owner's explicit yes."
+  },
+  {
+    "name": "server-log-review",
+    "title": "Server log review",
+    "description": "See what bots really fetch and where crawl effort is wasted.",
+    "arguments": [
+      {"name": "log_path", "description": "Access log file or directory", "required": true},
+      {"name": "project", "description": "Project directory", "required": true},
+      {"name": "site", "description": "Site URL", "required": true},
+      {"name": "scan", "description": "Saved crawl of the site", "required": false}
+    ],
+    "template": "Review the access logs at {{log_path}} for {{site}}. Project: {{project}}. Scan: {{scan}} (\"(not given)\": crawl with `seo_crawl_site` and `scan_out` if agreed).\n\n1. State the question and reader: what bots fetch, what they miss, what is wasted.\n2. Create the project with `seo_project_new` if needed, then `seo_logs_import`.\n3. `seo_logs_summary` with `view` `daily` (note gaps and dates covered), `bots`, `statuses`, `sections`, `urls`.\n4. Verify identity with `seo_logs_bots` (`verify_bots` true, `max_dns`). A user agent is only a claim. A DNS failure is \"unchecked\", not \"fake\".\n5. `seo_logs_join` with the scan: `scan_without_bot_visits`, `bot_urls_absent_scan`, `status_waste`, `nonindexable`.\n6. Check key URLs live with `seo_inspect_url`; a logged status is history.\n7. Give each conclusion its count, view, bot, verification state and date range. Then actions: fix, redirect, block or link. A specialist does the final review.\n8. Logs that miss CDN or cache hits, servers or days are partial. Then \"never visited\" is \"not measured\".\n\nKeep raw IP addresses out of the report. Ask before changing robots.txt or server rules."
+  },
+  {
+    "name": "fix-findings",
+    "title": "Fix audit findings in the site's code",
+    "description": "Take confirmed findings, change the site's code or content, and prove each fix with a second check.",
+    "arguments": [
+      {"name": "project", "description": "Project directory with the crawl that found the problems", "required": true},
+      {"name": "code", "description": "Repository, theme or CMS access where the fix is made", "required": true},
+      {"name": "scope", "description": "Checks, sections or pages to fix first", "required": false}
+    ],
+    "template": "Fix the findings of the crawl in {{project}}. The change goes into {{code}}. Scope: {{scope}} (\"(not given)\": start with the most severe).\n\n1. Agree with the owner what you may change, where (a branch or staging, not the live site), and who accepts the result.\n2. Read the findings with `seo_scan_findings_page` (`project`). Group them by cause: one template often explains hundreds of URLs.\n3. Confirm each group on 2 or 3 live pages with `seo_inspect_url` or `seo_parse`. A tool can be wrong: drop a false finding and say why.\n4. Record the state before the change: URL, check, observed value.\n5. Fix the cause in the template, config or content source, not page by page. Keep the change small. Do not touch pages outside the scope.\n6. Check on staging: the same tool on the same URLs, plus one untouched page of the same template. Look at the page at desktop and mobile widths.\n7. After the owner puts it live, crawl again and run `seo_verify_fixes` with the first scan file as `baseline`.\n8. Deliver a table: finding, cause, change made, before, after, state (fixed, not fixed, not a problem). List what you left alone and why.\n9. A specialist does the final review. What could not be checked is \"not measured\", with the reason.\n\nNever publish, delete pages or change redirects on the live site without the owner's explicit yes."
+  },
+  {
+    "name": "seo-proposal",
+    "title": "Proposal from an audit",
+    "description": "Turn an audit of a prospect's site into a proposal: problems with evidence, work, order and what the client gets.",
+    "arguments": [
+      {"name": "url", "description": "Site the proposal is for", "required": true},
+      {"name": "goal", "description": "What the client wants from search", "required": true},
+      {"name": "project", "description": "Project directory, if the site is already crawled", "required": false}
+    ],
+    "template": "Write a proposal for {{url}}. The client wants: {{goal}}. Project: {{project}} (\"(not given)\": ask to crawl, then `seo_audit_workflow` with `action` \"start\" and \"prepare\").\n\n1. Name the reader and the decision they face. They are not a technician.\n2. Collect evidence from open sources only: the crawl, read with `seo_scan_findings_page` (`project`), `seo_agent_readiness_check`, `seo_crux_report`. Without access to analytics, say that traffic and sales are \"not measured\".\n3. Choose 3 to 5 problems that stand between the client and the goal. For each: what a visitor or a search engine meets, how many pages, one example URL.\n4. Open every example by hand before it goes into the text.\n5. For each problem write the work, what the client receives, who does it, and how both sides will see it is done.\n6. Put the work in order: what blocks the rest, then what gives the most for the least effort.\n7. Compare with one or two competitors only where you have a figure for both. Use the `competitor-benchmark` prompt.\n8. Leave prices, dates and guarantees as open fields for the owner. Do not invent them, and promise no positions or traffic.\n9. Keep it to two pages: the result first, evidence in an appendix.\n\nA specialist reviews it. Send nothing without the owner's explicit yes."
   }
 ]
