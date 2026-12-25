@@ -155,7 +155,13 @@ fn not_measured(skipped: &[Value]) -> Value {
         let partial = row["reason"]
             .as_str()
             .is_some_and(|reason| reason.contains("crawl is partial"));
-        let enable = check_hints::for_check(id).and_then(|hint| hint.enable.as_deref());
+        // Read, but of a kind this crawl never keeps: no setting brings it.
+        let kept = row["reason"]
+            .as_str()
+            .is_none_or(|reason| !reason.contains("does not retain"));
+        let enable = check_hints::for_check(id)
+            .and_then(|hint| hint.enable.as_deref())
+            .filter(|_| kept);
         match partial.then_some(WHOLE_SITE).or(enable) {
             Some(enable) => by_enable.entry(enable).or_default().push(id),
             None => other += 1,
@@ -328,6 +334,7 @@ fn brief_of(audit: &Audit, limit: i64, check: Option<&str>) -> Map<String, Value
             "site": facts.start_url,
             "date": facts.date,
             "pages": facts.pages,
+            "html_pages": facts.sections.iter().map(|(_, pages, _)| pages).sum::<i64>(),
             "known_but_not_crawled": facts.queued,
             "partial": partial,
             "stopped_reason": run["crawl_stopped_reason"],
@@ -404,7 +411,75 @@ pub fn audit_brief(
         implausible: header["summary"]["implausible_checks"].clone(),
         skipped,
     };
-    Ok(brief_of(&audit, limit, check))
+    let mut brief = brief_of(&audit, limit, check);
+    let con = Connection::open_with_flags(&scan, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    for problem in brief["problems"].as_array_mut().into_iter().flatten() {
+        if let Some(linked) = linked_from(&con, problem)? {
+            problem["linked_from"] = linked;
+        }
+    }
+    Ok(brief)
+}
+
+/// The broken or redirected addresses of a problem, where each one leads and the
+/// pages that link to it: the link is fixed there, not at the address.
+fn linked_from(con: &Connection, problem: &Value) -> Result<Option<Value>, StoreError> {
+    const TARGETS: usize = 5;
+    const PAGES: usize = 5;
+    const HOPS: usize = 10;
+    let about_target = ["inlinks", "source_pages"]
+        .iter()
+        .any(|key| problem["evidence"].get(key).is_some());
+    if !about_target {
+        return Ok(None);
+    }
+    let examples = problem["example_urls"].as_array().into_iter().flatten();
+    let sections = problem["sections"].as_array().into_iter().flatten();
+    let mut targets: Vec<&str> = Vec::new();
+    for url in examples
+        .chain(sections.map(|section| &section["example"]))
+        .filter_map(Value::as_str)
+    {
+        if !targets.contains(&url) {
+            targets.push(url);
+        }
+    }
+    let mut linking = con.prepare(
+        "SELECT DISTINCT s.url FROM links l JOIN urls d ON d.url_id=l.destination_url_id \
+         JOIN urls s ON s.url_id=l.source_url_id WHERE d.url=?1 ORDER BY s.url",
+    )?;
+    let mut leads = con.prepare(
+        "SELECT NULLIF(p.redirect_url,'') FROM pages p JOIN urls u USING(url_id) \
+         WHERE u.url=?1 AND p.status_code BETWEEN 300 AND 399",
+    )?;
+    let mut out = Vec::new();
+    for url in targets.into_iter().take(TARGETS) {
+        let pages = linking
+            .query_map([url], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        if pages.is_empty() {
+            continue;
+        }
+        // The crawl stores one hop per address: follow them to the last one.
+        let mut leads_to: Option<String> = None;
+        for _ in 0..HOPS {
+            let from = leads_to.as_deref().unwrap_or(url);
+            let next = leads
+                .query_map([from], |row| row.get::<_, Option<String>>(0))?
+                .next()
+                .transpose()?
+                .flatten();
+            match next {
+                Some(next) if next != url => leads_to = Some(next),
+                _ => break,
+            }
+        }
+        out.push(
+            json!({"url": url, "leads_to": leads_to, "pages": pages.len(),
+                        "examples": pages[..pages.len().min(PAGES)]}),
+        );
+    }
+    Ok((!out.is_empty()).then(|| json!(out)))
 }
 
 /// The brief of an `audit.json` document already in memory; `path` names it in commands.

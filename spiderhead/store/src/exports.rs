@@ -360,7 +360,7 @@ pub fn write_audit(path: &Path, con: &Connection, owned: &mut Owned) -> Result<(
 
 /// Fsync a directory's entries so new names survive a crash.
 fn fsync_directory(directory: &Path) -> Result<(), StoreError> {
-    File::open(directory)?.sync_all()?;
+    spiderhead_core::filesystem::sync_directory(directory)?;
     Ok(())
 }
 

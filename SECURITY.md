@@ -29,7 +29,7 @@ The main trust boundaries are:
 
 ## Supported versions
 
-Security fixes target the latest `0.9.x` release and the current `main` branch. Include the
+Security fixes target the latest `0.10.x` release and the current `main` branch. Include the
 affected version and commit SHA in reports.
 
 ## Out of scope

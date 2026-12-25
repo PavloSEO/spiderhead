@@ -1,8 +1,8 @@
 //! base command declarations (the clap builder tree).
 
-use clap::builder::Command;
+use clap::builder::{ArgAction, Command};
 
-use super::{c, posc, sw, v, ArgExt, Py};
+use super::{c, posc, poso, sw, v, ArgExt, Py};
 
 /// Every top-level command of the bucket, fully nested.
 pub(crate) fn commands() -> Vec<Command> {
@@ -62,6 +62,28 @@ pub(crate) fn commands() -> Vec<Command> {
             ))
             .arg(v("url", "--url", "target URL", Py::TEXT))
             .arg(v("urls", "--urls", "comma-separated URL list", Py::TEXT)),
+        c(
+            "find",
+            "Find the command for a task in plain words, English or Russian.",
+        )
+        .arg(
+            clap::Arg::new("words")
+                .help("what you want to do, for example: broken links")
+                .action(ArgAction::Append)
+                .num_args(1..)
+                .required(true)
+                .value_parser(Py::TEXT),
+        )
+        .arg(v("limit", "--limit", "commands to show", Py::INT).def("5")),
+        c("commands", "List the commands by section.")
+            .arg(poso("section", "section to list, for example: crawl"))
+            .arg(v(
+                "role",
+                "--for",
+                "sections for one role",
+                Py::TEXT.ch(&spiderhead_mcp::guide::ROLES),
+            ))
+            .arg(sw("all", "--all", "every command of every section")),
         c(
             "mcp",
             "run the MCP server over stdio, or show how to connect a client",

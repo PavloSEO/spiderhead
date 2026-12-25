@@ -1,12 +1,13 @@
 <p align="center"><img src="docs/assets/spiderhead-hero.svg" alt="SpiderHead: SEO toolkit for people and AI agents. Command line and MCP server" width="100%"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Rust-stable-131a17">
-<img src="https://img.shields.io/badge/version-0.9.1-131a17">
-<img src="https://img.shields.io/badge/MCP-local%20stdio-17693f">
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17693f"></a>
-<img src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-supported-17693f">
-<img src="https://img.shields.io/badge/Windows-in%20progress-lightgrey">
+<img src="https://img.shields.io/badge/Rust-stable-131a17?logo=rust&logoColor=white" alt="Rust stable">
+<img src="https://img.shields.io/badge/version-0.10.0-131a17?logo=github&logoColor=white" alt="Version 0.10.0">
+<img src="https://img.shields.io/badge/MCP-local%20stdio-17693f?logo=modelcontextprotocol&logoColor=white" alt="MCP over local stdio">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17693f?logo=opensourceinitiative&logoColor=white" alt="MIT license"></a>
+<img src="https://img.shields.io/badge/macOS-supported-17693f?logo=apple&logoColor=white" alt="macOS supported">
+<img src="https://img.shields.io/badge/Linux-supported-17693f?logo=linux&logoColor=white" alt="Linux supported">
+<img src="https://img.shields.io/badge/Windows-supported-17693f?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTIgMmg5LjV2OS41SDJ6TTEyLjUgMkgyMnY5LjVoLTkuNXpNMiAxMi41aDkuNVYyMkgyek0xMi41IDEyLjVIMjJWMjJoLTkuNXoiLz48L3N2Zz4%3D" alt="Windows supported">
 </p>
 
 <p align="center">
@@ -32,6 +33,9 @@ spiderhead audit-brief --scan site.sqlite
 spiderhead report-deck --template site-audit --scan site.sqlite --out audit.pdf
 ```
 
+New here? `spiderhead start --url https://example.com` names the next step for a site, and
+`spiderhead find broken links` finds the command for a task, in English or Russian.
+
 - **Evidence, not opinions.** `audit-brief` orders the problems and gives each one its evidence, its
   fix, the command that confirms it and the pages a person should open.
 - **Finished reports.** `report-deck` writes slides in English or Russian, from a template or from
@@ -43,7 +47,7 @@ spiderhead report-deck --template site-audit --scan site.sqlite --out audit.pdf
 - **Local-first.** No hosted account, no telemetry; paid providers run only with your key and your
   confirmation.
 
-> **Status: 0.9, first public snapshot.** The command line is the primary, working surface; the MCP
+> **Status: 0.10, before 1.0.** The command line is the primary, working surface; the MCP
 > server works through the same binary. See [ROADMAP.md](ROADMAP.md).
 
 ## What works today
@@ -53,15 +57,14 @@ spiderhead report-deck --template site-audit --scan site.sqlite --out audit.pdf
 | `spiderhead` CLI | Primary and working. 270+ commands: **log analysis** (`logs-import`, `logs-summary`, `logs-bots` with IP-range, reverse-DNS and ASN verification of search and AI bots), **crawling** (`crawl-site`), **page parsing** (`parse`), **projects** (`seo/` autodiscovery, `spiderhead init`), data sources, semantics, audits and reports |
 | MCP server | `spiderhead mcp` serves the same tools over stdio (`spiderhead-mcp` is kept as an alias) |
 
-Not finished yet: `images-optimize` and a Windows build. Commands without
-code behind them are left out of `--help`. See the [roadmap](ROADMAP.md).
+Not finished yet: `images-optimize`. Commands without code behind them are left out of `--help`. See the [roadmap](ROADMAP.md).
 
 <p align="center"><img src="docs/assets/cli-bots.svg" alt="Terminal: spiderhead logs-bots --help, showing bot verification options" width="100%"></p>
 
 ## Install
 
-Release 0.9.1 has a build for macOS on Apple silicon. Elsewhere build from source; the next release
-adds Intel Macs and Linux.
+On macOS (Apple silicon and Intel) and Linux (x86_64 and arm64, glibc 2.35 or newer, such as
+Ubuntu 22.04):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/PavloSEO/spiderhead/main/packaging/get.sh | sh
@@ -69,6 +72,11 @@ curl -fsSL https://raw.githubusercontent.com/PavloSEO/spiderhead/main/packaging/
 
 The script downloads the binary for your machine from the latest release, checks it against
 `SHA256SUMS` and puts `spiderhead` into `~/.local/bin`. Releases are not signed yet.
+
+On Windows (x86_64) download `spiderhead-<version>-x86_64-pc-windows-msvc.exe` from the
+[latest release](https://github.com/PavloSEO/spiderhead/releases/latest), rename it to
+`spiderhead.exe` and put it in a folder that is on your `PATH`. Windows may warn about an unknown
+publisher, because the file is not signed.
 
 To build from source, use the Rust toolchain pinned in `rust-toolchain.toml`:
 
@@ -78,8 +86,9 @@ cd spiderhead
 cargo install --path spiderhead/cli --locked
 ```
 
-Releases are cut by CI: a push to the `release` branch builds four targets (macOS arm64 and x86_64,
-Linux x86_64 and aarch64), packs a `.pkg`, a `.deb` and a `.tar.gz`, and leaves a draft GitHub
+Releases are cut by CI: a push to the `release` branch builds five targets (macOS arm64 and x86_64,
+Linux x86_64 and aarch64, Windows x86_64), runs each binary, packs a `.pkg`, a `.deb` and a
+`.tar.gz`, and leaves a draft GitHub
 Release that is published by hand. See [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
 ### Updating
@@ -92,13 +101,14 @@ spiderhead update-check --consent          # read the release feed, report the n
 spiderhead update [--dry-run] [--bin-dir DIR]   # verify SHA-256 and replace DIR/spiderhead (default ~/.cargo/bin)
 ```
 
-`update` does nothing when the installed version is current, and keeps the old binary if the
+`update` works on macOS and Linux; on Windows download the new file. It does nothing when the installed version is current, and keeps the old binary if the
 checksum or the downloaded binary's reported version does not match.
 
 ## Quick start
 
 ```sh
-spiderhead --help
+spiderhead --help                  # the commands by task
+spiderhead commands --for devops   # the sections for one role
 
 # analyse server logs
 spiderhead logs-import --help
@@ -114,14 +124,15 @@ Use it from an AI client: add the server to the client's MCP settings.
 ```json
 {
   "mcpServers": {
-    "spiderhead": { "command": "spiderhead", "args": ["mcp"] }
+    "spiderhead": { "command": "spiderhead", "args": ["mcp", "--profile", "router"] }
   }
 }
 ```
 
-With Claude Code: `claude mcp add spiderhead -- spiderhead mcp`. `spiderhead mcp config --client cursor`
-prints the settings for Claude Code, Claude Desktop, Codex or Cursor with the full path to the program;
-`--profile audit` offers a smaller set of tools.
+With Claude Code: `claude mcp add spiderhead -- spiderhead mcp --profile router`. `spiderhead mcp config
+--client cursor` prints the settings for Claude Code, Claude Desktop, Codex or Cursor with the full path
+to the program. The `router` profile lists eight tools and reaches all the others: `seo_tool_catalog`
+finds a tool, `seo_tool_run` calls it. Without a profile the server lists every tool at once.
 
 ## Project model
 

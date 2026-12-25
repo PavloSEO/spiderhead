@@ -5,7 +5,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Local-first SEO toolkit: CLI and MCP server.\n\nUsage: spiderhead [COMMAND]\n\nCommands:\n  version                          core version, formats and commands\n  doctor                           inspect local core prerequisites without writes\n  update-check                     check core releases after explicit consent\n  update-download                  download a checksummed core release asset\n  parse                            Parse.\n  mcp                              run the MCP server over stdio, or show how to connect a client\n  crawl-site                       Crawl a site from a start URL, or fetch an explicit list, then audit it.\n  crawl-control                    Pause, stop, change the rate of, or steer an active native project crawl.\n  crawl-describe-settings          Every crawl-site config setting: path, type, default, and description.\n  crawl-diagnose                   Explain a native crawl from retained evidence without fetching the site.\n  crawl-diagnose-export            Write a new redacted diagnostic file only when its path was explicit.\n  compare-crawls                   Diff two audits: which findings were fixed, which are new, which pages\n                                   dropped out of th\n  compare-findings                 Classify the findings delta between two audits by (check, target_url).\n  compare-read                     Read a bounded page from a validated compare.v2 file.\n  compare-report                   Write a bounded Markdown summary to a new path from a validated compare.v2 package.\n  compare-status                   Read the current checkpoint or completed manifest for a comparison output path.\n  compare-url                      Return exact-URL before/after facts and finding deltas without absence claims.\n  crawl-enrich                     Join an existing crawl's pages to an offline traffic/search CSV.\n  crawl-import                     Read an explicitly mapped third-party CSV crawl bundle offline.\n  segment-diff                     Cross-segment counterpart diff (#358): which pages of ``source`` have a\n                                   counterpart in `\n  redirects-generate               Redirects generate.\n  redirects-check                  Redirects check.\n  sitemap-crawl                    Expand one sitemap, or discover one from a site root through robots.txt.\n  monitor-configure                Monitor configure.\n  monitor-run                      Monitor run.\n  monitor-collect                  Preview or explicitly collect one existing bounded monitoring claim.\n  monitor-local-deliver            Record a local monitoring receipt without an external transport.\n  monitor-status                   Monitor status.\n  monitor-schedule                 Record a local monitor runner claim without starting a background service.\n  schedule-show                    Read the project's scheduled-scan settings, last run and next due time.\n  schedule-set                     Merge a partial update into the project's schedule settings (revisioned).\n  schedule-run-due                 Schedule run due.\n  schedule-install                 Write a launchd plist, cron line or Task Scheduler command for run-due. Explicit only.\n  schedule-uninstall               Schedule uninstall.\n  crawl-profile                    inspect or delete saved crawl profiles\n  scan-reanalyze                   Derive a fresh SQLite scan by parsing retained evidence without network access.\n  scan-graph                       Read a bounded retained internal graph, its sections and scan-to-scan changes.\n  scan-sitemap-generate            Write XML sitemaps from retained canonical/indexable 200 responses; no network.\n  log-scan                         Report claims a finished run makes that cannot all be true at once.\n  log-analyze                      Log analyze.\n  scan-list                        Scan list.\n  scan-inspect                     Scan inspect.\n  scan-url-detail                  Read one exact native URL's bounded retained transport metadata offline.\n  scan-body-read                   Scan body read.\n  audit-brief                      Start here after a crawl: problems in order, how to confirm each one, what to review by hand and what to run next.\n  scan-findings-page               Scan findings page.\n  scan-url-query                   Filter, sort and paginate the whole page table of one saved scan, read-only.\n  scan-url-counts                  Exact filtered counts of many filter sets over one saved scan in one call (#1553).\n  scan-config-diff                 Field-by-field diff of the recorded configurations of two saved scans (#1529).\n  scan-directory-tree              Read a bounded URL-path directory tree from retained page URLs only.\n  scan-url-history                 State of one exact URL in each retained scan of a project, newest first, read-only.\n  scan-link-inspect                Scan link inspect.\n  headers-analyze                  Analyze headers and phase timing retained in a scan; never fetch the URL.\n  scan-status                      Scan status.\n  scan-rendered-routes             Scan rendered routes.\n  scan-content-search              Search one finished retained scan and write a bounded local NDJSON package.\n  scan-content-search-page         Read no more than 100 indexed derived content-search records without rescanning evidence\n  scan-snapshot                    Scan snapshot.\n  scan-export                      Export retained scan data under the versioned ``scan_export.v1`` contract.\n  scan-archive                     Archive retained complete responses as one offline WARC 1.1 file.\n  scan-broken-links                Write the broken links and resources report (CSV or XLSX) from a retained scan; no network.\n  scan-pin                         Scan pin.\n  scan-prune                       Scan prune.\n  scan-body-diff                   Scan body diff.\n  scan-navigation                  Read bounded observed navigation evidence from a retained local scan.\n  scan-evidence                    Scan evidence.\n  scan-extract                     Scan extract.\n  scan-pages                       One row per retained page: title, description, H1-H6, heading outline, canonical, robots; offline.\n  scan-fragment-links              Scan fragment links.\n  scan-requeue                     Scan requeue.\n  scan-import-urls                 Scan import urls.\n  scan                             saved SQLite scan history\n  project-new                      Project new.\n  project-open                     Project open.\n  project-archive                  Project archive.\n  project-archive-list             Describe and verify a project archive without unpacking it.\n  project-restore                  Project restore.\n  project-update                   Project update.\n  project-delete                   Project delete.\n  project-settings                 Project settings.\n  project-settings-proposals       Project settings proposals.\n  project-settings-review          Project settings review.\n  project-settings-propose         Project settings propose.\n  project-action-log               Project action log.\n  project-agent-heartbeat          Project agent heartbeat.\n  project-status                   Project status.\n  project-progress                 Project progress.\n  project-sources-link             Project sources link.\n  project-sources-unlink           Project sources unlink.\n  project-sources-list             Project sources list.\n  remediation-create               Create one new empty ledger bound to a project; existing files are refused.\n  remediation-ingest               Ingest one saved audit into a ledger as baseline/history; re-ingest is idempotent.\n  remediation-summary              Read explicit remediation and recheck denominators from a local ledger.\n  remediation-cases                Read paginated ledger cases and immutable observation/decision history.\n  remediation-transition           Append one evidence-bound lifecycle decision to a local ledger.\n  remediation-record-verification  Persist a retained bounded recheck artifact against pending ledger cases.\n  remediation-recheck              Remediation recheck.\n  remediation-report               Render retained remediation evidence, optionally to a new local directory.\n  project-observe                  Project observe.\n  project-inbox-submit             Project inbox submit.\n  project-inbox-list               Project inbox list.\n  project-inbox-read               Project inbox read.\n  project-inbox-acknowledge        Project inbox acknowledge.\n  project-inbox-goal               Project inbox goal.\n  project-inbox-triage             Project inbox triage.\n  project-inbox-unread             Project inbox unread.\n  project-event-append             Project event append.\n  project-event-page               Project event page.\n  workflow-start                   Workflow start.\n  workflow-checkpoint              Workflow checkpoint.\n  workflow-status                  Workflow status.\n  workflow-execute                 Workflow execute.\n  workflow-resume                  Workflow resume.\n  project-facts                    Project facts.\n  project-checklist-init           Project checklist init.\n  project-checklist-update         Project checklist update.\n  project-checklist-record         Project checklist record.\n  project-priorities               Project priorities.\n  project-view-list                Project view list.\n  project-view-show                Project view show.\n  project-view-save                Project view save.\n  project-view-delete              Project view delete.\n  project-view-rename              Project view rename.\n  findings-view                    Findings view.\n  project-policy                   Project policy.\n  project-prepare                  Project prepare.\n  project-start                    Project start.\n  project-competitors-add          Record competitor candidate workspaces; input is competitors or one url.\n  project-competitors-list         Project competitors list.\n  project-competitors-remove       Project competitors remove.\n  project-competitors-scan         Project competitors scan.\n  project-competitors-scan-status  Project competitors scan status.\n  project-competitors-scan-cancel  Project competitors scan cancel.\n  project-export                   Project export.\n  project-export-status            Project export status.\n  project-export-cancel            Project export cancel.\n  project-exports-page             Project exports page.\n  skill-list                       Skill list.\n  skill-show                       Skill show.\n  scenario-list                    Scenario list.\n  scenario-show                    Scenario show.\n  project-activity                 Read lightweight current activity for a local project and its sites.\n  project-checklist-page           Read a bounded searchable page of project checklist evidence.\n  project-task-detail              Read one project task definition, evidence and bounded history.\n  project-task-comment             Project task comment.\n  project-scans                    Read a bounded page of retained project scans with evidence metadata.\n  publication-cohorts              Write an offline publication-cohort package from saved normalized evidence.\n  project                          local project workspace\n  skill                            packaged method playbooks\n  scenario                         packaged workflow scenarios\n  verify-fixes                     Recheck selected findings and save a separate, immutable verification.\n  images-download                  Images download.\n  keywords-cluster                 Keywords cluster.\n  robots-check                     Robots check.\n  headers-check                    Headers check.\n  asset-weight-check               Asset weight check.\n  links-check                      Links check.\n  hreflang-check                   Hreflang check.\n  domain-profile                   Domain profile.\n  cdn-check                        Cdn check.\n  tech-detect                      Tech detect.\n  security-check                   Security check.\n  backlinks-check                  Backlinks check.\n  backlinks-profile                Merge explicit backlink evidence and optionally retain a private history snapshot.\n  backlinks-disavow                Export only the specialist's explicit selection; never submit to search engines.\n  schema-check                     Schema check.\n  schema-build                     Schema build.\n  duplicate-check                  Duplicate check.\n  ai-bots-check                    Evaluate AI-crawler access from supplied robots.txt content or a site URL.\n  mirror-check                     Verify canonical host consolidation across scheme, ``www``, index-file, case, and slash \n  llms-txt-check                   Llms txt check.\n  agent-readiness-check            Check what a site offers AI agents: level 0-5, what is there and what is not, agent DNS records, markdown, MCP and A2A cards, product data and payment.\n  citability-check                 Score whether content is self-contained and evidence-rich enough to support a cited AI a\n  markdown-extract                 Render a page as Markdown in two scopes: content-area only, and full document.\n  markdown-export                  Export pages as Markdown files under ``out_dir``: a site's sitemap, a URL list, or one U\n  boilerplate-report               Group a crawled corpus by header/nav/footer hash and report minority template groups.\n  semantic-inputs                  Build the reproducible normalized-input manifest for semantic analysis.\n  semantic-similarity              Group supplied embedding evidence; this handler never loads or calls a model.\n  meta-description-drafts          Prepare or validate resumable, page-grounded supplied drafts without model calls.\n  ai-column                        Plan a per-URL AI column over retained page evidence, then validate caller-supplied valu\n  social-meta-check                Identify missing Open Graph and Twitter Card fields required for a stable link preview.\n  soft404-check                    Probe two deterministic nonexistent URLs to distinguish honest 404s from soft-404 respon\n  logs-import                      Logs import.\n  logs-summary                     Read one page of retained log aggregates; source or project (newest store).\n  logs-join                        Logs join.\n  logs-bots                        Read a bounded per-IP bot page; source or project (newest store).\n  regions-check                    Regions check.\n  render-check                     Render check.\n  site-audit                       Site audit.\n  report-build                     Report build.\n  report-deck                      Write a finished report as slides, PDF or HTML: from a template or from slides you wrote.\n  facts-export                     Build a facts.v1 multi-site export from already-produced crawl/site\n                                   audits. Makes zero n\n  keywords-expand                  Expand a seed phrase with Yandex Wordstat refinements and related queries.\n  keywords-seasonality             Return Yandex Wordstat demand dynamics; dates use RFC3339, e.g. ``2026-01-01T00:00:00Z``\n  keywords-exact                   Fetch exact ``!W`` frequency through Arsenkin, which Wordstat's API does not expose.\n  arsenkin-clustering              Cluster queries by search-result overlap through Arsenkin. Paid.\n  arsenkin-check-top               Export the search top for queries through Arsenkin. Paid.\n  arsenkin-positions               Check where a URL ranks for queries through Arsenkin. Paid.\n  arsenkin-commerce                Score queries for commercial, geo and localisation intent through Arsenkin. Paid.\n  arsenkin-relevant-url            Find the most relevant URL of a host for each query through Arsenkin. Paid.\n  arsenkin-suggest                 Collect search suggestions for queries through Arsenkin. Paid.\n  arsenkin-check-h                 Read title, description and headings of the top pages for a query or URL through Arsenkin. Paid.\n  arsenkin-ai-serp                 Read AI answers, their sources and brand mentions for queries through Arsenkin. Paid.\n  arsenkin-paa                     Collect People Also Ask questions for queries through Arsenkin. Paid.\n  arsenkin-iks                     Read the site quality index of the top pages for a query or URL through Arsenkin. Paid.\n  arsenkin-whois                   Read WHOIS data for up to 500 domains through Arsenkin. Paid.\n  arsenkin-result                  Collect an already-paid Arsenkin task by task_id; free, never creates a task.\n  serp-fetch                       Fetch Yandex results for one query or a batch through the asynchronous API only.\n  spend-report                     Summarize recorded provider charges by source, operation, and day, or with csv_path\n                                   writ\n  sources-doctor                   Report redacted credential references and readiness without verifying provider access.\n  sources-sync                     Fetch missing or explicitly forced days into one local provider database.\n  sources-status                   Summarize requested, complete, empty, partial, failed and lagged days offline.\n  sources-export                   Read at most limit ordered provider rows or write them to a new private CSV.\n  regions-tree                     Fetch the authoritative Yandex region tree used by the ``regions[]`` parameter.\n  topvisor-read                    Read one bounded page of existing Topvisor data without launching paid checks.\n  metrika-counters                 List Metrika counters visible to the token and expose the ``counter_id`` required by rep\n  metrika-setup                    Inspect a Metrika counter's goals, filters, and data-processing operations.\n  metrika-report                   Return a Metrika report as flat JSON-serializable records.\n  metrika-logs                     Export raw Metrika visits or hits through the Logs API into a new TSV/CSV file.\n  metrika-traffic-pdf              Collect a Metrika traffic document and render it as a dashboard-style HTML/PDF report.\n  google-keywords                  Query Google demand through DataForSEO by keyword list or seed phrase.\n  dataforseo-estimate              Quote supplied prices offline; refresh_prices explicitly reads free account prices.\n  google-serp                      Return the Google organic results that actually rank for a query in the selected market.\n  google-ranked-keywords           Google keywords a domain ranks for (DataForSEO Labs): position, URL, volume, difficulty, ETV.\n  google-relevant-pages            Pages of a domain that carry its Google organic traffic (DataForSEO Labs): ETV and keyword count.\n  google-competitors               Domains ranking for the same Google keywords as a target (DataForSEO Labs).\n  onpage-instant-pages             Instant OnPage audit of one URL through DataForSEO: status, meta, headings, timing, checks.\n  onpage-lighthouse                Live Lighthouse run for one URL through DataForSEO: category scores and lab metrics.\n  wayback-history                  Every recorded Wayback Machine snapshot of a URL: when it changed, and what it looked li\n  crtsh-subdomains                 Subdomains discovered from public Certificate Transparency logs (crt.sh).\n  cloudflare-traffic               Read Cloudflare edge analytics by zone name or a selected project binding.\n  cloudflare-history               Read retained aggregate Cloudflare snapshots from a local project.\n  cloudflare-logpush-import        Import a supplied Logpush JSON Lines file into the project's local logstore.\n  cloudflare-instant-logs          Explicitly create and bound a transient Cloudflare Instant Logs capture.\n  gsc-query                        Google Search Console: search performance (``mode=search_analytics``) or Google's own\n                                   in\n  webmaster-url-queries            Read bounded URL-to-query evidence from an own Yandex Webmaster host.\n  miratext-analyze                 Start or resume a bounded Miratext analysis; paid modes need explicit confirmation.\n  crux-report                      Field Core Web Vitals (LCP, INP, CLS) as real Chrome users experienced them, at the 75th\n  indexnow-submit                  Push changed URLs to Bing, Yandex, Naver, and Seznam in one call.\n  provider-replay                  Provider replay.\n  provider-auth                    Provider auth.\n  provider-credential              Provider credential.\n  provider-discover                Provider discover.\n  provider-registry                Provider registry.\n  provider-readiness               Provider readiness.\n  provider-verify                  Provider verify.\n  provider-collect                 Provider collect.\n  provider-artifact-read           Read a bounded, allowlisted PageSpeed summary from a caller-owned local artifact dir.\n  provider-join                    Provider join.\n  evidence-normalize               Normalize one supplied CSV/XLSX/JSON or saved provider envelope, fully offline.\n  evidence-join                    Join normalized analytics/search evidence to crawl pages, offline only.\n  bi-export                        Write typed, partitioned BI datasets from saved local crawl evidence.\n  bi-filter                        Filter a verified local BI package into a new typed package and optional XLSX.\n  gsc-progress                     Write an offline branded/non-branded GSC progress package.\n  bi-sheets-plan                   Preflight a complete BI package for Sheets without credentials or writes.\n  bi-bigquery-plan                 Describe a BigQuery load without a project, credentials, billing, or writes.\n  bi-destination-apply             Apply a verified local BI package through an injected authorized destination client.\n  inspect-url                      Inspect url.\n  audit-workflow                   Expose a closed project workflow rather than an unrestricted action dispatcher.\n  tool-catalog                     Discover source-derived tool metadata without advertising every schema up front.\n  url-check-batch                  Url check batch.\n  custom-extract-sample            Custom extract sample.\n  extract-suggest                  Suggest extraction-rule selectors for one element found by its visible text.\n  extraction-presets               List the shipped extraction rule sets usable as scan-extract preset names.\n  marketing-inventory              Correlate CTA/form fields per supplied HTML element without network access.\n  logs                             local retained access-log evidence\n  sf                               Screaming Frog crawl audit (run | tasks | doctor | save-config | snippet-edits)\n  semantics                        accumulating semantic core (seohead semantics <stage> --project DIR)\n\nOptions:\n      --version  show the version and exit\n  -h, --help     Print help\n"
+  "stdout": "Local-first SEO toolkit: CLI and MCP server.\n\nUsage: spiderhead <command> [options]\n\nStart here:\n  spiderhead start --url https://example.com/   the next step for a site\n  spiderhead find broken links                  the command for a task, in English or Russian\n  spiderhead <command> --help                   options of one command\n\nCommands by task:\n  crawl     Crawl a site\n            crawl-site, sitemap-crawl, crawl-profile and 10 more\n  check     Check one URL live\n            parse, redirects-check, links-check and 14 more\n  site      Find out what a site is and what it runs on\n            tech-detect, domain-profile, cdn-check and 5 more\n  compare   Compare before and after\n            compare-crawls, compare-findings, verify-fixes and 8 more\n  scan      Ask questions about a finished scan\n            audit-brief, scan-broken-links, scan-findings-page and 35 more\n  ai        Visibility and readiness for AI\n            agent-readiness-check, ai-bots-check, citability-check and 4 more\n  traffic   Traffic and queries of your own sites\n            gsc-query, webmaster-url-queries, metrika-report and 10 more\n  keywords  Demand, search results, semantic core\n            semantics, keywords-cluster, google-keywords and 22 more\n  links     External links\n            backlinks-check, backlinks-profile, backlinks-disavow\n  logs      Server and CDN logs\n            log-analyze, logs-import, logs-bots and 7 more\n  fix       Prepare a fix\n            redirects-generate, schema-build, meta-description-drafts and 3 more\n  report    Hand over the result\n            report-deck, report-build, bi-export and 7 more\n  project   Run a project and its tasks\n            project-start, project-status, project-progress and 68 more\n  watch     Watch on a schedule\n            schedule-set, schedule-show, monitor-status and 8 more\n  setup     Install, keys, spending, help\n            start, find, doctor and 26 more\n\nspiderhead commands crawl          one section\nspiderhead commands --for devops   sections for one role: seo, webmaster, developer, devops, marketer\nspiderhead commands --all          everything\n"
  },
  "ai-bots-check": {
   "argv": [
@@ -32,7 +32,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Asset weight check.\n\nUsage: spiderhead asset-weight-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Fetch a page's linked CSS/JS and report delivery problems: render-blocking resources in <head>, oversized files, duplicate libraries bundled more than once (by content hash), missing minification, missing font-display, legacy polyfilled JS, and resources served without compression or a long-lived Cache-Control.\n\nUsage: spiderhead asset-weight-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "audit-workflow": {
   "argv": [
@@ -50,7 +50,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Backlinks check.\n\nUsage: spiderhead backlinks-check [OPTIONS]\n\nOptions:\n      --input <input>              JSON object mapped onto the handler arguments\n      --target <target>            target domain or exact URL\n      --donors <donors>            comma-separated donor-page URLs\n      --donors-file <donors_file>  file containing one donor URL per line\n      --concurrency <concurrency>  maximum concurrent requests (default 3)\n  -h, --help                       Print help\n"
+  "stdout": "Verify backlinks from a list of donor pages: is the link still there, its anchor and rel, whether it passes weight (nofollow/ugc/sponsored), and whether the donor page itself is indexable.\n\nUsage: spiderhead backlinks-check [OPTIONS]\n\nOptions:\n      --input <input>              JSON object mapped onto the handler arguments\n      --target <target>            target domain or exact URL\n      --donors <donors>            comma-separated donor-page URLs\n      --donors-file <donors_file>  file containing one donor URL per line\n      --concurrency <concurrency>  maximum concurrent requests (default 3)\n  -h, --help                       Print help\n"
  },
  "backlinks-disavow": {
   "argv": [
@@ -131,7 +131,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Cdn check.\n\nUsage: spiderhead cdn-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Which CDN sits in front of a URL and whether caching actually works: cache status on a repeat request (MISS->HIT), Cache-Control, ETag/Last-Modified, 304 revalidation, HTTP version, HTTP/3 advertisement, brotli/gzip and TTFB.\n\nUsage: spiderhead cdn-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "citability-check": {
   "argv": [
@@ -359,7 +359,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Custom extract sample.\n\nUsage: spiderhead custom-extract-sample [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
+  "stdout": "Preview declared extractors against supplied HTML without fetching a URL.\n\nUsage: spiderhead custom-extract-sample [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
  },
  "dataforseo-estimate": {
   "argv": [
@@ -386,7 +386,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Domain profile.\n\nUsage: spiderhead domain-profile [OPTIONS]\n\nOptions:\n      --input <input>    JSON object mapped onto the handler arguments\n      --domain <domain>  domain name or URL\n      --no-tls           skip TLS certificate inspection\n  -h, --help             Print help\n"
+  "stdout": "Infrastructure profile of a domain: registrar and domain age (RDAP, whois fallback), DNS records with DNS/mail provider, hosting IP with ASN, owner and country, reverse DNS, TLS certificate and its expiry, plus risk flags.\n\nUsage: spiderhead domain-profile [OPTIONS]\n\nOptions:\n      --input <input>    JSON object mapped onto the handler arguments\n      --domain <domain>  domain name or URL\n      --no-tls           skip TLS certificate inspection\n  -h, --help             Print help\n"
  },
  "duplicate-check": {
   "argv": [
@@ -395,7 +395,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Duplicate check.\n\nUsage: spiderhead duplicate-check [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <scan>            validated scan.v1 SQLite artifact to read offline\n      --threshold <threshold>  similarity threshold from 0 to 1 (default 0.92)\n      --fingerprints           include every page fingerprint in output; this can make stdout very large for substantial datasets\n      --all-pages              also compare non-indexable items; by default only items with indexable=true (or no indexable flag) are compared, since a canonicalised twin is not a defect\n  -h, --help                   Print help\n"
+  "stdout": "Find near-duplicate pages among a list of {id, text} documents using simhash + locality-sensitive hashing (no O(n^2) pairwise comparison).\n\nUsage: spiderhead duplicate-check [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <scan>            validated scan.v1 SQLite artifact to read offline\n      --threshold <threshold>  similarity threshold from 0 to 1 (default 0.92)\n      --fingerprints           include every page fingerprint in output; this can make stdout very large for substantial datasets\n      --all-pages              also compare non-indexable items; by default only items with indexable=true (or no indexable flag) are compared, since a canonicalised twin is not a defect\n  -h, --help                   Print help\n"
  },
  "evidence-join": {
   "argv": [
@@ -449,7 +449,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Findings view.\n\nUsage: spiderhead findings-view [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --name <name>            saved finding view name\n      --audit <audit>          audit JSON document or validated scan.v1 SQLite file\n      --offset <offset>        finding-view page offset\n  -h, --help                   Print help\n"
+  "stdout": "Apply one saved view to an audit object, JSON file, or validated scan.v1 SQLite artifact.\n\nUsage: spiderhead findings-view [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --name <name>            saved finding view name\n      --audit <audit>          audit JSON document or validated scan.v1 SQLite file\n      --offset <offset>        finding-view page offset\n  -h, --help                   Print help\n"
  },
  "google-keywords": {
   "argv": [
@@ -512,7 +512,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Headers check.\n\nUsage: spiderhead headers-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Inspect SEO-relevant response headers (X-Robots-Tag, canonical Link, Cache-Control, HSTS, ...), HTTP version, TTFB, and body size.\n\nUsage: spiderhead headers-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "hreflang-check": {
   "argv": [
@@ -521,7 +521,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Hreflang check.\n\nUsage: spiderhead hreflang-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Extract and validate a page's hreflang alternates (x-default, self-reference, duplicates, malformed codes).\n\nUsage: spiderhead hreflang-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "images-download": {
   "argv": [
@@ -530,7 +530,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Images download.\n\nUsage: spiderhead images-download [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --urls <urls>              comma-separated URL list\n      --output-dir <output_dir>  download target directory\n  -h, --help                     Print help\n"
+  "stdout": "Download images from a URL list, setting the correct extension by content-type and skipping already-downloaded files.\n\nUsage: spiderhead images-download [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --urls <urls>              comma-separated URL list\n      --output-dir <output_dir>  download target directory\n  -h, --help                     Print help\n"
  },
  "images-optimize": {
   "argv": [
@@ -557,7 +557,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Inspect url.\n\nUsage: spiderhead inspect-url [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      one page URL\n  -h, --help           Print help\n"
+  "stdout": "Inspect one URL with bounded metadata/header/robots/redirect/structured/render steps.\n\nUsage: spiderhead inspect-url [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      one page URL\n  -h, --help           Print help\n"
  },
  "keywords-cluster": {
   "argv": [
@@ -566,7 +566,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Keywords cluster.\n\nUsage: spiderhead keywords-cluster [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
+  "stdout": "Cluster keywords into topic groups (K-Means, DBSCAN, Agglomerative).\n\nUsage: spiderhead keywords-cluster [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
  },
  "keywords-exact": {
   "argv": [
@@ -602,7 +602,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Links check.\n\nUsage: spiderhead links-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --internal-only  check internal links only\n  -h, --help           Print help\n"
+  "stdout": "Check a page's outbound links for broken (4xx/5xx) targets and links that point at redirects (wasted crawl hops).\n\nUsage: spiderhead links-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --internal-only  check internal links only\n  -h, --help           Print help\n"
  },
  "llms-txt-check": {
   "argv": [
@@ -611,7 +611,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Llms txt check.\n\nUsage: spiderhead llms-txt-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --brand <brand>  brand name that llms.txt should mention\n  -h, --help           Print help\n"
+  "stdout": "Fetch and score the site's /llms.txt (the LLM-facing manifest): 9 checks \u2014 H1 title, >=3 sections, >=3 links, brand mention, category mention, product/ proof/docs pages, size <= 60KB.\n\nUsage: spiderhead llms-txt-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --brand <brand>  brand name that llms.txt should mention\n  -h, --help           Print help\n"
  },
  "log-analyze": {
   "argv": [
@@ -620,7 +620,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Log analyze.\n\nUsage: spiderhead log-analyze [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --path <path>              access-log file or import directory; gzip allowed\n      --max-lines <max_lines>    explicit input line budget\n      --limit <limit>            page size, 1..500\n      --offset <offset>          stable page offset\n      --bot <bot>                exact bot name filter\n      --ip <ip>                  IP address or subnet filter\n      --verify-bots              explicit bounded DNS verification against official suffixes; Google: *.googlebot.com (common crawlers), *.google.com (AdsBot, Mediapartners, APIs-Google, Google-InspectionTool), *.gae.googleusercontent.com (user-triggered fetchers only)\n      --max-dns <max_dns>        maximum DNS checks, 0..100; plus one canary\n      --log-format <log_format>  nginx log_format or Apache LogFormat string describing the file layout\n      --date-from <date_from>    first UTC day kept, YYYY-MM-DD (inclusive)\n      --date-to <date_to>        last UTC day kept, YYYY-MM-DD (inclusive)\n  -h, --help                     Print help\n"
+  "stdout": "Analyse an access log offline with exact disk-backed IP totals and a bounded IP page.\n\nUsage: spiderhead log-analyze [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --path <path>              access-log file or import directory; gzip allowed\n      --max-lines <max_lines>    explicit input line budget\n      --limit <limit>            page size, 1..500\n      --offset <offset>          stable page offset\n      --bot <bot>                exact bot name filter\n      --ip <ip>                  IP address or subnet filter\n      --verify-bots              explicit bounded DNS verification against official suffixes; Google: *.googlebot.com (common crawlers), *.google.com (AdsBot, Mediapartners, APIs-Google, Google-InspectionTool), *.gae.googleusercontent.com (user-triggered fetchers only)\n      --max-dns <max_dns>        maximum DNS checks, 0..100; plus one canary\n      --log-format <log_format>  nginx log_format or Apache LogFormat string describing the file layout\n      --date-from <date_from>    first UTC day kept, YYYY-MM-DD (inclusive)\n      --date-to <date_to>        last UTC day kept, YYYY-MM-DD (inclusive)\n  -h, --help                     Print help\n"
  },
  "log-scan": {
   "argv": [
@@ -696,7 +696,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Logs import.\n\nUsage: spiderhead logs-import [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --path <path>              access-log file or import directory; gzip allowed\n      --max-lines <max_lines>    explicit input line budget\n      --project <project>        existing local project workspace\n      --max-files <max_files>    directory file budget\n      --log-format <log_format>  nginx log_format or Apache LogFormat string describing the file layout\n  -h, --help                     Print help\n"
+  "stdout": "Stream supplied access logs into a new local project logs.v1 artifact.\n\nUsage: spiderhead logs-import [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --path <path>              access-log file or import directory; gzip allowed\n      --max-lines <max_lines>    explicit input line budget\n      --project <project>        existing local project workspace\n      --max-files <max_files>    directory file budget\n      --log-format <log_format>  nginx log_format or Apache LogFormat string describing the file layout\n  -h, --help                     Print help\n"
  },
  "logs-join": {
   "argv": [
@@ -705,7 +705,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Logs join.\n\nUsage: spiderhead logs-join [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --source <source>        retained logs.v1 SQLite artifact\n      --family <family>        exact bot family filter\n      --scan <scan>            validated retained native scan\n      --base-url <base_url>    explicit site origin for relative log paths\n      --view <view>            registered evidence view\n      --date-from <date_from>  UTC date inclusive, YYYY-MM-DD\n      --date-to <date_to>      UTC date inclusive, YYYY-MM-DD\n      --limit <limit>          page size, 1..500\n      --offset <offset>        stable page offset\n      --bot <bot>              exact bot name filter\n  -h, --help                   Print help\n"
+  "stdout": "Join retained access-log requests with a validated native scan, offline.\n\nUsage: spiderhead logs-join [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --source <source>        retained logs.v1 SQLite artifact\n      --family <family>        exact bot family filter\n      --scan <scan>            validated retained native scan\n      --base-url <base_url>    explicit site origin for relative log paths\n      --view <view>            registered evidence view\n      --date-from <date_from>  UTC date inclusive, YYYY-MM-DD\n      --date-to <date_to>      UTC date inclusive, YYYY-MM-DD\n      --limit <limit>          page size, 1..500\n      --offset <offset>        stable page offset\n      --bot <bot>              exact bot name filter\n  -h, --help                   Print help\n"
  },
  "logs-summary": {
   "argv": [
@@ -831,7 +831,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Monitor configure.\n\nUsage: spiderhead monitor-configure [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "Configure a disabled local incremental monitor; this starts no schedule or message delivery.\n\nUsage: spiderhead monitor-configure [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  },
  "monitor-local-deliver": {
   "argv": [
@@ -849,7 +849,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Monitor run.\n\nUsage: spiderhead monitor-run [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "Record one bounded retained-scan diff; quiet runs do not notify anyone.\n\nUsage: spiderhead monitor-run [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  },
  "monitor-schedule": {
   "argv": [
@@ -867,7 +867,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Monitor status.\n\nUsage: spiderhead monitor-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "Read local monitor policy and its last retained checkpoint.\n\nUsage: spiderhead monitor-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  },
  "parse": {
   "argv": [
@@ -876,7 +876,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Parse.\n\nUsage: spiderhead parse [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --urls <urls>    comma-separated URL list\n  -h, --help           Print help\n"
+  "stdout": "Parse SEO data (title, meta description, canonical, OG/Twitter, H1-H6, JSON-LD, links, visible text, word count) from one URL or a list of URLs.\n\nUsage: spiderhead parse [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --urls <urls>    comma-separated URL list\n  -h, --help           Print help\n"
  },
  "project": {
   "argv": [
@@ -1394,7 +1394,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project action log.\n\nUsage: spiderhead project-action-log [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --offset <offset>        [default: 0]\n      --limit <limit>          [default: 50]\n      --client <client>        [possible values: cli, mcp, system]\n      --outcome <outcome>      [possible values: pending, applied, approved, denied, stale, refused, deleted]\n      --query <query>          [default: \"\"]\n  -h, --help                   Print help\n"
+  "stdout": "Read a bounded project action log, filtering by interface, outcome or text.\n\nUsage: spiderhead project-action-log [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --offset <offset>        [default: 0]\n      --limit <limit>          [default: 50]\n      --client <client>        [possible values: cli, mcp, system]\n      --outcome <outcome>      [possible values: pending, applied, approved, denied, stale, refused, deleted]\n      --query <query>          [default: \"\"]\n  -h, --help                   Print help\n"
  },
  "project-activity": {
   "argv": [
@@ -1412,7 +1412,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project agent heartbeat.\n\nUsage: spiderhead project-agent-heartbeat [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
+  "stdout": "Record a bounded MCP activity timestamp; it does not establish connectivity or identity.\n\nUsage: spiderhead project-agent-heartbeat [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
  },
  "project-archive": {
   "argv": [
@@ -1421,7 +1421,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project archive.\n\nUsage: spiderhead project-archive [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --project <project>\n          existing project workspace\n      --out <out>\n          new archive file path\n      --dry-run\n          \n      --exclude-bodies\n          \n      --exclude-bodies-older-than-days <exclude_bodies_older_than_days>\n          [possible values: 30, 90]\n      --keep-newest-scans <keep_newest_scans>\n          \n  -h, --help\n          Print help\n"
+  "stdout": "Write a portable archive to a new path, optionally omitting bodies or older scans.\n\nUsage: spiderhead project-archive [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --project <project>\n          existing project workspace\n      --out <out>\n          new archive file path\n      --dry-run\n          \n      --exclude-bodies\n          \n      --exclude-bodies-older-than-days <exclude_bodies_older_than_days>\n          [possible values: 30, 90]\n      --keep-newest-scans <keep_newest_scans>\n          \n  -h, --help\n          Print help\n"
  },
  "project-archive-list": {
   "argv": [
@@ -1439,7 +1439,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project checklist init.\n\nUsage: spiderhead project-checklist-init [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --full\n          include the complete item list (default: status and counts)\n      --directory <directory>\n          project directory\n      --expected-revision <expected_revision>\n          current checklist revision required before a write\n  -h, --help\n          Print help\n"
+  "stdout": "Initialize or reconcile a local checklist without executing a check, skill, or scenario.\n\nUsage: spiderhead project-checklist-init [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --full\n          include the complete item list (default: status and counts)\n      --directory <directory>\n          project directory\n      --expected-revision <expected_revision>\n          current checklist revision required before a write\n  -h, --help\n          Print help\n"
  },
  "project-checklist-page": {
   "argv": [
@@ -1457,7 +1457,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project checklist record.\n\nUsage: spiderhead project-checklist-record [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --expected-revision <expected_revision>  current checklist revision required before a write\n      --item-id <item_id>                      checklist item identifier to record\n  -h, --help                                   Print help\n"
+  "stdout": "Record supplied evidence for one checklist item without executing its operation.\n\nUsage: spiderhead project-checklist-record [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --expected-revision <expected_revision>  current checklist revision required before a write\n      --item-id <item_id>                      checklist item identifier to record\n  -h, --help                                   Print help\n"
  },
  "project-checklist-update": {
   "argv": [
@@ -1466,7 +1466,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project checklist update.\n\nUsage: spiderhead project-checklist-update [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --expected-revision <expected_revision>  current checklist revision required before a write\n  -h, --help                                   Print help\n"
+  "stdout": "Add or update one local checklist definition without executing it.\n\nUsage: spiderhead project-checklist-update [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --expected-revision <expected_revision>  current checklist revision required before a write\n  -h, --help                                   Print help\n"
  },
  "project-competitors-add": {
   "argv": [
@@ -1484,7 +1484,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project competitors list.\n\nUsage: spiderhead project-competitors-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "List the recorded competitor candidates and their local workspaces; no change.\n\nUsage: spiderhead project-competitors-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  },
  "project-competitors-remove": {
   "argv": [
@@ -1493,7 +1493,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project competitors remove.\n\nUsage: spiderhead project-competitors-remove [OPTIONS] --url <url>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --url <url>              recorded competitor URL to remove\n  -h, --help                   Print help\n"
+  "stdout": "Drop one recorded competitor from the shortlist.\n\nUsage: spiderhead project-competitors-remove [OPTIONS] --url <url>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --url <url>              recorded competitor URL to remove\n  -h, --help                   Print help\n"
  },
  "project-competitors-scan": {
   "argv": [
@@ -1502,7 +1502,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project competitors scan.\n\nUsage: spiderhead project-competitors-scan [OPTIONS] --task-id <task_id> --expected-revision <expected_revision>\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --task-id <task_id>\n          current custom task with structured competitor limits\n      --expected-revision <expected_revision>\n          \n      --confirm\n          explicitly start competitor crawls\n      --concurrency <concurrency>\n          parallel sites, 1..3 [default: 3]\n      --run-id <run_id>\n          stable UUID for polling, cancellation and safe resume\n      --approve-large-crawl\n          \n      --producer-build <producer_build>\n          explicit producer revision when working outside a clean build\n  -h, --help\n          Print help\n"
+  "stdout": "Run a task's structured competitor scans with per-site URL caps.\n\nUsage: spiderhead project-competitors-scan [OPTIONS] --task-id <task_id> --expected-revision <expected_revision>\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --task-id <task_id>\n          current custom task with structured competitor limits\n      --expected-revision <expected_revision>\n          \n      --confirm\n          explicitly start competitor crawls\n      --concurrency <concurrency>\n          parallel sites, 1..3 [default: 3]\n      --run-id <run_id>\n          stable UUID for polling, cancellation and safe resume\n      --approve-large-crawl\n          \n      --producer-build <producer_build>\n          explicit producer revision when working outside a clean build\n  -h, --help\n          Print help\n"
  },
  "project-competitors-scan-cancel": {
   "argv": [
@@ -1511,7 +1511,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project competitors scan cancel.\n\nUsage: spiderhead project-competitors-scan-cancel [OPTIONS] --run-id <run_id>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --run-id <run_id>        competitor scan run UUID\n  -h, --help                   Print help\n"
+  "stdout": "Request a durable stop for one active competitor scan at its next crawl checkpoint.\n\nUsage: spiderhead project-competitors-scan-cancel [OPTIONS] --run-id <run_id>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --run-id <run_id>        competitor scan run UUID\n  -h, --help                   Print help\n"
  },
  "project-competitors-scan-status": {
   "argv": [
@@ -1520,7 +1520,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project competitors scan status.\n\nUsage: spiderhead project-competitors-scan-status [OPTIONS] --run-id <run_id>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --run-id <run_id>        competitor scan run UUID\n  -h, --help                   Print help\n"
+  "stdout": "Read durable per-site progress for one explicitly started competitor scan run.\n\nUsage: spiderhead project-competitors-scan-status [OPTIONS] --run-id <run_id>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --run-id <run_id>        competitor scan run UUID\n  -h, --help                   Print help\n"
  },
  "project-delete": {
   "argv": [
@@ -1529,7 +1529,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project delete.\n\nUsage: spiderhead project-delete [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
+  "stdout": "Move a project to Trash; owner-only deletion is unavailable through this MCP server.\n\nUsage: spiderhead project-delete [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
  },
  "project-event-append": {
   "argv": [
@@ -1538,7 +1538,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project event append.\n\nUsage: spiderhead project-event-append [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --source <source>        event source [possible values: agent, user, scans, app]\n      --actor <actor>          event actor [possible values: user, agent, schedule]\n      --text <text>            event text, 1..2000 characters\n  -h, --help                   Print help\n"
+  "stdout": "Append one structured event to the project journal (events.jsonl).\n\nUsage: spiderhead project-event-append [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --source <source>        event source [possible values: agent, user, scans, app]\n      --actor <actor>          event actor [possible values: user, agent, schedule]\n      --text <text>            event text, 1..2000 characters\n  -h, --help                   Print help\n"
  },
  "project-event-page": {
   "argv": [
@@ -1547,7 +1547,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project event page.\n\nUsage: spiderhead project-event-page [OPTIONS]\n\nOptions:\n      --input <input>                JSON object mapped onto the handler arguments\n      --directory <directory>        validated local project workspace\n      --source <source>              event source [possible values: agent, user, scans, app]\n      --offset <offset>              [default: 0]\n      --limit <limit>                events per page, 1..200 [default: 50]\n      --query <query>                case-insensitive text substring [default: \"\"]\n      --since <since_revision>       event revision cursor\n      --follow                       wait for a newer event\n      --wait-seconds <wait_seconds>  maximum follow wait, 0..30 (default: 30) [default: 30]\n  -h, --help                         Print help\n"
+  "stdout": "Read project events after a revision; optionally wait up to 30 seconds for an update.\n\nUsage: spiderhead project-event-page [OPTIONS]\n\nOptions:\n      --input <input>                JSON object mapped onto the handler arguments\n      --directory <directory>        validated local project workspace\n      --source <source>              event source [possible values: agent, user, scans, app]\n      --offset <offset>              [default: 0]\n      --limit <limit>                events per page, 1..200 [default: 50]\n      --query <query>                case-insensitive text substring [default: \"\"]\n      --since <since_revision>       event revision cursor\n      --follow                       wait for a newer event\n      --wait-seconds <wait_seconds>  maximum follow wait, 0..30 (default: 30) [default: 30]\n  -h, --help                         Print help\n"
  },
  "project-export": {
   "argv": [
@@ -1556,7 +1556,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project export.\n\nUsage: spiderhead project-export [OPTIONS] --dataset <dataset> --format <fmt> --output <output>\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --dataset <dataset>\n          complete project dataset [possible values: tasks, task_comments, task_history, compare]\n      --format <fmt>\n          [possible values: json, csv, xlsx]\n      --output <output>\n          new filename, or a path inside <project>/reports/\n      --compare-manifest <compare_manifest>\n          compare.v2 manifest for dataset=compare\n      --job-id <job_id>\n          optional caller-generated UUID for later cancellation\n  -h, --help\n          Print help\n"
+  "stdout": "Start a complete task, task-comments, task-history or compare.v2 export under reports/.\n\nUsage: spiderhead project-export [OPTIONS] --dataset <dataset> --format <fmt> --output <output>\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --dataset <dataset>\n          complete project dataset [possible values: tasks, task_comments, task_history, compare]\n      --format <fmt>\n          [possible values: json, csv, xlsx]\n      --output <output>\n          new filename, or a path inside <project>/reports/\n      --compare-manifest <compare_manifest>\n          compare.v2 manifest for dataset=compare\n      --job-id <job_id>\n          optional caller-generated UUID for later cancellation\n  -h, --help\n          Print help\n"
  },
  "project-export-cancel": {
   "argv": [
@@ -1565,7 +1565,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project export cancel.\n\nUsage: spiderhead project-export-cancel [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --job-id <job_id>        project export job UUID\n  -h, --help                   Print help\n"
+  "stdout": "Request cancellation of a running local project export job.\n\nUsage: spiderhead project-export-cancel [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --job-id <job_id>        project export job UUID\n  -h, --help                   Print help\n"
  },
  "project-export-status": {
   "argv": [
@@ -1574,7 +1574,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project export status.\n\nUsage: spiderhead project-export-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --job-id <job_id>        project export job UUID\n  -h, --help                   Print help\n"
+  "stdout": "Read progress and completion state for one local project export job.\n\nUsage: spiderhead project-export-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --job-id <job_id>        project export job UUID\n  -h, --help                   Print help\n"
  },
  "project-exports-page": {
   "argv": [
@@ -1583,7 +1583,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project exports page.\n\nUsage: spiderhead project-exports-page [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --offset <offset>        [default: 0]\n      --limit <limit>          [default: 50]\n  -h, --help                   Print help\n"
+  "stdout": "Read the bounded newest-first project export history.\n\nUsage: spiderhead project-exports-page [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --offset <offset>        [default: 0]\n      --limit <limit>          [default: 50]\n  -h, --help                   Print help\n"
  },
  "project-facts": {
   "argv": [
@@ -1592,7 +1592,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project facts.\n\nUsage: spiderhead project-facts [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --detect                 fetch the project target once to detect its stack (robots.txt first)\n      --apply                  record the previewed facts in project.json\n  -h, --help                   Print help\n"
+  "stdout": "Preview or record project stack facts that stack-aware priorities then read.\n\nUsage: spiderhead project-facts [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --detect                 fetch the project target once to detect its stack (robots.txt first)\n      --apply                  record the previewed facts in project.json\n  -h, --help                   Print help\n"
  },
  "project-inbox-acknowledge": {
   "argv": [
@@ -1601,7 +1601,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project inbox acknowledge.\n\nUsage: spiderhead project-inbox-acknowledge [OPTIONS] --consumer <consumer> --entry-ids <entry_ids>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --consumer <consumer>                    stable local agent/session consumer id\n      --entry-ids <entry_ids>                  comma-separated inbox entry ids\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
+  "stdout": "Explicitly acknowledge entries.\n\nUsage: spiderhead project-inbox-acknowledge [OPTIONS] --consumer <consumer> --entry-ids <entry_ids>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --consumer <consumer>                    stable local agent/session consumer id\n      --entry-ids <entry_ids>                  comma-separated inbox entry ids\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
  },
  "project-inbox-goal": {
   "argv": [
@@ -1610,7 +1610,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project inbox goal.\n\nUsage: spiderhead project-inbox-goal [OPTIONS] --entry-id <entry_id> --state <state>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --entry-id <entry_id>                    \n      --state <state>                          [possible values: accepted, completed]\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
+  "stdout": "Explicitly accept or complete a stored proposed goal; no executor is launched.\n\nUsage: spiderhead project-inbox-goal [OPTIONS] --entry-id <entry_id> --state <state>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --entry-id <entry_id>                    \n      --state <state>                          [possible values: accepted, completed]\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
  },
  "project-inbox-list": {
   "argv": [
@@ -1619,7 +1619,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project inbox list.\n\nUsage: spiderhead project-inbox-list [OPTIONS] --consumer <consumer>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --consumer <consumer>    stable local agent/session consumer id\n      --limit <limit>          [default: 20]\n      --offset <offset>        [default: 0]\n      --unacknowledged-only    \n  -h, --help                   Print help\n"
+  "stdout": "List a bounded project inbox page without consuming any entries.\n\nUsage: spiderhead project-inbox-list [OPTIONS] --consumer <consumer>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --consumer <consumer>    stable local agent/session consumer id\n      --limit <limit>          [default: 20]\n      --offset <offset>        [default: 0]\n      --unacknowledged-only    \n  -h, --help                   Print help\n"
  },
  "project-inbox-read": {
   "argv": [
@@ -1628,7 +1628,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project inbox read.\n\nUsage: spiderhead project-inbox-read [OPTIONS] --consumer <consumer> --entry-ids <entry_ids>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --consumer <consumer>                    stable local agent/session consumer id\n      --entry-ids <entry_ids>                  comma-separated inbox entry ids\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
+  "stdout": "Record an agent's explicit inspection; acknowledgment remains separate.\n\nUsage: spiderhead project-inbox-read [OPTIONS] --consumer <consumer> --entry-ids <entry_ids>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --consumer <consumer>                    stable local agent/session consumer id\n      --entry-ids <entry_ids>                  comma-separated inbox entry ids\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
  },
  "project-inbox-submit": {
   "argv": [
@@ -1637,7 +1637,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project inbox submit.\n\nUsage: spiderhead project-inbox-submit [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          validated local project workspace\n      --text <text>\n          specialist note, proposed goal or question text\n      --kind <kind>\n          entry kind (default: note) [possible values: note, proposed_goal, question]\n      --references <references>\n          comma-separated goal/task/scan/finding/section references\n      --author-role <author_role>\n          entry author role (default: specialist) [possible values: specialist, agent]\n      --expected-revision <expected_revision>\n          \n  -h, --help\n          Print help\n"
+  "stdout": "Persist a specialist note, proposed goal or question without starting any work.\n\nUsage: spiderhead project-inbox-submit [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          validated local project workspace\n      --text <text>\n          specialist note, proposed goal or question text\n      --kind <kind>\n          entry kind (default: note) [possible values: note, proposed_goal, question]\n      --references <references>\n          comma-separated goal/task/scan/finding/section references\n      --author-role <author_role>\n          entry author role (default: specialist) [possible values: specialist, agent]\n      --expected-revision <expected_revision>\n          \n  -h, --help\n          Print help\n"
  },
  "project-inbox-triage": {
   "argv": [
@@ -1646,7 +1646,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project inbox triage.\n\nUsage: spiderhead project-inbox-triage [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --entry-id <entry_id>                    specialist note id\n      --actor <actor>                          stable controller identity\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
+  "stdout": "Append an explicit task, goal, competitor, blocked, or rejected note outcome.\n\nUsage: spiderhead project-inbox-triage [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --entry-id <entry_id>                    specialist note id\n      --actor <actor>                          stable controller identity\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
  },
  "project-inbox-unread": {
   "argv": [
@@ -1655,7 +1655,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project inbox unread.\n\nUsage: spiderhead project-inbox-unread [OPTIONS] --consumer <consumer>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --consumer <consumer>    stable local agent/session consumer id\n      --limit <limit>          [default: 10]\n  -h, --help                   Print help\n"
+  "stdout": "Return a bounded unread reference summary without changing delivery state.\n\nUsage: spiderhead project-inbox-unread [OPTIONS] --consumer <consumer>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --consumer <consumer>    stable local agent/session consumer id\n      --limit <limit>          [default: 10]\n  -h, --help                   Print help\n"
  },
  "project-new": {
   "argv": [
@@ -1664,7 +1664,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project new.\n\nUsage: spiderhead project-new [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  new project directory\n      --target <target>        primary site URL\n      --label <label>          human project label\n  -h, --help                   Print help\n"
+  "stdout": "Create a local project workspace; no crawl, checklist execution, or network work starts.\n\nUsage: spiderhead project-new [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  new project directory\n      --target <target>        primary site URL\n      --label <label>          human project label\n  -h, --help                   Print help\n"
  },
  "project-observe": {
   "argv": [
@@ -1673,7 +1673,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project observe.\n\nUsage: spiderhead project-observe [OPTIONS]\n\nOptions:\n      --input <input>                    JSON object mapped onto the handler arguments\n      --directory <directory>            validated local project workspace\n      --consumer <consumer>              stable local agent/session consumer id\n      --scan-limit <scan_limit>          retained scans per site (default: 20)\n      --run-offset <run_offset>          terminal run offset per site (default: 0)\n      --run-limit <run_limit>            terminal runs per site, 1..100 (default: 20)\n      --since-revision <since_revision>  opaque observer revision from the previous response\n  -h, --help                             Print help\n"
+  "stdout": "Read the bounded project observer snapshot: tasks, methods, competitors, retained scan state and the execution-log tail.\n\nUsage: spiderhead project-observe [OPTIONS]\n\nOptions:\n      --input <input>                    JSON object mapped onto the handler arguments\n      --directory <directory>            validated local project workspace\n      --consumer <consumer>              stable local agent/session consumer id\n      --scan-limit <scan_limit>          retained scans per site (default: 20)\n      --run-offset <run_offset>          terminal run offset per site (default: 0)\n      --run-limit <run_limit>            terminal runs per site, 1..100 (default: 20)\n      --since-revision <since_revision>  opaque observer revision from the previous response\n  -h, --help                             Print help\n"
  },
  "project-open": {
   "argv": [
@@ -1682,7 +1682,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project open.\n\nUsage: spiderhead project-open [OPTIONS]\n\nOptions:\n      --input <input>                  JSON object mapped onto the handler arguments\n      --directory <directory>          project directory\n      --expected-site <expected_site>  expected target host\n  -h, --help                           Print help\n"
+  "stdout": "Open a local project workspace without executing template references.\n\nUsage: spiderhead project-open [OPTIONS]\n\nOptions:\n      --input <input>                  JSON object mapped onto the handler arguments\n      --directory <directory>          project directory\n      --expected-site <expected_site>  expected target host\n  -h, --help                           Print help\n"
  },
  "project-policy": {
   "argv": [
@@ -1691,7 +1691,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project policy.\n\nUsage: spiderhead project-policy [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --apply                                  apply the previewed policy with an expected revision\n      --directory <directory>                  project directory\n      --expected-revision <expected_revision>  current policy revision, zero for a new policy\n  -h, --help                                   Print help\n"
+  "stdout": "Read or explicitly update operator crawl defaults and project admission thresholds.\n\nUsage: spiderhead project-policy [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --apply                                  apply the previewed policy with an expected revision\n      --directory <directory>                  project directory\n      --expected-revision <expected_revision>  current policy revision, zero for a new policy\n  -h, --help                                   Print help\n"
  },
  "project-prepare": {
   "argv": [
@@ -1700,7 +1700,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project prepare.\n\nUsage: spiderhead project-prepare [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --max-urls <max_urls>\n          URL cap for a new preparation crawl: 1..1,000,000; reuses a suitable saved scan first\n      --approve-large-crawl\n          \n      --producer-build <producer_build>\n          explicit producer revision when working outside a clean build\n  -h, --help\n          Print help\n"
+  "stdout": "Prepare an existing project with a bounded native crawl and saved sitemap coverage.\n\nUsage: spiderhead project-prepare [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --max-urls <max_urls>\n          URL cap for a new preparation crawl: 1..1,000,000; reuses a suitable saved scan first\n      --approve-large-crawl\n          \n      --producer-build <producer_build>\n          explicit producer revision when working outside a clean build\n  -h, --help\n          Print help\n"
  },
  "project-priorities": {
   "argv": [
@@ -1709,7 +1709,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project priorities.\n\nUsage: spiderhead project-priorities [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --full\n          include the complete per-check decision list (default: counts and changed decisions)\n      --directory <directory>\n          project directory\n      --expected-revision <expected_revision>\n          current checklist revision required before a write\n      --apply\n          apply the previewed policy with an expected revision\n  -h, --help\n          Print help\n"
+  "stdout": "Preview stack-aware project priorities from saved facts without network requests.\n\nUsage: spiderhead project-priorities [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --full\n          include the complete per-check decision list (default: counts and changed decisions)\n      --directory <directory>\n          project directory\n      --expected-revision <expected_revision>\n          current checklist revision required before a write\n      --apply\n          apply the previewed policy with an expected revision\n  -h, --help\n          Print help\n"
  },
  "project-progress": {
   "argv": [
@@ -1718,7 +1718,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project progress.\n\nUsage: spiderhead project-progress [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --limit <limit>          items per page (1..100) [default: 20]\n      --offset <offset>        zero-based item offset [default: 0]\n  -h, --help                   Print help\n"
+  "stdout": "Show a compact, paginated project checklist view and its next actions.\n\nUsage: spiderhead project-progress [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --limit <limit>          items per page (1..100) [default: 20]\n      --offset <offset>        zero-based item offset [default: 0]\n  -h, --help                   Print help\n"
  },
  "project-restore": {
   "argv": [
@@ -1727,7 +1727,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project restore.\n\nUsage: spiderhead project-restore [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --archive <archive>  verified project archive file\n      --to <to>            new destination directory\n  -h, --help               Print help\n"
+  "stdout": "Restore a verified portable archive into a new project directory.\n\nUsage: spiderhead project-restore [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --archive <archive>  verified project archive file\n      --to <to>            new destination directory\n  -h, --help               Print help\n"
  },
  "project-scans": {
   "argv": [
@@ -1745,7 +1745,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project settings.\n\nUsage: spiderhead project-settings [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
+  "stdout": "Read current project settings and their optimistic-concurrency revision.\n\nUsage: spiderhead project-settings [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
  },
  "project-settings-proposals": {
   "argv": [
@@ -1754,7 +1754,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project settings proposals.\n\nUsage: spiderhead project-settings-proposals [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --offset <offset>        [default: 0]\n      --limit <limit>          [default: 50]\n  -h, --help                   Print help\n"
+  "stdout": "Read a bounded newest-first page of project setting proposals.\n\nUsage: spiderhead project-settings-proposals [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --offset <offset>        [default: 0]\n      --limit <limit>          [default: 50]\n  -h, --help                   Print help\n"
  },
  "project-settings-propose": {
   "argv": [
@@ -1763,7 +1763,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project settings propose.\n\nUsage: spiderhead project-settings-propose [OPTIONS] --expected-revision <expected_revision>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
+  "stdout": "Submit a label or crawl-policy proposal for explicit owner review; it is not applied.\n\nUsage: spiderhead project-settings-propose [OPTIONS] --expected-revision <expected_revision>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
  },
  "project-settings-review": {
   "argv": [
@@ -1772,7 +1772,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project settings review.\n\nUsage: spiderhead project-settings-review [OPTIONS] --proposal-id <proposal_id> --decision <decision> --expected-revision <expected_revision>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --proposal-id <proposal_id>              \n      --decision <decision>                    [possible values: approve, deny]\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
+  "stdout": "Review a setting proposal; owner approval is unavailable through this MCP server.\n\nUsage: spiderhead project-settings-review [OPTIONS] --proposal-id <proposal_id> --decision <decision> --expected-revision <expected_revision>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --proposal-id <proposal_id>              \n      --decision <decision>                    [possible values: approve, deny]\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
  },
  "project-sources-link": {
   "argv": [
@@ -1781,7 +1781,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project sources link.\n\nUsage: spiderhead project-sources-link [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --service <service>      gsc, ga4, gtm, metrika, webmaster, bing, topvisor or cloudflare\n      --resource <resource>    provider resource ID, e.g. a GSC property\n      --label <label>          human label for the resource\n  -h, --help                   Print help\n"
+  "stdout": "Bind a provider resource ID to a local project; no provider call or discovery runs.\n\nUsage: spiderhead project-sources-link [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --service <service>      gsc, ga4, gtm, metrika, webmaster, bing, topvisor or cloudflare\n      --resource <resource>    provider resource ID, e.g. a GSC property\n      --label <label>          human label for the resource\n  -h, --help                   Print help\n"
  },
  "project-sources-list": {
   "argv": [
@@ -1790,7 +1790,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project sources list.\n\nUsage: spiderhead project-sources-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
+  "stdout": "List the resource bindings of a local project; reads sources.json only.\n\nUsage: spiderhead project-sources-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
  },
  "project-sources-unlink": {
   "argv": [
@@ -1799,7 +1799,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project sources unlink.\n\nUsage: spiderhead project-sources-unlink [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --service <service>      gsc, ga4, gtm, metrika, webmaster, bing, topvisor or cloudflare\n      --resource <resource>    provider resource ID, e.g. a GSC property\n  -h, --help                   Print help\n"
+  "stdout": "Remove one resource binding from a local project; no provider call runs.\n\nUsage: spiderhead project-sources-unlink [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --service <service>      gsc, ga4, gtm, metrika, webmaster, bing, topvisor or cloudflare\n      --resource <resource>    provider resource ID, e.g. a GSC property\n  -h, --help                   Print help\n"
  },
  "project-start": {
   "argv": [
@@ -1808,7 +1808,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project start.\n\nUsage: spiderhead project-start [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --approve-large-crawl\n          \n      --producer-build <producer_build>\n          explicit producer revision when working outside a clean build\n      --target <target>\n          site URL for the new project\n  -h, --help\n          Print help\n"
+  "stdout": "Create and prepare a new bounded project; failures leave inspectable pending work.\n\nUsage: spiderhead project-start [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          project directory\n      --approve-large-crawl\n          \n      --producer-build <producer_build>\n          explicit producer revision when working outside a clean build\n      --target <target>\n          site URL for the new project\n  -h, --help\n          Print help\n"
  },
  "project-status": {
   "argv": [
@@ -1817,7 +1817,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project status.\n\nUsage: spiderhead project-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "Show project scan history and named pending checklist/preparation states.\n\nUsage: spiderhead project-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  },
  "project-task-comment": {
   "argv": [
@@ -1826,7 +1826,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project task comment.\n\nUsage: spiderhead project-task-comment [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --task-id <item_id>                      exact task identifier [alias: --item-id]\n      --expected-revision <expected_revision>  \n      --actor <actor>                          person or agent adding the comment\n      --text <text>                            comment text\n  -h, --help                                   Print help\n"
+  "stdout": "Append a comment to a custom project task with an optional scan/finding link.\n\nUsage: spiderhead project-task-comment [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --task-id <item_id>                      exact task identifier [alias: --item-id]\n      --expected-revision <expected_revision>  \n      --actor <actor>                          person or agent adding the comment\n      --text <text>                            comment text\n  -h, --help                                   Print help\n"
  },
  "project-task-detail": {
   "argv": [
@@ -1844,7 +1844,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project update.\n\nUsage: spiderhead project-update [OPTIONS] --label <label> --expected-revision <expected_revision>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --label <label>                          new project label, up to 128 characters\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
+  "stdout": "Update the project label; owner-only changes are unavailable through this MCP server.\n\nUsage: spiderhead project-update [OPTIONS] --label <label> --expected-revision <expected_revision>\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --label <label>                          new project label, up to 128 characters\n      --expected-revision <expected_revision>  \n  -h, --help                                   Print help\n"
  },
  "project-view-delete": {
   "argv": [
@@ -1853,7 +1853,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project view delete.\n\nUsage: spiderhead project-view-delete [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --name <name>                            saved finding view name\n      --expected-revision <expected_revision>  current project view config revision\n  -h, --help                                   Print help\n"
+  "stdout": "Delete one saved finding view using the current project view-config revision.\n\nUsage: spiderhead project-view-delete [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --name <name>                            saved finding view name\n      --expected-revision <expected_revision>  current project view config revision\n  -h, --help                                   Print help\n"
  },
  "project-view-list": {
   "argv": [
@@ -1862,7 +1862,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project view list.\n\nUsage: spiderhead project-view-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
+  "stdout": "List saved declarative finding views and the current project view-config revision.\n\nUsage: spiderhead project-view-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n  -h, --help                   Print help\n"
  },
  "project-view-rename": {
   "argv": [
@@ -1871,7 +1871,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project view rename.\n\nUsage: spiderhead project-view-rename [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --name <name>                            saved finding view name\n      --new-name <new_name>                    new finding view name\n      --expected-revision <expected_revision>  current project view config revision\n  -h, --help                                   Print help\n"
+  "stdout": "Rename one saved finding view using the current project view-config revision.\n\nUsage: spiderhead project-view-rename [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  validated local project workspace\n      --name <name>                            saved finding view name\n      --new-name <new_name>                    new finding view name\n      --expected-revision <expected_revision>  current project view config revision\n  -h, --help                                   Print help\n"
  },
  "project-view-save": {
   "argv": [
@@ -1880,7 +1880,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project view save.\n\nUsage: spiderhead project-view-save [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          validated local project workspace\n      --expected-revision <expected_revision>\n          current project view config revision; use 0 for the first save\n  -h, --help\n          Print help\n"
+  "stdout": "Create or revise a bounded declarative finding view using an expected config revision.\n\nUsage: spiderhead project-view-save [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --directory <directory>\n          validated local project workspace\n      --expected-revision <expected_revision>\n          current project view config revision; use 0 for the first save\n  -h, --help\n          Print help\n"
  },
  "project-view-show": {
   "argv": [
@@ -1889,7 +1889,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Project view show.\n\nUsage: spiderhead project-view-show [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --name <name>            saved finding view name\n  -h, --help                   Print help\n"
+  "stdout": "Read one saved finding view with its stable identity, schema version and revision.\n\nUsage: spiderhead project-view-show [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  validated local project workspace\n      --name <name>            saved finding view name\n  -h, --help                   Print help\n"
  },
  "provider-artifact-read": {
   "argv": [
@@ -1907,7 +1907,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider auth.\n\nUsage: spiderhead provider-auth [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --provider <provider>      OAuth provider (gsc)\n      --action <action>          [possible values: status, start, callback, connect, refresh, cancel, disconnect, revoke]\n      --grant-file <grant_file>  private bounded JSON grant obtained through provider consent\n      --confirm                  \n      --callback-stdin           read OAuth callback state and code from stdin JSON\n  -h, --help                     Print help\n"
+  "stdout": "Manage GSC read-only OAuth: start consent, inspect/cancel flows, import grants, refresh or confirm revocation.\n\nUsage: spiderhead provider-auth [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --provider <provider>      OAuth provider (gsc)\n      --action <action>          [possible values: status, start, callback, connect, refresh, cancel, disconnect, revoke]\n      --grant-file <grant_file>  private bounded JSON grant obtained through provider consent\n      --confirm                  \n      --callback-stdin           read OAuth callback state and code from stdin JSON\n  -h, --help                     Print help\n"
  },
  "provider-collect": {
   "argv": [
@@ -1916,7 +1916,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider collect.\n\nUsage: spiderhead provider-collect [OPTIONS]\n\nOptions:\n      --input <input>                JSON object mapped onto the handler arguments\n      --provider <provider>          provider registry identifier\n      --operation <operation>        declared read-only provider operation\n      --artifact-dir <artifact_dir>  restricted local raw-evidence directory\n  -h, --help                         Print help\n"
+  "stdout": "Collect a declared provider operation with versioned redacted evidence.\n\nUsage: spiderhead provider-collect [OPTIONS]\n\nOptions:\n      --input <input>                JSON object mapped onto the handler arguments\n      --provider <provider>          provider registry identifier\n      --operation <operation>        declared read-only provider operation\n      --artifact-dir <artifact_dir>  restricted local raw-evidence directory\n  -h, --help                         Print help\n"
  },
  "provider-credential": {
   "argv": [
@@ -1925,7 +1925,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider credential.\n\nUsage: spiderhead provider-credential [OPTIONS] --provider <provider> --component <component>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --provider <provider>    provider registry identifier\n      --component <component>  stored credential component\n      --action <action>        [default: status] [possible values: status, set, revoke]\n      --value-stdin            read the credential value from stdin; never pass it as an argument\n      --replace                replace an existing value\n      --confirm                confirm credential revocation\n  -h, --help                   Print help\n"
+  "stdout": "Inspect or explicitly revoke a provider credential; secret writes stay on the local CLI.\n\nUsage: spiderhead provider-credential [OPTIONS] --provider <provider> --component <component>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --provider <provider>    provider registry identifier\n      --component <component>  stored credential component\n      --action <action>        [default: status] [possible values: status, set, revoke]\n      --value-stdin            read the credential value from stdin; never pass it as an argument\n      --replace                replace an existing value\n      --confirm                confirm credential revocation\n  -h, --help                   Print help\n"
  },
  "provider-discover": {
   "argv": [
@@ -1934,7 +1934,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider discover.\n\nUsage: spiderhead provider-discover [OPTIONS] --provider <provider>\n\nOptions:\n      --input <input>        JSON object mapped onto the handler arguments\n      --provider <provider>  [possible values: google, yandex, topvisor]\n      --domain <domain>      optional hostname for domain-match hints\n  -h, --help                 Print help\n"
+  "stdout": "List account-visible provider resources; discovery does not bind or select them.\n\nUsage: spiderhead provider-discover [OPTIONS] --provider <provider>\n\nOptions:\n      --input <input>        JSON object mapped onto the handler arguments\n      --provider <provider>  [possible values: google, yandex, topvisor]\n      --domain <domain>      optional hostname for domain-match hints\n  -h, --help                 Print help\n"
  },
  "provider-join": {
   "argv": [
@@ -1943,7 +1943,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider join.\n\nUsage: spiderhead provider-join [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
+  "stdout": "Join supplied URL evidence exactly and preserve unmatched populations and technical severity.\n\nUsage: spiderhead provider-join [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
  },
  "provider-readiness": {
   "argv": [
@@ -1952,7 +1952,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider readiness.\n\nUsage: spiderhead provider-readiness [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
+  "stdout": "Inspect configured credential sources and declared operation routes offline.\n\nUsage: spiderhead provider-readiness [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
  },
  "provider-registry": {
   "argv": [
@@ -1961,7 +1961,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider registry.\n\nUsage: spiderhead provider-registry [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
+  "stdout": "List provider operations, credential components, quota and privacy boundaries.\n\nUsage: spiderhead provider-registry [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
  },
  "provider-replay": {
   "argv": [
@@ -1970,7 +1970,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider replay.\n\nUsage: spiderhead provider-replay [OPTIONS]\n\nOptions:\n      --input <input>                  JSON object mapped onto the handler arguments\n      --scan <input_path>              saved scan\n      --evidence-file <evidence_file>  private saved provider collection\n      --out-dir <out_dir>              private local join output directory\n      --url-column <url_column>        \n      --review-external-only           \n  -h, --help                           Print help\n"
+  "stdout": "Join a saved private provider collection to a saved scan with no network; retain raw rows locally and return counts.\n\nUsage: spiderhead provider-replay [OPTIONS]\n\nOptions:\n      --input <input>                  JSON object mapped onto the handler arguments\n      --scan <input_path>              saved scan\n      --evidence-file <evidence_file>  private saved provider collection\n      --out-dir <out_dir>              private local join output directory\n      --url-column <url_column>        \n      --review-external-only           \n  -h, --help                           Print help\n"
  },
  "provider-verify": {
   "argv": [
@@ -1979,7 +1979,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Provider verify.\n\nUsage: spiderhead provider-verify [OPTIONS]\n\nOptions:\n      --input <input>        JSON object mapped onto the handler arguments\n      --provider <provider>  provider registry identifier\n  -h, --help                 Print help\n"
+  "stdout": "Explicitly verify bounded read-only account/target access; present credentials are not verification.\n\nUsage: spiderhead provider-verify [OPTIONS]\n\nOptions:\n      --input <input>        JSON object mapped onto the handler arguments\n      --provider <provider>  provider registry identifier\n  -h, --help                 Print help\n"
  },
  "publication-cohorts": {
   "argv": [
@@ -1997,7 +1997,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Redirects check.\n\nUsage: spiderhead redirects-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Follow a live redirect chain for a URL and report each hop (status, location).\n\nUsage: spiderhead redirects-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "redirects-generate": {
   "argv": [
@@ -2006,7 +2006,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Redirects generate.\n\nUsage: spiderhead redirects-generate [OPTIONS]\n\nOptions:\n      --input <input>    JSON object mapped onto the handler arguments\n      --format <format>  apache-rewrite-rule|apache-redirect|nginx|csv|custom\n  -h, --help             Print help\n"
+  "stdout": "Generate redirect rules (Apache mod_rewrite/Redirect, Nginx, or a custom template) from a list of {old_url, new_url} pairs.\n\nUsage: spiderhead redirects-generate [OPTIONS]\n\nOptions:\n      --input <input>    JSON object mapped onto the handler arguments\n      --format <format>  apache-rewrite-rule|apache-redirect|nginx|csv|custom\n  -h, --help             Print help\n"
  },
  "regions-check": {
   "argv": [
@@ -2015,7 +2015,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Regions check.\n\nUsage: spiderhead regions-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      any site page, usually the home page\n      --extra <extra>  comma-separated additional regional URLs; satellite domains cannot be discovered from the page\n      --limit <limit>  maximum regional pages to fetch (default 12)\n      --render         find JavaScript-rendered city selectors (requires Playwright)\n  -h, --help           Print help\n"
+  "stdout": "Audit a site's regional structure: subdomains (msk.site.ru), folders (site.ru/msk/) and satellite domains (site-msk.ru).\n\nUsage: spiderhead regions-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      any site page, usually the home page\n      --extra <extra>  comma-separated additional regional URLs; satellite domains cannot be discovered from the page\n      --limit <limit>  maximum regional pages to fetch (default 12)\n      --render         find JavaScript-rendered city selectors (requires Playwright)\n  -h, --help           Print help\n"
  },
  "regions-tree": {
   "argv": [
@@ -2060,7 +2060,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Remediation recheck.\n\nUsage: spiderhead remediation-recheck [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --ledger <ledger>\n          validated local ledger.v1 SQLite artifact\n      --baseline <baseline>\n          retained baseline audit.json used to create the ledger cases\n      --occurrence-keys <occurrence_keys>\n          comma-separated exact pending ledger case keys\n      --after <after>\n          retained later audit for offline bounded verification\n      --config <config>\n          original crawler config when the baseline redacted secrets\n      --actor <actor>\n          bounded recheck actor\n      --expected-revision <expected_revision>\n          \n      --task-id <task_id>\n          local remediation task identifier [default: unassigned]\n      --out-dir <out_dir>\n          new immutable verification evidence directory\n  -h, --help\n          Print help\n"
+  "stdout": "Recheck exact pending ledger cases without widening to a site crawl.\n\nUsage: spiderhead remediation-recheck [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --ledger <ledger>\n          validated local ledger.v1 SQLite artifact\n      --baseline <baseline>\n          retained baseline audit.json used to create the ledger cases\n      --occurrence-keys <occurrence_keys>\n          comma-separated exact pending ledger case keys\n      --after <after>\n          retained later audit for offline bounded verification\n      --config <config>\n          original crawler config when the baseline redacted secrets\n      --actor <actor>\n          bounded recheck actor\n      --expected-revision <expected_revision>\n          \n      --task-id <task_id>\n          local remediation task identifier [default: unassigned]\n      --out-dir <out_dir>\n          new immutable verification evidence directory\n  -h, --help\n          Print help\n"
  },
  "remediation-record-verification": {
   "argv": [
@@ -2105,7 +2105,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Render check.\n\nUsage: spiderhead render-check [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --url <url>\n          target URL\n      --browser-transport <browser_transport>\n          local browser launch (default) or explicit remote Playwright connection [possible values: local, remote]\n      --remote-endpoint-env <remote_endpoint_env>\n          environment variable containing a remote Playwright ws/wss endpoint\n      --remote-playwright-version <remote_playwright_version>\n          operator-declared remote Playwright version; major/minor must match the client\n      --viewport <viewport>\n          desktop, or the built-in smartphone diagnostic identity and viewport [possible values: desktop, mobile]\n      --user-agent <user_agent>\n          explicit identity for both raw and browser requests; must be one header line\n      --wait <wait>\n          DOM capture milestone (default load; networkidle may never occur on sites with persistent connections) [possible values: load, domcontentloaded, networkidle]\n  -h, --help\n          Print help\n"
+  "stdout": "Compare the raw server HTML with the DOM after JavaScript runs, from one local Chromium render: title, canonical, H1, word count, internal links and JSON-LD types for both, plus empty_shell, the JS-only text share, internal links found only after script and client-side changes.\n\nUsage: spiderhead render-check [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --url <url>\n          target URL\n      --browser-transport <browser_transport>\n          local browser launch (default) or explicit remote Playwright connection [possible values: local, remote]\n      --remote-endpoint-env <remote_endpoint_env>\n          environment variable containing a remote Playwright ws/wss endpoint\n      --remote-playwright-version <remote_playwright_version>\n          operator-declared remote Playwright version; major/minor must match the client\n      --viewport <viewport>\n          desktop, or the built-in smartphone diagnostic identity and viewport [possible values: desktop, mobile]\n      --user-agent <user_agent>\n          explicit identity for both raw and browser requests; must be one header line\n      --wait <wait>\n          DOM capture milestone (default load; networkidle may never occur on sites with persistent connections) [possible values: load, domcontentloaded, networkidle]\n  -h, --help\n          Print help\n"
  },
  "report-build": {
   "argv": [
@@ -2114,7 +2114,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Report build.\n\nUsage: spiderhead report-build [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --pdf-policy <pdf_policy>  explicit audit.v2 PDF overview with complete JSON/CSV companions [possible values: overview-v1]\n      --audit <audit>            path to an audit JSON document or scan.v1 SQLite artifact\n      --format <format>          report format (default xlsx) [possible values: xlsx, docx, csv, md, json, pdf]\n      --out <out>                output file path\n      --project <project>        validated local project workspace\n      --view <view>              saved finding view to apply from the project\n      --offset <offset>          finding-view page offset\n      --lang <lang>              PDF language [default: en] [possible values: en, ru]\n  -h, --help                     Print help\n"
+  "stdout": "Turn an audit document into a file: xlsx, docx, csv, md, json or pdf.\n\nUsage: spiderhead report-build [OPTIONS]\n\nOptions:\n      --input <input>            JSON object mapped onto the handler arguments\n      --pdf-policy <pdf_policy>  explicit audit.v2 PDF overview with complete JSON/CSV companions [possible values: overview-v1]\n      --audit <audit>            path to an audit JSON document or scan.v1 SQLite artifact\n      --format <format>          report format (default xlsx) [possible values: xlsx, docx, csv, md, json, pdf]\n      --out <out>                output file path\n      --project <project>        validated local project workspace\n      --view <view>              saved finding view to apply from the project\n      --offset <offset>          finding-view page offset\n      --lang <lang>              PDF language [default: en] [possible values: en, ru]\n  -h, --help                     Print help\n"
  },
  "robots-check": {
   "argv": [
@@ -2123,7 +2123,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Robots check.\n\nUsage: spiderhead robots-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Fetch and analyze a site's robots.txt: user-agent groups, declared sitemaps, and whether given paths are crawlable.\n\nUsage: spiderhead robots-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "scan": {
   "argv": [
@@ -2380,7 +2380,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan body diff.\n\nUsage: spiderhead scan-body-diff [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --left <left>\n          earlier scan SQLite file\n      --right <right>\n          later scan SQLite file\n      --url <url>\n          exact logical URL\n      --variant-key <variant_key>\n          \n      --representation <representation>\n          [possible values: static, rendered, legacy_fragment]\n      --left-representation <left_representation>\n          [possible values: static, rendered, legacy_fragment]\n      --right-representation <right_representation>\n          [possible values: static, rendered, legacy_fragment]\n      --text\n          \n      --max-bytes <max_bytes>\n          \n      --max-lines <max_lines>\n          \n  -h, --help\n          Print help\n"
+  "stdout": "Compare retained bodies across scans or static/rendered bodies in one scan offline.\n\nUsage: spiderhead scan-body-diff [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --left <left>\n          earlier scan SQLite file\n      --right <right>\n          later scan SQLite file\n      --url <url>\n          exact logical URL\n      --variant-key <variant_key>\n          \n      --representation <representation>\n          [possible values: static, rendered, legacy_fragment]\n      --left-representation <left_representation>\n          [possible values: static, rendered, legacy_fragment]\n      --right-representation <right_representation>\n          [possible values: static, rendered, legacy_fragment]\n      --text\n          \n      --max-bytes <max_bytes>\n          \n      --max-lines <max_lines>\n          \n  -h, --help\n          Print help\n"
  },
  "scan-body-read": {
   "argv": [
@@ -2389,7 +2389,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan body read.\n\nUsage: spiderhead scan-body-read [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --scan <input_path>                      scan SQLite file\n      --url <url>                              exact retained logical URL\n      --representation <representation>        [possible values: static, rendered, legacy_fragment]\n      --variant-key <variant_key>              \n      --offset <offset>                        \n      --length <length>                        characters to read, 1..65536; continue with --offset\n      --max-decoded-bytes <max_decoded_bytes>  \n  -h, --help                                   Print help\n"
+  "stdout": "Read a bounded static or rendered HTML window from one saved scan offline.\n\nUsage: spiderhead scan-body-read [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --scan <input_path>                      scan SQLite file\n      --url <url>                              exact retained logical URL\n      --representation <representation>        [possible values: static, rendered, legacy_fragment]\n      --variant-key <variant_key>              \n      --offset <offset>                        \n      --length <length>                        characters to read, 1..65536; continue with --offset\n      --max-decoded-bytes <max_decoded_bytes>  \n  -h, --help                                   Print help\n"
  },
  "scan-config-diff": {
   "argv": [
@@ -2434,7 +2434,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan evidence.\n\nUsage: spiderhead scan-evidence [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  existing SQLite artifact\n      --section <section>  [possible values: capabilities, corpus, structured, routes, resources, timeline, relations, browser, extraction]\n      --limit <limit>      \n      --offset <offset>    \n  -h, --help               Print help\n"
+  "stdout": "Read captured evidence, resource windows or the event timeline without fetching or migration.\n\nUsage: spiderhead scan-evidence [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  existing SQLite artifact\n      --section <section>  [possible values: capabilities, corpus, structured, routes, resources, timeline, relations, browser, extraction]\n      --limit <limit>      \n      --offset <offset>    \n  -h, --help               Print help\n"
  },
  "scan-export": {
   "argv": [
@@ -2452,7 +2452,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan extract.\n\nUsage: spiderhead scan-extract [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --scan <input_path>\n          existing SQLite artifact\n      --preset <preset>\n          a shipped extraction rule set instead of hand-written rules [possible values: breadcrumbs, forms, headings, headings-outline-check, images, inline-css, json-ld, links, media, meta, sections, social, structure, tables]\n      --list-presets\n          print every shipped preset with its description and exit\n      --url <url>\n          optional exact logical URL\n      --representation <representation>\n          [possible values: static, rendered, legacy_fragment]\n      --limit <limit>\n          \n      --offset <offset>\n          first page of results to return; continue with next_offset\n  -h, --help\n          Print help\n"
+  "stdout": "Run bounded data-only extraction rules on retained complete bodies, without network or writes.\n\nUsage: spiderhead scan-extract [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --scan <input_path>\n          existing SQLite artifact\n      --preset <preset>\n          a shipped extraction rule set instead of hand-written rules [possible values: breadcrumbs, forms, headings, headings-outline-check, images, inline-css, json-ld, links, media, meta, sections, social, structure, tables]\n      --list-presets\n          print every shipped preset with its description and exit\n      --url <url>\n          optional exact logical URL\n      --representation <representation>\n          [possible values: static, rendered, legacy_fragment]\n      --limit <limit>\n          \n      --offset <offset>\n          first page of results to return; continue with next_offset\n  -h, --help\n          Print help\n"
  },
  "scan-findings-page": {
   "argv": [
@@ -2461,7 +2461,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan findings page.\n\nUsage: spiderhead scan-findings-page [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --project <project>      project directory whose retained scan is read\n      --scan <scan_file>       retained scan file; its project and uuid resolve automatically\n      --scan-uuid <scan_uuid>  \n      --offset <offset>        \n      --limit <limit>          \n      --query <query>          \n      --url <url>              exact URL for findings-by-URL\n      --sort <sort>            [possible values: severity, check, target_url, id]\n      --descending             \n      --group-by <group_by>    one row per check, or per check and site section, with a count and example URLs [possible values: check, section]\n  -h, --help                   Print help\n"
+  "stdout": "Read one bounded page of saved findings, optionally for one exact URL.\n\nUsage: spiderhead scan-findings-page [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --project <project>      project directory whose retained scan is read\n      --scan <scan_file>       retained scan file; its project and uuid resolve automatically\n      --scan-uuid <scan_uuid>  \n      --offset <offset>        \n      --limit <limit>          \n      --query <query>          \n      --url <url>              exact URL for findings-by-URL\n      --sort <sort>            [possible values: severity, check, target_url, id]\n      --descending             \n      --group-by <group_by>    one row per check, or per check and site section, with a count and example URLs [possible values: check, section]\n  -h, --help                   Print help\n"
  },
  "scan-fragment-links": {
   "argv": [
@@ -2470,7 +2470,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan fragment links.\n\nUsage: spiderhead scan-fragment-links [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --scan <input_path>\n          existing SQLite artifact\n      --state <state>\n          occurrence state filter [possible values: resolved, missing, skipped]\n      --representation <representation>\n          source representation filter [possible values: static, rendered, legacy_fragment]\n      --offset <offset>\n          \n      --limit <limit>\n          \n  -h, --help\n          Print help\n\nMeasures only retained complete HTML/DOM from the saved scan; missing, truncated or otherwise incomplete evidence stays skipped/unavailable and is never reported as a broken fragment. No network access.\n"
+  "stdout": "Evaluate every retained fragment anchor offline and page the results.\n\nUsage: spiderhead scan-fragment-links [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --scan <input_path>\n          existing SQLite artifact\n      --state <state>\n          occurrence state filter [possible values: resolved, missing, skipped]\n      --representation <representation>\n          source representation filter [possible values: static, rendered, legacy_fragment]\n      --offset <offset>\n          \n      --limit <limit>\n          \n  -h, --help\n          Print help\n\nMeasures only retained complete HTML/DOM from the saved scan; missing, truncated or otherwise incomplete evidence stays skipped/unavailable and is never reported as a broken fragment. No network access.\n"
  },
  "scan-graph": {
   "argv": [
@@ -2488,7 +2488,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan import urls.\n\nUsage: spiderhead scan-import-urls [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <input_path>      existing SQLite artifact\n      --backup <backup_path>   new mandatory verified backup path\n      --urls-file <urls_file>  explicit external TXT/CSV/XLSX/XML URL list\n  -h, --help                   Print help\n"
+  "stdout": "Explicitly import a TXT/CSV/XLSX/XML seed list through stored scope and query guards with backup.\n\nUsage: spiderhead scan-import-urls [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <input_path>      existing SQLite artifact\n      --backup <backup_path>   new mandatory verified backup path\n      --urls-file <urls_file>  explicit external TXT/CSV/XLSX/XML URL list\n  -h, --help                   Print help\n"
  },
  "scan-inspect": {
   "argv": [
@@ -2497,7 +2497,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan inspect.\n\nUsage: spiderhead scan-inspect [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <input_path>      scan SQLite file\n      --table <table>          \n      --offset <offset>        \n      --limit <limit>          \n      --max-bytes <max_bytes>  \n      --columns <columns>      comma-separated columns\n      --total                  include the table row count\n  -h, --help                   Print help\n"
+  "stdout": "Read a bounded, paginated table view from one saved scan.\n\nUsage: spiderhead scan-inspect [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <input_path>      scan SQLite file\n      --table <table>          \n      --offset <offset>        \n      --limit <limit>          \n      --max-bytes <max_bytes>  \n      --columns <columns>      comma-separated columns\n      --total                  include the table row count\n  -h, --help                   Print help\n"
  },
  "scan-link-inspect": {
   "argv": [
@@ -2506,7 +2506,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan link inspect.\n\nUsage: spiderhead scan-link-inspect [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --scan <input_path>\n          scan SQLite file\n      --view <view>\n          [possible values: path, inlinks, context, links]\n      --url <url>\n          URL whose links to page (view=links)\n      --direction <direction>\n          [possible values: out, in]\n      --link-type <link_type>\n          [possible values: all, internal, external]\n      --follow <follow>\n          [possible values: all, follow, nofollow, sponsored, ugc]\n      --status-class <status_class>\n          [possible values: all, 2xx, 3xx, 4xx, 5xx, broken, error, unscanned]\n      --contains <contains>\n          substring of the other URL or the anchor\n      --preset <preset>\n          named view filter; applies incoming internal links or broken internal targets [possible values: inlinks, broken_links]\n      --sort <sort>\n          [possible values: order, url, status]\n      --seed <seed>\n          \n      --target <target>\n          \n      --representation <representation>\n          [possible values: all, static, rendered, legacy_fragment, legacy_unknown]\n      --cursor <cursor>\n          \n      --link-id <link_id>\n          \n      --document-id <document_id>\n          \n      --offset <offset>\n          \n      --limit <limit>\n          page size, 1..200 (page through with --offset)\n      --max-bytes <max_bytes>\n          \n      --max-body-bytes <max_body_bytes>\n          \n      --max-nodes <max_nodes>\n          \n      --max-edges <max_edges>\n          \n      --max-depth <max_depth>\n          \n      --timeout-seconds <timeout_seconds>\n          \n  -h, --help\n          Print help\n"
+  "stdout": "Inspect saved shortest paths, reverse inlinks, per-link DOM context, or one URL's links.\n\nUsage: spiderhead scan-link-inspect [OPTIONS]\n\nOptions:\n      --input <input>\n          JSON object mapped onto the handler arguments\n      --scan <input_path>\n          scan SQLite file\n      --view <view>\n          [possible values: path, inlinks, context, links]\n      --url <url>\n          URL whose links to page (view=links)\n      --direction <direction>\n          [possible values: out, in]\n      --link-type <link_type>\n          [possible values: all, internal, external]\n      --follow <follow>\n          [possible values: all, follow, nofollow, sponsored, ugc]\n      --status-class <status_class>\n          [possible values: all, 2xx, 3xx, 4xx, 5xx, broken, error, unscanned]\n      --contains <contains>\n          substring of the other URL or the anchor\n      --preset <preset>\n          named view filter; applies incoming internal links or broken internal targets [possible values: inlinks, broken_links]\n      --sort <sort>\n          [possible values: order, url, status]\n      --seed <seed>\n          \n      --target <target>\n          \n      --representation <representation>\n          [possible values: all, static, rendered, legacy_fragment, legacy_unknown]\n      --cursor <cursor>\n          \n      --link-id <link_id>\n          \n      --document-id <document_id>\n          \n      --offset <offset>\n          \n      --limit <limit>\n          page size, 1..200 (page through with --offset)\n      --max-bytes <max_bytes>\n          \n      --max-body-bytes <max_body_bytes>\n          \n      --max-nodes <max_nodes>\n          \n      --max-edges <max_edges>\n          \n      --max-depth <max_depth>\n          \n      --timeout-seconds <timeout_seconds>\n          \n  -h, --help\n          Print help\n"
  },
  "scan-list": {
   "argv": [
@@ -2515,7 +2515,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan list.\n\nUsage: spiderhead scan-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  directory containing scan SQLite files\n      --offset <offset>        \n      --limit <limit>          \n      --project <project>      project directory whose scans/ directory is listed\n  -h, --help                   Print help\n"
+  "stdout": "List saved SQLite scan metadata without loading retained bodies.\n\nUsage: spiderhead scan-list [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  directory containing scan SQLite files\n      --offset <offset>        \n      --limit <limit>          \n      --project <project>      project directory whose scans/ directory is listed\n  -h, --help                   Print help\n"
  },
  "scan-navigation": {
   "argv": [
@@ -2533,7 +2533,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan pin.\n\nUsage: spiderhead scan-pin [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n      --unpin              \n  -h, --help               Print help\n"
+  "stdout": "Pin or unpin a finished scan; this is an explicit metadata mutation.\n\nUsage: spiderhead scan-pin [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n      --unpin              \n  -h, --help               Print help\n"
  },
  "scan-prune": {
   "argv": [
@@ -2542,7 +2542,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan prune.\n\nUsage: spiderhead scan-prune [OPTIONS]\n\nOptions:\n      --input <input>                      JSON object mapped onto the handler arguments\n      --directory <directory>              directory containing scan SQLite files\n      --older-than-days <older_than_days>  \n      --keep-newest <keep_newest>          \n      --plan <plan>                        reviewed prune-plan JSON file\n      --apply                              \n      --project <project>                  project directory whose scans/ directory is pruned\n  -h, --help                               Print help\n"
+  "stdout": "Preview candidates by default; deletion requires apply plus the reviewed plan.\n\nUsage: spiderhead scan-prune [OPTIONS]\n\nOptions:\n      --input <input>                      JSON object mapped onto the handler arguments\n      --directory <directory>              directory containing scan SQLite files\n      --older-than-days <older_than_days>  \n      --keep-newest <keep_newest>          \n      --plan <plan>                        reviewed prune-plan JSON file\n      --apply                              \n      --project <project>                  project directory whose scans/ directory is pruned\n  -h, --help                               Print help\n"
  },
  "scan-reanalyze": {
   "argv": [
@@ -2560,7 +2560,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan rendered routes.\n\nUsage: spiderhead scan-rendered-routes [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n  -h, --help               Print help\n"
+  "stdout": "Read stored static/rendered route evidence without fetching routes.\n\nUsage: spiderhead scan-rendered-routes [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n  -h, --help               Print help\n"
  },
  "scan-requeue": {
   "argv": [
@@ -2569,7 +2569,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan requeue.\n\nUsage: spiderhead scan-requeue [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <input_path>      existing SQLite artifact\n      --backup <backup_path>   new mandatory verified backup path\n      --where <where>          restricted predicate over saved URL/page fields\n      --from-scan <from_scan>  optional alternate SQLite selection source\n  -h, --help                   Print help\n"
+  "stdout": "Explicitly requeue selected saved URLs in the same SQLite with verified backup and attempt history.\n\nUsage: spiderhead scan-requeue [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --scan <input_path>      existing SQLite artifact\n      --backup <backup_path>   new mandatory verified backup path\n      --where <where>          restricted predicate over saved URL/page fields\n      --from-scan <from_scan>  optional alternate SQLite selection source\n  -h, --help                   Print help\n"
  },
  "scan-sitemap-generate": {
   "argv": [
@@ -2587,7 +2587,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan snapshot.\n\nUsage: spiderhead scan-snapshot [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n      --out <out>          new snapshot SQLite file\n  -h, --help               Print help\n"
+  "stdout": "Create a consistent new SQLite snapshot without overwriting a destination.\n\nUsage: spiderhead scan-snapshot [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n      --out <out>          new snapshot SQLite file\n  -h, --help               Print help\n"
  },
  "scan-status": {
   "argv": [
@@ -2596,7 +2596,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scan status.\n\nUsage: spiderhead scan-status [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n  -h, --help               Print help\n"
+  "stdout": "Summarize frontier work and committed page outcomes from one saved scan offline.\n\nUsage: spiderhead scan-status [OPTIONS]\n\nOptions:\n      --input <input>      JSON object mapped onto the handler arguments\n      --scan <input_path>  scan SQLite file\n  -h, --help               Print help\n"
  },
  "scan-structured-blocks": {
   "argv": [
@@ -2669,7 +2669,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scenario list.\n\nUsage: spiderhead scenario-list [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
+  "stdout": "List the packaged workflow scenarios with their ordered steps, without running them.\n\nUsage: spiderhead scenario-list [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
  },
  "scenario-show": {
   "argv": [
@@ -2678,7 +2678,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Scenario show.\n\nUsage: spiderhead scenario-show [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --name <name>    full playbook identifier or unambiguous name\n  -h, --help           Print help\n"
+  "stdout": "Return a packaged workflow scenario's text without running its commands.\n\nUsage: spiderhead scenario-show [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --name <name>    full playbook identifier or unambiguous name\n  -h, --help           Print help\n"
  },
  "schedule-install": {
   "argv": [
@@ -2696,7 +2696,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Schedule run due.\n\nUsage: spiderhead schedule-run-due [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "Run the project's scheduled scans now if they are due; crawls over the network.\n\nUsage: spiderhead schedule-run-due [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  },
  "schedule-set": {
   "argv": [
@@ -2723,7 +2723,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Schedule uninstall.\n\nUsage: spiderhead schedule-uninstall [OPTIONS] --kind <kind>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --kind <kind>            [possible values: launchd, cron, windows]\n      --dest <dest>            file to write (launchd default: ~/Library/LaunchAgents)\n  -h, --help                   Print help\n"
+  "stdout": "Remove the trigger file written by seo_schedule_install; does not unload it.\n\nUsage: spiderhead schedule-uninstall [OPTIONS] --kind <kind>\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --kind <kind>            [possible values: launchd, cron, windows]\n      --dest <dest>            file to write (launchd default: ~/Library/LaunchAgents)\n  -h, --help                   Print help\n"
  },
  "schema-build": {
   "argv": [
@@ -2732,7 +2732,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Schema build.\n\nUsage: spiderhead schema-build [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --type <type>    explicit Schema.org type (Product, Service, Article, etc.) when the classifier has low confidence\n  -h, --help           Print help\n"
+  "stdout": "Suggest a connected Schema.org @graph for a page.\n\nUsage: spiderhead schema-build [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --type <type>    explicit Schema.org type (Product, Service, Article, etc.) when the classifier has low confidence\n  -h, --help           Print help\n"
  },
  "schema-check": {
   "argv": [
@@ -2741,7 +2741,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Schema check.\n\nUsage: spiderhead schema-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Validate a page's structured data in two layers.\n\nUsage: spiderhead schema-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "security-check": {
   "argv": [
@@ -2750,7 +2750,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Security check.\n\nUsage: spiderhead security-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --probe-paths    also probe for exposed service paths such as .git and .env\n  -h, --help           Print help\n"
+  "stdout": "Security headers with a score and grade (HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy), software version disclosure, cookie flags and the http->https upgrade.\n\nUsage: spiderhead security-check [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n      --probe-paths    also probe for exposed service paths such as .git and .env\n  -h, --help           Print help\n"
  },
  "segment-diff": {
   "argv": [
@@ -3093,7 +3093,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Site audit.\n\nUsage: spiderhead site-audit [OPTIONS]\n\nOptions:\n      --input <input>                  JSON object mapped onto the handler arguments\n      --url <url>                      site home page\n      --urls <urls>                    explicit comma-separated page list (otherwise discovered from the sitemap)\n      --limit <limit>                  maximum pages to inspect (default 25)\n      --concurrency <concurrency>      maximum concurrent requests (default 5)\n      --render                         inspect the rendered DOM for regional selectors (requires Playwright)\n      --skip <skip>                    comma-separated tools to skip\n      --crux-evidence <crux_evidence>  local JSON output from crux-report or restricted provider artifact; no Google call\n      --report <report>                build a report in this format after the audit [possible values: xlsx, docx, csv, md, json, pdf]\n      --out <out>                      report output path\n  -h, --help                           Print help\n"
+  "stdout": "Run the whole live toolkit over one site and return a single audit document (schema seohead.site-audit/1).\n\nUsage: spiderhead site-audit [OPTIONS]\n\nOptions:\n      --input <input>                  JSON object mapped onto the handler arguments\n      --url <url>                      site home page\n      --urls <urls>                    explicit comma-separated page list (otherwise discovered from the sitemap)\n      --limit <limit>                  maximum pages to inspect (default 25)\n      --concurrency <concurrency>      maximum concurrent requests (default 5)\n      --render                         inspect the rendered DOM for regional selectors (requires Playwright)\n      --skip <skip>                    comma-separated tools to skip\n      --crux-evidence <crux_evidence>  local JSON output from crux-report or restricted provider artifact; no Google call\n      --report <report>                build a report in this format after the audit [possible values: xlsx, docx, csv, md, json, pdf]\n      --out <out>                      report output path\n  -h, --help                           Print help\n"
  },
  "sitemap-crawl": {
   "argv": [
@@ -3140,7 +3140,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Skill list.\n\nUsage: spiderhead skill-list [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
+  "stdout": "List the packaged, source-derived method playbooks without executing them.\n\nUsage: spiderhead skill-list [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n  -h, --help           Print help\n"
  },
  "skill-show": {
   "argv": [
@@ -3149,7 +3149,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Skill show.\n\nUsage: spiderhead skill-show [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --name <name>    full playbook identifier or unambiguous name\n  -h, --help           Print help\n"
+  "stdout": "Return a packaged skill's exact text and definition identity.\n\nUsage: spiderhead skill-show [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --name <name>    full playbook identifier or unambiguous name\n  -h, --help           Print help\n"
  },
  "social-meta-check": {
   "argv": [
@@ -3221,7 +3221,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Tech detect.\n\nUsage: spiderhead tech-detect [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
+  "stdout": "Detect the technologies behind a page: CMS, framework, server stack, analytics and ad pixels, chat widgets, consent tools, fonts and third-party script hosts.\n\nUsage: spiderhead tech-detect [OPTIONS]\n\nOptions:\n      --input <input>  JSON object mapped onto the handler arguments\n      --url <url>      target URL\n  -h, --help           Print help\n"
  },
  "tool-catalog": {
   "argv": [
@@ -3275,7 +3275,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Url check batch.\n\nUsage: spiderhead url-check-batch [OPTIONS]\n\nOptions:\n      --input <input>        JSON object mapped onto the handler arguments\n      --urls <urls>          comma-separated URL list; maximum 50 URL/check pairs\n      --checks <checks>      comma-separated check names: parse, robots-check, headers-check, redirects-check, schema-check, links-check, hreflang-check, security-check, ai-bots-check, llms-txt-check, citability-check, social-meta-check, soft404-check\n      --scan <scan>          retained scan; checks only the requested page starting at --offset\n      --offset <offset>      zero-based retained scan page offset\n      --max-urls <max_urls>  retained scan URL page size (1..50)\n  -h, --help                 Print help\n"
+  "stdout": "Run up to 50 URL/check pairs from the supported single-URL checks over a URL list or a page of retained scan URLs.\n\nUsage: spiderhead url-check-batch [OPTIONS]\n\nOptions:\n      --input <input>        JSON object mapped onto the handler arguments\n      --urls <urls>          comma-separated URL list; maximum 50 URL/check pairs\n      --checks <checks>      comma-separated check names: parse, robots-check, headers-check, redirects-check, schema-check, links-check, hreflang-check, security-check, ai-bots-check, llms-txt-check, citability-check, social-meta-check, soft404-check\n      --scan <scan>          retained scan; checks only the requested page starting at --offset\n      --offset <offset>      zero-based retained scan page offset\n      --max-urls <max_urls>  retained scan URL page size (1..50)\n  -h, --help                 Print help\n"
  },
  "verify-fixes": {
   "argv": [
@@ -3329,7 +3329,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Workflow checkpoint.\n\nUsage: spiderhead workflow-checkpoint [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --run-id <run_id>                        workflow run to update\n      --step-id <step_id>                      step to record\n      --state <state>                          new state of the step\n      --expected-revision <expected_revision>  run revision last read\n  -h, --help                                   Print help\n\n--input also takes evidence, review and phase.\n"
+  "stdout": "Persist one registered-step result before the next step or agent handoff.\n\nUsage: spiderhead workflow-checkpoint [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --run-id <run_id>                        workflow run to update\n      --step-id <step_id>                      step to record\n      --state <state>                          new state of the step\n      --expected-revision <expected_revision>  run revision last read\n  -h, --help                                   Print help\n\n--input also takes evidence, review and phase.\n"
  },
  "workflow-execute": {
   "argv": [
@@ -3338,7 +3338,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Workflow execute.\n\nUsage: spiderhead workflow-execute [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "Checkpoint a supplied local sequence without executing network work.\n\nUsage: spiderhead workflow-execute [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  },
  "workflow-resume": {
   "argv": [
@@ -3347,7 +3347,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Workflow resume.\n\nUsage: spiderhead workflow-resume [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --run-id <run_id>                        workflow run to resume\n      --expected-revision <expected_revision>  run revision last read\n  -h, --help                                   Print help\n"
+  "stdout": "Reopen only the interrupted registered step after a second-agent handoff.\n\nUsage: spiderhead workflow-resume [OPTIONS]\n\nOptions:\n      --input <input>                          JSON object mapped onto the handler arguments\n      --directory <directory>                  project directory\n      --run-id <run_id>                        workflow run to resume\n      --expected-revision <expected_revision>  run revision last read\n  -h, --help                                   Print help\n"
  },
  "workflow-start": {
   "argv": [
@@ -3356,7 +3356,7 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Workflow start.\n\nUsage: spiderhead workflow-start [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --goal-id <goal_id>      accepted owner goal id (inbox:...); the prompt and goal task are derived\n  -h, --help                   Print help\n\n--input takes {\"scenario_id\": \"scenario:full-audit\", \"steps\": [...], \"context\": {...}}.\nOnly the accepted goal is required in context; the rest is derived:\n  goal_id          required: the accepted proposed goal (inbox:...). --goal-id sets it.\n  prompt_reference optional: defaults to skill:workflow/full-audit-v1 (the registered contract).\n  task_ids         optional: defaults to the checklist task the accepted goal created\n                   (custom:goal-<entry id>); it must be current and incomplete.\n  competitors      optional: unique HTTP(S) URLs, at most 20.\n  phase            optional: a short label stored with the run.\nOwner-side steps that come first (nothing starts without them):\n  seohead project inbox-goal --directory DIR --entry-id ENTRY --state accepted\n  seohead project inbox-list --directory DIR --consumer ID   (find the entry id)\nRefused runs name the missing link and the command that creates it.\n"
+  "stdout": "Start a local registered workflow; it performs no scan or provider call.\n\nUsage: spiderhead workflow-start [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n      --goal-id <goal_id>      accepted owner goal id (inbox:...); the prompt and goal task are derived\n  -h, --help                   Print help\n\n--input takes {\"scenario_id\": \"scenario:full-audit\", \"steps\": [...], \"context\": {...}}.\nOnly the accepted goal is required in context; the rest is derived:\n  goal_id          required: the accepted proposed goal (inbox:...). --goal-id sets it.\n  prompt_reference optional: defaults to skill:workflow/full-audit-v1 (the registered contract).\n  task_ids         optional: defaults to the checklist task the accepted goal created\n                   (custom:goal-<entry id>); it must be current and incomplete.\n  competitors      optional: unique HTTP(S) URLs, at most 20.\n  phase            optional: a short label stored with the run.\nOwner-side steps that come first (nothing starts without them):\n  seohead project inbox-goal --directory DIR --entry-id ENTRY --state accepted\n  seohead project inbox-list --directory DIR --consumer ID   (find the entry id)\nRefused runs name the missing link and the command that creates it.\n"
  },
  "workflow-status": {
   "argv": [
@@ -3365,6 +3365,6 @@
   ],
   "code": 0,
   "stderr": "",
-  "stdout": "Workflow status.\n\nUsage: spiderhead workflow-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
+  "stdout": "Recover the exact next registered step after interruption or handoff.\n\nUsage: spiderhead workflow-status [OPTIONS]\n\nOptions:\n      --input <input>          JSON object mapped onto the handler arguments\n      --directory <directory>  project directory\n  -h, --help                   Print help\n"
  }
 }

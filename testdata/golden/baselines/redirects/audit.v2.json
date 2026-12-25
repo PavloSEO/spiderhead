@@ -1,7 +1,7 @@
 {
  "binding": {
   "analyzer_revision": "b9847831b9127a88504eabb4cd345f4b8f4bfea9",
-  "analyzer_version": "0.9.1",
+  "analyzer_version": "0.10.0",
   "evidence_revision": 14,
   "scan_uuid": "<UUID:1>"
  },
@@ -630,7 +630,7 @@
     "http.retry_on_timeout": 0,
     "http.timeout_seconds": 15.0,
     "http.upgrade_to_https": false,
-    "http.user_agent": "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)",
+    "http.user_agent": "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)",
     "http.zstd": false,
     "limits.max_crawl_seconds": 400,
     "limits.max_depth": 5,
@@ -695,7 +695,7 @@
     "scope.segments": [],
     "scope.segments_only": [],
     "scope.start_folder_only": false,
-    "sitemaps.auto_discover": false,
+    "sitemaps.auto_discover": true,
     "speed.adaptive": true,
     "speed.min_delay_seconds": 0.02,
     "speed.stop_after_consecutive_timeouts": 5,
@@ -970,6 +970,7 @@
    "by_severity": {
     "critical": 3,
     "notice": 29,
+    "opportunity": 12,
     "warning": 22
    },
    "check_coverage": {
@@ -11589,7 +11590,7 @@
   "tool": {
    "generated_by": "SEOHead",
    "name": "Export Analyzer",
-   "version": "0.9.1"
+   "version": "0.10.0"
   }
  },
  "items": {
@@ -11598,7 +11599,7 @@
     "check": "BROKEN_PAGE_4XX",
     "details": {
      "inlinks": 0,
-     "status": null
+     "status": 404
     },
     "evidence": {
      "contract": {

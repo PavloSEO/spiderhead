@@ -4,9 +4,9 @@
    {
     "ok": {
      "crawl": {
-      "max_requests": 2000,
-      "max_urls": 500,
-      "min_delay_seconds": 1.0,
+      "max_requests": 200000,
+      "max_urls": 50000,
+      "min_delay_seconds": 0.3333333333333333,
       "mode": "spider",
       "sitemap_url": null,
       "slice": false,
@@ -33,9 +33,9 @@
    {
     "ok": {
      "crawl": {
-      "max_requests": 2000,
-      "max_urls": 500,
-      "min_delay_seconds": 1.0,
+      "max_requests": 200000,
+      "max_urls": 50000,
+      "min_delay_seconds": 0.3333333333333333,
       "mode": "spider",
       "sitemap_url": null,
       "slice": false,
@@ -1378,7 +1378,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1415,9 +1415,9 @@
      "revision": 0,
      "settings": {
       "crawl": {
-       "max_requests": 2000,
-       "max_urls": 500,
-       "min_delay_seconds": 1.0,
+       "max_requests": 200000,
+       "max_urls": 50000,
+       "min_delay_seconds": 0.3333333333333333,
        "mode": "spider",
        "sitemap_url": null,
        "slice": false,
@@ -1456,9 +1456,9 @@
      "revision": 1,
      "settings": {
       "crawl": {
-       "max_requests": 2000,
-       "max_urls": 500,
-       "min_delay_seconds": 1.0,
+       "max_requests": 200000,
+       "max_urls": 50000,
+       "min_delay_seconds": 0.3333333333333333,
        "mode": "spider",
        "sitemap_url": null,
        "slice": false,
@@ -1503,9 +1503,9 @@
      "revision": 1,
      "settings": {
       "crawl": {
-       "max_requests": 2000,
-       "max_urls": 500,
-       "min_delay_seconds": 1.0,
+       "max_requests": 200000,
+       "max_urls": 50000,
+       "min_delay_seconds": 0.3333333333333333,
        "mode": "spider",
        "sitemap_url": null,
        "slice": false,
@@ -1544,9 +1544,9 @@
      "revision": 2,
      "settings": {
       "crawl": {
-       "max_requests": 2000,
-       "max_urls": 500,
-       "min_delay_seconds": 1.0,
+       "max_requests": 200000,
+       "max_urls": 50000,
+       "min_delay_seconds": 0.3333333333333333,
        "mode": "spider",
        "sitemap_url": null,
        "slice": false,
@@ -1695,7 +1695,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1950,7 +1950,7 @@
     "ok": {
      "kind": "launchd",
      "loaded": false,
-     "next_step": "launchctl bootstrap gui/501 <DIR>/agent.plist",
+     "next_step": "launchctl bootstrap gui/<UID> <DIR>/agent.plist",
      "ok": true,
      "written": "<DIR>/agent.plist"
     }
@@ -1961,7 +1961,7 @@
    {
     "ok": {
      "kind": "launchd",
-     "next_step": "launchctl bootout gui/501 <DIR>/agent.plist if it was loaded",
+     "next_step": "launchctl bootout gui/<UID> <DIR>/agent.plist if it was loaded",
      "ok": true,
      "removed": "<DIR>/agent.plist"
     }

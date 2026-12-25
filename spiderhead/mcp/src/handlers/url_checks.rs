@@ -49,6 +49,7 @@ pub fn inspect_url(args: &Value) -> Result<Value, ToolError> {
         }
     }
     let mut results = Map::new();
+    let mut failed: Vec<&str> = Vec::new();
     for name in seen {
         let operation = OPERATIONS
             .iter()
@@ -57,11 +58,14 @@ pub fn inspect_url(args: &Value) -> Result<Value, ToolError> {
             .unwrap_or_default();
         match dispatch(operation, &json!({ "url": url })) {
             Ok(value) => {
+                let error = value["error"].as_str().is_some_and(|text| !text.is_empty());
+                if error || value["ok"] == json!(false) {
+                    failed.push(name);
+                }
                 results.insert(name.to_owned(), value);
             }
             Err(error) => {
-                // The reference suite catches (ValueError, OSError); this build's unwired
-                // render surface reports itself the same way.
+                failed.push(name);
                 results.insert(
                     name.to_owned(),
                     json!({ "ok": false, "reason": error.to_string() }),
@@ -70,8 +74,9 @@ pub fn inspect_url(args: &Value) -> Result<Value, ToolError> {
         }
     }
     Ok(json!({
-        "ok": true,
+        "ok": results.len() > failed.len(),
         "url": url,
+        "failed": failed,
         "results": Value::Object(results),
         "scope": "one URL; rendering and field/indexing outcomes are not interchangeable",
     }))

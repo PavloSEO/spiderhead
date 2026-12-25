@@ -3840,7 +3840,9 @@
     {
       "group": "scan",
       "profiles": [
-        "full"
+        "audit",
+        "full",
+        "router"
       ],
       "spec": {
         "name": "seo_audit_brief",
@@ -3916,8 +3918,28 @@
         "inputSchema": {
           "properties": {
             "project": {
-              "title": "Project",
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Project"
+            },
+            "scan_file": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Scan File"
             },
             "scan_uuid": {
               "anyOf": [
@@ -3981,9 +4003,6 @@
               "title": "Group By"
             }
           },
-          "required": [
-            "project"
-          ],
           "title": "seo_scan_findings_pageArguments",
           "type": "object"
         },
@@ -10962,6 +10981,120 @@
           "destructiveHint": false,
           "idempotentHint": true,
           "openWorldHint": false
+        }
+      }
+    },
+    {
+      "group": "system",
+      "profiles": [
+        "audit",
+        "full",
+        "infra",
+        "quick-check",
+        "router"
+      ],
+      "spec": {
+        "name": "seo_start",
+        "description": "Start here: what to do next for a site or a project, as ready commands, and which command does which job. Call it with url for a site you have not crawled, with project for a SpiderHead project, or empty to learn what to ask.",
+        "inputSchema": {
+          "properties": {
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Url"
+            },
+            "project": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Project"
+            }
+          },
+          "title": "seo_startArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_startDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    {
+      "group": "system",
+      "profiles": [
+        "audit",
+        "full",
+        "infra",
+        "quick-check",
+        "router"
+      ],
+      "spec": {
+        "name": "seo_tool_run",
+        "description": "Run any SpiderHead tool by name, including those your client does not list. Find the name and its arguments with seo_tool_catalog (include_arguments: true). name takes a tool name (seo_parse) or a command (parse), arguments a JSON object. Unknown arguments are refused. A paid or destructive tool needs confirm: true, after the person agreed.",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "arguments": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Arguments"
+            },
+            "confirm": {
+              "default": false,
+              "title": "Confirm",
+              "type": "boolean"
+            }
+          },
+          "title": "seo_tool_runArguments",
+          "type": "object",
+          "required": [
+            "name"
+          ]
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_tool_runDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
         }
       }
     },
@@ -18635,7 +18768,9 @@
     {
       "group": "crawl",
       "profiles": [
-        "full"
+        "audit",
+        "full",
+        "router"
       ],
       "spec": {
         "name": "seo_crawl_site",

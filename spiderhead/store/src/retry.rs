@@ -579,7 +579,7 @@ pub fn backup(path: &Path, backup_path: &Path) -> Result<String, StoreError> {
                     scan_err(format!("cannot snapshot native scan: {e}"))
                 }
             })?;
-            std::fs::File::open(parent)?.sync_all()?;
+            spiderhead_core::filesystem::sync_directory(parent)?;
             Ok(())
         })();
         let _ = std::fs::remove_file(&temporary);

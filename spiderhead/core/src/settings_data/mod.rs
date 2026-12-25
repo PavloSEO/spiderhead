@@ -27,8 +27,6 @@ pub const MAX_MATERIALIZED_URLS: u64 = 50_000;
 pub const MAX_REQUESTS_CEILING: u64 = 2_000_000;
 /// Page-budget ratio: requests implied per page when only `max_urls` is stated.
 pub const BUDGET_REQUESTS_PER_PAGE: u64 = 3;
-/// Page-budget ratio: wall-clock seconds implied per page when only `max_urls` is stated.
-pub const BUDGET_SECONDS_PER_PAGE: u64 = 2;
 
 static DEFAULTS: OnceLock<Value> = OnceLock::new();
 

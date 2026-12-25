@@ -291,7 +291,7 @@
     "spiderhead asset-weight-check --url {page}"
    ],
    "look": "Open the page on a phone and watch whether the text jumps while pictures load. Fix the template that outputs the image and not single files; start with the largest image of the first screen.",
-   "enable": "--set resources.fetch=true"
+   "enable": "--set storage.format_version=scan.v2 --set resources.fetch=true"
   },
   {
    "checks": [
@@ -451,7 +451,7 @@
     "spiderhead asset-weight-check --url {url}"
    ],
    "look": "View the page source and find what takes the space: inline scripts, repeated menus, embedded pictures, a table with hundreds of rows. Check that the page scrolls smoothly on a cheap phone.",
-   "enable": "--set resources.fetch=true"
+   "enable": "--set storage.format_version=scan.v2 --set resources.fetch=true"
   },
   {
    "checks": [
@@ -467,7 +467,7 @@
     "spiderhead asset-weight-check --url {url}"
    ],
    "look": "Real-user data decides: if Core Web Vitals pass, this is polish. One shared stylesheet on every page is normal. If they fail, load the page on a phone over a slow network and note what appears last.",
-   "enable": "--set resources.fetch=true"
+   "enable": "--set storage.format_version=scan.v2 --set resources.fetch=true"
   },
   {
    "checks": [

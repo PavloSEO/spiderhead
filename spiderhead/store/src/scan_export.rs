@@ -410,7 +410,7 @@ pub fn write_csv_bytes(
 }
 
 fn fsync_directory(path: &Path) -> Result<(), StoreError> {
-    Ok(std::fs::File::open(path)?.sync_all()?)
+    Ok(spiderhead_core::filesystem::sync_directory(path)?)
 }
 
 /// Write every target via a sibling temp file, then link it into place.

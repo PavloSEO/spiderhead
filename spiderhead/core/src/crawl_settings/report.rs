@@ -12,7 +12,7 @@ use crate::host::Host;
 use crate::settings_data::{self, RESULTS_AFFECTING};
 
 /// Above this worst-case rate the crawl still runs; the operator is told, not stopped.
-pub const RATE_WARN_RPS: f64 = 2.0;
+pub const RATE_WARN_RPS: f64 = 3.0;
 
 /// Replaces the value of every credential-looking header with `"REDACTED"`. Non-object input passes through unchanged.
 pub fn redact_sensitive_headers(headers: &Value) -> Value {

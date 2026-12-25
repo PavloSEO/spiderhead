@@ -48,7 +48,7 @@
    "item_key": "run",
    "kind": "native_config_extension",
    "payload_json": {
-    "effective_fingerprint": "defdca652205f4b279cec6120ae217957228ed43e29c561204a0bb8922b15957",
+    "effective_fingerprint": "ca704ec63dce2b2d8deebee7ce7a9814c3dae0a3161af45e113db1e50d24c2b0",
     "schema_version": "native_config_extension.v1",
     "settings": {
      "http.auth": [],
@@ -3791,7 +3791,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -3828,7 +3828,7 @@
    "source_response_id": null,
    "status_code": 200,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -3878,7 +3878,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -3919,7 +3919,7 @@
    "source_response_id": null,
    "status_code": 301,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -3969,7 +3969,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4010,7 +4010,7 @@
    "source_response_id": null,
    "status_code": 301,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4060,7 +4060,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4101,7 +4101,7 @@
    "source_response_id": null,
    "status_code": 301,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4151,7 +4151,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4192,7 +4192,7 @@
    "source_response_id": null,
    "status_code": 302,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4242,7 +4242,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4283,7 +4283,7 @@
    "source_response_id": null,
    "status_code": 301,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4333,7 +4333,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4374,7 +4374,7 @@
    "source_response_id": null,
    "status_code": 307,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4424,7 +4424,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4465,7 +4465,7 @@
    "source_response_id": null,
    "status_code": 308,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4511,7 +4511,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4548,7 +4548,7 @@
    "source_response_id": null,
    "status_code": 200,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4594,7 +4594,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4631,7 +4631,7 @@
    "source_response_id": null,
    "status_code": 200,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4681,7 +4681,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4722,7 +4722,7 @@
    "source_response_id": null,
    "status_code": 302,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4772,7 +4772,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4813,7 +4813,7 @@
    "source_response_id": null,
    "status_code": 301,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4859,7 +4859,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4896,7 +4896,7 @@
    "source_response_id": null,
    "status_code": 404,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   },
   {
    "body_fidelity": "entity_bytes",
@@ -4946,7 +4946,7 @@
     ],
     [
      "user-agent",
-     "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     ],
     [
      "host",
@@ -4987,7 +4987,7 @@
    "source_response_id": null,
    "status_code": 301,
    "transport_source": "network",
-   "variant_key": "9a33c4b85b78836dd7972c83e746138e644d8bbd496c69bad46b1d6d7beb383c"
+   "variant_key": "f15123ef39b4e701fcec78f0e78b7c3cb602bda4d93c9ea2d7abc94018bcd903"
   }
  ],
  "resume_state": [
@@ -5115,7 +5115,7 @@
      "retry_on_timeout": 0,
      "timeout_seconds": 15.0,
      "upgrade_to_https": false,
-     "user_agent": "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)"
+     "user_agent": "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)"
     },
     "limits": {
      "max_crawl_seconds": 400,
@@ -5211,11 +5211,11 @@
      "start_folder_only": false
     },
     "sitemaps": {
-     "auto_discover": false
+     "auto_discover": true
     },
     "speed": {
      "adaptive": true,
-     "concurrency": 1,
+     "concurrency": 4,
      "max_delay_seconds": 60.0,
      "min_delay_seconds": 0.02,
      "stop_after_consecutive_timeouts": 5
@@ -5255,14 +5255,14 @@
    },
    "runtime_versions_json": {
     "sqlite": "3.53.3",
-    "toolkit": "0.9.1"
+    "toolkit": "0.10.0"
    },
    "scan_uuid": "<UUID:1>",
    "singleton": 1,
    "source_kind": "native",
    "start_url": "{BASE}/",
    "writer_revision": "b9847831b9127a88504eabb4cd345f4b8f4bfea9",
-   "writer_version": "0.9.1"
+   "writer_version": "0.10.0"
   }
  ],
  "urls": [

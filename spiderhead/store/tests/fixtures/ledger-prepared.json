@@ -1,10 +1,10 @@
 {
  "audit_row": {
   "analyzer_revision": "b9847831b9127a88504eabb4cd345f4b8f4bfea9",
-  "analyzer_version": "0.9.1",
-  "created_at": "2026-12-24T20:44:33.621341Z",
+  "analyzer_version": "0.10.0",
+  "created_at": "2026-12-25T21:37:42.462048Z",
   "schema_version": "2.0",
-  "sha256": "8a306f0235e2a34ee31fb4136668176d714c286e419a46306b9095bade833942"
+  "sha256": "799c8a40ab95788b5ea71a2c28eaf743d1cdf82bef70885848a2ae89239afd41"
  },
  "by_url": {},
  "canonical_audit_sha256": null,
@@ -16,7 +16,7 @@
   },
   "issues": {
    "$audit_v2_collection": "/issues",
-   "count": 155
+   "count": 154
   },
   "pages": {
    "$audit_v2_collection": "/pages",
@@ -561,7 +561,7 @@
     }
    ],
    "collector": "spiderhead.crawl",
-   "config_fingerprint": "017c3601e3f103fe",
+   "config_fingerprint": "3e624e7ec479ec42",
    "corpus_partial": false,
    "crawl_config": {
     "analysis.asset_thresholds.network_payload_max_bytes": 4194304,
@@ -616,7 +616,7 @@
     "http.retry_on_timeout": 0,
     "http.timeout_seconds": 15.0,
     "http.upgrade_to_https": false,
-    "http.user_agent": "SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)",
+    "http.user_agent": "SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)",
     "http.zstd": false,
     "limits.max_crawl_seconds": 400,
     "limits.max_depth": 5,
@@ -681,7 +681,7 @@
     "scope.segments": [],
     "scope.segments_only": [],
     "scope.start_folder_only": false,
-    "sitemaps.auto_discover": false,
+    "sitemaps.auto_discover": true,
     "speed.adaptive": true,
     "speed.min_delay_seconds": 0.02,
     "speed.stop_after_consecutive_timeouts": 5,
@@ -701,12 +701,12 @@
    "crawl_valid": true,
    "effective_max_requests_per_second": 50.0,
    "external_checks": null,
-   "generated_at": "2026-12-24T20:44:33.621341Z",
+   "generated_at": "2026-12-25T21:37:42.462048Z",
    "input_mode": "crawl",
    "render_escalation": null,
    "requires_rendering": false,
    "requires_rendering_reason": "",
-   "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+   "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
    "source": "http://127.0.0.1:18701/",
    "source_kind": "native"
   },
@@ -955,7 +955,7 @@
     "NON_INDEXABLE_LINKED": 1,
     "NO_COMPRESSION": 1,
     "OUTLINK_TO_LOCALHOST": 9,
-    "READABILITY_DIFFICULT": 6,
+    "READABILITY_DIFFICULT": 5,
     "SEMANTICALLY_SIMILAR": 1,
     "SITEMAP_NOT_IN_ROBOTS": 1,
     "STRUCTURED_DATA_MISSING": 8,
@@ -968,6 +968,7 @@
    "by_severity": {
     "critical": 2,
     "notice": 75,
+    "opportunity": 34,
     "warning": 43
    },
    "check_coverage": {
@@ -11194,7 +11195,7 @@
     },
     "scan_identity_reason": "",
     "scan_identity_state": "measured",
-    "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+    "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
     "schema_version": "audit_evidence_contract.v1"
    },
    "fragment_links": {
@@ -11303,8 +11304,8 @@
     },
     {
      "check": "READABILITY_DIFFICULT",
-     "pages": 6,
-     "share": 0.667
+     "pages": 5,
+     "share": 0.556
     }
    ],
    "internal_linking": {
@@ -11569,7 +11570,7 @@
     "groups_total": 6,
     "html_indexable": 8,
     "html_pages": 9,
-    "issues_total": 155,
+    "issues_total": 154,
     "pages_by_representation": {
      "static": 10
     },
@@ -11636,7 +11637,7 @@
   "tool": {
    "generated_by": "SEOHead",
    "name": "Export Analyzer",
-   "version": "0.9.1"
+   "version": "0.10.0"
   }
  },
  "group_memberships_state": "complete",
@@ -11715,10 +11716,10 @@
     "all_locations": "scan-url-links --direction in",
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:a8c7ddc0009476a78111c393",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2724b8aefc8cca9a12b8063b",
       "observation_id": "issue:ISSUE-000001",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11751,15 +11752,15 @@
    "check": "BROKEN_PAGE_4XX",
    "details": {
     "inlinks": 1,
-    "status": null
+    "status": 404
    },
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:da056567c295aa579b2c7ab2",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:7d0d8b34e4f3af8fe65eca87",
       "observation_id": "issue:ISSUE-000002",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11783,10 +11784,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:07cd3c9e9152e9189bf7f03b",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:e0551c519a7d429107c62bb3",
       "observation_id": "issue:ISSUE-000003",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11810,10 +11811,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:6fcfcf3586fbc53d2ab155a2",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:859982f22ed593cb38b31776",
       "observation_id": "issue:ISSUE-000004",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11837,10 +11838,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e8fdf7a542c03b4b2a8e286e",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:591ef8111c7aa2f8dab37c4c",
       "observation_id": "issue:ISSUE-000005",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11864,10 +11865,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:3095c09d36a63a9e6da2e4bf",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4243a092311bab42bafc5a20",
       "observation_id": "issue:ISSUE-000006",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11891,10 +11892,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:1bdc7d4f016df03910fd22d9",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:907be59a0c87542983449454",
       "observation_id": "issue:ISSUE-000007",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11918,10 +11919,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c9a5395acbc1a921991c0035",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:8f22c795d72a6fe44f1eb3ce",
       "observation_id": "issue:ISSUE-000008",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11945,10 +11946,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e54aba69eb90606623fe7ea9",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:88c419882bade83cb594a690",
       "observation_id": "issue:ISSUE-000009",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -11972,10 +11973,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9d0b137ecff01e2388b0731f",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:1100dd4cf96dbf0e41fdd294",
       "observation_id": "issue:ISSUE-000010",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12003,10 +12004,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:a8eb76b537ff8f5c63b120c7",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:d6e804a916277db931d49003",
       "observation_id": "issue:ISSUE-000011",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12035,10 +12036,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:80e654dc8c308e4acf57d1a6",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:50e22db903d91b9fcc5c90a6",
       "observation_id": "issue:ISSUE-000012",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12070,10 +12071,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c8995fcc7e6cfe6a8ecb2c12",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:92e386f0626d3ca66890095d",
       "observation_id": "issue:ISSUE-000013",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12105,10 +12106,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:b7879f2ec37eb3dc63fe6f01",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:095259b023f353c665284665",
       "observation_id": "issue:ISSUE-000014",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12133,10 +12134,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:2e8f8efa060eed38f9d90943",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:495ec885fcb7b0b16926ffbc",
       "observation_id": "issue:ISSUE-000015",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12160,10 +12161,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4708a4bfbcabebb0d8281295",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:df585b6e53139a755a1a3499",
       "observation_id": "issue:ISSUE-000016",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12187,10 +12188,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:260244b3af82be619fdd3fe1",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2ef64974d4c0d3452587e98d",
       "observation_id": "issue:ISSUE-000017",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12214,10 +12215,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:b2a27d076184f2c38f76409f",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:3f0d2d849d7269b1fe123e4c",
       "observation_id": "issue:ISSUE-000018",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12241,10 +12242,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4bdb31344e06ba755af1d22b",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:e444d30036abd9526e9fb1b0",
       "observation_id": "issue:ISSUE-000019",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12268,10 +12269,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e644560eb3fd3ad6b871c9d1",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:678209021b8439d8d6d10a05",
       "observation_id": "issue:ISSUE-000020",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12295,10 +12296,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:ca31f5efcc6f594ec7d2c071",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a4e0373a926be2b00cb0352d",
       "observation_id": "issue:ISSUE-000021",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12322,10 +12323,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4eef08d1858b37fc54e74c1d",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:57cf35fa7b30160f57e9d528",
       "observation_id": "issue:ISSUE-000022",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12349,10 +12350,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:f081c5a37d06647ff8317257",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:9af657bfd0ae28a174f024a2",
       "observation_id": "issue:ISSUE-000023",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12390,10 +12391,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8cc27ac606ef018d7705d8d8",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:d376ebbbcc284e4e507c4612",
       "observation_id": "issue:ISSUE-000024",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12431,10 +12432,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8ccb0dde7bdf38fc1d22e52e",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2dded07625c973f409aed65c",
       "observation_id": "issue:ISSUE-000025",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12461,10 +12462,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:dab98258d0d0f6880e4323f1",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:deef0f32f09417fc3c2c2605",
       "observation_id": "issue:ISSUE-000026",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12491,10 +12492,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:33ed6495debd4f13e1806299",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:d3b85d08f5f1e4c8d1d09ac2",
       "observation_id": "issue:ISSUE-000027",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12522,10 +12523,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:50c4e85ab1882663017ffbcf",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:8ab2ff915a990d28794d5fe7",
       "observation_id": "issue:ISSUE-000028",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12553,10 +12554,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e88d4d5aadd163572f250e36",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:3bfcffafed2b7a66c3bbcec6",
       "observation_id": "issue:ISSUE-000029",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12584,10 +12585,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:97d4e34b950b1aa27f25e0eb",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:521fbbaa290967256a0f2ea9",
       "observation_id": "issue:ISSUE-000030",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12615,10 +12616,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:344e7e16de3d1cde9aca522a",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:da985040e6a6d5593e9dc268",
       "observation_id": "issue:ISSUE-000031",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12646,10 +12647,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:08a255ad1419f356db24d5ce",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:b4660c1ba3bf70b64879fbb9",
       "observation_id": "issue:ISSUE-000032",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12677,10 +12678,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:40ac4f166fa2e53a3eb2fbd5",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:ba9db50ddf67f423ecbbae2e",
       "observation_id": "issue:ISSUE-000033",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12708,10 +12709,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:179c437bf584de8e1d1d24ef",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:5822eccefa0d05da116bd694",
       "observation_id": "issue:ISSUE-000034",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12739,10 +12740,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:f808691bdefec0e4a28c3ba0",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:46e608744ebdd60eeacaa38a",
       "observation_id": "issue:ISSUE-000035",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12770,10 +12771,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:5ef067b99333ae2aac1212f6",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:37962ec7ac8332cd7a130901",
       "observation_id": "issue:ISSUE-000036",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12801,10 +12802,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:7f19c7faebed75a1c5005c52",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:9dab132335c0aadcef6b3c26",
       "observation_id": "issue:ISSUE-000037",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12832,10 +12833,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c704b7fad7b8b39bbcd1231e",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:510e57d054cc9217b67a20aa",
       "observation_id": "issue:ISSUE-000038",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12863,10 +12864,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c1b1d9138200741e07142a69",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:51b3f4d98dd77247876b8075",
       "observation_id": "issue:ISSUE-000039",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12894,10 +12895,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:b4cc561a8b12e826c9a05f49",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:b48840ab81b1d59f9ce9aecc",
       "observation_id": "issue:ISSUE-000040",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12925,10 +12926,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:77d5258b634bd9ec25ac7779",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:622a538e0970236c06ebc5b3",
       "observation_id": "issue:ISSUE-000041",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12956,10 +12957,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:04449c210a9bd45b56b419ab",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:6cf861a687a0bd69efbd39f3",
       "observation_id": "issue:ISSUE-000042",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -12987,10 +12988,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:5ec980a7d3b4d7fa65e23b54",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:0712cf3ad0ccc3a2408b7b74",
       "observation_id": "issue:ISSUE-000043",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13018,10 +13019,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c6c2eb1c33901d777f464b78",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:390789188ba931ad0e4403c8",
       "observation_id": "issue:ISSUE-000044",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13050,10 +13051,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:6c676dafa29b2570dcf9034c",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:b8d6f3449e421c3fee82e33f",
       "observation_id": "issue:ISSUE-000045",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13095,10 +13096,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:b5e36aa7cd504c2978c7df8c",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:97814651159464cf88d02844",
       "observation_id": "issue:ISSUE-000046",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13126,10 +13127,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:cbb28f4f8b577040b9881083",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4d5e51102fe4891bf352dca1",
       "observation_id": "issue:ISSUE-000047",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13158,10 +13159,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8ef1025396eb0fa354ac655f",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:7a71e4f8a917eeebc9d1330c",
       "observation_id": "issue:ISSUE-000048",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13204,10 +13205,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:881c11f22b7ce4052bcb92f9",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:249a57e2615a03818655abfa",
       "observation_id": "issue:ISSUE-000049",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13241,10 +13242,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:eaa35d2b7fb18a04ad97382c",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:227fb49439da893791c8b9db",
       "observation_id": "issue:ISSUE-000050",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13286,10 +13287,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:3b0e8962ac71901369ec1ba4",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:e878331b389430d4406702f7",
       "observation_id": "issue:ISSUE-000051",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13322,10 +13323,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:b8812e561afbb3fcfec561ab",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:b0e53eb796504ba41967907a",
       "observation_id": "issue:ISSUE-000052",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13353,10 +13354,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e01e595f017595e1b2105553",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:03828c4885c19d2a2443753e",
       "observation_id": "issue:ISSUE-000053",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13384,10 +13385,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9be347b34121505dd619914d",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:09fde8729cc478c0e0309e7b",
       "observation_id": "issue:ISSUE-000054",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13415,10 +13416,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:ccb2e02fa78ceddf30540af9",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:259c0fc92b7342377cd90837",
       "observation_id": "issue:ISSUE-000055",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13446,10 +13447,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:07a9077d33291632b2785ee1",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:607103d948a89d2870cb28b1",
       "observation_id": "issue:ISSUE-000056",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13477,10 +13478,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:6d23585a9f2c04b36b6ff6cd",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:10b547b4cb96adf6f72482e0",
       "observation_id": "issue:ISSUE-000057",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13508,10 +13509,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:3b23b8353ec558ac5e3a6d6e",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:36f9e9889cb13086ca027d56",
       "observation_id": "issue:ISSUE-000058",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13539,10 +13540,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:cec366025c715f33afddf226",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4645239f52d068e28a22b50d",
       "observation_id": "issue:ISSUE-000059",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13570,10 +13571,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:7f34b339fbf39523c1ec2125",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:0eadf7983dd6b9856d5fe124",
       "observation_id": "issue:ISSUE-000060",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13601,10 +13602,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e0f2bdf6fcaa3c3ca0af2f2e",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:5b423a1fb93c51aa569adf89",
       "observation_id": "issue:ISSUE-000061",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13632,10 +13633,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:bfdfaad067bc86811bb81fb4",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:55efed4b7adacacec589054f",
       "observation_id": "issue:ISSUE-000062",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13663,10 +13664,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:103ae40e1bdc67fde095b8be",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:85147e7f61a2a29b09710be3",
       "observation_id": "issue:ISSUE-000063",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13694,10 +13695,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d060cd4a43d595137bb7ba67",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4874dc54522143f680c404a4",
       "observation_id": "issue:ISSUE-000064",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13725,10 +13726,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:f9561c88b669fce4e7759716",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a06236980bb97a24eabf2993",
       "observation_id": "issue:ISSUE-000065",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13756,10 +13757,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:38eef1d2e00f8b7d70f8dd37",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2eba9dd99a89286bccbaa27f",
       "observation_id": "issue:ISSUE-000066",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13787,10 +13788,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:76dd4654d01e4877a591d038",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:51b60b41c8b002d52c31f4ce",
       "observation_id": "issue:ISSUE-000067",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13818,10 +13819,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c762b966732c7f7914ddbb4b",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:076a72111a442a5f27677e84",
       "observation_id": "issue:ISSUE-000068",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13849,10 +13850,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:412ee9ef6d2bd3e16c22072a",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:08c29b94b3ab23e08c3a2dbf",
       "observation_id": "issue:ISSUE-000069",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13880,10 +13881,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:829741de719a20078811e4f1",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:129984951d0d00604589fc97",
       "observation_id": "issue:ISSUE-000070",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13916,10 +13917,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8ddbc9e4632e3024b9399c03",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:289221153fbb2c623c886aa3",
       "observation_id": "issue:ISSUE-000071",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13947,10 +13948,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:ebcb64adbcdb91c763bee1e7",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:91c612826595c244bae64440",
       "observation_id": "issue:ISSUE-000072",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -13978,10 +13979,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:fa44fc6cbf9ecfefcf0d6885",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4042d093d0346ef0587889bd",
       "observation_id": "issue:ISSUE-000073",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14009,10 +14010,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e388949912fb85bc560bdc70",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:f47d59ade5c7f640fbc64076",
       "observation_id": "issue:ISSUE-000074",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14040,10 +14041,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:489ad25f31055be0c94e628a",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:78ae279227e7f54cff108d2d",
       "observation_id": "issue:ISSUE-000075",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14071,10 +14072,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:f7a4bb694291d80ba4079e60",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:bb3583a6fdeeb27516200f6e",
       "observation_id": "issue:ISSUE-000076",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14102,10 +14103,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:17732a743e7bea8df1f9a553",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:c19ea5f1e87d2cb19d445102",
       "observation_id": "issue:ISSUE-000077",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14133,10 +14134,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e1f6c422db2f7ad59512a30a",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:057d9a75967bb07e61893033",
       "observation_id": "issue:ISSUE-000078",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14164,10 +14165,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:965844453e644af775ba15c2",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:453a69d9e938f12fec8e1dda",
       "observation_id": "issue:ISSUE-000079",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14195,10 +14196,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:bb7007beb71a10fbdae93532",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:45be0453a7843c9d547157d7",
       "observation_id": "issue:ISSUE-000080",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14231,10 +14232,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:240c96da70053c7f9b82b5e4",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:545509dee0536a9b2fc3317b",
       "observation_id": "issue:ISSUE-000081",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14262,10 +14263,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:94bd5a6c917c9a9416be1451",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:e4b151535f93a38609110281",
       "observation_id": "issue:ISSUE-000082",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14293,10 +14294,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:0b59ec381786bcf5a3587c7b",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:b5771daedac23b0771538625",
       "observation_id": "issue:ISSUE-000083",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14324,10 +14325,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:f745287df9d8fb6b88e0f515",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:e439dff77ffb52c1c8f220d4",
       "observation_id": "issue:ISSUE-000084",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14355,10 +14356,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:05192cb29dd3b71ca43fd151",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:3990efbbca578a9a30433519",
       "observation_id": "issue:ISSUE-000085",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14386,10 +14387,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:cf559492f3d07e3879501b30",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:0df697c4a89b68710ce5cec9",
       "observation_id": "issue:ISSUE-000086",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14417,10 +14418,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9c9d39ca211f351f384931da",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:1553b3efe6e78bc492de1ccb",
       "observation_id": "issue:ISSUE-000087",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14448,10 +14449,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:bb869ff62764f6b74c912f2a",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:69e31674ac03cbc3712b0140",
       "observation_id": "issue:ISSUE-000088",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14479,10 +14480,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:a848279e5816e5bb0d973f83",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:6e34e0bccf9114f8e44b05bd",
       "observation_id": "issue:ISSUE-000089",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14510,10 +14511,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4693cb7adcec89937091f46c",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:094b74a489bf3a9f9c99e8ff",
       "observation_id": "issue:ISSUE-000090",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14541,10 +14542,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:63063d3e822f31503fc7b206",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:d14f79a79c14304e96d06c0d",
       "observation_id": "issue:ISSUE-000091",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14572,10 +14573,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:a09f0d97b06abb2231e95200",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:ab16db382fae1b13396b1751",
       "observation_id": "issue:ISSUE-000092",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14603,10 +14604,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:56a06cead1702cd9e53fa513",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2eae1110a97ce25c6f8473d2",
       "observation_id": "issue:ISSUE-000093",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14634,10 +14635,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:7d8a2dcd8a92a8d0e27841a3",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:471224803f219b1baaf37ff6",
       "observation_id": "issue:ISSUE-000094",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14665,10 +14666,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8db3cccee9942b2aaeba2d30",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4a3432d8eb9dad18378651b7",
       "observation_id": "issue:ISSUE-000095",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14696,10 +14697,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:0203256bb59fda34cdfd5967",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:01dfe0ca34615b1a3f10f786",
       "observation_id": "issue:ISSUE-000096",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14727,10 +14728,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:a8cf4eb68e66f67035ad1bb2",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:3cb54c39e33550256e21067f",
       "observation_id": "issue:ISSUE-000097",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14758,10 +14759,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:a0b08a90d973917587af8a0a",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:5a95c7bb1f694bca6f2a46dc",
       "observation_id": "issue:ISSUE-000098",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14789,10 +14790,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:df890e330be3ff358edcc2c4",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:7c1b883b5c28e00effe16b01",
       "observation_id": "issue:ISSUE-000099",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14819,10 +14820,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8384c02856427adc23b0ecc0",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a5a0c506bb032d67f6722cd4",
       "observation_id": "issue:ISSUE-000100",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14850,10 +14851,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c45ca315ef33a505467825c7",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:da691f551109e6f933e518f5",
       "observation_id": "issue:ISSUE-000101",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14895,10 +14896,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:07f8f224b2a8d4764ee39379",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:3b642f0c111dc8c4d782f7dd",
       "observation_id": "issue:ISSUE-000102",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14927,10 +14928,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d44f7a7788af4b3246ab6ab7",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4c1347abc467a8aaac5ded05",
       "observation_id": "issue:ISSUE-000103",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14954,10 +14955,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:19a55338b7d4991abba263b2",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:73fa948d55c8cf5f0d8d4b89",
       "observation_id": "issue:ISSUE-000104",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -14981,10 +14982,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:7fb5c4abf2df4094837cfbac",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:b411fac023b6334b58ba8312",
       "observation_id": "issue:ISSUE-000105",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15008,10 +15009,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:7b4af5055eb4619466cdc502",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:be68e9fc485c347235da79d6",
       "observation_id": "issue:ISSUE-000106",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15035,10 +15036,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d36fe240459d219d5942ab7f",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:aa461e16070580d007ef13bf",
       "observation_id": "issue:ISSUE-000107",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15062,10 +15063,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:54c4a2a6f8bd6a57b6120cbe",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:8ae26740e58fc02cb7abfaa8",
       "observation_id": "issue:ISSUE-000108",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15089,10 +15090,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e3db4dba80eae2c6bd641f4f",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:c18000ad2bc9f8fd26a86496",
       "observation_id": "issue:ISSUE-000109",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15116,10 +15117,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:49b5aacb01f1ee63bb967c01",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:e6c63935534e1d4b1e915a51",
       "observation_id": "issue:ISSUE-000110",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15143,10 +15144,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:5be18f15d9d18cfdb791a241",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:773e84371ddb5d425ae4a2fd",
       "observation_id": "issue:ISSUE-000111",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15173,10 +15174,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:ad78fd5c9e4aed9a9401f9b3",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:cf817c5ee2c3d7a88efb2d4c",
       "observation_id": "issue:ISSUE-000112",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15203,10 +15204,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:ee8a7f9892c0cde81b551f63",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:1857cde341fade4bf61d097b",
       "observation_id": "issue:ISSUE-000113",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15233,10 +15234,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:69a81cdb07bae0e6922961e2",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:d0a1bcda9cbe2f9dd8ae95ff",
       "observation_id": "issue:ISSUE-000114",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15263,10 +15264,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:554cee368e123dfbe35d1965",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:cbae4b646cd2d4bbacd9c8d5",
       "observation_id": "issue:ISSUE-000115",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15293,10 +15294,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d1b567d97b6547e71e758ef1",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:b47293a85dc3cce9dcbd2feb",
       "observation_id": "issue:ISSUE-000116",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15323,10 +15324,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:777d732fbad91e107b190a29",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a01ded83f11d3dc1330181b0",
       "observation_id": "issue:ISSUE-000117",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15353,10 +15354,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:6938b4adbc8f5b16775d42f8",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a60998b079437f337b778048",
       "observation_id": "issue:ISSUE-000118",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15383,10 +15384,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:e553e06b5749f112b8180a17",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:70fb5130188c73f2675e794a",
       "observation_id": "issue:ISSUE-000119",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15413,10 +15414,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:bdefaf0223f497c4916ca8ff",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:5b4b807822f5d498e3b2bd34",
       "observation_id": "issue:ISSUE-000120",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15444,10 +15445,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:7e0ec04445a94c6c021a1dbe",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:7a7c17ac0c7d98953bdb8484",
       "observation_id": "issue:ISSUE-000121",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15475,10 +15476,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d20971087873e6258c872d0e",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:9d6c31050ff98c0b9c9329c1",
       "observation_id": "issue:ISSUE-000122",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15506,10 +15507,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:bedb4648c251228f36401556",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:f63a86b74e5b98df33c7b1e5",
       "observation_id": "issue:ISSUE-000123",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15537,10 +15538,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:16f466e1e49574dd7fd66568",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:59be184bd702caae1373aaf6",
       "observation_id": "issue:ISSUE-000124",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15568,10 +15569,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:5fffbdfedace33af5cd4a5a6",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2837abeb68e516d49cef4be9",
       "observation_id": "issue:ISSUE-000125",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15599,10 +15600,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:cff57e714518aea7bda6c4c4",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:daf7d075c1f9cb8a89e69c71",
       "observation_id": "issue:ISSUE-000126",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15630,10 +15631,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:6239f26a521ab07c7ac0de53",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:c1f9ecfe2ac07b34284bd899",
       "observation_id": "issue:ISSUE-000127",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15661,10 +15662,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:81c9e8fc56e04c354b6a08e7",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:ddda4aaac3667999f94d29a6",
       "observation_id": "issue:ISSUE-000128",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15692,10 +15693,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8db7d65a413552e002628e52",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a39c816d9e36dfff793ea405",
       "observation_id": "issue:ISSUE-000129",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15725,10 +15726,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:17b4805efd2eb602f9bd5eb0",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:72705ad951253b97656fe951",
       "observation_id": "issue:ISSUE-000130",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15758,10 +15759,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8b8887c9ddf103e2455672bc",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:7955af83b11dfac2445cd683",
       "observation_id": "issue:ISSUE-000131",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15795,10 +15796,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:804d7eb828bff9a9c964e844",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:9faa98850394c31ff01df3c8",
       "observation_id": "issue:ISSUE-000132",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15827,10 +15828,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:8e2132ecf9b2ab9cf587b0b9",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a9201b4bf2826baff432e743",
       "observation_id": "issue:ISSUE-000133",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15859,10 +15860,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9a8172088d283fb2b3d0f17a",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:7723dd2493df4de434a152ab",
       "observation_id": "issue:ISSUE-000134",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15891,10 +15892,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:6004186219234358fa69066c",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:6852ebdc87df97b3f6801141",
       "observation_id": "issue:ISSUE-000135",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15923,10 +15924,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:869f454790b1c115f4ebab9c",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:844bf826e4f75b40726e1711",
       "observation_id": "issue:ISSUE-000136",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15955,10 +15956,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:b439f8065ff2503cd6cc1e27",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2fa0794bbfe37d5f7be83913",
       "observation_id": "issue:ISSUE-000137",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -15987,10 +15988,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9e4d940456acad4e73209865",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:dcb1131e09727e5181caa003",
       "observation_id": "issue:ISSUE-000138",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16010,38 +16011,6 @@
    "target_url": "http://127.0.0.1:18701/js.html"
   },
   {
-   "check": "READABILITY_DIFFICULT",
-   "details": {
-    "flesch": 32.0,
-    "min": 30,
-    "readability": "difficult"
-   },
-   "evidence": {
-    "contract": {
-     "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:2e54cf85ffb9873d9afe7ffa",
-      "observation_id": "issue:ISSUE-000139",
-      "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
-      "source_table": "audit",
-      "state": "measured"
-     },
-     "observations": [],
-     "reason": "underlying saved observations were not supplied",
-     "state": "unavailable"
-    }
-   },
-   "fingerprint": "2650c530eaa3",
-   "fix_hint": "Use clearer wording and shorter sentences while preserving technical accuracy.",
-   "id": "ISSUE-000139",
-   "message": "Text is difficult to read (low Flesch score)",
-   "occurrences_count": 1,
-   "severity": "opportunity",
-   "source": "SF-derived",
-   "status_code": null,
-   "target_url": "http://127.0.0.1:18701/large.html"
-  },
-  {
    "check": "TITLE_EQUALS_H1",
    "details": {
     "value": "Basic site home"
@@ -16049,10 +16018,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4c498f62045fb98502bd7fc4",
-      "observation_id": "issue:ISSUE-000140",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2f727a10fcb0c6980c112d25",
+      "observation_id": "issue:ISSUE-000139",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16063,7 +16032,7 @@
    },
    "fingerprint": "c7e020f6c3bb",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000140",
+   "id": "ISSUE-000139",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16079,10 +16048,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:1a0dc0ec8c5d3216095f5944",
-      "observation_id": "issue:ISSUE-000141",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a1889d5b2fcb3c2b6484e21a",
+      "observation_id": "issue:ISSUE-000140",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16093,7 +16062,7 @@
    },
    "fingerprint": "3a00c26496f4",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000141",
+   "id": "ISSUE-000140",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16109,10 +16078,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:01db3f8dbfaafed677242258",
-      "observation_id": "issue:ISSUE-000142",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:c6df6945436b8baa6eaade04",
+      "observation_id": "issue:ISSUE-000141",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16123,7 +16092,7 @@
    },
    "fingerprint": "98d7ee5c2100",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000142",
+   "id": "ISSUE-000141",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16139,10 +16108,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:29cecb66ebcb7e6ae8a2cb6a",
-      "observation_id": "issue:ISSUE-000143",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a187907bd70de98c898e45c9",
+      "observation_id": "issue:ISSUE-000142",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16153,7 +16122,7 @@
    },
    "fingerprint": "a1bffb418066",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000143",
+   "id": "ISSUE-000142",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16169,10 +16138,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:3977db548a70c63489b9ad20",
-      "observation_id": "issue:ISSUE-000144",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:4a6af025537b006a710f2d13",
+      "observation_id": "issue:ISSUE-000143",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16183,7 +16152,7 @@
    },
    "fingerprint": "e227d42d85e5",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000144",
+   "id": "ISSUE-000143",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16199,10 +16168,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9dc908a726f3b3e400673f62",
-      "observation_id": "issue:ISSUE-000145",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:f4666f97213e202b29d71d72",
+      "observation_id": "issue:ISSUE-000144",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16213,7 +16182,7 @@
    },
    "fingerprint": "0c6a3b42e696",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000145",
+   "id": "ISSUE-000144",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16229,10 +16198,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:1990c2529de50b51c2230459",
-      "observation_id": "issue:ISSUE-000146",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:40875559413e1b938c784869",
+      "observation_id": "issue:ISSUE-000145",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16243,7 +16212,7 @@
    },
    "fingerprint": "f37229dd53d4",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000146",
+   "id": "ISSUE-000145",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16259,10 +16228,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:dc64feb7872db8ab369a6ad5",
-      "observation_id": "issue:ISSUE-000147",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:10b5f733f96a0410aa535e65",
+      "observation_id": "issue:ISSUE-000146",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16273,7 +16242,7 @@
    },
    "fingerprint": "48492d32f6ba",
    "fix_hint": "Differentiate the title and H1 by purpose, wording, or keyword emphasis.",
-   "id": "ISSUE-000147",
+   "id": "ISSUE-000146",
    "message": "Title is identical to the H1",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16291,10 +16260,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:eb77cc4ef54a9a5ca8f124fd",
-      "observation_id": "issue:ISSUE-000148",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:2f7f2fc6ea7f3627460d8a6e",
+      "observation_id": "issue:ISSUE-000147",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16305,7 +16274,7 @@
    },
    "fingerprint": "aaa3af066973",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000148",
+   "id": "ISSUE-000147",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16323,10 +16292,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:3bbf1ccad1a093c0f2b5bc89",
-      "observation_id": "issue:ISSUE-000149",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:d68601820a9560d7cbc11742",
+      "observation_id": "issue:ISSUE-000148",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16337,7 +16306,7 @@
    },
    "fingerprint": "fa67028d07e6",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000149",
+   "id": "ISSUE-000148",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16355,10 +16324,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:183ec92ff68c072733a16538",
-      "observation_id": "issue:ISSUE-000150",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:efc4e4a9949a625720adb7b8",
+      "observation_id": "issue:ISSUE-000149",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16369,7 +16338,7 @@
    },
    "fingerprint": "01fd96c7e260",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000150",
+   "id": "ISSUE-000149",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16387,10 +16356,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:4377530c3b855e2326bfec7d",
-      "observation_id": "issue:ISSUE-000151",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:7946ca0f13667ee3dad7caa6",
+      "observation_id": "issue:ISSUE-000150",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16401,7 +16370,7 @@
    },
    "fingerprint": "4bd80b8dc171",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000151",
+   "id": "ISSUE-000150",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16419,10 +16388,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:da0bd149766e63a7b57c9703",
-      "observation_id": "issue:ISSUE-000152",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:dd10c41734e3194b93e43989",
+      "observation_id": "issue:ISSUE-000151",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16433,7 +16402,7 @@
    },
    "fingerprint": "1fe45eb0ea78",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000152",
+   "id": "ISSUE-000151",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16451,10 +16420,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:d66a2ef4bac78430616e16be",
-      "observation_id": "issue:ISSUE-000153",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:24ad14acc13445c639f78d18",
+      "observation_id": "issue:ISSUE-000152",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16465,7 +16434,7 @@
    },
    "fingerprint": "15d2b3e3cc36",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000153",
+   "id": "ISSUE-000152",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16483,10 +16452,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:9fb8138195f6c9d35ff38985",
-      "observation_id": "issue:ISSUE-000154",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:a6dbccc18c5e0a4eafdebb4e",
+      "observation_id": "issue:ISSUE-000153",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16497,7 +16466,7 @@
    },
    "fingerprint": "3d4e9f5e6250",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000154",
+   "id": "ISSUE-000153",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16515,10 +16484,10 @@
    "evidence": {
     "contract": {
      "finding": {
-      "id": "evidence:v1:d7e2c454-97b2-4939-b765-41f6b2c2b8a8:audit:c160c5818e4769968c457475",
-      "observation_id": "issue:ISSUE-000155",
+      "id": "evidence:v1:b5e42124-ef27-4a58-8631-e78f8c67417d:audit:1013dcd1afd21346c4d0be6b",
+      "observation_id": "issue:ISSUE-000154",
       "role": "finding_projection",
-      "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+      "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
       "source_table": "audit",
       "state": "measured"
      },
@@ -16529,7 +16498,7 @@
    },
    "fingerprint": "e62cd4aec2d0",
    "fix_hint": "Expand the title to an informative length without padding it with boilerplate.",
-   "id": "ISSUE-000155",
+   "id": "ISSUE-000154",
    "message": "Title falls below the configured length threshold",
    "occurrences_count": 1,
    "severity": "opportunity",
@@ -16542,28 +16511,28 @@
  "representations": {},
  "scan": {
   "capabilities_json": "{\"html_bodies\": {\"reason\": \"\", \"state\": \"complete\"}, \"links\": {\"reason\": \"committed native crawl observations\", \"state\": \"complete\"}, \"offline_reanalysis\": {\"reason\": \"\", \"state\": \"complete\"}, \"pages\": {\"reason\": \"committed native crawl observations\", \"state\": \"complete\"}, \"rendered_bodies\": {\"reason\": \"no captured rendered documents\", \"state\": \"unavailable\"}, \"resource_bodies\": {\"reason\": \"resources.fetch disabled\", \"state\": \"unavailable\"}, \"resource_refs\": {\"reason\": \"\", \"state\": \"complete\"}, \"responses\": {\"reason\": \"\", \"state\": \"complete\"}, \"resume\": {\"reason\": \"native frontier and runtime state retained\", \"state\": \"complete\"}}",
-  "config_fingerprint": "e7386b081ab30cfc",
-  "config_json": "{\"analysis\": {\"canonical_policy\": {\"filters\": [], \"pagination\": []}, \"finding_exclusions\": [], \"segments\": []}, \"cache\": {\"invalidate\": false, \"mode\": \"off\"}, \"discovery\": {\"external\": {\"crawl\": false, \"store\": true}, \"follow_nofollow\": false, \"hyperlinks\": {\"crawl\": true, \"store\": true}, \"record_invalid_targets\": false, \"redirects\": {\"crawl\": true}, \"resolve_canonical_destination\": false, \"resolve_redirect_destination\": false}, \"evidence\": {\"content_area\": {\"exclude_selectors\": [], \"exclude_tags\": [\"nav\", \"header\", \"aside\", \"footer\"], \"include_selector\": \"\", \"root_selector\": \"\"}, \"extraction_rules\": [], \"retain_no_store_acknowledged\": false}, \"external_checks\": {\"max_depth\": 0, \"max_hosts\": 20, \"max_redirects\": 5, \"max_requests\": 0, \"max_targets\": 100}, \"fetch\": {\"retry_server_errors\": 0}, \"http\": {\"credential_headers\": [], \"credentials_acknowledged\": false, \"headers\": {}, \"proxy\": \"\", \"proxy_allow_private\": false, \"proxy_authenticated\": false, \"proxy_identity\": \"\", \"retry_on_timeout\": 0, \"timeout_seconds\": 15.0, \"upgrade_to_https\": false, \"user_agent\": \"SpiderHeadBot/0.9.1 (+https://github.com/PavloSEO/spiderhead)\"}, \"limits\": {\"max_crawl_seconds\": 400, \"max_depth\": 5, \"max_query_variants_per_path\": 5, \"max_requests\": 600, \"max_response_bytes\": 5242880, \"max_url_length\": 2000, \"max_urls\": 200}, \"link_attributes\": {\"capture\": false}, \"link_position\": {\"classify\": false, \"rules\": []}, \"output\": {\"dir\": \"\", \"write_decisions_jsonl\": true, \"write_pages_jsonl\": true, \"write_tasks\": true}, \"rendering\": {\"artifacts\": {\"console_errors\": false, \"screenshots\": false}, \"browser\": {\"device_pixel_ratio\": 1.0, \"engine\": \"chromium\", \"flatten_iframes\": false, \"flatten_shadow_dom\": false, \"mobile_emulation\": false, \"page_concurrency\": 1, \"persistent_profile\": false, \"persistent_profile_dir\": \"\", \"remote_endpoint_env\": \"\", \"remote_playwright_version\": \"\", \"remote_protocol\": \"playwright\", \"resize_to_content\": false, \"resize_to_content_max_height_px\": 15000, \"script_timeout_seconds\": 10.0, \"touch_emulation\": false, \"transport\": \"local\", \"viewport\": \"desktop\", \"viewport_height\": 0, \"viewport_width\": 0, \"wait_until\": \"load\"}, \"escalation\": {\"max_render_seconds\": 0, \"max_render_urls\": 30, \"policy\": \"sampled\", \"sample_per_pattern\": 2}, \"mode\": \"raw\", \"rendered_links\": {\"crawl\": false, \"store\": false}}, \"resources\": {\"fetch\": false, \"graph\": {\"max_bytes\": 104857600, \"max_bytes_per_resource\": 5242880, \"max_nesting\": 2, \"max_origins\": 1, \"max_redirects\": 0, \"max_requests\": 2000, \"max_seconds\": 0}, \"max_requests\": 200000, \"max_response_bytes\": 5242880}, \"robots\": {\"policy\": \"respect\", \"unavailable_means_stop\": true, \"user_agent_token\": \"SpiderHeadBot\"}, \"scope\": {\"exclude_extensions\": [], \"exclude_hosts\": [], \"exclude_media_types\": [], \"exclude_patterns\": [], \"include_extensions\": [], \"include_media_types\": [], \"include_patterns\": [], \"internal\": \"host\", \"segments\": [], \"segments_only\": [], \"start_folder_only\": false}, \"sitemaps\": {\"auto_discover\": false}, \"speed\": {\"adaptive\": true, \"concurrency\": 1, \"max_delay_seconds\": 60.0, \"min_delay_seconds\": 0.02, \"stop_after_consecutive_timeouts\": 5}, \"storage\": {\"body_mode\": \"captured_entity_bytes\", \"capacity_profile\": \"stable\", \"format_version\": \"scan.v1\", \"history_warning_bytes\": 21474836480, \"max_body_bytes\": 5242880, \"max_body_store_bytes\": 10737418240, \"min_free_bytes\": 1073741824}}",
+  "config_fingerprint": "4da8378bc698e7ff",
+  "config_json": "{\"analysis\": {\"canonical_policy\": {\"filters\": [], \"pagination\": []}, \"finding_exclusions\": [], \"segments\": []}, \"cache\": {\"invalidate\": false, \"mode\": \"off\"}, \"discovery\": {\"external\": {\"crawl\": false, \"store\": true}, \"follow_nofollow\": false, \"hyperlinks\": {\"crawl\": true, \"store\": true}, \"record_invalid_targets\": false, \"redirects\": {\"crawl\": true}, \"resolve_canonical_destination\": false, \"resolve_redirect_destination\": false}, \"evidence\": {\"content_area\": {\"exclude_selectors\": [], \"exclude_tags\": [\"nav\", \"header\", \"aside\", \"footer\"], \"include_selector\": \"\", \"root_selector\": \"\"}, \"extraction_rules\": [], \"retain_no_store_acknowledged\": false}, \"external_checks\": {\"max_depth\": 0, \"max_hosts\": 20, \"max_redirects\": 5, \"max_requests\": 0, \"max_targets\": 100}, \"fetch\": {\"retry_server_errors\": 0}, \"http\": {\"credential_headers\": [], \"credentials_acknowledged\": false, \"headers\": {}, \"proxy\": \"\", \"proxy_allow_private\": false, \"proxy_authenticated\": false, \"proxy_identity\": \"\", \"retry_on_timeout\": 0, \"timeout_seconds\": 15.0, \"upgrade_to_https\": false, \"user_agent\": \"SpiderHeadBot/0.10.0 (+https://github.com/PavloSEO/spiderhead)\"}, \"limits\": {\"max_crawl_seconds\": 400, \"max_depth\": 5, \"max_query_variants_per_path\": 5, \"max_requests\": 600, \"max_response_bytes\": 5242880, \"max_url_length\": 2000, \"max_urls\": 200}, \"link_attributes\": {\"capture\": false}, \"link_position\": {\"classify\": false, \"rules\": []}, \"output\": {\"dir\": \"\", \"write_decisions_jsonl\": true, \"write_pages_jsonl\": true, \"write_tasks\": true}, \"rendering\": {\"artifacts\": {\"console_errors\": false, \"screenshots\": false}, \"browser\": {\"device_pixel_ratio\": 1.0, \"engine\": \"chromium\", \"flatten_iframes\": false, \"flatten_shadow_dom\": false, \"mobile_emulation\": false, \"page_concurrency\": 1, \"persistent_profile\": false, \"persistent_profile_dir\": \"\", \"remote_endpoint_env\": \"\", \"remote_playwright_version\": \"\", \"remote_protocol\": \"playwright\", \"resize_to_content\": false, \"resize_to_content_max_height_px\": 15000, \"script_timeout_seconds\": 10.0, \"touch_emulation\": false, \"transport\": \"local\", \"viewport\": \"desktop\", \"viewport_height\": 0, \"viewport_width\": 0, \"wait_until\": \"load\"}, \"escalation\": {\"max_render_seconds\": 0, \"max_render_urls\": 30, \"policy\": \"sampled\", \"sample_per_pattern\": 2}, \"mode\": \"raw\", \"rendered_links\": {\"crawl\": false, \"store\": false}}, \"resources\": {\"fetch\": false, \"graph\": {\"max_bytes\": 104857600, \"max_bytes_per_resource\": 5242880, \"max_nesting\": 2, \"max_origins\": 1, \"max_redirects\": 0, \"max_requests\": 2000, \"max_seconds\": 0}, \"max_requests\": 200000, \"max_response_bytes\": 5242880}, \"robots\": {\"policy\": \"respect\", \"unavailable_means_stop\": true, \"user_agent_token\": \"SpiderHeadBot\"}, \"scope\": {\"exclude_extensions\": [], \"exclude_hosts\": [], \"exclude_media_types\": [], \"exclude_patterns\": [], \"include_extensions\": [], \"include_media_types\": [], \"include_patterns\": [], \"internal\": \"host\", \"segments\": [], \"segments_only\": [], \"start_folder_only\": false}, \"sitemaps\": {\"auto_discover\": true}, \"speed\": {\"adaptive\": true, \"concurrency\": 4, \"max_delay_seconds\": 60.0, \"min_delay_seconds\": 0.02, \"stop_after_consecutive_timeouts\": 5}, \"storage\": {\"body_mode\": \"captured_entity_bytes\", \"capacity_profile\": \"stable\", \"format_version\": \"scan.v1\", \"history_warning_bytes\": 21474836480, \"max_body_bytes\": 5242880, \"max_body_store_bytes\": 10737418240, \"min_free_bytes\": 1073741824}}",
   "corpus_partial": 0,
   "crawl_partial": 0,
-  "created_at": "2026-12-24T20:44:33.621341Z",
+  "created_at": "2026-12-25T21:37:42.462048Z",
   "evidence_revision": 10,
   "evidence_version": "crawl.v1",
   "finish_reason": "finished",
-  "finished_at": "2026-12-24T20:44:33.836885Z",
+  "finished_at": "2026-12-25T21:37:42.800136Z",
   "format_version": "scan.v1",
   "lifecycle": "finished",
   "limitations_json": "[\"browser-network response capture is unavailable\"]",
   "parent_scan_uuid": null,
   "pinned": 0,
   "retention_json": "{\"automatic_delete\": false, \"body_mode\": \"captured_entity_bytes\", \"history_warning_bytes\": 21474836480, \"max_body_bytes\": 5242880, \"max_body_store_bytes\": 10737418240, \"min_free_bytes\": 1073741824, \"policy_version\": \"scan_retention.v1\"}",
-  "runtime_versions_json": "{\"sqlite\": \"3.53.3\", \"toolkit\": \"0.9.1\"}",
-  "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+  "runtime_versions_json": "{\"sqlite\": \"3.53.3\", \"toolkit\": \"0.10.0\"}",
+  "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
   "singleton": 1,
   "source_kind": "native",
   "start_url": "http://127.0.0.1:18701/",
   "writer_revision": "b9847831b9127a88504eabb4cd345f4b8f4bfea9",
-  "writer_version": "0.9.1"
+  "writer_version": "0.10.0"
  },
- "scan_sha256": "4d5d00cd37d923ce9f501dc88d84002f4b65a56507b298ccaaa0f844936290f7"
+ "scan_sha256": "40eaee9891ac1d5e73383b92cccd74bb3024e1a056216d0a925f76f7b5d53609"
 }

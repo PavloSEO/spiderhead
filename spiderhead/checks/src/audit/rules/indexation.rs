@@ -28,13 +28,15 @@ pub fn check_response_codes(ctx: &mut AuditContext) {
                 );
             }
             400..=499 => {
+                // Screaming Frog names the status in words; a native crawl only counts it.
+                let status = match page.opt("status") {
+                    Value::Null => Value::from(code),
+                    named => named,
+                };
                 ctx.add_with(
                     "BROKEN_PAGE_4XX",
                     Some(&page.url),
-                    details([
-                        ("status", page.opt("status")),
-                        ("inlinks", page.opt("inlinks")),
-                    ]),
+                    details([("status", status), ("inlinks", page.opt("inlinks"))]),
                     Some(code),
                     1,
                     None,

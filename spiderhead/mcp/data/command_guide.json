@@ -1,0 +1,4264 @@
+{
+ "sections": [
+  {
+   "id": "crawl",
+   "task": "Crawl a site",
+   "for": [
+    "seo",
+    "webmaster"
+   ]
+  },
+  {
+   "id": "check",
+   "task": "Check one URL live",
+   "for": [
+    "seo",
+    "webmaster",
+    "developer",
+    "devops",
+    "marketer"
+   ]
+  },
+  {
+   "id": "site",
+   "task": "Find out what a site is and what it runs on",
+   "for": [
+    "devops",
+    "developer"
+   ]
+  },
+  {
+   "id": "compare",
+   "task": "Compare before and after",
+   "for": [
+    "seo",
+    "developer"
+   ]
+  },
+  {
+   "id": "scan",
+   "task": "Ask questions about a finished scan",
+   "for": [
+    "seo",
+    "webmaster",
+    "developer",
+    "devops",
+    "marketer"
+   ]
+  },
+  {
+   "id": "ai",
+   "task": "Visibility and readiness for AI",
+   "for": [
+    "seo",
+    "developer"
+   ]
+  },
+  {
+   "id": "traffic",
+   "task": "Traffic and queries of your own sites",
+   "for": [
+    "seo",
+    "marketer"
+   ]
+  },
+  {
+   "id": "keywords",
+   "task": "Demand, search results, semantic core",
+   "for": [
+    "seo"
+   ]
+  },
+  {
+   "id": "links",
+   "task": "External links",
+   "for": [
+    "seo"
+   ]
+  },
+  {
+   "id": "logs",
+   "task": "Server and CDN logs",
+   "for": [
+    "devops",
+    "seo"
+   ]
+  },
+  {
+   "id": "fix",
+   "task": "Prepare a fix",
+   "for": [
+    "developer",
+    "webmaster"
+   ]
+  },
+  {
+   "id": "report",
+   "task": "Hand over the result",
+   "for": [
+    "seo",
+    "marketer"
+   ]
+  },
+  {
+   "id": "project",
+   "task": "Run a project and its tasks",
+   "for": [
+    "seo",
+    "webmaster",
+    "developer",
+    "devops",
+    "marketer"
+   ]
+  },
+  {
+   "id": "watch",
+   "task": "Watch on a schedule",
+   "for": [
+    "devops",
+    "webmaster"
+   ]
+  },
+  {
+   "id": "setup",
+   "task": "Install, keys, spending, help",
+   "for": [
+    "seo",
+    "webmaster",
+    "developer",
+    "devops",
+    "marketer"
+   ]
+  }
+ ],
+ "commands": [
+  {
+   "command": "crawl-site",
+   "section": "crawl",
+   "en": [
+    "check my site",
+    "audit a whole site",
+    "crawl a website",
+    "scan the whole site",
+    "technical audit of a site",
+    "spider all pages",
+    "find site errors"
+   ],
+   "ru": [
+    "проверь мой сайт",
+    "аудит всего сайта",
+    "просканировать сайт",
+    "обойти весь сайт",
+    "технический аудит сайта",
+    "спарсить все страницы",
+    "найти ошибки на сайте"
+   ],
+   "example": "spiderhead crawl-site --url https://example.com/ --scan-out site.sqlite"
+  },
+  {
+   "command": "sitemap-crawl",
+   "section": "crawl",
+   "en": [
+    "read the sitemap",
+    "list URLs from sitemap.xml",
+    "sitemap tree"
+   ],
+   "ru": [
+    "разобрать карту сайта",
+    "адреса из sitemap.xml",
+    "проверить sitemap"
+   ],
+   "example": "spiderhead sitemap-crawl --url https://example.com/sitemap.xml"
+  },
+  {
+   "command": "crawl-profile",
+   "section": "crawl",
+   "en": [
+    "saved crawl presets",
+    "delete a crawl profile",
+    "show crawl profile"
+   ],
+   "ru": [
+    "сохранённые профили краула",
+    "пресеты настроек обхода",
+    "удалить профиль сканирования"
+   ],
+   "example": "spiderhead crawl-profile list"
+  },
+  {
+   "command": "crawl-control",
+   "section": "crawl",
+   "en": [
+    "pause a running crawl",
+    "stop the crawl",
+    "slow down crawling",
+    "add URLs while crawling"
+   ],
+   "ru": [
+    "поставить краул на паузу",
+    "остановить сканирование",
+    "снизить скорость обхода",
+    "добавить адреса на ходу"
+   ],
+   "example": "spiderhead crawl-control --action set_rate --rate 2 --project ./project"
+  },
+  {
+   "command": "crawl-describe-settings",
+   "section": "crawl",
+   "en": [
+    "crawler settings list",
+    "what can be configured in the crawl",
+    "default crawl values"
+   ],
+   "ru": [
+    "настройки краулера",
+    "что можно настроить в обходе",
+    "значения по умолчанию у краула"
+   ],
+   "example": "spiderhead crawl-describe-settings"
+  },
+  {
+   "command": "crawl-diagnose",
+   "section": "crawl",
+   "en": [
+    "why only a few pages were crawled",
+    "crawl stopped early",
+    "unfinished scan reason"
+   ],
+   "ru": [
+    "почему обошло мало страниц",
+    "краул остановился раньше времени",
+    "почему скан не завершился"
+   ],
+   "example": "spiderhead crawl-diagnose --scan site.sqlite"
+  },
+  {
+   "command": "crawl-diagnose-export",
+   "section": "crawl",
+   "en": [
+    "save crawl diagnostics to a file",
+    "redacted debug file for a bug report",
+    "diagnostic report of an incomplete crawl"
+   ],
+   "ru": [
+    "сохранить диагностику краула в файл",
+    "файл для разбора сбоя обхода",
+    "выгрузить причину неполного скана"
+   ],
+   "example": "spiderhead crawl-diagnose-export --scan site.sqlite --export diagnose.json"
+  },
+  {
+   "command": "crawl-import",
+   "section": "crawl",
+   "en": [
+    "import another crawler's CSV",
+    "load third party crawl data",
+    "read an external crawl CSV bundle"
+   ],
+   "ru": [
+    "загрузить краул из другой программы",
+    "импорт CSV чужого краулера",
+    "подтянуть чужую выгрузку обхода"
+   ],
+   "example": "spiderhead crawl-import --manifest ./bundle/manifest.json"
+  },
+  {
+   "command": "scan-requeue",
+   "section": "crawl",
+   "en": [
+    "recrawl selected pages",
+    "retry failed URLs",
+    "fetch errors again"
+   ],
+   "ru": [
+    "переобойти выбранные страницы",
+    "повторить упавшие адреса",
+    "перезапросить страницы с ошибками"
+   ],
+   "example": "spiderhead scan-requeue --scan site.sqlite --where \"status_code >= 500\" --backup site.backup.sqlite"
+  },
+  {
+   "command": "scan-import-urls",
+   "section": "crawl",
+   "en": [
+    "add a URL list to an existing scan",
+    "seed more pages",
+    "add missing pages from a file"
+   ],
+   "ru": [
+    "добавить список адресов в скан",
+    "дозагрузить URL в обход",
+    "импорт списка страниц"
+   ],
+   "example": "spiderhead scan-import-urls --scan site.sqlite --urls-file urls.txt --backup site.backup.sqlite"
+  },
+  {
+   "command": "site-audit",
+   "section": "crawl",
+   "en": [
+    "full audit of a site in one go",
+    "one document with all problems",
+    "run every check on a site"
+   ],
+   "ru": [
+    "полный аудит сайта одной командой",
+    "прогнать все проверки по сайту",
+    "сделать аудит для клиента"
+   ],
+   "example": "spiderhead site-audit --url https://example.com/ --limit 50"
+  },
+  {
+   "command": "url-check-batch",
+   "section": "crawl",
+   "en": [
+    "run checks on a list of URLs",
+    "bulk URL check",
+    "check many pages at once"
+   ],
+   "ru": [
+    "проверить список адресов",
+    "массовая проверка URL",
+    "пакетная проверка страниц"
+   ],
+   "example": "spiderhead url-check-batch --urls \"https://example.com/,https://example.com/about\" --checks headers-check,redirects-check"
+  },
+  {
+   "command": "sf",
+   "section": "crawl",
+   "en": [
+    "Screaming Frog audit",
+    "analyze SF exports",
+    "audit a .seospider crawl"
+   ],
+   "ru": [
+    "аудит через Screaming Frog",
+    "разобрать выгрузки лягушки",
+    "отчёт по краулу SF"
+   ],
+   "example": "spiderhead sf run --exports-dir ./exports"
+  },
+  {
+   "command": "parse",
+   "section": "check",
+   "en": [
+    "title and description of a page",
+    "read H1 and meta tags",
+    "count words on a page"
+   ],
+   "ru": [
+    "посмотреть title и description",
+    "заголовки H1 на странице",
+    "метатеги страницы",
+    "количество слов на странице"
+   ],
+   "example": "spiderhead parse --url https://example.com/"
+  },
+  {
+   "command": "redirects-check",
+   "section": "check",
+   "en": [
+    "redirect chain",
+    "where does this URL redirect",
+    "301 or 302"
+   ],
+   "ru": [
+    "цепочка редиректов",
+    "куда ведёт редирект",
+    "проверить 301 у адреса"
+   ],
+   "example": "spiderhead redirects-check --url http://example.com/old-page"
+  },
+  {
+   "command": "links-check",
+   "section": "check",
+   "en": [
+    "broken links on a page",
+    "404 links",
+    "links that redirect"
+   ],
+   "ru": [
+    "битые ссылки",
+    "ссылки на 404",
+    "ссылки с редиректом на странице"
+   ],
+   "example": "spiderhead links-check --url https://example.com/"
+  },
+  {
+   "command": "robots-check",
+   "section": "check",
+   "en": [
+    "check robots.txt",
+    "is the page closed from crawling",
+    "sitemap in robots"
+   ],
+   "ru": [
+    "проверить robots.txt",
+    "закрыта ли страница от индексации",
+    "что запрещено роботам"
+   ],
+   "example": "spiderhead robots-check --url https://example.com/"
+  },
+  {
+   "command": "headers-check",
+   "section": "check",
+   "en": [
+    "HTTP response headers",
+    "server status code",
+    "X-Robots-Tag value",
+    "time to first byte"
+   ],
+   "ru": [
+    "заголовки ответа сервера",
+    "код ответа страницы",
+    "X-Robots-Tag",
+    "время ответа сервера"
+   ],
+   "example": "spiderhead headers-check --url https://example.com/"
+  },
+  {
+   "command": "asset-weight-check",
+   "section": "check",
+   "en": [
+    "heavy CSS and JS files",
+    "render blocking resources",
+    "duplicate libraries"
+   ],
+   "ru": [
+    "тяжёлые скрипты и стили",
+    "блокирующие ресурсы",
+    "вес CSS и JS"
+   ],
+   "example": "spiderhead asset-weight-check --url https://example.com/"
+  },
+  {
+   "command": "hreflang-check",
+   "section": "check",
+   "en": [
+    "language alternates",
+    "hreflang errors",
+    "multilingual tags"
+   ],
+   "ru": [
+    "проверить hreflang",
+    "языковые версии страницы",
+    "ошибки мультиязычной разметки"
+   ],
+   "example": "spiderhead hreflang-check --url https://example.com/"
+  },
+  {
+   "command": "security-check",
+   "section": "check",
+   "en": [
+    "security headers",
+    "HSTS and CSP",
+    "exposed server versions"
+   ],
+   "ru": [
+    "заголовки безопасности",
+    "проверить HSTS и CSP",
+    "безопасность сайта"
+   ],
+   "example": "spiderhead security-check --url https://example.com/"
+  },
+  {
+   "command": "schema-check",
+   "section": "check",
+   "en": [
+    "validate structured data",
+    "JSON-LD errors",
+    "schema.org markup check"
+   ],
+   "ru": [
+    "проверить микроразметку",
+    "ошибки JSON-LD",
+    "валидатор schema.org"
+   ],
+   "example": "spiderhead schema-check --url https://example.com/"
+  },
+  {
+   "command": "mirror-check",
+   "section": "check",
+   "en": [
+    "www and non-www duplicates",
+    "http to https mirrors",
+    "trailing slash duplicates",
+    "main mirror"
+   ],
+   "ru": [
+    "проверить зеркала сайта",
+    "дубли с www и без",
+    "склейка http и https",
+    "дубли со слешем"
+   ],
+   "example": "spiderhead mirror-check --url https://example.com/"
+  },
+  {
+   "command": "social-meta-check",
+   "section": "check",
+   "en": [
+    "Open Graph tags",
+    "link preview is broken",
+    "Twitter card"
+   ],
+   "ru": [
+    "проверить Open Graph",
+    "не подтягивается превью ссылки",
+    "картинка при репосте"
+   ],
+   "example": "spiderhead social-meta-check --url https://example.com/"
+  },
+  {
+   "command": "soft404-check",
+   "section": "check",
+   "en": [
+    "soft 404",
+    "missing pages answer 200",
+    "error page status"
+   ],
+   "ru": [
+    "ложные 404",
+    "несуществующие страницы отдают 200",
+    "проверить страницу ошибки"
+   ],
+   "example": "spiderhead soft404-check --url https://example.com/"
+  },
+  {
+   "command": "render-check",
+   "section": "check",
+   "en": [
+    "JavaScript rendering",
+    "content appears only after JS",
+    "raw HTML versus DOM"
+   ],
+   "ru": [
+    "что видно без JavaScript",
+    "проверить рендеринг JS",
+    "контент подгружается скриптами"
+   ],
+   "example": "spiderhead render-check --url https://example.com/"
+  },
+  {
+   "command": "onpage-instant-pages",
+   "section": "check",
+   "en": [
+    "paid on-page audit of one URL via DataForSEO",
+    "DataForSEO OnPage",
+    "paid instant page check"
+   ],
+   "ru": [
+    "платно аудит страницы через DataForSEO",
+    "платный онпейдж одного URL",
+    "OnPage от DataForSEO"
+   ],
+   "example": "spiderhead onpage-instant-pages --url https://example.com/"
+  },
+  {
+   "command": "onpage-lighthouse",
+   "section": "check",
+   "en": [
+    "paid Lighthouse scores",
+    "lab performance test",
+    "page speed score"
+   ],
+   "ru": [
+    "платно Lighthouse по странице",
+    "лабораторный замер скорости",
+    "оценка PageSpeed платно"
+   ],
+   "example": "spiderhead onpage-lighthouse --url https://example.com/ --for-mobile"
+  },
+  {
+   "command": "crux-report",
+   "section": "check",
+   "en": [
+    "Core Web Vitals from real users",
+    "LCP INP CLS field data",
+    "site speed"
+   ],
+   "ru": [
+    "Core Web Vitals реальных пользователей",
+    "скорость сайта",
+    "полевые данные LCP INP CLS"
+   ],
+   "example": "spiderhead crux-report --origin https://example.com --form-factor PHONE"
+  },
+  {
+   "command": "inspect-url",
+   "section": "check",
+   "en": [
+    "check everything about one page",
+    "quick page diagnosis",
+    "what is wrong with this URL"
+   ],
+   "ru": [
+    "проверить страницу целиком",
+    "быстрый разбор одного URL",
+    "что не так со страницей"
+   ],
+   "example": "spiderhead inspect-url --url https://example.com/"
+  },
+  {
+   "command": "tech-detect",
+   "section": "site",
+   "en": [
+    "what CMS is the site on",
+    "detect technologies",
+    "which analytics counters"
+   ],
+   "ru": [
+    "на чём сделан сайт",
+    "определить CMS",
+    "какие счётчики и виджеты стоят"
+   ],
+   "example": "spiderhead tech-detect --url https://example.com/"
+  },
+  {
+   "command": "domain-profile",
+   "section": "site",
+   "en": [
+    "domain age and registrar",
+    "DNS records",
+    "where is the site hosted"
+   ],
+   "ru": [
+    "возраст домена и регистратор",
+    "DNS записи",
+    "на каком хостинге сайт"
+   ],
+   "example": "spiderhead domain-profile --domain example.com"
+  },
+  {
+   "command": "cdn-check",
+   "section": "site",
+   "en": [
+    "which CDN is used",
+    "is caching working",
+    "cache headers"
+   ],
+   "ru": [
+    "какой CDN у сайта",
+    "работает ли кеширование",
+    "проверить кеш страницы"
+   ],
+   "example": "spiderhead cdn-check --url https://example.com/"
+  },
+  {
+   "command": "regions-check",
+   "section": "site",
+   "en": [
+    "regional subdomains and folders",
+    "city versions of a site",
+    "geo targeting by city"
+   ],
+   "ru": [
+    "региональные поддомены",
+    "городские версии сайта",
+    "проверить региональность"
+   ],
+   "example": "spiderhead regions-check --url https://example.com/"
+  },
+  {
+   "command": "arsenkin-whois",
+   "section": "site",
+   "en": [
+    "paid bulk WHOIS for many domains",
+    "check domains in bulk",
+    "who owns these domains, paid"
+   ],
+   "ru": [
+    "платно массовый whois",
+    "пробить список доменов платно",
+    "whois пачкой"
+   ],
+   "example": "spiderhead arsenkin-whois --queries \"example.com,example.org\""
+  },
+  {
+   "command": "wayback-history",
+   "section": "site",
+   "en": [
+    "web archive snapshots",
+    "what was on the page before",
+    "Wayback Machine"
+   ],
+   "ru": [
+    "история страницы в веб-архиве",
+    "что было на сайте раньше",
+    "снимки Wayback Machine"
+   ],
+   "example": "spiderhead wayback-history --url https://example.com/"
+  },
+  {
+   "command": "crtsh-subdomains",
+   "section": "site",
+   "en": [
+    "find subdomains",
+    "certificate transparency search",
+    "which hosts exist under a domain"
+   ],
+   "ru": [
+    "найти поддомены",
+    "список поддоменов по сертификатам",
+    "какие поддомены есть у домена"
+   ],
+   "example": "spiderhead crtsh-subdomains --domain example.com"
+  },
+  {
+   "command": "marketing-inventory",
+   "section": "site",
+   "en": [
+    "list of forms and CTA buttons",
+    "inventory of calls to action",
+    "where are the lead forms"
+   ],
+   "ru": [
+    "все формы и кнопки на страницах",
+    "инвентаризация призывов к действию",
+    "где стоят CTA"
+   ],
+   "example": "spiderhead marketing-inventory --input '{\"documents\":[{\"url\":\"https://example.com/\",\"html\":\"<a class=cta href=/order>Order</a>\"}]}'"
+  },
+  {
+   "command": "compare-crawls",
+   "section": "compare",
+   "en": [
+    "what changed between two crawls",
+    "before and after release",
+    "new and fixed errors"
+   ],
+   "ru": [
+    "сравнить два краула",
+    "что изменилось после релиза",
+    "какие ошибки появились и исправились"
+   ],
+   "example": "spiderhead compare-crawls --before old.sqlite --after new.sqlite --out-dir ./compare"
+  },
+  {
+   "command": "compare-findings",
+   "section": "compare",
+   "en": [
+    "difference in findings between audits",
+    "did it get better",
+    "which issues disappeared or appeared"
+   ],
+   "ru": [
+    "разница в проблемах между аудитами",
+    "стало лучше или хуже",
+    "какие замечания исчезли"
+   ],
+   "example": "spiderhead compare-findings --before old.json --after new.json"
+  },
+  {
+   "command": "verify-fixes",
+   "section": "compare",
+   "en": [
+    "check that errors are fixed",
+    "recheck after developers",
+    "did the developer fix it"
+   ],
+   "ru": [
+    "проверить что исправили",
+    "перепроверить ошибки после разработчика",
+    "приёмка правок"
+   ],
+   "example": "spiderhead verify-fixes --baseline audit.json --urls https://example.com/ --out-dir ./verify"
+  },
+  {
+   "command": "compare-read",
+   "section": "compare",
+   "en": [
+    "open comparison details",
+    "page through changed URLs",
+    "list of changed pages"
+   ],
+   "ru": [
+    "посмотреть детали сравнения",
+    "список изменившихся страниц",
+    "листать результаты сравнения"
+   ],
+   "example": "spiderhead compare-read --manifest ./compare/manifest.json --file appeared --limit 50"
+  },
+  {
+   "command": "compare-report",
+   "section": "compare",
+   "en": [
+    "comparison summary in Markdown",
+    "report on changes",
+    "write up what changed"
+   ],
+   "ru": [
+    "отчёт о том что изменилось",
+    "сводка сравнения в Markdown",
+    "оформить было и стало"
+   ],
+   "example": "spiderhead compare-report --manifest ./compare/manifest.json --out-file changes.md"
+  },
+  {
+   "command": "compare-status",
+   "section": "compare",
+   "en": [
+    "is the comparison finished",
+    "comparison progress",
+    "is the diff done"
+   ],
+   "ru": [
+    "готово ли сравнение",
+    "статус сравнения краулов",
+    "прогресс сравнения"
+   ],
+   "example": "spiderhead compare-status --out-dir ./compare"
+  },
+  {
+   "command": "compare-url",
+   "section": "compare",
+   "en": [
+    "what changed on one page",
+    "before and after for a URL",
+    "diff a single page between audits"
+   ],
+   "ru": [
+    "что изменилось на странице",
+    "сравнить один URL было и стало",
+    "правки на конкретном адресе"
+   ],
+   "example": "spiderhead compare-url --before old.sqlite --after new.sqlite --url https://example.com/"
+  },
+  {
+   "command": "segment-diff",
+   "section": "compare",
+   "en": [
+    "missing translations",
+    "pages without a counterpart in another language",
+    "compare language sections"
+   ],
+   "ru": [
+    "каких страниц нет в другой языковой версии",
+    "недостающие переводы",
+    "сравнить разделы языков"
+   ],
+   "example": "spiderhead segment-diff --audit audit.json --source en --target pl"
+  },
+  {
+   "command": "scan-config-diff",
+   "section": "compare",
+   "en": [
+    "were the crawl settings the same",
+    "diff scan configurations",
+    "why two crawls are not comparable"
+   ],
+   "ru": [
+    "одинаковые ли настройки у двух сканов",
+    "сравнить конфиги краула",
+    "чем отличались настройки обхода"
+   ],
+   "example": "spiderhead scan-config-diff --before old.sqlite --after new.sqlite"
+  },
+  {
+   "command": "scan-url-history",
+   "section": "compare",
+   "en": [
+    "history of one URL across scans",
+    "when did the page break",
+    "timeline of a page"
+   ],
+   "ru": [
+    "история адреса по сканам",
+    "когда сломалась страница",
+    "как менялся URL"
+   ],
+   "example": "spiderhead scan-url-history --project ./project --url https://example.com/"
+  },
+  {
+   "command": "scan-body-diff",
+   "section": "compare",
+   "en": [
+    "HTML diff of a page",
+    "did the text change",
+    "rendered versus static diff"
+   ],
+   "ru": [
+    "разница в HTML страницы",
+    "поменялся ли текст",
+    "дифф кода до и после"
+   ],
+   "example": "spiderhead scan-body-diff --left old.sqlite --right new.sqlite --url https://example.com/ --text"
+  },
+  {
+   "command": "audit-brief",
+   "section": "scan",
+   "en": [
+    "orphan pages",
+    "what is wrong with my site",
+    "what to fix first",
+    "what is wrong with the site",
+    "summary after crawl"
+   ],
+   "ru": [
+    "страницы-сироты",
+    "что не так с сайтом",
+    "что исправить первым",
+    "краткий итог после краула",
+    "что чинить в первую очередь",
+    "сводка ошибок"
+   ],
+   "example": "spiderhead audit-brief --scan site.sqlite"
+  },
+  {
+   "command": "scan-broken-links",
+   "section": "scan",
+   "en": [
+    "all broken links of the site",
+    "404 report",
+    "dead images and files"
+   ],
+   "ru": [
+    "все битые ссылки сайта",
+    "битые ссылки",
+    "отчёт по 404",
+    "нерабочие картинки и файлы"
+   ],
+   "example": "spiderhead scan-broken-links --scan site.sqlite --out broken.xlsx --fmt xlsx"
+  },
+  {
+   "command": "scan-findings-page",
+   "section": "scan",
+   "en": [
+    "orphan pages without internal links",
+    "list of all found issues",
+    "findings for a URL",
+    "show all errors"
+   ],
+   "ru": [
+    "страницы, которые никто не видит из навигации",
+    "страницы-сироты без внутренних ссылок",
+    "список всех ошибок скана",
+    "замечания по странице",
+    "посмотреть проблемы по группам"
+   ],
+   "example": "spiderhead scan-findings-page --project ./project --group-by check --limit 50"
+  },
+  {
+   "command": "crawl-enrich",
+   "section": "scan",
+   "en": [
+    "join traffic data to the audit",
+    "add analytics CSV to crawled pages",
+    "add visits and bounce rate to the audit"
+   ],
+   "ru": [
+    "добавить трафик к страницам аудита",
+    "склеить краул с CSV из аналитики",
+    "обогатить скан данными"
+   ],
+   "example": "spiderhead crawl-enrich --audit site.sqlite --external-csv visits.csv --url-column url --visits-column visits"
+  },
+  {
+   "command": "scan-reanalyze",
+   "section": "scan",
+   "en": [
+    "rerun checks without crawling again",
+    "reparse saved HTML",
+    "apply new checks to an old scan"
+   ],
+   "ru": [
+    "пересчитать проверки без повторного обхода",
+    "прогнать скан новыми правилами",
+    "перепарсить сохранённый HTML"
+   ],
+   "example": "spiderhead scan-reanalyze --source site.sqlite --out reanalyzed.sqlite"
+  },
+  {
+   "command": "scan-graph",
+   "section": "scan",
+   "en": [
+    "internal linking graph",
+    "site structure visualization data",
+    "who links where across the site"
+   ],
+   "ru": [
+    "граф внутренней перелинковки",
+    "структура ссылок сайта",
+    "данные для визуализации связей"
+   ],
+   "example": "spiderhead scan-graph --scan site.sqlite --aggregate sections"
+  },
+  {
+   "command": "scan-sitemap-generate",
+   "section": "scan",
+   "en": [
+    "generate sitemap.xml",
+    "make a sitemap from the crawl",
+    "XML sitemap from indexable pages"
+   ],
+   "ru": [
+    "сгенерировать карту сайта",
+    "сделать sitemap.xml",
+    "собрать sitemap из краула"
+   ],
+   "example": "spiderhead scan-sitemap-generate --scan site.sqlite --out-dir ./sitemap --sitemap-base-url https://example.com/"
+  },
+  {
+   "command": "log-scan",
+   "section": "scan",
+   "en": [
+    "inconsistencies in a run's results",
+    "sanity check of a finished run",
+    "numbers in the report do not add up"
+   ],
+   "ru": [
+    "противоречия в результатах прогона",
+    "проверить цифры скана на вранье",
+    "самопроверка отчёта"
+   ],
+   "example": "spiderhead log-scan --run ./run"
+  },
+  {
+   "command": "scan-list",
+   "section": "scan",
+   "en": [
+    "my saved scans",
+    "list past crawls",
+    "which scans do I have"
+   ],
+   "ru": [
+    "список сканов",
+    "какие краулы сохранены",
+    "прошлые обходы"
+   ],
+   "example": "spiderhead scan-list --project ./project"
+  },
+  {
+   "command": "scan-inspect",
+   "section": "scan",
+   "en": [
+    "browse scan tables",
+    "look into the scan database",
+    "raw rows of a scan"
+   ],
+   "ru": [
+    "посмотреть таблицы скана",
+    "заглянуть в базу краула",
+    "сырые данные скана"
+   ],
+   "example": "spiderhead scan-inspect --scan site.sqlite --limit 20"
+  },
+  {
+   "command": "scan-url-detail",
+   "section": "scan",
+   "en": [
+    "everything about one URL in the scan",
+    "page response details",
+    "status and headers of a crawled page"
+   ],
+   "ru": [
+    "всё по одному адресу из скана",
+    "что отдал сервер по странице",
+    "карточка URL"
+   ],
+   "example": "spiderhead scan-url-detail --scan site.sqlite --url https://example.com/"
+  },
+  {
+   "command": "scan-body-read",
+   "section": "scan",
+   "en": [
+    "show saved HTML of a page",
+    "read source code from the scan",
+    "view crawled source code"
+   ],
+   "ru": [
+    "показать сохранённый HTML",
+    "исходный код страницы из скана",
+    "прочитать тело страницы"
+   ],
+   "example": "spiderhead scan-body-read --scan site.sqlite --url https://example.com/ --length 4000"
+  },
+  {
+   "command": "scan-url-query",
+   "section": "scan",
+   "en": [
+    "filter pages by conditions",
+    "sort the page table",
+    "export pages with a problem"
+   ],
+   "ru": [
+    "отфильтровать страницы по условию",
+    "страницы без description",
+    "отсортировать таблицу URL",
+    "выгрузить страницы с ошибкой"
+   ],
+   "example": "spiderhead scan-url-query --scan site.sqlite --sort url --limit 50"
+  },
+  {
+   "command": "scan-url-counts",
+   "section": "scan",
+   "en": [
+    "how many pages match a filter",
+    "count URLs",
+    "number of pages with a problem"
+   ],
+   "ru": [
+    "сколько страниц под условие",
+    "посчитать URL по фильтрам",
+    "количество страниц с проблемой"
+   ],
+   "example": "spiderhead scan-url-counts --scan site.sqlite --filter-sets '[[]]'"
+  },
+  {
+   "command": "scan-directory-tree",
+   "section": "scan",
+   "en": [
+    "site folder structure",
+    "how many pages per section",
+    "tree of URL paths"
+   ],
+   "ru": [
+    "структура разделов сайта",
+    "дерево каталогов",
+    "сколько страниц в разделе"
+   ],
+   "example": "spiderhead scan-directory-tree --scan site.sqlite --max-depth 3"
+  },
+  {
+   "command": "scan-link-inspect",
+   "section": "scan",
+   "en": [
+    "who links to this page",
+    "internal inlinks",
+    "click path from the home page"
+   ],
+   "ru": [
+    "кто ссылается на страницу",
+    "входящие внутренние ссылки",
+    "путь до страницы от главной",
+    "глубина клика"
+   ],
+   "example": "spiderhead scan-link-inspect --scan site.sqlite --view inlinks --url https://example.com/about"
+  },
+  {
+   "command": "headers-analyze",
+   "section": "scan",
+   "en": [
+    "headers and timings from a saved crawl",
+    "slow server responses in the scan",
+    "response time analysis of crawled pages"
+   ],
+   "ru": [
+    "заголовки ответов из скана",
+    "медленные ответы сервера в крауле",
+    "анализ сохранённых заголовков"
+   ],
+   "example": "spiderhead headers-analyze --scan site.sqlite --limit 50"
+  },
+  {
+   "command": "scan-status",
+   "section": "scan",
+   "en": [
+    "how far is the crawl",
+    "pages done and left",
+    "crawl progress"
+   ],
+   "ru": [
+    "сколько уже обошло",
+    "прогресс сканирования",
+    "сколько страниц в очереди"
+   ],
+   "example": "spiderhead scan-status --scan site.sqlite"
+  },
+  {
+   "command": "scan-rendered-routes",
+   "section": "scan",
+   "en": [
+    "routes found after JS rendering",
+    "SPA pages static versus rendered",
+    "client side routing check"
+   ],
+   "ru": [
+    "маршруты после рендера JS",
+    "страницы SPA в скане",
+    "разница статики и рендера по маршрутам"
+   ],
+   "example": "spiderhead scan-rendered-routes --scan site.sqlite"
+  },
+  {
+   "command": "scan-content-search",
+   "section": "scan",
+   "en": [
+    "search text across all pages",
+    "find pages containing a phrase",
+    "pages without the counter code"
+   ],
+   "ru": [
+    "найти текст на всём сайте",
+    "где встречается фраза",
+    "на каких страницах нет кода счётчика"
+   ],
+   "example": "spiderhead scan-content-search --scan site.sqlite --query \"gtag(\" --out-dir ./search --mode not_contains"
+  },
+  {
+   "command": "scan-content-search-page",
+   "section": "scan",
+   "en": [
+    "read the saved text search results",
+    "next page of matches",
+    "browse search matches"
+   ],
+   "ru": [
+    "открыть результаты поиска по тексту",
+    "следующая порция совпадений",
+    "листать найденное"
+   ],
+   "example": "spiderhead scan-content-search-page --package ./search --limit 100"
+  },
+  {
+   "command": "scan-snapshot",
+   "section": "scan",
+   "en": [
+    "copy of the scan database",
+    "safe backup of a crawl",
+    "duplicate the scan file"
+   ],
+   "ru": [
+    "сделать копию скана",
+    "бэкап базы краула",
+    "снимок перед изменениями"
+   ],
+   "example": "spiderhead scan-snapshot --scan site.sqlite --out copy.sqlite"
+  },
+  {
+   "command": "scan-export",
+   "section": "scan",
+   "en": [
+    "export crawl to Excel or CSV",
+    "download scan data",
+    "crawl results as spreadsheet"
+   ],
+   "ru": [
+    "выгрузить краул в Excel",
+    "экспорт скана в CSV",
+    "скачать данные обхода"
+   ],
+   "example": "spiderhead scan-export --scan site.sqlite --out export.xlsx --format xlsx"
+  },
+  {
+   "command": "scan-archive",
+   "section": "scan",
+   "en": [
+    "save pages as WARC",
+    "archive the site's responses",
+    "offline copy of server responses"
+   ],
+   "ru": [
+    "сохранить сайт в WARC",
+    "архив страниц из скана",
+    "заархивировать ответы сервера"
+   ],
+   "example": "spiderhead scan-archive --scan site.sqlite --out site.warc.gz"
+  },
+  {
+   "command": "scan-pin",
+   "section": "scan",
+   "en": [
+    "protect a scan from deletion",
+    "keep a baseline scan",
+    "mark a scan as important"
+   ],
+   "ru": [
+    "защитить скан от удаления",
+    "закрепить эталонный краул",
+    "не удалять этот скан"
+   ],
+   "example": "spiderhead scan-pin --scan site.sqlite"
+  },
+  {
+   "command": "scan-prune",
+   "section": "scan",
+   "en": [
+    "delete old scans",
+    "free disk space",
+    "clean up crawl history"
+   ],
+   "ru": [
+    "удалить старые сканы",
+    "освободить место на диске",
+    "почистить историю краулов"
+   ],
+   "example": "spiderhead scan-prune --directory ./scans --keep-newest 5"
+  },
+  {
+   "command": "scan-navigation",
+   "section": "scan",
+   "en": [
+    "how the browser moved between pages",
+    "recorded navigation events",
+    "how the browser reached a page"
+   ],
+   "ru": [
+    "переходы браузера при обходе",
+    "записанная навигация",
+    "как краулер попал на страницу в браузере"
+   ],
+   "example": "spiderhead scan-navigation --scan site.sqlite --limit 50"
+  },
+  {
+   "command": "scan-evidence",
+   "section": "scan",
+   "en": [
+    "proof collected during crawl",
+    "resources and timeline of a scan",
+    "what loaded on the pages"
+   ],
+   "ru": [
+    "доказательства из скана",
+    "какие ресурсы грузились",
+    "хронология обхода"
+   ],
+   "example": "spiderhead scan-evidence --scan site.sqlite --section resources"
+  },
+  {
+   "command": "scan-extract",
+   "section": "scan",
+   "en": [
+    "scrape data from saved pages",
+    "pull headings, images or tables",
+    "collect headings and links from the site"
+   ],
+   "ru": [
+    "вытащить данные из страниц",
+    "спарсить заголовки и картинки из скана",
+    "извлечь таблицы и ссылки"
+   ],
+   "example": "spiderhead scan-extract --scan site.sqlite --preset headings"
+  },
+  {
+   "command": "scan-pages",
+   "section": "scan",
+   "en": [
+    "table of titles, descriptions and H1",
+    "on-page fields for every page",
+    "all titles of the site"
+   ],
+   "ru": [
+    "таблица title description H1 по всем страницам",
+    "выгрузить метатеги сайта",
+    "список страниц с заголовками"
+   ],
+   "example": "spiderhead scan-pages --scan site.sqlite --out pages.csv --format csv"
+  },
+  {
+   "command": "scan-fragment-links",
+   "section": "scan",
+   "en": [
+    "broken anchor links",
+    "hash links that go nowhere",
+    "table of contents links do not work"
+   ],
+   "ru": [
+    "битые якорные ссылки",
+    "якоря в никуда",
+    "проверить ссылки с решёткой"
+   ],
+   "example": "spiderhead scan-fragment-links --scan site.sqlite --state missing"
+  },
+  {
+   "command": "scan",
+   "section": "scan",
+   "en": [
+    "saved crawl history commands",
+    "work with a scan file",
+    "commands for saved crawls"
+   ],
+   "ru": [
+    "работа с сохранёнными сканами",
+    "команды по истории обходов",
+    "что можно делать с файлом скана"
+   ],
+   "example": "spiderhead scan list --project ./project"
+  },
+  {
+   "command": "findings-view",
+   "section": "scan",
+   "en": [
+    "apply a saved filter of issues",
+    "filtered list of problems",
+    "my issue slice"
+   ],
+   "ru": [
+    "применить сохранённый фильтр ошибок",
+    "показать замечания по виду",
+    "мой срез проблем"
+   ],
+   "example": "spiderhead findings-view --directory ./project --name critical --audit audit.json"
+  },
+  {
+   "command": "duplicate-check",
+   "section": "scan",
+   "en": [
+    "duplicate content",
+    "near identical pages",
+    "copies of text"
+   ],
+   "ru": [
+    "дубли контента",
+    "похожие страницы",
+    "проверить дубли текстов"
+   ],
+   "example": "spiderhead duplicate-check --scan site.sqlite --threshold 0.9"
+  },
+  {
+   "command": "boilerplate-report",
+   "section": "scan",
+   "en": [
+    "pages with a different header or footer",
+    "broken templates",
+    "inconsistent menus across pages"
+   ],
+   "ru": [
+    "страницы с другой шапкой или подвалом",
+    "разные шаблоны на сайте",
+    "где отличается меню"
+   ],
+   "example": "spiderhead boilerplate-report --scan site.sqlite"
+  },
+  {
+   "command": "custom-extract-sample",
+   "section": "scan",
+   "en": [
+    "test my selectors on HTML",
+    "try a scraping rule",
+    "preview extraction result"
+   ],
+   "ru": [
+    "проверить свой селектор на HTML",
+    "протестировать правило парсинга",
+    "пробное извлечение"
+   ],
+   "example": "spiderhead custom-extract-sample --help"
+  },
+  {
+   "command": "extract-suggest",
+   "section": "scan",
+   "en": [
+    "find a CSS selector for an element",
+    "help write a scraping rule",
+    "which selector matches this text"
+   ],
+   "ru": [
+    "подобрать селектор по тексту",
+    "как вытащить этот блок",
+    "составить правило парсинга"
+   ],
+   "example": "spiderhead extract-suggest --text \"Price\" --url https://example.com/product"
+  },
+  {
+   "command": "extraction-presets",
+   "section": "scan",
+   "en": [
+    "ready scraping rule sets",
+    "list of extraction presets",
+    "built-in scraping templates"
+   ],
+   "ru": [
+    "готовые наборы правил парсинга",
+    "какие есть пресеты извлечения",
+    "шаблоны сбора данных"
+   ],
+   "example": "spiderhead extraction-presets"
+  },
+  {
+   "command": "agent-readiness-check",
+   "section": "ai",
+   "en": [
+    "is the site ready for AI agents",
+    "MCP and agent files",
+    "can agents use my site"
+   ],
+   "ru": [
+    "готов ли сайт для ИИ-агентов",
+    "что сайт отдаёт агентам",
+    "уровень агентной готовности"
+   ],
+   "example": "spiderhead agent-readiness-check --url https://example.com/"
+  },
+  {
+   "command": "ai-bots-check",
+   "section": "ai",
+   "en": [
+    "is GPTBot blocked",
+    "AI crawlers access",
+    "does ChatGPT see the site"
+   ],
+   "ru": [
+    "пускает ли сайт ИИ-ботов",
+    "заблокирован ли GPTBot",
+    "доступ нейросетей к сайту"
+   ],
+   "example": "spiderhead ai-bots-check --url https://example.com/"
+  },
+  {
+   "command": "citability-check",
+   "section": "ai",
+   "en": [
+    "will AI quote this page",
+    "GEO AEO score",
+    "citable content"
+   ],
+   "ru": [
+    "будут ли нейросети цитировать",
+    "оценка GEO",
+    "пригодность текста для ИИ-ответов"
+   ],
+   "example": "spiderhead citability-check --url https://example.com/"
+  },
+  {
+   "command": "llms-txt-check",
+   "section": "ai",
+   "en": [
+    "check llms.txt",
+    "manifest for language models",
+    "file for AI models at the site root"
+   ],
+   "ru": [
+    "проверить llms.txt",
+    "файл для нейросетей",
+    "оценить llms.txt"
+   ],
+   "example": "spiderhead llms-txt-check --url https://example.com/ --brand Example"
+  },
+  {
+   "command": "markdown-extract",
+   "section": "ai",
+   "en": [
+    "page as Markdown",
+    "what text a model reads",
+    "clean article text without menu"
+   ],
+   "ru": [
+    "страница в Markdown",
+    "чистый текст без меню и подвала",
+    "что прочитает нейросеть"
+   ],
+   "example": "spiderhead markdown-extract --url https://example.com/"
+  },
+  {
+   "command": "markdown-export",
+   "section": "ai",
+   "en": [
+    "save the whole site as .md files",
+    "bulk Markdown export",
+    "turn pages into text files"
+   ],
+   "ru": [
+    "выгрузить сайт в md-файлы",
+    "сохранить все страницы в Markdown",
+    "массовая выгрузка текстов"
+   ],
+   "example": "spiderhead markdown-export --url https://example.com/sitemap.xml"
+  },
+  {
+   "command": "arsenkin-ai-serp",
+   "section": "ai",
+   "en": [
+    "paid check of AI answers and brand mentions",
+    "Yandex Alice and AI overview sources",
+    "paid neural search visibility"
+   ],
+   "ru": [
+    "платно ИИ-ответы в поиске",
+    "упоминают ли бренд нейросети платно",
+    "источники ответов Алисы"
+   ],
+   "example": "spiderhead arsenkin-ai-serp --queries \"buy water pump\" --host example.com --se 1 --region 213"
+  },
+  {
+   "command": "gsc-query",
+   "section": "traffic",
+   "en": [
+    "traffic drop in Google",
+    "Google Search Console clicks and positions",
+    "is the page indexed in Google",
+    "search queries of my site"
+   ],
+   "ru": [
+    "трафик просел",
+    "упал трафик из Google",
+    "упали позиции",
+    "клики и показы из Search Console",
+    "позиции",
+    "проиндексирована ли страница в Google",
+    "по каким запросам нас находят"
+   ],
+   "example": "spiderhead gsc-query --site-url sc-domain:example.com --start-date 2026-11-01 --end-date 2026-11-30 --dimensions query"
+  },
+  {
+   "command": "webmaster-url-queries",
+   "section": "traffic",
+   "en": [
+    "traffic drop in Yandex",
+    "Yandex Webmaster queries by page",
+    "which queries lead to a URL",
+    "what people searched in Yandex to find a page"
+   ],
+   "ru": [
+    "трафик просел",
+    "упал трафик из Яндекса",
+    "запросы по странице из Вебмастера",
+    "по каким запросам показывают URL в Яндексе",
+    "данные Яндекс Вебмастера"
+   ],
+   "example": "spiderhead webmaster-url-queries --host-id https:example.com:443 --url https://example.com/"
+  },
+  {
+   "command": "metrika-report",
+   "section": "traffic",
+   "en": [
+    "traffic drop",
+    "site traffic statistics",
+    "visits by landing page",
+    "what visitors did"
+   ],
+   "ru": [
+    "трафик просел",
+    "упал трафик",
+    "трафик из Яндекс Метрики",
+    "посещаемость по страницам входа",
+    "отчёт по визитам"
+   ],
+   "example": "spiderhead metrika-report --counter 12345678 --metrics ym:s:visits --dimensions ym:s:startURL --date1 30daysAgo --date2 yesterday"
+  },
+  {
+   "command": "publication-cohorts",
+   "section": "traffic",
+   "en": [
+    "how new articles gain traffic",
+    "performance by publication month",
+    "traffic growth of new content"
+   ],
+   "ru": [
+    "как растут новые статьи",
+    "когорты публикаций",
+    "трафик по месяцу выхода"
+   ],
+   "example": "spiderhead publication-cohorts --file publications.json --out-dir ./cohorts"
+  },
+  {
+   "command": "sources-sync",
+   "section": "traffic",
+   "en": [
+    "download and accumulate GSC and Metrika data",
+    "store history locally",
+    "fetch daily search statistics"
+   ],
+   "ru": [
+    "накопить данные из GSC и Метрики",
+    "скачать статистику в базу",
+    "сохранить историю поисковых данных"
+   ],
+   "example": "spiderhead sources-sync --source gsc --resource sc-domain:example.com --db sources.sqlite"
+  },
+  {
+   "command": "sources-status",
+   "section": "traffic",
+   "en": [
+    "which days are already downloaded",
+    "gaps in collected data",
+    "missing dates in saved data"
+   ],
+   "ru": [
+    "за какие дни есть данные",
+    "пропуски в накопленной статистике",
+    "статус выгрузки источников"
+   ],
+   "example": "spiderhead sources-status --db sources.sqlite"
+  },
+  {
+   "command": "sources-export",
+   "section": "traffic",
+   "en": [
+    "read stored traffic rows",
+    "export collected statistics to CSV",
+    "dump saved search data"
+   ],
+   "ru": [
+    "выгрузить накопленную статистику",
+    "достать строки из локальной базы",
+    "экспорт данных источников"
+   ],
+   "example": "spiderhead sources-export --source gsc --db sources.sqlite --limit 1000 --out gsc.csv"
+  },
+  {
+   "command": "topvisor-read",
+   "section": "traffic",
+   "en": [
+    "rank tracking data from Topvisor",
+    "positions history",
+    "keyword rankings from my tracker"
+   ],
+   "ru": [
+    "позиции из Топвизора",
+    "история позиций",
+    "проекты и запросы в Topvisor"
+   ],
+   "example": "spiderhead topvisor-read --input '{\"operation\":\"projects\"}'"
+  },
+  {
+   "command": "metrika-counters",
+   "section": "traffic",
+   "en": [
+    "list of Yandex Metrika counters",
+    "find counter ID",
+    "which counters do I have access to"
+   ],
+   "ru": [
+    "список счётчиков Метрики",
+    "узнать номер счётчика",
+    "к каким метрикам есть доступ"
+   ],
+   "example": "spiderhead metrika-counters"
+  },
+  {
+   "command": "metrika-setup",
+   "section": "traffic",
+   "en": [
+    "goals and filters of a counter",
+    "how Metrika is configured",
+    "check goals before reading reports"
+   ],
+   "ru": [
+    "цели и фильтры счётчика",
+    "как настроена Метрика",
+    "операции с данными в Метрике"
+   ],
+   "example": "spiderhead metrika-setup --counter 12345678"
+  },
+  {
+   "command": "metrika-logs",
+   "section": "traffic",
+   "en": [
+    "raw visits and hits export",
+    "Logs API download",
+    "row-level visitor data"
+   ],
+   "ru": [
+    "сырые визиты из Метрики",
+    "выгрузка Logs API",
+    "все хиты с clientID"
+   ],
+   "example": "spiderhead metrika-logs --counter 12345678 --date1 2026-11-01 --date2 2026-11-07 --source visits --fields ym:s:visitID,ym:s:clientID --out visits.tsv"
+  },
+  {
+   "command": "metrika-traffic-pdf",
+   "section": "traffic",
+   "en": [
+    "traffic report in PDF",
+    "monthly analytics dashboard for a client",
+    "charts of visits for the client"
+   ],
+   "ru": [
+    "отчёт по трафику в PDF",
+    "красивый отчёт из Метрики",
+    "ежемесячный отчёт клиенту по посещаемости"
+   ],
+   "example": "spiderhead metrika-traffic-pdf --counter 12345678 --date1 2026-11-01 --date2 2026-11-30 --out-dir ./traffic --lang ru"
+  },
+  {
+   "command": "gsc-progress",
+   "section": "traffic",
+   "en": [
+    "branded versus non-branded traffic",
+    "Search Console progress summary",
+    "how non-brand search is growing"
+   ],
+   "ru": [
+    "брендовый и небрендовый трафик",
+    "динамика по запросам из GSC",
+    "прогресс сайта в Google"
+   ],
+   "example": "spiderhead gsc-progress --file gsc-queries.json --out-dir ./progress"
+  },
+  {
+   "command": "semantics",
+   "section": "keywords",
+   "en": [
+    "build a semantic core",
+    "accumulate keywords in a project",
+    "collect, clean and cluster queries"
+   ],
+   "ru": [
+    "собрать семантическое ядро",
+    "накопительный сбор семантики",
+    "чистка и кластеризация ядра"
+   ],
+   "example": "spiderhead semantics init --project ./project"
+  },
+  {
+   "command": "keywords-cluster",
+   "section": "keywords",
+   "en": [
+    "group keywords for free",
+    "rough clustering of queries",
+    "split phrases into topics"
+   ],
+   "ru": [
+    "сгруппировать ключи бесплатно",
+    "черновая кластеризация запросов",
+    "разбить фразы на темы"
+   ],
+   "example": "spiderhead keywords-cluster --input '{\"keywords\":[\"buy water pump\",\"water pump price\",\"pump repair\"]}'"
+  },
+  {
+   "command": "google-keywords",
+   "section": "keywords",
+   "en": [
+    "paid Google search volume",
+    "keyword ideas for Google",
+    "paid demand for foreign markets"
+   ],
+   "ru": [
+    "платно частотность в Google",
+    "ключи для зарубежного рынка",
+    "спрос в Гугле"
+   ],
+   "example": "spiderhead google-keywords --keywords \"water pump,pump price\" --country US"
+  },
+  {
+   "command": "semantic-inputs",
+   "section": "keywords",
+   "en": [
+    "prepare page texts for semantic analysis",
+    "content manifest",
+    "input files for embeddings"
+   ],
+   "ru": [
+    "подготовить тексты страниц для семантического анализа",
+    "манифест контента",
+    "входные данные для эмбеддингов"
+   ],
+   "example": "spiderhead semantic-inputs --scan site.sqlite"
+  },
+  {
+   "command": "semantic-similarity",
+   "section": "keywords",
+   "en": [
+    "internal linking suggestions",
+    "topically related pages",
+    "which articles should link to each other"
+   ],
+   "ru": [
+    "что с чем перелинковать",
+    "тематически близкие страницы",
+    "похожие по смыслу материалы"
+   ],
+   "example": "spiderhead semantic-similarity --scan site.sqlite --cache-path embeddings.sqlite --threshold 0.8"
+  },
+  {
+   "command": "keywords-expand",
+   "section": "keywords",
+   "en": [
+    "paid keyword ideas from Wordstat",
+    "expand a seed phrase",
+    "paid related phrases"
+   ],
+   "ru": [
+    "платно расширить семантику из Вордстата",
+    "похожие запросы к фразе",
+    "собрать ключи по маске"
+   ],
+   "example": "spiderhead keywords-expand --phrase \"water pump\" --limit 100"
+  },
+  {
+   "command": "keywords-seasonality",
+   "section": "keywords",
+   "en": [
+    "paid seasonality of demand",
+    "query popularity over time",
+    "paid demand by month"
+   ],
+   "ru": [
+    "платно сезонность запроса",
+    "динамика спроса по месяцам",
+    "когда ищут чаще"
+   ],
+   "example": "spiderhead keywords-seasonality --phrase \"water pump\" --from-date 2026-01-01T00:00:00Z --to-date 2026-11-30T23:59:59Z"
+  },
+  {
+   "command": "keywords-exact",
+   "section": "keywords",
+   "en": [
+    "paid exact search volume",
+    "frequency with exact operator",
+    "paid real frequency of phrases"
+   ],
+   "ru": [
+    "платно точная частотность",
+    "частотность с восклицательным знаком",
+    "сколько раз ищут точную фразу"
+   ],
+   "example": "spiderhead keywords-exact --keywords \"water pump,pump price\" --region 213"
+  },
+  {
+   "command": "arsenkin-clustering",
+   "section": "keywords",
+   "en": [
+    "paid clustering by search results",
+    "group queries by SERP overlap",
+    "paid keyword to page mapping"
+   ],
+   "ru": [
+    "платно кластеризация по выдаче",
+    "разнести запросы по страницам через топ",
+    "кластеризатор Арсенкина"
+   ],
+   "example": "spiderhead arsenkin-clustering --queries \"buy water pump,water pump price\" --se 1 --region 213 --group hard --count 3"
+  },
+  {
+   "command": "arsenkin-check-top",
+   "section": "keywords",
+   "en": [
+    "paid export of top 10 search results",
+    "who ranks for my queries",
+    "paid top 10 competitors list"
+   ],
+   "ru": [
+    "платно выгрузить топ выдачи",
+    "кто в топе по запросам",
+    "снять топ-10 списком"
+   ],
+   "example": "spiderhead arsenkin-check-top --queries \"buy water pump\" --se-type 2 --region 213 --depth 10"
+  },
+  {
+   "command": "arsenkin-positions",
+   "section": "keywords",
+   "en": [
+    "paid rank check",
+    "where does my page rank",
+    "paid position of my URL"
+   ],
+   "ru": [
+    "позиции",
+    "платно проверить позиции сайта",
+    "на каком месте страница по запросу"
+   ],
+   "example": "spiderhead arsenkin-positions --queries \"buy water pump\" --url https://example.com/ --se-type 2 --region 213"
+  },
+  {
+   "command": "arsenkin-commerce",
+   "section": "keywords",
+   "en": [
+    "paid commercial intent check",
+    "informational or commercial query",
+    "paid search intent of keywords"
+   ],
+   "ru": [
+    "платно коммерциализация запросов",
+    "коммерческий или информационный запрос",
+    "геозависимость запроса"
+   ],
+   "example": "spiderhead arsenkin-commerce --queries \"buy water pump\" --se 1 --region 213"
+  },
+  {
+   "command": "arsenkin-relevant-url",
+   "section": "keywords",
+   "en": [
+    "paid relevant page for a query",
+    "which URL search engine picks",
+    "paid cannibalization check"
+   ],
+   "ru": [
+    "платно релевантная страница по запросу",
+    "какой URL ранжируется",
+    "найти каннибализацию по выдаче"
+   ],
+   "example": "spiderhead arsenkin-relevant-url --queries \"buy water pump\" --host example.com --se 1 --region 213"
+  },
+  {
+   "command": "arsenkin-suggest",
+   "section": "keywords",
+   "en": [
+    "paid search suggestions",
+    "autocomplete phrases",
+    "paid long tail from search hints"
+   ],
+   "ru": [
+    "платно поисковые подсказки",
+    "собрать подсказки Яндекса",
+    "автодополнение запросов"
+   ],
+   "example": "spiderhead arsenkin-suggest --help"
+  },
+  {
+   "command": "arsenkin-check-h",
+   "section": "keywords",
+   "en": [
+    "paid competitor titles and headings",
+    "headings of top pages",
+    "paid meta tags of competitors"
+   ],
+   "ru": [
+    "платно заголовки конкурентов из топа",
+    "title и H1-H6 у топа",
+    "метатеги конкурентов"
+   ],
+   "example": "spiderhead arsenkin-check-h --mode key --queries \"buy water pump\" --se 1 --region 213"
+  },
+  {
+   "command": "arsenkin-paa",
+   "section": "keywords",
+   "en": [
+    "paid People Also Ask questions",
+    "related questions from search",
+    "paid questions people ask"
+   ],
+   "ru": [
+    "платно вопросы из блока «Люди спрашивают»",
+    "собрать вопросы для FAQ",
+    "что ещё спрашивают"
+   ],
+   "example": "spiderhead arsenkin-paa --queries \"water pump\" --se 1 --region 213"
+  },
+  {
+   "command": "arsenkin-iks",
+   "section": "keywords",
+   "en": [
+    "paid Yandex site quality index of competitors",
+    "IKS of top sites",
+    "paid authority of competing sites"
+   ],
+   "ru": [
+    "платно ИКС конкурентов",
+    "индекс качества сайтов из топа",
+    "проверить ИКС"
+   ],
+   "example": "spiderhead arsenkin-iks --mode url --queries \"https://example.com/\" --se 1 --region 213"
+  },
+  {
+   "command": "arsenkin-result",
+   "section": "keywords",
+   "en": [
+    "get a finished paid task again",
+    "recover results by task id",
+    "fetch result without paying twice"
+   ],
+   "ru": [
+    "забрать результат задачи Арсенкина",
+    "достать по task_id без повторной оплаты",
+    "получить отложенный результат"
+   ],
+   "example": "spiderhead arsenkin-result --task-id 123456"
+  },
+  {
+   "command": "serp-fetch",
+   "section": "keywords",
+   "en": [
+    "paid Yandex search results",
+    "SERP for a query",
+    "paid top sites in Yandex"
+   ],
+   "ru": [
+    "платно выдача Яндекса",
+    "что в топе по запросу",
+    "получить SERP через Yandex Cloud"
+   ],
+   "example": "spiderhead serp-fetch --query \"buy water pump\" --region 213 --top 10"
+  },
+  {
+   "command": "regions-tree",
+   "section": "keywords",
+   "en": [
+    "Yandex region codes",
+    "find region ID",
+    "list of cities and their numbers"
+   ],
+   "ru": [
+    "коды регионов Яндекса",
+    "номер региона для запроса",
+    "справочник городов"
+   ],
+   "example": "spiderhead regions-tree --save-to regions.json"
+  },
+  {
+   "command": "google-serp",
+   "section": "keywords",
+   "en": [
+    "paid Google organic results",
+    "who ranks in Google",
+    "paid top 10 in Google"
+   ],
+   "ru": [
+    "платно выдача Google",
+    "кто в топе Гугла",
+    "посмотреть SERP за рубежом"
+   ],
+   "example": "spiderhead google-serp --query \"water pump\" --country US --depth 10"
+  },
+  {
+   "command": "google-ranked-keywords",
+   "section": "keywords",
+   "en": [
+    "paid keywords a domain ranks for",
+    "competitor's Google queries",
+    "paid competitor semantics"
+   ],
+   "ru": [
+    "платно по каким запросам ранжируется домен",
+    "ключи конкурента в Google",
+    "семантика чужого сайта"
+   ],
+   "example": "spiderhead google-ranked-keywords --target example.com --country US --limit 100"
+  },
+  {
+   "command": "google-relevant-pages",
+   "section": "keywords",
+   "en": [
+    "paid top pages of a domain",
+    "competitor's most visited pages",
+    "paid traffic pages of a competitor"
+   ],
+   "ru": [
+    "платно лучшие страницы домена в Google",
+    "какие страницы конкурента дают трафик",
+    "топ страниц по трафику"
+   ],
+   "example": "spiderhead google-relevant-pages --target example.com --country US --limit 100"
+  },
+  {
+   "command": "google-competitors",
+   "section": "keywords",
+   "en": [
+    "paid competitor domains in Google",
+    "who competes with my site",
+    "paid find my competitors"
+   ],
+   "ru": [
+    "платно найти конкурентов в Google",
+    "домены с общими запросами",
+    "кто конкурирует с сайтом"
+   ],
+   "example": "spiderhead google-competitors --target example.com --country US --limit 20"
+  },
+  {
+   "command": "miratext-analyze",
+   "section": "keywords",
+   "en": [
+    "paid text analysis against competitors",
+    "LSI and word usage check",
+    "paid keyword stuffing check"
+   ],
+   "ru": [
+    "платно анализ текста Miratext",
+    "переспам и LSI по сравнению с топом",
+    "текстовый анализатор"
+   ],
+   "example": "spiderhead miratext-analyze --help"
+  },
+  {
+   "command": "backlinks-check",
+   "section": "links",
+   "en": [
+    "are bought links still live",
+    "check donor pages",
+    "nofollow backlinks"
+   ],
+   "ru": [
+    "проверить купленные ссылки",
+    "стоит ли ссылка на доноре",
+    "бэклинки с nofollow"
+   ],
+   "example": "spiderhead backlinks-check --target example.com --donors-file donors.txt"
+  },
+  {
+   "command": "backlinks-profile",
+   "section": "links",
+   "en": [
+    "paid backlink profile",
+    "who links to my domain",
+    "paid list of referring domains"
+   ],
+   "ru": [
+    "кто ссылается на сайт",
+    "платно ссылочный профиль",
+    "внешние ссылки домена"
+   ],
+   "example": "spiderhead backlinks-profile --domain example.com --db backlinks.sqlite --limit 100"
+  },
+  {
+   "command": "backlinks-disavow",
+   "section": "links",
+   "en": [
+    "disavow file for Google",
+    "reject toxic links",
+    "remove spam links from Google"
+   ],
+   "ru": [
+    "файл disavow",
+    "отклонить плохие ссылки",
+    "отказ от токсичных доменов"
+   ],
+   "example": "spiderhead backlinks-disavow --domains spam.example.net --output disavow.txt"
+  },
+  {
+   "command": "log-analyze",
+   "section": "logs",
+   "en": [
+    "which bots visit my site",
+    "analyze an access log file",
+    "who is hammering the server",
+    "bot visits in logs"
+   ],
+   "ru": [
+    "какие боты ко мне ходят",
+    "боты в логах сервера",
+    "разобрать лог сервера",
+    "анализ access.log",
+    "кто грузит сервер по IP"
+   ],
+   "example": "spiderhead log-analyze --path access.log --verify-bots"
+  },
+  {
+   "command": "logs-import",
+   "section": "logs",
+   "en": [
+    "load logs into a project",
+    "store access logs",
+    "upload server logs for analysis"
+   ],
+   "ru": [
+    "загрузить логи в проект",
+    "импорт access-логов",
+    "сохранить логи для анализа"
+   ],
+   "example": "spiderhead logs-import --path access.log --project ./project"
+  },
+  {
+   "command": "logs-bots",
+   "section": "logs",
+   "en": [
+    "which bots visit my site",
+    "is it a real Googlebot",
+    "verify search bots",
+    "fake bots"
+   ],
+   "ru": [
+    "какие боты ко мне ходят",
+    "боты в логах сервера",
+    "настоящий ли это Googlebot",
+    "проверить поисковых роботов",
+    "фейковые боты по IP"
+   ],
+   "example": "spiderhead logs-bots --project ./project --verify-bots"
+  },
+  {
+   "command": "logs-summary",
+   "section": "logs",
+   "en": [
+    "log totals by URL, status or day",
+    "404 and 500 in logs",
+    "most requested URLs on the server"
+   ],
+   "ru": [
+    "сводка по логам",
+    "ошибки 404 и 500 в логах",
+    "какие URL запрашивают чаще"
+   ],
+   "example": "spiderhead logs-summary --project ./project --view status"
+  },
+  {
+   "command": "logs-join",
+   "section": "logs",
+   "en": [
+    "which pages bots never visit",
+    "compare logs with the crawl",
+    "crawl budget analysis"
+   ],
+   "ru": [
+    "какие страницы не посещают роботы",
+    "сопоставить логи с краулом",
+    "краулинговый бюджет"
+   ],
+   "example": "spiderhead logs-join --source ./logs.sqlite --scan site.sqlite"
+  },
+  {
+   "command": "cloudflare-traffic",
+   "section": "logs",
+   "en": [
+    "Cloudflare analytics",
+    "edge requests and cache ratio",
+    "traffic by zone"
+   ],
+   "ru": [
+    "статистика Cloudflare",
+    "трафик через Cloudflare",
+    "запросы и кеш на CDN"
+   ],
+   "example": "spiderhead cloudflare-traffic --zone example.com"
+  },
+  {
+   "command": "cloudflare-history",
+   "section": "logs",
+   "en": [
+    "saved Cloudflare snapshots",
+    "past CDN statistics",
+    "earlier edge numbers"
+   ],
+   "ru": [
+    "сохранённые снимки Cloudflare",
+    "история статистики CDN",
+    "прошлые данные по зоне"
+   ],
+   "example": "spiderhead cloudflare-history --project ./project --limit 10"
+  },
+  {
+   "command": "cloudflare-logpush-import",
+   "section": "logs",
+   "en": [
+    "import Logpush file",
+    "load Cloudflare logs",
+    "offline CDN log file"
+   ],
+   "ru": [
+    "импорт Logpush",
+    "загрузить логи Cloudflare из файла",
+    "JSON Lines от Cloudflare"
+   ],
+   "example": "spiderhead cloudflare-logpush-import --file logpush.jsonl --project ./project"
+  },
+  {
+   "command": "cloudflare-instant-logs",
+   "section": "logs",
+   "en": [
+    "live requests from Cloudflare",
+    "watch traffic in real time",
+    "tail requests right now"
+   ],
+   "ru": [
+    "живые логи Cloudflare",
+    "смотреть запросы в реальном времени",
+    "короткая запись трафика"
+   ],
+   "example": "spiderhead cloudflare-instant-logs --project ./project --confirm-live-capture --max-seconds 30"
+  },
+  {
+   "command": "logs",
+   "section": "logs",
+   "en": [
+    "log commands",
+    "work with retained logs",
+    "server log commands"
+   ],
+   "ru": [
+    "команды для работы с логами",
+    "что можно делать с логами",
+    "разделы анализа логов"
+   ],
+   "example": "spiderhead logs summary --project ./project"
+  },
+  {
+   "command": "redirects-generate",
+   "section": "fix",
+   "en": [
+    "make redirect rules for nginx or Apache",
+    "URL migration map",
+    "old to new URL config"
+   ],
+   "ru": [
+    "сделать правила редиректов",
+    "конфиг 301 для nginx или htaccess",
+    "переезд адресов"
+   ],
+   "example": "spiderhead redirects-generate --format nginx --input '{\"redirects\":[{\"old_url\":\"/old\",\"new_url\":\"/new\"}]}'"
+  },
+  {
+   "command": "schema-build",
+   "section": "fix",
+   "en": [
+    "generate JSON-LD markup",
+    "create structured data for a page",
+    "add rich snippet markup"
+   ],
+   "ru": [
+    "сгенерировать микроразметку",
+    "сделать JSON-LD для страницы",
+    "подготовить schema.org"
+   ],
+   "example": "spiderhead schema-build --url https://example.com/product --type Product"
+  },
+  {
+   "command": "meta-description-drafts",
+   "section": "fix",
+   "en": [
+    "write missing meta descriptions",
+    "batch description drafts",
+    "snippets for pages without description"
+   ],
+   "ru": [
+    "написать description для страниц",
+    "черновики метаописаний",
+    "заполнить пустые дескрипшены"
+   ],
+   "example": "spiderhead meta-description-drafts --scan site.sqlite --checkpoint-path drafts.json --batch-size 20"
+  },
+  {
+   "command": "images-download",
+   "section": "fix",
+   "en": [
+    "download images from a list",
+    "save all pictures",
+    "grab pictures by URL"
+   ],
+   "ru": [
+    "скачать картинки по списку",
+    "выгрузить изображения",
+    "сохранить фото с сайта"
+   ],
+   "example": "spiderhead images-download --urls https://example.com/logo.png --output-dir ./images"
+  },
+  {
+   "command": "ai-column",
+   "section": "fix",
+   "en": [
+    "ask a model a question about every page",
+    "AI custom column",
+    "classify pages with a model"
+   ],
+   "ru": [
+    "прогнать страницы через нейросеть",
+    "своя колонка с ответом ИИ",
+    "разметить URL по промпту"
+   ],
+   "example": "spiderhead ai-column --scan site.sqlite --prompt \"What product is this page about?\" --column product --max-pages 50"
+  },
+  {
+   "command": "indexnow-submit",
+   "section": "fix",
+   "en": [
+    "ask search engines to reindex",
+    "push changed URLs to Bing and Yandex",
+    "notify search engines about new pages"
+   ],
+   "ru": [
+    "отправить страницы на переобход",
+    "ускорить индексацию в Яндексе и Bing",
+    "пинг IndexNow"
+   ],
+   "example": "spiderhead indexnow-submit --urls https://example.com/new --host example.com --key-location https://example.com/indexnow-key.txt"
+  },
+  {
+   "command": "report-deck",
+   "section": "report",
+   "en": [
+    "presentation slides from a report",
+    "deck for the boss",
+    "report as slides or PDF"
+   ],
+   "ru": [
+    "отчёт клиенту",
+    "сделать презентацию",
+    "отчёт слайдами",
+    "слайды для руководителя"
+   ],
+   "example": "spiderhead report-deck --template site-audit --scan site.sqlite --lang en --out report.pdf"
+  },
+  {
+   "command": "report-build",
+   "section": "report",
+   "en": [
+    "make an Excel or Word report",
+    "audit to PDF",
+    "file for the client"
+   ],
+   "ru": [
+    "отчёт клиенту",
+    "сделать отчёт по аудиту",
+    "выгрузить аудит в Excel или Word",
+    "PDF для клиента"
+   ],
+   "example": "spiderhead report-build --audit audit.json --format xlsx --out report.xlsx"
+  },
+  {
+   "command": "bi-export",
+   "section": "report",
+   "en": [
+    "tables for BI tools",
+    "dataset for Looker or Power BI",
+    "data for dashboards"
+   ],
+   "ru": [
+    "выгрузка для BI",
+    "таблицы для дашборда",
+    "данные для Power BI и Looker"
+   ],
+   "example": "spiderhead bi-export --scan site.sqlite --out-dir ./bi"
+  },
+  {
+   "command": "facts-export",
+   "section": "report",
+   "en": [
+    "compare several sites in one table",
+    "competitor facts side by side",
+    "competitor comparison table"
+   ],
+   "ru": [
+    "сравнить несколько сайтов в одной таблице",
+    "факты по конкурентам",
+    "сводная таблица по доменам"
+   ],
+   "example": "spiderhead facts-export --input '{\"sites\":[{\"label\":\"example.com\"},{\"label\":\"example.org\"}]}'"
+  },
+  {
+   "command": "evidence-normalize",
+   "section": "report",
+   "en": [
+    "clean up an analytics export",
+    "unify CSV or XLSX columns",
+    "bring third party data to one format"
+   ],
+   "ru": [
+    "привести выгрузку из аналитики к единому формату",
+    "нормализовать CSV или XLSX",
+    "подготовить данные для склейки"
+   ],
+   "example": "spiderhead evidence-normalize --file export.csv --out-dir ./evidence"
+  },
+  {
+   "command": "evidence-join",
+   "section": "report",
+   "en": [
+    "match GSC or analytics rows to crawled pages",
+    "pages with impressions but errors",
+    "traffic of pages that have issues"
+   ],
+   "ru": [
+    "склеить данные поиска с аудитом",
+    "какие проблемные страницы получают показы",
+    "сопоставить аналитику с краулом"
+   ],
+   "example": "spiderhead evidence-join --scan site.sqlite --evidence evidence.json --out-dir ./join"
+  },
+  {
+   "command": "bi-filter",
+   "section": "report",
+   "en": [
+    "cut down a BI package",
+    "select rows and columns for Excel",
+    "smaller dataset from the package"
+   ],
+   "ru": [
+    "отфильтровать BI-пакет",
+    "оставить нужные строки и колонки",
+    "уменьшить выгрузку для Excel"
+   ],
+   "example": "spiderhead bi-filter --package ./bi --dataset pages --out-dir ./bi-filtered"
+  },
+  {
+   "command": "bi-sheets-plan",
+   "section": "report",
+   "en": [
+    "will the data fit Google Sheets",
+    "plan a Sheets upload",
+    "cell limit check before upload"
+   ],
+   "ru": [
+    "влезет ли в Google Таблицы",
+    "план загрузки в Sheets",
+    "проверить лимит ячеек"
+   ],
+   "example": "spiderhead bi-sheets-plan --package ./bi --max-cells 1000000"
+  },
+  {
+   "command": "bi-bigquery-plan",
+   "section": "report",
+   "en": [
+    "plan a BigQuery load",
+    "warehouse upload without writing",
+    "dry run of warehouse load"
+   ],
+   "ru": [
+    "план загрузки в BigQuery",
+    "подготовить выгрузку в хранилище",
+    "посмотреть что уйдёт в BigQuery"
+   ],
+   "example": "spiderhead bi-bigquery-plan --package ./bi --dataset pages"
+  },
+  {
+   "command": "bi-destination-apply",
+   "section": "report",
+   "en": [
+    "send BI data to Sheets or BigQuery",
+    "write to the destination",
+    "push the dataset to the cloud"
+   ],
+   "ru": [
+    "отправить данные в Google Таблицы",
+    "залить в BigQuery",
+    "записать BI-пакет в приёмник"
+   ],
+   "example": "spiderhead bi-destination-apply --package ./bi --target report-sheet --destination sheets"
+  },
+  {
+   "command": "project-start",
+   "section": "project",
+   "en": [
+    "create a project and crawl it right away",
+    "new project with first crawl",
+    "onboard a client site"
+   ],
+   "ru": [
+    "создать проект и сразу обойти сайт",
+    "быстрый старт нового сайта",
+    "завести клиента с первым краулом"
+   ],
+   "example": "spiderhead project-start --directory ./project --target https://example.com/"
+  },
+  {
+   "command": "project-status",
+   "section": "project",
+   "en": [
+    "where the project stands",
+    "scan history and pending steps",
+    "state of the project"
+   ],
+   "ru": [
+    "статус проекта",
+    "на чём остановились",
+    "что ещё не сделано по сайту"
+   ],
+   "example": "spiderhead project-status --directory ./project"
+  },
+  {
+   "command": "project-progress",
+   "section": "project",
+   "en": [
+    "checklist progress and next actions",
+    "how much is done",
+    "what is left on the site"
+   ],
+   "ru": [
+    "прогресс по чек-листу",
+    "сколько сделано",
+    "следующие действия по проекту"
+   ],
+   "example": "spiderhead project-progress --directory ./project"
+  },
+  {
+   "command": "project-new",
+   "section": "project",
+   "en": [
+    "create a project for a site",
+    "start tracking a client site",
+    "add a new website to work on"
+   ],
+   "ru": [
+    "создать проект для сайта",
+    "завести новый сайт",
+    "новый проект аудита"
+   ],
+   "example": "spiderhead project-new --directory ./project --target https://example.com/"
+  },
+  {
+   "command": "project-open",
+   "section": "project",
+   "en": [
+    "open an existing project",
+    "load a site workspace",
+    "return to a project"
+   ],
+   "ru": [
+    "открыть проект",
+    "загрузить существующий проект",
+    "вернуться к работе над сайтом"
+   ],
+   "example": "spiderhead project-open --directory ./project"
+  },
+  {
+   "command": "project-archive",
+   "section": "project",
+   "en": [
+    "pack the project into an archive",
+    "move a project to another machine",
+    "back up a project"
+   ],
+   "ru": [
+    "заархивировать проект",
+    "перенести проект на другой компьютер",
+    "резервная копия проекта"
+   ],
+   "example": "spiderhead project-archive --project ./project --out project-archive.zip"
+  },
+  {
+   "command": "project-archive-list",
+   "section": "project",
+   "en": [
+    "what is inside a project archive",
+    "verify the archive",
+    "list contents of a backup"
+   ],
+   "ru": [
+    "что внутри архива проекта",
+    "проверить целостность архива",
+    "состав бэкапа проекта"
+   ],
+   "example": "spiderhead project-archive-list --archive project-archive.zip"
+  },
+  {
+   "command": "project-restore",
+   "section": "project",
+   "en": [
+    "unpack a project archive",
+    "restore from backup",
+    "bring back a project"
+   ],
+   "ru": [
+    "восстановить проект из архива",
+    "развернуть бэкап проекта",
+    "распаковать проект"
+   ],
+   "example": "spiderhead project-restore --archive project-archive.zip --to ./restored"
+  },
+  {
+   "command": "project-update",
+   "section": "project",
+   "en": [
+    "rename a project",
+    "change the label",
+    "change the project name"
+   ],
+   "ru": [
+    "переименовать проект",
+    "сменить название проекта",
+    "изменить метку"
+   ],
+   "example": "spiderhead project-update --directory ./project --label Example --expected-revision 1"
+  },
+  {
+   "command": "project-delete",
+   "section": "project",
+   "en": [
+    "remove a project to Trash",
+    "delete a project",
+    "get rid of a site workspace"
+   ],
+   "ru": [
+    "удалить проект",
+    "убрать проект в корзину",
+    "стереть ненужный проект"
+   ],
+   "example": "spiderhead project-delete --directory ./project"
+  },
+  {
+   "command": "project-settings",
+   "section": "project",
+   "en": [
+    "current project settings",
+    "view project configuration",
+    "settings revision"
+   ],
+   "ru": [
+    "настройки проекта",
+    "посмотреть параметры проекта",
+    "какая ревизия настроек"
+   ],
+   "example": "spiderhead project-settings --directory ./project"
+  },
+  {
+   "command": "project-settings-proposals",
+   "section": "project",
+   "en": [
+    "pending settings changes",
+    "settings changes waiting",
+    "list of suggested settings"
+   ],
+   "ru": [
+    "предложенные изменения настроек",
+    "что ждёт согласования",
+    "список предложений по настройкам"
+   ],
+   "example": "spiderhead project-settings-proposals --directory ./project"
+  },
+  {
+   "command": "project-settings-review",
+   "section": "project",
+   "en": [
+    "approve or deny a settings change",
+    "accept or reject a settings request",
+    "sign off a setting"
+   ],
+   "ru": [
+    "одобрить изменение настроек",
+    "отклонить предложение",
+    "согласовать настройки"
+   ],
+   "example": "spiderhead project-settings-review --directory ./project --proposal-id p1 --decision approve --expected-revision 1"
+  },
+  {
+   "command": "project-settings-propose",
+   "section": "project",
+   "en": [
+    "suggest a settings change for approval",
+    "request a config change",
+    "ask the owner to change limits"
+   ],
+   "ru": [
+    "предложить изменить настройки",
+    "изменить лимит краула с согласованием",
+    "заявка на настройки"
+   ],
+   "example": "spiderhead project-settings-propose --help"
+  },
+  {
+   "command": "project-action-log",
+   "section": "project",
+   "en": [
+    "who changed what in the project",
+    "audit trail",
+    "history of actions"
+   ],
+   "ru": [
+    "журнал действий в проекте",
+    "кто что менял",
+    "история операций"
+   ],
+   "example": "spiderhead project-action-log --directory ./project --limit 20"
+  },
+  {
+   "command": "project-agent-heartbeat",
+   "section": "project",
+   "en": [
+    "mark that an agent is active",
+    "agent activity timestamp",
+    "ping the project"
+   ],
+   "ru": [
+    "отметить что агент работает",
+    "пульс агента",
+    "метка активности агента"
+   ],
+   "example": "spiderhead project-agent-heartbeat --directory ./project"
+  },
+  {
+   "command": "project-sources-link",
+   "section": "project",
+   "en": [
+    "connect Search Console or Metrika to the project",
+    "bind a counter or property",
+    "attach analytics to a site"
+   ],
+   "ru": [
+    "привязать GSC или Метрику к проекту",
+    "подключить источник данных",
+    "указать счётчик для проекта"
+   ],
+   "example": "spiderhead project-sources-link --directory ./project --service gsc --resource sc-domain:example.com"
+  },
+  {
+   "command": "project-sources-unlink",
+   "section": "project",
+   "en": [
+    "disconnect a data source",
+    "remove a data binding",
+    "detach analytics"
+   ],
+   "ru": [
+    "отвязать источник от проекта",
+    "убрать счётчик из проекта",
+    "отключить GSC у проекта"
+   ],
+   "example": "spiderhead project-sources-unlink --directory ./project --service gsc --resource sc-domain:example.com"
+  },
+  {
+   "command": "project-sources-list",
+   "section": "project",
+   "en": [
+    "which data sources are connected",
+    "connected services of a project",
+    "which counters are bound"
+   ],
+   "ru": [
+    "какие источники подключены к проекту",
+    "список привязок",
+    "какие счётчики у проекта"
+   ],
+   "example": "spiderhead project-sources-list --directory ./project"
+  },
+  {
+   "command": "remediation-create",
+   "section": "project",
+   "en": [
+    "start a ledger of fixes",
+    "track errors until fixed",
+    "new issue tracker for fixes"
+   ],
+   "ru": [
+    "завести журнал исправлений",
+    "учёт доработок по ошибкам",
+    "реестр проблем до закрытия"
+   ],
+   "example": "spiderhead remediation-create --path fixes.sqlite --project-dir ./project --producer-build 0000000000000000000000000000000000000000"
+  },
+  {
+   "command": "remediation-ingest",
+   "section": "project",
+   "en": [
+    "load audit issues into the fix ledger",
+    "put scan errors into the tracker",
+    "import findings to track"
+   ],
+   "ru": [
+    "загрузить ошибки аудита в журнал исправлений",
+    "добавить скан в реестр проблем",
+    "импортировать замечания"
+   ],
+   "example": "spiderhead remediation-ingest --ledger fixes.sqlite --scan site.sqlite"
+  },
+  {
+   "command": "remediation-summary",
+   "section": "project",
+   "en": [
+    "how much is fixed",
+    "recheck coverage",
+    "how many issues are closed"
+   ],
+   "ru": [
+    "сколько проблем исправлено",
+    "сводка по доработкам",
+    "что ещё не перепроверено"
+   ],
+   "example": "spiderhead remediation-summary --ledger fixes.sqlite"
+  },
+  {
+   "command": "remediation-cases",
+   "section": "project",
+   "en": [
+    "list cases and decisions in the ledger",
+    "tracked issues list",
+    "decision history of an error"
+   ],
+   "ru": [
+    "список кейсов исправлений",
+    "история решений по ошибке",
+    "открытые проблемы в журнале"
+   ],
+   "example": "spiderhead remediation-cases --ledger fixes.sqlite --limit 50"
+  },
+  {
+   "command": "remediation-transition",
+   "section": "project",
+   "en": [
+    "change the status of an issue",
+    "mark as accepted or won't fix",
+    "accept or close an issue"
+   ],
+   "ru": [
+    "сменить статус ошибки",
+    "закрыть проблему с причиной",
+    "отметить что не будем чинить"
+   ],
+   "example": "spiderhead remediation-transition --ledger fixes.sqlite --occurrence-key KEY --state accepted --actor specialist --reason \"agreed with developer\" --expected-revision 1"
+  },
+  {
+   "command": "remediation-record-verification",
+   "section": "project",
+   "en": [
+    "attach proof that it is fixed",
+    "store evidence of a fix",
+    "proof for a closed issue"
+   ],
+   "ru": [
+    "приложить подтверждение исправления",
+    "записать результат перепроверки",
+    "доказательство что починили"
+   ],
+   "example": "spiderhead remediation-record-verification --ledger fixes.sqlite --verification-path verification.json --actor specialist --expected-revision 1"
+  },
+  {
+   "command": "remediation-recheck",
+   "section": "project",
+   "en": [
+    "recheck only the pending issues",
+    "retest only tracked problems",
+    "check again after fixes"
+   ],
+   "ru": [
+    "перепроверить только открытые проблемы",
+    "точечная проверка после правок",
+    "проверить исправления из журнала"
+   ],
+   "example": "spiderhead remediation-recheck --ledger fixes.sqlite --baseline audit.json --occurrence-keys '[\"KEY\"]' --actor specialist --expected-revision 1 --out-dir ./recheck"
+  },
+  {
+   "command": "remediation-report",
+   "section": "project",
+   "en": [
+    "before and after report of fixes",
+    "report of completed fixes",
+    "show the client what was fixed"
+   ],
+   "ru": [
+    "отчёт о выполненных исправлениях",
+    "было и стало по доработкам",
+    "отчитаться что починили"
+   ],
+   "example": "spiderhead remediation-report --ledger fixes.sqlite --out-dir ./fix-report"
+  },
+  {
+   "command": "project-observe",
+   "section": "project",
+   "en": [
+    "full overview of project state for an agent",
+    "everything about the project at once",
+    "execution log of a project"
+   ],
+   "ru": [
+    "общий снимок состояния проекта",
+    "всё о проекте одним ответом",
+    "хвост лога выполнения"
+   ],
+   "example": "spiderhead project-observe --directory ./project"
+  },
+  {
+   "command": "project-inbox-submit",
+   "section": "project",
+   "en": [
+    "leave a note or question in the project",
+    "send a note to the agent",
+    "add a question for later"
+   ],
+   "ru": [
+    "оставить заметку в проекте",
+    "задать вопрос агенту",
+    "предложить цель"
+   ],
+   "example": "spiderhead project-inbox-submit --directory ./project --text \"Check the blog pagination\" --kind note"
+  },
+  {
+   "command": "project-inbox-list",
+   "section": "project",
+   "en": [
+    "incoming notes of the project",
+    "unread notes and questions",
+    "messages left in the project"
+   ],
+   "ru": [
+    "входящие заметки проекта",
+    "что мне написали",
+    "непрочитанные вопросы"
+   ],
+   "example": "spiderhead project-inbox-list --directory ./project --consumer agent"
+  },
+  {
+   "command": "project-inbox-read",
+   "section": "project",
+   "en": [
+    "mark a note as inspected",
+    "open inbox entries",
+    "record that a note was seen"
+   ],
+   "ru": [
+    "отметить заметку прочитанной",
+    "открыть входящие записи",
+    "зафиксировать что посмотрел"
+   ],
+   "example": "spiderhead project-inbox-read --directory ./project --consumer agent --entry-ids e1"
+  },
+  {
+   "command": "project-inbox-acknowledge",
+   "section": "project",
+   "en": [
+    "confirm a note is received",
+    "acknowledge a message",
+    "confirm delivery"
+   ],
+   "ru": [
+    "подтвердить получение заметки",
+    "квитировать сообщение",
+    "принял к сведению"
+   ],
+   "example": "spiderhead project-inbox-acknowledge --directory ./project --consumer agent --entry-ids e1"
+  },
+  {
+   "command": "project-inbox-goal",
+   "section": "project",
+   "en": [
+    "accept or complete a proposed goal",
+    "take a goal into work",
+    "close a goal"
+   ],
+   "ru": [
+    "принять предложенную цель",
+    "отметить цель выполненной",
+    "взять цель в работу"
+   ],
+   "example": "spiderhead project-inbox-goal --directory ./project --entry-id e1 --state accepted"
+  },
+  {
+   "command": "project-inbox-triage",
+   "section": "project",
+   "en": [
+    "turn a note into a task or reject it",
+    "process incoming notes",
+    "convert a note to a task"
+   ],
+   "ru": [
+    "разобрать заметку в задачу",
+    "отклонить предложение из входящих",
+    "сортировка входящих"
+   ],
+   "example": "spiderhead project-inbox-triage --help"
+  },
+  {
+   "command": "project-inbox-unread",
+   "section": "project",
+   "en": [
+    "is there anything new in the inbox",
+    "new messages count",
+    "anything waiting for me"
+   ],
+   "ru": [
+    "есть ли новые сообщения",
+    "счётчик непрочитанного",
+    "что нового в проекте"
+   ],
+   "example": "spiderhead project-inbox-unread --directory ./project --consumer agent"
+  },
+  {
+   "command": "project-event-append",
+   "section": "project",
+   "en": [
+    "write an event to the project journal",
+    "add a journal entry",
+    "log that work was done"
+   ],
+   "ru": [
+    "записать событие в журнал проекта",
+    "добавить запись о правке",
+    "отметить что сделано в хронике"
+   ],
+   "example": "spiderhead project-event-append --directory ./project --source user --actor user --text \"Redirects deployed\""
+  },
+  {
+   "command": "project-event-page",
+   "section": "project",
+   "en": [
+    "read the project journal",
+    "wait for new events",
+    "project history feed"
+   ],
+   "ru": [
+    "читать журнал событий проекта",
+    "ждать новых событий",
+    "хроника проекта"
+   ],
+   "example": "spiderhead project-event-page --directory ./project --limit 20"
+  },
+  {
+   "command": "workflow-start",
+   "section": "project",
+   "en": [
+    "begin a multi-step scenario run",
+    "start a step by step process",
+    "launch a procedure"
+   ],
+   "ru": [
+    "начать пошаговый сценарий",
+    "запустить регламент по шагам",
+    "открыть прогон процесса"
+   ],
+   "example": "spiderhead workflow-start --help"
+  },
+  {
+   "command": "workflow-checkpoint",
+   "section": "project",
+   "en": [
+    "save the result of a step",
+    "mark a step as done",
+    "store step outcome"
+   ],
+   "ru": [
+    "сохранить результат шага",
+    "отметить этап пройденным",
+    "контрольная точка сценария"
+   ],
+   "example": "spiderhead workflow-checkpoint --directory ./project --run-id r1 --step-id crawl --state completed --expected-revision 1"
+  },
+  {
+   "command": "workflow-status",
+   "section": "project",
+   "en": [
+    "which step is next",
+    "resume point of a scenario",
+    "where did the process stop"
+   ],
+   "ru": [
+    "какой шаг следующий",
+    "где прервались в сценарии",
+    "статус прогона процесса"
+   ],
+   "example": "spiderhead workflow-status --directory ./project"
+  },
+  {
+   "command": "workflow-execute",
+   "section": "project",
+   "en": [
+    "record an already known sequence of step results",
+    "checkpoint several steps at once",
+    "log a finished procedure"
+   ],
+   "ru": [
+    "записать готовую цепочку шагов",
+    "зафиксировать выполненный сценарий целиком",
+    "чекпоинты пачкой"
+   ],
+   "example": "spiderhead workflow-execute --help"
+  },
+  {
+   "command": "workflow-resume",
+   "section": "project",
+   "en": [
+    "continue an interrupted scenario",
+    "pick up after an interruption",
+    "reopen the stopped step"
+   ],
+   "ru": [
+    "продолжить прерванный сценарий",
+    "подхватить за другим агентом",
+    "возобновить шаг"
+   ],
+   "example": "spiderhead workflow-resume --directory ./project --run-id r1 --expected-revision 1"
+  },
+  {
+   "command": "project-facts",
+   "section": "project",
+   "en": [
+    "record the site's stack",
+    "detect CMS facts for the project",
+    "save CMS and framework of the project"
+   ],
+   "ru": [
+    "записать стек сайта в проект",
+    "факты о технологиях проекта",
+    "указать CMS проекта"
+   ],
+   "example": "spiderhead project-facts --directory ./project --detect"
+  },
+  {
+   "command": "project-checklist-init",
+   "section": "project",
+   "en": [
+    "create a checklist for the project",
+    "set up the audit checklist",
+    "list of checks to do"
+   ],
+   "ru": [
+    "создать чек-лист проекта",
+    "завести список проверок",
+    "инициализировать план аудита"
+   ],
+   "example": "spiderhead project-checklist-init --directory ./project"
+  },
+  {
+   "command": "project-checklist-update",
+   "section": "project",
+   "en": [
+    "add or edit a checklist item",
+    "add a task to the checklist",
+    "custom check item"
+   ],
+   "ru": [
+    "добавить пункт в чек-лист",
+    "изменить задачу чек-листа",
+    "своя проверка в плане"
+   ],
+   "example": "spiderhead project-checklist-update --help"
+  },
+  {
+   "command": "project-checklist-record",
+   "section": "project",
+   "en": [
+    "mark a checklist item with evidence",
+    "tick off a check",
+    "write down check result"
+   ],
+   "ru": [
+    "отметить пункт чек-листа выполненным",
+    "записать доказательство по пункту",
+    "результат проверки в чек-лист"
+   ],
+   "example": "spiderhead project-checklist-record --help"
+  },
+  {
+   "command": "project-priorities",
+   "section": "project",
+   "en": [
+    "what to check first for this stack",
+    "what matters most here",
+    "order of work"
+   ],
+   "ru": [
+    "приоритеты проверок под стек",
+    "с чего начать работу по сайту",
+    "расставить приоритеты"
+   ],
+   "example": "spiderhead project-priorities --directory ./project"
+  },
+  {
+   "command": "project-view-list",
+   "section": "project",
+   "en": [
+    "saved issue filters",
+    "list saved views",
+    "available issue slices"
+   ],
+   "ru": [
+    "сохранённые фильтры замечаний",
+    "список видов",
+    "какие срезы ошибок есть"
+   ],
+   "example": "spiderhead project-view-list --directory ./project"
+  },
+  {
+   "command": "project-view-show",
+   "section": "project",
+   "en": [
+    "open one saved filter",
+    "see a saved view",
+    "filter definition"
+   ],
+   "ru": [
+    "показать сохранённый вид",
+    "условия фильтра",
+    "что внутри среза"
+   ],
+   "example": "spiderhead project-view-show --directory ./project --name critical"
+  },
+  {
+   "command": "project-view-save",
+   "section": "project",
+   "en": [
+    "save a filter of issues",
+    "create an issue view",
+    "remember a filter"
+   ],
+   "ru": [
+    "сохранить фильтр ошибок",
+    "создать свой вид замечаний",
+    "запомнить срез"
+   ],
+   "example": "spiderhead project-view-save --help"
+  },
+  {
+   "command": "project-view-delete",
+   "section": "project",
+   "en": [
+    "delete a saved filter",
+    "remove a saved view",
+    "drop a filter"
+   ],
+   "ru": [
+    "удалить сохранённый вид",
+    "убрать фильтр",
+    "стереть срез замечаний"
+   ],
+   "example": "spiderhead project-view-delete --directory ./project --name critical --expected-revision 1"
+  },
+  {
+   "command": "project-view-rename",
+   "section": "project",
+   "en": [
+    "rename a saved filter",
+    "change a view name",
+    "new filter title"
+   ],
+   "ru": [
+    "переименовать вид",
+    "сменить имя фильтра",
+    "новое название среза"
+   ],
+   "example": "spiderhead project-view-rename --directory ./project --name critical --new-name urgent --expected-revision 1"
+  },
+  {
+   "command": "project-policy",
+   "section": "project",
+   "en": [
+    "crawl defaults and size limits of the project",
+    "crawl limits for a site",
+    "large crawl threshold"
+   ],
+   "ru": [
+    "лимиты краула проекта",
+    "порог большого обхода",
+    "настройки обхода по умолчанию для проекта"
+   ],
+   "example": "spiderhead project-policy --directory ./project"
+  },
+  {
+   "command": "project-prepare",
+   "section": "project",
+   "en": [
+    "first crawl of an existing project",
+    "initial crawl for the project",
+    "collect baseline data"
+   ],
+   "ru": [
+    "подготовить проект первым обходом",
+    "собрать начальные данные проекта",
+    "покрытие sitemap для проекта"
+   ],
+   "example": "spiderhead project-prepare --directory ./project --max-urls 500"
+  },
+  {
+   "command": "project-competitors-add",
+   "section": "project",
+   "en": [
+    "add competitor sites to the project",
+    "register rival sites",
+    "track competitors"
+   ],
+   "ru": [
+    "добавить конкурентов в проект",
+    "записать сайты конкурентов",
+    "список соперников"
+   ],
+   "example": "spiderhead project-competitors-add --directory ./project --url https://example.org/"
+  },
+  {
+   "command": "project-competitors-list",
+   "section": "project",
+   "en": [
+    "list recorded competitors",
+    "who are the competitors",
+    "recorded rivals"
+   ],
+   "ru": [
+    "список конкурентов проекта",
+    "кто записан в конкуренты",
+    "какие соперники добавлены"
+   ],
+   "example": "spiderhead project-competitors-list --directory ./project"
+  },
+  {
+   "command": "project-competitors-remove",
+   "section": "project",
+   "en": [
+    "drop a competitor",
+    "delete a rival from the list",
+    "stop tracking a competitor"
+   ],
+   "ru": [
+    "убрать конкурента из списка",
+    "удалить соперника из проекта",
+    "исключить сайт из сравнения"
+   ],
+   "example": "spiderhead project-competitors-remove --directory ./project --url https://example.org/"
+  },
+  {
+   "command": "project-competitors-scan",
+   "section": "project",
+   "en": [
+    "crawl competitor sites",
+    "audit rival sites",
+    "crawl the competition"
+   ],
+   "ru": [
+    "просканировать конкурентов",
+    "обойти сайты конкурентов",
+    "краул соперников по задаче"
+   ],
+   "example": "spiderhead project-competitors-scan --directory ./project --task-id t1 --expected-revision 1 --confirm"
+  },
+  {
+   "command": "project-competitors-scan-status",
+   "section": "project",
+   "en": [
+    "progress of competitor crawl",
+    "is the rival crawl finished",
+    "competitor crawl state"
+   ],
+   "ru": [
+    "прогресс обхода конкурентов",
+    "готов ли скан соперников",
+    "статус краула конкурентов"
+   ],
+   "example": "spiderhead project-competitors-scan-status --directory ./project --run-id r1"
+  },
+  {
+   "command": "project-competitors-scan-cancel",
+   "section": "project",
+   "en": [
+    "stop competitor crawl",
+    "abort rival crawl",
+    "cancel competitor scan"
+   ],
+   "ru": [
+    "остановить обход конкурентов",
+    "отменить скан соперников",
+    "прервать краул конкурентов"
+   ],
+   "example": "spiderhead project-competitors-scan-cancel --directory ./project --run-id r1"
+  },
+  {
+   "command": "project-export",
+   "section": "project",
+   "en": [
+    "export project tasks to a file",
+    "tasks to Excel",
+    "download task list"
+   ],
+   "ru": [
+    "выгрузить задачи проекта в Excel",
+    "экспорт комментариев и истории задач",
+    "задачи в CSV"
+   ],
+   "example": "spiderhead project-export --directory ./project --dataset tasks --format xlsx --output tasks.xlsx"
+  },
+  {
+   "command": "project-export-status",
+   "section": "project",
+   "en": [
+    "is the task export ready",
+    "export job progress",
+    "is the file ready"
+   ],
+   "ru": [
+    "готова ли выгрузка задач",
+    "прогресс экспорта проекта",
+    "статус задания на экспорт"
+   ],
+   "example": "spiderhead project-export-status --directory ./project --job-id j1"
+  },
+  {
+   "command": "project-export-cancel",
+   "section": "project",
+   "en": [
+    "cancel a running export",
+    "stop the export job",
+    "abort file generation"
+   ],
+   "ru": [
+    "отменить выгрузку задач",
+    "остановить экспорт проекта",
+    "прервать формирование файла"
+   ],
+   "example": "spiderhead project-export-cancel --directory ./project --job-id j1"
+  },
+  {
+   "command": "project-exports-page",
+   "section": "project",
+   "en": [
+    "history of exports",
+    "earlier exports",
+    "list of exported files"
+   ],
+   "ru": [
+    "история выгрузок проекта",
+    "что уже экспортировали",
+    "прошлые файлы экспорта"
+   ],
+   "example": "spiderhead project-exports-page --directory ./project"
+  },
+  {
+   "command": "project-activity",
+   "section": "project",
+   "en": [
+    "what is happening in the project now",
+    "current work in the project",
+    "live activity"
+   ],
+   "ru": [
+    "что сейчас происходит в проекте",
+    "текущая активность",
+    "идёт ли работа по сайтам"
+   ],
+   "example": "spiderhead project-activity --directory ./project"
+  },
+  {
+   "command": "project-checklist-page",
+   "section": "project",
+   "en": [
+    "browse and search the checklist",
+    "look through the checklist",
+    "pending checks"
+   ],
+   "ru": [
+    "посмотреть чек-лист проекта",
+    "поиск по задачам чек-листа",
+    "список невыполненных проверок"
+   ],
+   "example": "spiderhead project-checklist-page --directory ./project --limit 50"
+  },
+  {
+   "command": "project-task-detail",
+   "section": "project",
+   "en": [
+    "open one task with its history",
+    "open a task",
+    "evidence behind a task"
+   ],
+   "ru": [
+    "открыть задачу подробно",
+    "история задачи",
+    "доказательства по пункту"
+   ],
+   "example": "spiderhead project-task-detail --directory ./project --task-id t1"
+  },
+  {
+   "command": "project-task-comment",
+   "section": "project",
+   "en": [
+    "comment on a task",
+    "leave a remark on a task",
+    "note progress on a task"
+   ],
+   "ru": [
+    "добавить комментарий к задаче",
+    "написать по задаче",
+    "заметка к пункту"
+   ],
+   "example": "spiderhead project-task-comment --directory ./project --task-id t1 --expected-revision 1 --actor specialist --text \"Sent to developer\""
+  },
+  {
+   "command": "project-scans",
+   "section": "project",
+   "en": [
+    "scans stored in the project",
+    "crawls of this project",
+    "scan history of a site"
+   ],
+   "ru": [
+    "сканы проекта",
+    "какие обходы есть у сайта в проекте",
+    "история краулов проекта"
+   ],
+   "example": "spiderhead project-scans --directory ./project"
+  },
+  {
+   "command": "project",
+   "section": "project",
+   "en": [
+    "project workspace commands",
+    "manage projects and tasks",
+    "site workspace commands"
+   ],
+   "ru": [
+    "работа с проектами",
+    "вести сайт и задачи",
+    "команды проекта"
+   ],
+   "example": "spiderhead project status --directory ./project"
+  },
+  {
+   "command": "audit-workflow",
+   "section": "project",
+   "en": [
+    "guided audit from start to report",
+    "one entry point for a project audit",
+    "run an audit end to end"
+   ],
+   "ru": [
+    "провести аудит по шагам от старта до отчёта",
+    "пошаговый аудит проекта",
+    "единый сценарий аудита"
+   ],
+   "example": "spiderhead audit-workflow --directory ./project --action status"
+  },
+  {
+   "command": "schedule-set",
+   "section": "watch",
+   "en": [
+    "crawl the site every week",
+    "change the schedule",
+    "weekly automatic crawl"
+   ],
+   "ru": [
+    "обходить сайт по расписанию",
+    "настроить регулярный краул",
+    "проверять раз в неделю"
+   ],
+   "example": "spiderhead schedule-set --help"
+  },
+  {
+   "command": "schedule-show",
+   "section": "watch",
+   "en": [
+    "when is the next scheduled scan",
+    "next automatic scan",
+    "current crawl schedule"
+   ],
+   "ru": [
+    "когда следующий автоскан",
+    "посмотреть расписание",
+    "настройки регулярного обхода"
+   ],
+   "example": "spiderhead schedule-show --directory ./project"
+  },
+  {
+   "command": "monitor-status",
+   "section": "watch",
+   "en": [
+    "is monitoring set up",
+    "last monitoring checkpoint",
+    "is monitoring on"
+   ],
+   "ru": [
+    "статус мониторинга",
+    "когда последний раз проверяли",
+    "включено ли слежение"
+   ],
+   "example": "spiderhead monitor-status --directory ./project"
+  },
+  {
+   "command": "monitor-configure",
+   "section": "watch",
+   "en": [
+    "set up site change monitoring",
+    "watch a site for breakage",
+    "alert rules"
+   ],
+   "ru": [
+    "настроить мониторинг изменений",
+    "следить за сайтом",
+    "правила оповещения о поломках"
+   ],
+   "example": "spiderhead monitor-configure --help"
+  },
+  {
+   "command": "monitor-run",
+   "section": "watch",
+   "en": [
+    "record what changed since the last scan",
+    "detect changes between crawls",
+    "what broke since yesterday"
+   ],
+   "ru": [
+    "зафиксировать изменения с прошлого скана",
+    "прогон мониторинга",
+    "что сломалось со вчера"
+   ],
+   "example": "spiderhead monitor-run --help"
+  },
+  {
+   "command": "monitor-collect",
+   "section": "watch",
+   "en": [
+    "collect data for a claimed monitoring run",
+    "execute planned monitoring",
+    "preview monitoring plan"
+   ],
+   "ru": [
+    "собрать данные мониторинга",
+    "выполнить запланированную проверку изменений",
+    "предпросмотр плана мониторинга"
+   ],
+   "example": "spiderhead monitor-collect --directory ./project --expected-revision 1"
+  },
+  {
+   "command": "monitor-local-deliver",
+   "section": "watch",
+   "en": [
+    "mark monitoring result as delivered locally",
+    "record that alert was delivered",
+    "avoid repeated notification"
+   ],
+   "ru": [
+    "отметить доставку результата мониторинга",
+    "локальная квитанция прогона",
+    "чтобы не уведомлять повторно"
+   ],
+   "example": "spiderhead monitor-local-deliver --directory ./project --expected-revision 1 --input '{\"scan_id\":\"scan-1\"}'"
+  },
+  {
+   "command": "monitor-schedule",
+   "section": "watch",
+   "en": [
+    "claim or recover a monitoring run",
+    "reserve a monitoring run",
+    "recover a stuck run"
+   ],
+   "ru": [
+    "занять очередной прогон мониторинга",
+    "восстановить зависший запуск слежения",
+    "план следующей проверки"
+   ],
+   "example": "spiderhead monitor-schedule --help"
+  },
+  {
+   "command": "schedule-run-due",
+   "section": "watch",
+   "en": [
+    "run overdue scheduled scans now",
+    "run planned scans now",
+    "catch up on missed crawls"
+   ],
+   "ru": [
+    "запустить сканы по расписанию",
+    "выполнить просроченный обход",
+    "дёрнуть плановую проверку"
+   ],
+   "example": "spiderhead schedule-run-due --directory ./project"
+  },
+  {
+   "command": "schedule-install",
+   "section": "watch",
+   "en": [
+    "create a cron or launchd entry",
+    "autorun via cron",
+    "periodic launch setup"
+   ],
+   "ru": [
+    "добавить в cron",
+    "сделать автозапуск через launchd",
+    "задача в планировщике Windows"
+   ],
+   "example": "spiderhead schedule-install --directory ./project --kind cron"
+  },
+  {
+   "command": "schedule-uninstall",
+   "section": "watch",
+   "en": [
+    "remove the autorun trigger",
+    "disable autorun",
+    "remove the cron job"
+   ],
+   "ru": [
+    "убрать из cron",
+    "удалить автозапуск",
+    "отключить задачу планировщика"
+   ],
+   "example": "spiderhead schedule-uninstall --directory ./project --kind cron"
+  },
+  {
+   "command": "start",
+   "section": "setup",
+   "en": [
+    "check my site",
+    "where to start",
+    "where to begin",
+    "what to do next",
+    "I don't know which command"
+   ],
+   "ru": [
+    "проверь мой сайт",
+    "с чего начать",
+    "что делать дальше",
+    "как этим пользоваться"
+   ],
+   "example": "spiderhead start --url https://example.com/"
+  },
+  {
+   "command": "find",
+   "section": "setup",
+   "en": [
+    "which command do I need",
+    "search commands",
+    "how do I do it"
+   ],
+   "ru": [
+    "какая команда нужна",
+    "поиск команды",
+    "как это сделать"
+   ],
+   "example": "spiderhead find broken links"
+  },
+  {
+   "command": "doctor",
+   "section": "setup",
+   "en": [
+    "is everything installed correctly",
+    "environment problems",
+    "tool does not start"
+   ],
+   "ru": [
+    "проверить установку",
+    "почему не запускается",
+    "диагностика окружения"
+   ],
+   "example": "spiderhead doctor"
+  },
+  {
+   "command": "version",
+   "section": "setup",
+   "en": [
+    "which version is installed",
+    "installed release number",
+    "build info"
+   ],
+   "ru": [
+    "какая версия установлена",
+    "номер версии и форматы",
+    "сведения о сборке"
+   ],
+   "example": "spiderhead version"
+  },
+  {
+   "command": "update-check",
+   "section": "setup",
+   "en": [
+    "is there a new release",
+    "check for updates",
+    "am I on the latest version"
+   ],
+   "ru": [
+    "есть ли обновление",
+    "проверить новую версию",
+    "вышел ли релиз"
+   ],
+   "example": "spiderhead update-check --consent"
+  },
+  {
+   "command": "update-download",
+   "section": "setup",
+   "en": [
+    "download the new release",
+    "upgrade the tool",
+    "get the latest build"
+   ],
+   "ru": [
+    "скачать обновление",
+    "загрузить новый релиз",
+    "обновить программу"
+   ],
+   "example": "spiderhead update-download --consent --tag v1.2.3 --asset spiderhead-macos.tar.gz --out ./download"
+  },
+  {
+   "command": "mcp",
+   "section": "setup",
+   "en": [
+    "connect to Claude or Cursor",
+    "run the MCP server",
+    "add to an AI client"
+   ],
+   "ru": [
+    "подключить к Claude или Cursor",
+    "запустить MCP-сервер",
+    "настройка для агента"
+   ],
+   "example": "spiderhead mcp config --client claude-code"
+  },
+  {
+   "command": "skill-list",
+   "section": "setup",
+   "en": [
+    "available method playbooks",
+    "how-to guides available",
+    "method library"
+   ],
+   "ru": [
+    "какие есть методички",
+    "список скиллов",
+    "инструкции по SEO-методам"
+   ],
+   "example": "spiderhead skill-list"
+  },
+  {
+   "command": "skill-show",
+   "section": "setup",
+   "en": [
+    "read one playbook",
+    "open a method guide",
+    "instructions for a task"
+   ],
+   "ru": [
+    "прочитать методичку",
+    "открыть текст скилла",
+    "как делать эту проверку по инструкции"
+   ],
+   "example": "spiderhead skill-show --name tech-audit"
+  },
+  {
+   "command": "scenario-list",
+   "section": "setup",
+   "en": [
+    "ready workflows step by step",
+    "predefined processes",
+    "step by step recipes"
+   ],
+   "ru": [
+    "готовые сценарии работы",
+    "список пошаговых процессов",
+    "какие регламенты есть"
+   ],
+   "example": "spiderhead scenario-list"
+  },
+  {
+   "command": "scenario-show",
+   "section": "setup",
+   "en": [
+    "read the steps of a workflow",
+    "view a recipe",
+    "steps of a process"
+   ],
+   "ru": [
+    "шаги сценария",
+    "открыть регламент процесса",
+    "что входит в сценарий"
+   ],
+   "example": "spiderhead scenario-show --name agent-readiness"
+  },
+  {
+   "command": "skill",
+   "section": "setup",
+   "en": [
+    "playbook commands",
+    "method guide commands",
+    "how-to library"
+   ],
+   "ru": [
+    "команды по методичкам",
+    "работа со скиллами",
+    "раздел инструкций"
+   ],
+   "example": "spiderhead skill list"
+  },
+  {
+   "command": "scenario",
+   "section": "setup",
+   "en": [
+    "workflow commands",
+    "process recipe commands",
+    "workflow library"
+   ],
+   "ru": [
+    "команды по сценариям",
+    "работа с регламентами процессов",
+    "раздел сценариев"
+   ],
+   "example": "spiderhead scenario show --name agent-readiness"
+  },
+  {
+   "command": "spend-report",
+   "section": "setup",
+   "en": [
+    "how much money did paid APIs cost",
+    "monthly API costs",
+    "where the budget went"
+   ],
+   "ru": [
+    "сколько потратили на API",
+    "расходы на платные источники",
+    "траты за месяц"
+   ],
+   "example": "spiderhead spend-report --since 2026-12-01"
+  },
+  {
+   "command": "sources-doctor",
+   "section": "setup",
+   "en": [
+    "are API keys configured",
+    "why a data source does not work",
+    "credentials status"
+   ],
+   "ru": [
+    "настроены ли ключи API",
+    "почему не работает источник",
+    "проверить доступы"
+   ],
+   "example": "spiderhead sources-doctor"
+  },
+  {
+   "command": "dataforseo-estimate",
+   "section": "setup",
+   "en": [
+    "how much will a DataForSEO request cost",
+    "price quote before paying",
+    "cost before running"
+   ],
+   "ru": [
+    "сколько будет стоить запрос DataForSEO",
+    "посчитать цену до запуска",
+    "смета по API"
+   ],
+   "example": "spiderhead dataforseo-estimate --operation google-serp --query-count 100"
+  },
+  {
+   "command": "provider-replay",
+   "section": "setup",
+   "en": [
+    "reuse collected provider data without paying again",
+    "reuse paid data offline",
+    "no second charge"
+   ],
+   "ru": [
+    "повторно использовать собранные данные без запроса",
+    "склеить сохранённую выгрузку со сканом",
+    "без повторной оплаты"
+   ],
+   "example": "spiderhead provider-replay --scan site.sqlite --evidence-file evidence.json --out-dir ./replay"
+  },
+  {
+   "command": "provider-auth",
+   "section": "setup",
+   "en": [
+    "log in to Search Console",
+    "OAuth for Google",
+    "sign in to Google"
+   ],
+   "ru": [
+    "авторизоваться в Search Console",
+    "подключить Google по OAuth",
+    "отозвать доступ GSC"
+   ],
+   "example": "spiderhead provider-auth --provider gsc --action status"
+  },
+  {
+   "command": "provider-credential",
+   "section": "setup",
+   "en": [
+    "check or revoke a stored key",
+    "is a token stored",
+    "delete saved access"
+   ],
+   "ru": [
+    "проверить или отозвать ключ",
+    "есть ли токен",
+    "удалить сохранённый доступ"
+   ],
+   "example": "spiderhead provider-credential --provider gsc --component service_account --action status"
+  },
+  {
+   "command": "provider-discover",
+   "section": "setup",
+   "en": [
+    "which sites and counters can the account see",
+    "available properties of my account",
+    "find my counters and sites"
+   ],
+   "ru": [
+    "какие сайты и проекты доступны аккаунту",
+    "найти свои ресурсы у провайдера",
+    "список свойств GSC"
+   ],
+   "example": "spiderhead provider-discover --provider google"
+  },
+  {
+   "command": "provider-registry",
+   "section": "setup",
+   "en": [
+    "supported data providers and quotas",
+    "which APIs are supported",
+    "quota limits"
+   ],
+   "ru": [
+    "какие сервисы поддерживаются",
+    "лимиты и квоты провайдеров",
+    "список внешних API"
+   ],
+   "example": "spiderhead provider-registry"
+  },
+  {
+   "command": "provider-readiness",
+   "section": "setup",
+   "en": [
+    "what is ready to use without network",
+    "which keys are missing",
+    "offline setup check"
+   ],
+   "ru": [
+    "что готово к работе из источников",
+    "каких ключей не хватает",
+    "офлайн-проверка настроек"
+   ],
+   "example": "spiderhead provider-readiness"
+  },
+  {
+   "command": "provider-verify",
+   "section": "setup",
+   "en": [
+    "test that access really works",
+    "test the API connection",
+    "does my key work"
+   ],
+   "ru": [
+    "проверить что доступ реально работает",
+    "живая проверка ключа",
+    "тест подключения к сервису"
+   ],
+   "example": "spiderhead provider-verify --provider gsc"
+  },
+  {
+   "command": "provider-collect",
+   "section": "setup",
+   "en": [
+    "paid generic provider request with saved evidence",
+    "paid raw API request",
+    "fetch data with evidence"
+   ],
+   "ru": [
+    "платно собрать данные у провайдера",
+    "запрос к API с сохранением ответа",
+    "универсальный платный сбор"
+   ],
+   "example": "spiderhead provider-collect --help"
+  },
+  {
+   "command": "provider-artifact-read",
+   "section": "setup",
+   "en": [
+    "read a saved PageSpeed result",
+    "open stored PageSpeed output",
+    "saved service response"
+   ],
+   "ru": [
+    "прочитать сохранённый замер PageSpeed",
+    "открыть артефакт провайдера",
+    "посмотреть сырой ответ сервиса"
+   ],
+   "example": "spiderhead provider-artifact-read --help"
+  },
+  {
+   "command": "provider-join",
+   "section": "setup",
+   "en": [
+    "match provider URL rows with crawl pages",
+    "match service URLs to the crawl",
+    "unmatched addresses"
+   ],
+   "ru": [
+    "сопоставить URL из сервиса со страницами краула",
+    "склеить данные провайдера",
+    "какие адреса не нашлись"
+   ],
+   "example": "spiderhead provider-join --input '{\"crawl_pages\":[{\"url\":\"https://example.com/\"}],\"evidence_rows\":[{\"url\":\"https://example.com/\"}]}'"
+  },
+  {
+   "command": "tool-catalog",
+   "section": "setup",
+   "en": [
+    "search all tools and their arguments",
+    "list of MCP tools",
+    "find a tool for a task"
+   ],
+   "ru": [
+    "каталог инструментов",
+    "какие аргументы у инструмента",
+    "список всех инструментов MCP"
+   ],
+   "example": "spiderhead tool-catalog --query \"broken links\" --include-arguments"
+  },
+  {
+   "command": "tool-run",
+   "section": "setup",
+   "en": [
+    "run a tool by name",
+    "call a hidden MCP tool",
+    "execute any tool by its name"
+   ],
+   "ru": [
+    "запустить инструмент по имени",
+    "вызвать инструмент которого нет в клиенте",
+    "универсальный запуск"
+   ],
+   "example": "spiderhead tool-run --name seo_robots_check --arguments '{\"url\":\"https://example.com/\"}'"
+  },
+  {
+   "command": "commands",
+   "section": "setup",
+   "en": [
+    "list of commands",
+    "all commands",
+    "command sections"
+   ],
+   "ru": [
+    "список команд",
+    "все команды",
+    "разделы команд"
+   ],
+   "example": "spiderhead commands crawl"
+  }
+ ]
+}

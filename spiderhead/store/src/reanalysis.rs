@@ -150,13 +150,17 @@ fn validate_derived(con: &Connection) -> Result<(), StoreError> {
 }
 
 fn fsync_file(path: &Path) -> Result<(), StoreError> {
-    std::fs::File::open(path)?.sync_all()?;
+    // Windows flushes only a handle opened for writing.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(path)?
+        .sync_all()?;
     Ok(())
 }
 
 fn fsync_directory(path: &Path) -> Result<(), StoreError> {
     let parent = path.parent().map(Path::to_path_buf).unwrap_or_default();
-    std::fs::File::open(&parent)?.sync_all()?;
+    spiderhead_core::filesystem::sync_directory(&parent)?;
     Ok(())
 }
 

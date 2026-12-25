@@ -653,7 +653,7 @@ fn project_run(
     let pacer = ProjectOriginPacer::new(
         Some(project_root),
         url,
-        setting("speed", "min_delay_seconds", 0.5),
+        setting("speed", "min_delay_seconds", 1.0 / 3.0),
         ceiling,
     )
     .map_err(|e| ToolError::Failed(e.to_string()))?;
@@ -806,6 +806,7 @@ fn crawl_scan(
             };
             vec![(normalized, source.to_owned())]
         }
+        // The crawl itself adds the sitemaps of robots.txt (`sitemaps.auto_discover`).
         None => Vec::new(),
     };
     ensure_live_profile(settings)?;
@@ -1130,7 +1131,7 @@ fn resume_scan(
                 .get("speed")
                 .and_then(|s| s.get("min_delay_seconds"))
                 .and_then(Value::as_f64)
-                .unwrap_or(0.5),
+                .unwrap_or(1.0 / 3.0),
         };
         // A stored delay of 0 means "unpaced"; only the concurrency is checked then.
         let rate = if delay > 0.0 { 1.0 / delay } else { 1.0 };
@@ -1323,13 +1324,13 @@ fn spider_options(
             .to_owned(),
         min_delay: get(speed, "min_delay_seconds")
             .and_then(Value::as_f64)
-            .unwrap_or(0.5),
+            .unwrap_or(1.0 / 3.0),
         max_delay: get(speed, "max_delay_seconds")
             .and_then(Value::as_f64)
             .unwrap_or(60.0),
         concurrency: get(speed, "concurrency")
             .and_then(Value::as_i64)
-            .unwrap_or(1) as u32,
+            .unwrap_or(4) as u32,
         max_urls: get(limits, "max_urls")
             .and_then(Value::as_i64)
             .unwrap_or(50_000),
@@ -1376,6 +1377,20 @@ fn flag(header: &Map<String, Value>, name: &str, default: bool) -> bool {
     }
 }
 
+/// The summary without one row per check (200 KB for any site): the saved audit
+/// keeps them, and in the answer they buried the next step.
+fn brief_summary(mut summary: Map<String, Value>) -> Value {
+    if let Some(contract) = summary
+        .get_mut("evidence_contract")
+        .and_then(Value::as_object_mut)
+    {
+        if let Some(Value::Array(rows)) = contract.remove("capability_rows") {
+            contract.insert("capability_rows_total".into(), json!(rows.len()));
+        }
+    }
+    Value::Object(summary)
+}
+
 /// The operation document: audit summary, rendering flags, the response block
 /// (`_response`), and the configured rate fields (`crawl_config.rate_fields`).
 #[allow(clippy::too_many_arguments)]
@@ -1411,7 +1426,7 @@ fn response(
     out.insert(
         "summary".into(),
         summary
-            .map(|s| Value::Object(s.clone()))
+            .map(|s| brief_summary(s.clone()))
             .unwrap_or(Value::Null),
     );
     out.insert(

@@ -174,6 +174,38 @@ fn print_config_help(out: &mut Output) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// Refuse `--input` keys that neither the tool nor the command declares: dropping
+/// one in silence answers a question nobody asked.
+fn known_arguments(cmd: &ParsedCommand, given: &Map<String, Value>) -> Result<(), String> {
+    let command = cmd.path.join(" ");
+    // Every other key of these two is a schedule field, checked by the schedule itself.
+    if matches!(command.as_str(), "schedule-set" | "schedule set") {
+        return Ok(());
+    }
+    let Some(accepted) = spiderhead_mcp::handlers::control::arguments_of(&command) else {
+        return Ok(());
+    };
+    let unknown: Vec<&str> = given
+        .keys()
+        .map(String::as_str)
+        .filter(|key| {
+            !accepted.contains(key)
+                && !cmd.values.contains_key(*key)
+                && !crate::spec::has_flag(&cmd.path, key)
+                // Waiting for the file is a command-line choice; MCP always returns at once.
+                && !(command == "project-export" && *key == "wait")
+        })
+        .collect();
+    if unknown.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "--input has unknown keys for {command}: {}; it takes {}",
+        unknown.join(", "),
+        accepted.join(", ")
+    ))
+}
+
 /// The command's handler kwargs: `--input` JSON as the base, flags on top,
 /// unset options (`None` / the suppress sentinel) dropped .
 fn command_kwargs(cmd: &ParsedCommand) -> Result<Map<String, Value>, String> {
@@ -187,6 +219,7 @@ fn command_kwargs(cmd: &ParsedCommand) -> Result<Map<String, Value>, String> {
             let Some(object) = parsed.as_object() else {
                 return Err("--input must be a JSON object".to_owned());
             };
+            known_arguments(cmd, object)?;
             kwargs = object.clone();
         }
     }

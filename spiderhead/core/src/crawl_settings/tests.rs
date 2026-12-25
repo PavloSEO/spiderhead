@@ -51,7 +51,7 @@ use std::collections::BTreeMap;
 fn defaults_load_and_validate() {
     let resolved = load_with(&[], &FakeHost::default()).unwrap();
     assert_eq!(resolved["robots"]["policy"], "respect");
-    assert_eq!(resolved["speed"]["concurrency"], 1);
+    assert_eq!(resolved["speed"]["concurrency"], 4);
 }
 
 #[test]
@@ -410,10 +410,11 @@ fn no_delay_reports_an_unbounded_rate() {
 }
 
 #[test]
-fn a_rate_above_two_requests_per_second_warns_and_two_does_not() {
-    let two = ok(&[("speed.min_delay_seconds", json!(0.5))]);
-    let above = ok(&[("speed.min_delay_seconds", json!(0.4))]);
-    assert!(rate_warnings(&two).is_empty());
+fn the_default_is_three_urls_per_second_and_only_a_faster_rate_warns() {
+    let usual = ok(&[]);
+    assert_eq!(effective_request_rate(&usual), 3.0);
+    assert!(rate_warnings(&usual).is_empty());
+    let above = ok(&[("speed.min_delay_seconds", json!(0.3))]);
     assert_eq!(rate_warnings(&above).len(), 1);
 }
 
@@ -421,7 +422,7 @@ fn a_rate_above_two_requests_per_second_warns_and_two_does_not() {
 fn rate_fields_report_unbounded_with_no_delay() {
     let fields = rate_fields(&ok(&[("speed.min_delay_seconds", json!(0))]));
     assert_eq!(fields["effective_max_requests_per_second"], "unbounded");
-    // An unbounded rate is above the 2 req/s threshold, so it carries one warning.
+    // An unbounded rate is above the 3 req/s threshold, so it carries one warning.
     assert_eq!(fields["warnings"].as_array().map(Vec::len), Some(1));
     assert_eq!(fields["load_estimate"]["request_rate_state"], "unbounded");
 }
@@ -653,11 +654,11 @@ fn checked_url_budget_refuses_above_ceiling_instead_of_clamping() {
 
 // Behaviour of bind_budgets_to_page_budget: unset budgets follow the page budget.
 #[test]
-fn page_budget_binds_unset_request_and_time_budgets() {
+fn page_budget_binds_the_request_budget_and_leaves_time_unlimited() {
     let mut settings = ok(&[("limits.max_urls", json!(100))]);
     bind_budgets_to_page_budget(&mut settings, &BTreeSet::new());
     assert_eq!(settings["limits"]["max_requests"], 300);
-    assert_eq!(settings["limits"]["max_crawl_seconds"], 200);
+    assert_eq!(settings["limits"]["max_crawl_seconds"], 0);
 }
 
 // Behaviour of delay_for_request_rate and the inverse effective rate.
@@ -692,8 +693,16 @@ fn fingerprint_matches_golden_differential_table() {
     assert!(rows.len() >= 150);
     let host = FakeHost::default();
     let mut bad = Vec::new();
+    // The table was recorded under earlier defaults of these settings.
+    let recorded = merge(
+        crate::settings_data::defaults(),
+        &json!({
+            "sitemaps": {"auto_discover": false},
+            "speed": {"min_delay_seconds": 0.5, "concurrency": 1},
+        }),
+    );
     for row in rows {
-        let config = merge(crate::settings_data::defaults(), &row["overlay"]);
+        let config = merge(&recorded, &row["overlay"]);
         let got = fingerprint(&config, &host);
         if got.as_deref().ok() != row["fp"].as_str() {
             bad.push(format!(

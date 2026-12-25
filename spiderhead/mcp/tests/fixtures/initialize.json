@@ -12,6 +12,7 @@
    "listChanged": false
   }
  },
+ "instructions": "SpiderHead audits websites and finishes the SEO work: crawls, findings with evidence, fixes, rechecks, reports. Start with seo_start: it names the next step for a site or a project. If a tool you need is not listed, find it with seo_tool_catalog (include_arguments: true) and call it with seo_tool_run. A skipped check was not measured: never report it as clean. Ask the person before anything paid or destructive.",
  "protocolVersion": "2025-11-25",
  "serverInfo": {
   "name": "SpiderHead Tools",

@@ -153,7 +153,7 @@
    "call": {
     "fmt": "csv"
    },
-   "file": "\ufeffurl_id;url;status_code;content_type;crawl_depth;title;h1;word_count;size_bytes;response_time;indexable\n1;http://127.0.0.1:18701/;200;\"text/html; charset=utf-8\";0;Basic site home;Basic site home;9;672;0.0;true\n2;http://127.0.0.1:18701/about.html;200;\"text/html; charset=utf-8\";1;About the basic site;About the basic site;17;442;0.0;true\n3;http://127.0.0.1:18701/dup-a.html;200;\"text/html; charset=utf-8\";1;Duplicate title;Duplicate title;51;595;0.0;true\n4;http://127.0.0.1:18701/dup-b.html;200;\"text/html; charset=utf-8\";1;Duplicate title;Duplicate title;51;595;0.0;true\n5;http://127.0.0.1:18701/noindex.html;200;\"text/html; charset=utf-8\";1;Noindex page;Noindex page;9;350;0.0;false\n6;http://127.0.0.1:18701/images.html;200;\"text/html; charset=utf-8\";1;Images page;Images page;2;474;0.0;true\n7;http://127.0.0.1:18701/large.html;200;\"text/html; charset=utf-8\";1;Large page;Large page;28802;183641;0.001;true\n8;http://127.0.0.1:18701/legacy.html;200;\"text/html; charset=iso-8859-1\";1;\u0421\u0442\u0430\u0440\u0430\u044f \u043a\u043e\u0434\u0438\u0440\u043e\u0432\u043a\u0430;\u0421\u0442\u0430\u0440\u0430\u044f \u043a\u043e\u0434\u0438\u0440\u043e\u0432\u043a\u0430;10;399;0.001;true\n9;http://127.0.0.1:18701/js.html;200;\"text/html; charset=utf-8\";1;JS-rendered page;JS-rendered page;2;454;0.001;true\n10;http://127.0.0.1:18701/missing-page.html;404;\"text/html; charset=utf-8\";1;Not Found;Not Found;2;97;0.0;false\n",
+   "file": "\ufeffurl_id;url;status_code;content_type;crawl_depth;title;h1;word_count;size_bytes;response_time;indexable\n1;http://127.0.0.1:18701/;200;\"text/html; charset=utf-8\";0;Basic site home;Basic site home;9;672;0.001;true\n2;http://127.0.0.1:18701/about.html;200;\"text/html; charset=utf-8\";1;About the basic site;About the basic site;17;442;0.002;true\n3;http://127.0.0.1:18701/dup-a.html;200;\"text/html; charset=utf-8\";1;Duplicate title;Duplicate title;51;595;0.004;true\n4;http://127.0.0.1:18701/dup-b.html;200;\"text/html; charset=utf-8\";1;Duplicate title;Duplicate title;51;595;0.001;true\n5;http://127.0.0.1:18701/noindex.html;200;\"text/html; charset=utf-8\";1;Noindex page;Noindex page;9;350;0.004;false\n6;http://127.0.0.1:18701/images.html;200;\"text/html; charset=utf-8\";1;Images page;Images page;2;474;0.001;true\n7;http://127.0.0.1:18701/large.html;200;\"text/html; charset=utf-8\";1;Large page;Large page;28802;183641;0.003;true\n8;http://127.0.0.1:18701/legacy.html;200;\"text/html; charset=iso-8859-1\";1;\u0421\u0442\u0430\u0440\u0430\u044f \u043a\u043e\u0434\u0438\u0440\u043e\u0432\u043a\u0430;\u0421\u0442\u0430\u0440\u0430\u044f \u043a\u043e\u0434\u0438\u0440\u043e\u0432\u043a\u0430;10;399;0.001;true\n9;http://127.0.0.1:18701/js.html;200;\"text/html; charset=utf-8\";1;JS-rendered page;JS-rendered page;2;454;0.001;true\n10;http://127.0.0.1:18701/missing-page.html;404;\"text/html; charset=utf-8\";1;Not Found;Not Found;2;97;0.0;false\n",
    "result": {
     "columns": [
      "url_id",
@@ -419,7 +419,7 @@
      ],
      [
       "source.scan_uuid",
-      "d7e2c454-97b2-4939-b765-41f6b2c2b8a8"
+      "b5e42124-ef27-4a58-8631-e78f8c67417d"
      ],
      [
       "source.format_version",
@@ -509,7 +509,7 @@
   {
    "call": {},
    "result": {
-    "bytes": 2720,
+    "bytes": 2732,
     "columns": [
      "url_id",
      "url",
@@ -545,7 +545,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -558,7 +558,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -571,7 +571,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -584,7 +584,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -597,7 +597,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -610,7 +610,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -623,7 +623,7 @@
       "crawl_depth": 1,
       "h1": "Large page",
       "indexable": true,
-      "response_time": 0.001,
+      "response_time": 0.003,
       "size_bytes": 183641,
       "status_code": 200,
       "title": "Large page",
@@ -688,7 +688,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -702,7 +702,7 @@
     "limit": 5
    },
    "result": {
-    "bytes": 1345,
+    "bytes": 1355,
     "columns": [
      "url_id",
      "url",
@@ -738,7 +738,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -751,7 +751,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -764,7 +764,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -777,7 +777,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -790,7 +790,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -816,7 +816,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -843,7 +843,7 @@
     "offset": 2
    },
    "result": {
-    "bytes": 806,
+    "bytes": 812,
     "columns": [
      "url_id",
      "url",
@@ -879,7 +879,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -892,7 +892,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -905,7 +905,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -931,7 +931,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -952,7 +952,7 @@
     "limit": 4
    },
    "result": {
-    "bytes": 1079,
+    "bytes": 1087,
     "columns": [
      "url_id",
      "url",
@@ -994,7 +994,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -1007,7 +1007,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -1020,7 +1020,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1033,7 +1033,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1059,7 +1059,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -1084,7 +1084,7 @@
     "sort": "status_code"
    },
    "result": {
-    "bytes": 1607,
+    "bytes": 1619,
     "columns": [
      "url_id",
      "url",
@@ -1129,7 +1129,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -1142,7 +1142,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -1155,7 +1155,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1168,7 +1168,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1181,7 +1181,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -1194,7 +1194,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -1220,7 +1220,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -1308,7 +1308,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -1398,7 +1398,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -1474,7 +1474,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -1495,7 +1495,7 @@
     "sort": "url"
    },
    "result": {
-    "bytes": 2720,
+    "bytes": 2732,
     "columns": [
      "url_id",
      "url",
@@ -1537,7 +1537,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -1550,7 +1550,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -1563,7 +1563,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1576,7 +1576,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1589,7 +1589,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -1615,7 +1615,7 @@
       "crawl_depth": 1,
       "h1": "Large page",
       "indexable": true,
-      "response_time": 0.001,
+      "response_time": 0.003,
       "size_bytes": 183641,
       "status_code": 200,
       "title": "Large page",
@@ -1654,7 +1654,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -1680,7 +1680,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -1752,7 +1752,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -1780,7 +1780,7 @@
     "sort": "size_bytes"
    },
    "result": {
-    "bytes": 2452,
+    "bytes": 2464,
     "columns": [
      "url_id",
      "url",
@@ -1842,7 +1842,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -1868,7 +1868,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -1894,7 +1894,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -1907,7 +1907,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1920,7 +1920,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -1933,7 +1933,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -1959,7 +1959,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2081,7 +2081,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2107,7 +2107,7 @@
     "sort": "crawl_depth"
    },
    "result": {
-    "bytes": 1911,
+    "bytes": 1917,
     "columns": [
      "url_id",
      "url",
@@ -2191,7 +2191,7 @@
       "crawl_depth": 1,
       "h1": "Large page",
       "indexable": true,
-      "response_time": 0.001,
+      "response_time": 0.003,
       "size_bytes": 183641,
       "status_code": 200,
       "title": "Large page",
@@ -2204,7 +2204,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -2217,7 +2217,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -2230,7 +2230,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -2256,7 +2256,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2346,7 +2346,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2523,7 +2523,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2637,7 +2637,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2691,16 +2691,16 @@
       "url": "http://127.0.0.1:18701/dup-b.html"
      },
      {
-      "issue_count": 17,
-      "url": "http://127.0.0.1:18701/large.html"
-     },
-     {
       "issue_count": 16,
       "url": "http://127.0.0.1:18701/js.html"
      },
      {
       "issue_count": 16,
       "url": "http://127.0.0.1:18701/legacy.html"
+     },
+     {
+      "issue_count": 16,
+      "url": "http://127.0.0.1:18701/large.html"
      },
      {
       "issue_count": 16,
@@ -2736,7 +2736,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2751,7 +2751,7 @@
     "limit": 2
    },
    "result": {
-    "bytes": 539,
+    "bytes": 543,
     "columns": [
      "url_id",
      "url",
@@ -2838,7 +2838,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -2851,7 +2851,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -2877,7 +2877,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -2897,7 +2897,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -2946,7 +2946,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -2972,7 +2972,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -3025,7 +3025,7 @@
     "limit": 5
    },
    "result": {
-    "bytes": 1345,
+    "bytes": 1355,
     "columns": [
      "url_id",
      "url",
@@ -3061,7 +3061,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -3074,7 +3074,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -3087,7 +3087,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -3100,7 +3100,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -3113,7 +3113,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -3139,7 +3139,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -3157,7 +3157,7 @@
     "limit": 5
    },
    "result": {
-    "bytes": 262,
+    "bytes": 264,
     "columns": [
      "url_id",
      "url",
@@ -3193,7 +3193,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -3219,7 +3219,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -3234,7 +3234,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -3259,17 +3259,2463 @@
     "format": "spiderhead.scan-url-query.v1",
     "has_more": true,
     "issue_summary": {
-     "by_check": null,
-     "by_severity": null,
-     "checks": null,
-     "checks_disabled": null,
-     "checks_run": null,
-     "checks_skipped": null,
-     "checks_total": null,
-     "findings_total": null,
-     "issues_total": null,
-     "reason": "saved audit opportunity counter is missing",
-     "state": "unavailable"
+     "by_check": {
+      "A11Y_IMAGE_ALT_MISSING": 1,
+      "BROKEN_INTERNAL_LINK": 1,
+      "BROKEN_PAGE_4XX": 1,
+      "CANONICAL_MISSING": 8,
+      "DESC_DUPLICATE": 2,
+      "DESC_TOO_SHORT": 8,
+      "DOM_TOO_MANY_NODES": 1,
+      "DUPLICATE_BY_HASH": 2,
+      "H1_DUPLICATE": 2,
+      "HTML_BLOAT": 2,
+      "HTTP_URL": 9,
+      "IMG_MISSING_ALT_ATTRIBUTE": 1,
+      "IMG_MISSING_DIMENSIONS": 1,
+      "INVALID_CHARSET": 1,
+      "LARGE_HTML": 1,
+      "LOREM_IPSUM_PLACEHOLDER": 2,
+      "LOW_RELEVANCE_CONTENT": 1,
+      "LOW_TEXT_RATIO": 1,
+      "MISSING_CONTACT_PAGE": 1,
+      "MISSING_CSP": 9,
+      "MISSING_HSTS": 9,
+      "MISSING_PRIVACY_POLICY": 1,
+      "MISSING_REFERRER_POLICY": 9,
+      "MISSING_TERMS_PAGE": 1,
+      "MISSING_X_CONTENT_TYPE_OPTIONS": 9,
+      "MISSING_X_FRAME_OPTIONS": 9,
+      "NOINDEX": 1,
+      "NON_INDEXABLE_LINKED": 1,
+      "NO_COMPRESSION": 1,
+      "OUTLINK_TO_LOCALHOST": 9,
+      "READABILITY_DIFFICULT": 5,
+      "SEMANTICALLY_SIMILAR": 1,
+      "SITEMAP_NOT_IN_ROBOTS": 1,
+      "STRUCTURED_DATA_MISSING": 8,
+      "THIN_CONTENT": 7,
+      "TITLE_DUPLICATE": 2,
+      "TITLE_EQUALS_H1": 8,
+      "TITLE_TOO_SHORT": 8,
+      "VIEWPORT_MISSING": 9
+     },
+     "by_severity": {
+      "critical": 2,
+      "notice": 75,
+      "opportunity": 34,
+      "warning": 43
+     },
+     "checks": [
+      {
+       "findings": 1,
+       "id": "BROKEN_PAGE_4XX",
+       "reason": "",
+       "severity": "critical",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "SERVER_ERROR_5XX",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NO_RESPONSE",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "BLOCKED_BY_ROBOTS",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "NON_INDEXABLE_LINKED",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "IMPORTANT_URL_BLOCKED_BY_ROBOTS",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "ROBOTS_BLOCKED_OUTLINK",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "ROBOTS_BLOCKS_RESOURCES",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_INTERNAL_SEARCH",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INTERNAL_LINK_NO_ANCHOR",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "EXTERNAL_NO_RESPONSE",
+       "reason": "native external destination checks were not captured; enable discovery.external.crawl",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_URL_NON_CANONICAL",
+       "reason": "no saved sitemap declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_URL_BLOCKED_ROBOTS",
+       "reason": "no saved sitemap declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INTERNALLY_LINKED_ROBOTS_BLOCKED",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "BROKEN_INTERNAL_LINK",
+       "reason": "",
+       "severity": "critical",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "LINK_TO_5XX",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INTERNAL_LINK_TO_REDIRECT",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "BROKEN_EXTERNAL_LINK",
+       "reason": "not measured by this native check: external response status aggregates are not projected",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "EXTERNAL_LINK_TO_REDIRECT",
+       "reason": "not measured by this native check: external response status aggregates are not projected",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "REDIRECT_CHAIN",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "REDIRECT_LOOP",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "BAD_REDIRECT_TYPE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "TITLE_MISSING",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 2,
+       "id": "TITLE_DUPLICATE",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "TITLE_MULTIPLE",
+       "reason": "not measured by this native crawl",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "TITLE_TOO_LONG",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 8,
+       "id": "TITLE_TOO_SHORT",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "TITLE_PIXELS_OVER",
+       "reason": "no title_px column in Internal:All (SF-derived pixel-width column; native crawls leave it unmeasured)",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "TITLE_PIXELS_BELOW",
+       "reason": "no title_px column in Internal:All (SF-derived pixel-width column; native crawls leave it unmeasured)",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 8,
+       "id": "TITLE_EQUALS_H1",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DESC_MISSING",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DESC_MULTIPLE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 2,
+       "id": "DESC_DUPLICATE",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "META_LANGUAGE_MISMATCH",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DESC_TOO_LONG",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 8,
+       "id": "DESC_TOO_SHORT",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "DESC_PIXELS_OVER",
+       "reason": "no desc_px column in Internal:All (SF-derived pixel-width column; native crawls leave it unmeasured)",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "DESC_PIXELS_BELOW",
+       "reason": "no desc_px column in Internal:All (SF-derived pixel-width column; native crawls leave it unmeasured)",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "H1_MISSING",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "H1_MULTIPLE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 2,
+       "id": "H1_DUPLICATE",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "H1_TOO_LONG",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "H1_ALT_TEXT_ONLY",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "H2_MISSING",
+       "reason": "requirements.require_h2 is false; the check was not evaluated",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "H2_MULTIPLE",
+       "reason": "requirements.single_h2 is false; several H2 headings are normal on a structured page",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "H2_DUPLICATE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "H2_TOO_LONG",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HEADING_BEFORE_H1",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HEADING_IN_PAGE_CHROME",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HEADING_SKIP",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "INVALID_LINK_TARGET",
+       "reason": "invalid link target recording was off for this crawl (discovery.record_invalid_targets)",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 8,
+       "id": "CANONICAL_MISSING",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CANONICALISED",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "PAGINATION_CANONICAL_POLICY",
+       "reason": "no pagination canonical policy configured",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "FILTER_CANONICAL_POLICY",
+       "reason": "no filters canonical policy configured",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CANONICAL_NON_INDEXABLE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "NOINDEX",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NOFOLLOW_PAGE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "META_KEYWORDS_PRESENT",
+       "reason": "no Meta Keywords 1 column in Internal:All",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 7,
+       "id": "THIN_CONTENT",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CONTENT_IN_IFRAME",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "LOW_TEXT_RATIO",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 2,
+       "id": "DUPLICATE_BY_HASH",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NEAR_DUPLICATE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SEMANTIC_SIMILARITY_CANDIDATE",
+       "reason": "no semantic embedding adapter is selected",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "TITLE_LOW_SEMANTIC_RELEVANCE",
+       "reason": "no semantic embedding adapter is selected",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "H1_LOW_SEMANTIC_RELEVANCE",
+       "reason": "no semantic embedding adapter is selected",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "SEMANTICALLY_SIMILAR",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "LOW_RELEVANCE_CONTENT",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 2,
+       "id": "LOREM_IPSUM_PLACEHOLDER",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "IMG_MISSING_ALT",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "IMG_MISSING_ALT_ATTRIBUTE",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "IMG_ALT_TOO_LONG",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SCHEMA_VALIDATION_ERROR",
+       "reason": "no Structured Data validation columns in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "STRUCTURED_DATA_PARSE_ERROR",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_ERROR",
+       "reason": "not measured by this native crawl as one aggregate; the native hreflang checks report each error kind on its own",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_TOO_LONG",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_HAS_PARAMS",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_HAS_PARAMETERS",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_NON_ASCII",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_UPPERCASE",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DEEP_CRAWL_DEPTH",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "ORPHAN_PAGE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "SLOW_RESPONSE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "LARGE_HTML",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HTML_OVER_2MB",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "HTTP_URL",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "SITEMAP_NOT_IN_ROBOTS",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_URL_3XX",
+       "reason": "no saved sitemap declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_URL_4XX_5XX",
+       "reason": "no saved sitemap declarations",
+       "severity": "critical",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_URL_NON_INDEXABLE",
+       "reason": "no saved sitemap declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_ORPHAN",
+       "reason": "no saved sitemap declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "URL_NOT_IN_SITEMAP",
+       "reason": "no saved sitemap declarations",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_STALE_LASTMOD",
+       "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_TOO_MANY_URLS",
+       "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_TOO_LARGE",
+       "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_URL_DUPLICATED",
+       "reason": "a native scan does not retain sitemap lastmod, byte size or repeated entries; `spiderhead sitemap-crawl --url <sitemap URL>` reports them",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_DESYNC",
+       "reason": "no saved sitemap declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SITEMAP_FETCH_INCOMPLETE",
+       "reason": "no saved sitemap declarations",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 2,
+       "id": "HTML_BLOAT",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DOM_TOO_DEEP",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "DOM_TOO_MANY_NODES",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "TITLE_TEMPLATED",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_UNDERSCORES",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_MULTIPLE_SLASHES",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_CONTAINS_SPACE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_REPETITIVE_PATH",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_TRACKING_PARAMS",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 5,
+       "id": "READABILITY_DIFFICULT",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "LONG_SENTENCES",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "SPELLING_ERRORS",
+       "reason": "no Spelling Errors column (enable spell-check in SF)",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GRAMMAR_ERRORS",
+       "reason": "no Grammar Errors column (enable grammar-check in SF)",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NOARCHIVE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NOSNIPPET",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NOIMAGEINDEX",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "META_REFRESH_REDIRECT",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HTTP_REFRESH_REDIRECT",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "JS_REDIRECT",
+       "reason": "not fully measured by this native crawl: retained navigation evidence is absent, bounded or unreadable; raw-only scans and SF exports keep none",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NOTRANSLATE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NOODP",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NOYDIR",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "UNAVAILABLE_AFTER",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CANONICAL_RELATIVE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "CANONICAL_MULTIPLE",
+       "reason": "no Canonical Link Element 2 column in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CANONICAL_FRAGMENT",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CANONICAL_INVALID_ATTRIBUTE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CANONICAL_CROSS_ORIGIN",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "CANONICAL_CHAIN",
+       "reason": "no Canonical column in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "CANONICAL_TO_REDIRECT",
+       "reason": "no Canonical column in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "CANONICAL_TARGET_ERROR",
+       "reason": "no canonical values in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "CANONICAL_HOMEPAGE_GROUP",
+       "reason": "no canonical values in fetched indexable HTML",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "UNLINKED_CANONICAL",
+       "reason": "no Canonical column in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_UNLINKED_TARGET",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_BROKEN_TARGET",
+       "reason": "not measured by this native crawl",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_NOINDEX_TARGET",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_INVALID_CODE",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_MULTIPLE_ENTRIES",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_MISSING_SELF_REFERENCE",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_MISSING_XDEFAULT",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_NOT_CANONICAL",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_MISSING_RETURN_LINK",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HREFLANG_INCONSISTENT_CONFIRMATION",
+       "reason": "the native crawl retained no hreflang declarations",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "PAGINATION_NONINDEXABLE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "PAGINATION_LOOP",
+       "reason": "no rel=\"next\" column in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "UNLINKED_PAGINATION_SERIES",
+       "reason": "no rel=\"next\" column in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "PAGINATION_MULTIPLE",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "PAGINATION_URL_NOT_IN_ANCHOR",
+       "reason": "native head annotation and hyperlink comparison is not measured",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "PAGINATION_SEQUENCE_ERROR",
+       "reason": "no rel=\"next\" column in Internal:All",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "NO_INTERNAL_OUTLINKS",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HIGH_EXTERNAL_OUTLINKS",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HIGH_OUTLINKS",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "GENERIC_ANCHOR_TEXT",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "LOW_LINK_SCORE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "ONLY_NOFOLLOW_INLINKS",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "ONLY_NONINDEXABLE_SOURCE_INLINKS",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DEEP_DISCOVERY_PATH",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DEEP_CLICK_DEPTH",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "UNREACHABLE_FROM_START",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DUPLICATE_INTERNAL_LINK",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "INSECURE_SUBRESOURCE",
+       "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HTTP1_ONLY",
+       "reason": "the native crawl does not record the HTTP protocol version, and no crawl option adds it",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "AMPHTML_PRESENT",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_NON_200",
+       "reason": "no page declares an AMP target (rel=amphtml)",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_MISSING_CANONICAL",
+       "reason": "no page declares an AMP target (rel=amphtml)",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_MISSING_RETURN_LINK",
+       "reason": "no page declares an AMP target (rel=amphtml)",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_NON_INDEXABLE_CANONICAL",
+       "reason": "no page declares an AMP target (rel=amphtml)",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_INDEXABLE",
+       "reason": "no page declares an AMP target (rel=amphtml)",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "MISSING_CHARSET",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "INVALID_CHARSET",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "MISSING_DOCTYPE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INVALID_DOCTYPE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "VIEWPORT_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INVALID_VIEWPORT",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "MOBILE_ALTERNATE_LINK",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "MOBILE_CONTENT_OVERFLOW",
+       "reason": "mobile layout was not requested for any rendered page",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "MOBILE_TEXT_TOO_SMALL",
+       "reason": "mobile layout was not requested for any rendered page",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "MOBILE_TARGET_TOO_SMALL",
+       "reason": "mobile layout was not requested for any rendered page",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NOINDEX_ONLY_IN_RAW_HTML",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NOFOLLOW_ONLY_IN_RAW_HTML",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "CANONICAL_MISMATCH",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "CANONICAL_ONLY_IN_RENDERED_HTML",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "PAGE_TITLE_ONLY_IN_RENDERED_HTML",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "PAGE_TITLE_UPDATED_BY_JAVASCRIPT",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "META_DESCRIPTION_ONLY_IN_RENDERED_HTML",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "META_DESCRIPTION_UPDATED_BY_JAVASCRIPT",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "H1_ONLY_IN_RENDERED_HTML",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "H1_UPDATED_BY_JAVASCRIPT",
+       "reason": "no retained raw-versus-rendered element comparisons were available",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "RENDER_RESOURCE_BLOCKED",
+       "reason": "no retained rendered network log was available",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "UNSUPPORTED_PLUGIN",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "AJAX_CRAWLING_SCHEME_URL",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "AJAX_CRAWLING_SCHEME_META_FRAGMENT",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "RENDER_BLOCKING",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "NO_COMPRESSION",
+       "reason": "",
+       "severity": "opportunity",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "TITLE_OUTSIDE_HEAD",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DESC_OUTSIDE_HEAD",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "CANONICAL_OUTSIDE_HEAD",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DIRECTIVES_OUTSIDE_HEAD",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HREFLANG_OUTSIDE_HEAD",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HEAD_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HEAD_MULTIPLE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "BODY_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "BODY_MULTIPLE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INVALID_HEAD_ELEMENT",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "HEAD_NOT_FIRST",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "MIXED_CONTENT",
+       "reason": "the scan retained no resource graph; crawl with --set storage.format_version=scan.v2 (the graph stays empty when no page declares a resource)",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "MISSING_HSTS",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "MISSING_HSTS_ON_REDIRECT_HOP",
+       "reason": "opt-in probe disabled; enable analysis.redirect_hop_hsts_probe",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 8,
+       "id": "STRUCTURED_DATA_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "OG_MISSING",
+       "reason": "no Open Graph columns in Internal:All (enable OG extraction in SF)",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "IMG_BROKEN",
+       "reason": "no resource evidence (native crawl with resource capture only)",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "IMG_OVER_KB",
+       "reason": "no resource evidence (native crawl with resource capture only)",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "IMG_MISSING_DIMENSIONS",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INLINK_BOILERPLATE_ONLY",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "LINK_INSIDE_HEADING",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "IMAGE_LINK_WITHOUT_TEXT",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "UNSAFE_CROSS_ORIGIN_LINK",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "PROTOCOL_RELATIVE_LINK",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "MISSING_CSP",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "MISSING_X_CONTENT_TYPE_OPTIONS",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "MISSING_X_FRAME_OPTIONS",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "MISSING_REFERRER_POLICY",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DUPLICATE_SECURITY_HEADER",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 9,
+       "id": "OUTLINK_TO_LOCALHOST",
+       "reason": "",
+       "severity": "warning",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "JS_CONSOLE_ERRORS",
+       "reason": "no browser console was retained; enable rendering.artifacts.console_errors",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "FOLLOW_AND_NOFOLLOW_INLINKS",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INTERNAL_NOFOLLOW_OUTLINKS",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "EXTERNAL_NOFOLLOW",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "INTERNAL_LINK_SPONSORED_UGC",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "MIXED_LINK_REL",
+       "reason": "link_attributes.capture is false; full rel tokens were not retained",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "OUTBOUND_SPONSORED_WITHOUT_DISCLOSURE",
+       "reason": "link_attributes.capture is false; full rel tokens were not retained",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HTTP_LINK_ON_HTTPS",
+       "reason": "link_attributes.capture is false; original href schemes were not retained",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "FORM_URL_INSECURE",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "FORM_ON_HTTP_URL",
+       "reason": "",
+       "severity": "critical",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "BROKEN_BOOKMARK",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DUPLICATE_ID",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "DECLARED_MIME_MISMATCH",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "BODY_MIME_MISMATCH",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_SESSION_ID",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "URL_TRAILING_SLASH_INCONSISTENT",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "PLACEHOLDER_MARKER",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NO_AUTHOR_BYLINE",
+       "reason": "no article-scope pages (no declared article markers and no content-path URL) -- the check did not apply",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NO_CONTENT_DATES",
+       "reason": "no article-scope pages (no declared article markers and no content-path URL) -- the check did not apply",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "MISSING_ABOUT_PAGE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "MISSING_CONTACT_PAGE",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "MISSING_PRIVACY_POLICY",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "MISSING_TERMS_PAGE",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "FEW_CITATIONS",
+       "reason": "no article-scope pages (no declared article markers and no content-path URL) -- the check did not apply",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "YMYL_REVIEW_CANDIDATE",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "ASSET_SHORT_CACHE",
+       "reason": "not fully measured by this native crawl: declared-resource evidence is absent, unavailable, partial or omits declarations; enable scan.v2 resources.fetch within explicit graph budgets",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "FONT_DISPLAY_MISSING",
+       "reason": "not fully measured by this native crawl: declared-resource evidence is absent, unavailable, partial or omits declarations; enable scan.v2 resources.fetch within explicit graph budgets",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HEAVY_PAGE_WEIGHT",
+       "reason": "not fully measured by this native crawl: runtime response weight is absent or bounded; captured HTML alone is a lower bound",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "HEAVY_NETWORK_PAYLOAD",
+       "reason": "no retained resource graph; captured HTML alone is the only payload evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "RESOURCE_OVER_2MB",
+       "reason": "not fully measured by this native crawl: declared-resource evidence is absent, unavailable, partial or omits declarations; enable scan.v2 resources.fetch within explicit graph budgets",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "UNUSED_CSS_JS",
+       "reason": "not fully measured by this native crawl: retained render layout or Chromium coverage is absent, unavailable or bounded for eligible HTML pages",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "UNMINIFIED_CSS_JS",
+       "reason": "not fully measured by this native crawl: declared-resource evidence is absent, unavailable, partial or omits declarations; enable scan.v2 resources.fetch within explicit graph budgets",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "DUPLICATED_JS",
+       "reason": "not fully measured by this native crawl: declared-resource evidence is absent, unavailable, partial or omits declarations; enable scan.v2 resources.fetch within explicit graph budgets",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "LEGACY_JS",
+       "reason": "not fully measured by this native crawl: declared-resource evidence is absent, unavailable, partial or omits declarations; enable scan.v2 resources.fetch within explicit graph budgets",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "IMG_INTRINSIC_OVERSIZED",
+       "reason": "not fully measured by this native crawl: retained render layout or Chromium coverage is absent, unavailable or bounded for eligible HTML pages",
+       "severity": "opportunity",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "IMG_UPSCALED",
+       "reason": "not fully measured by this native crawl: retained render layout or Chromium coverage is absent, unavailable or bounded for eligible HTML pages",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "LCP_DISCOVERY",
+       "reason": "not fully measured by this native crawl: supply input.lighthouse_reports with matching per-URL Lighthouse JSON for every eligible HTML page; no trace was collected for missing reports",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NETWORK_DEPENDENCY_TREE",
+       "reason": "not fully measured by this native crawl: supply input.lighthouse_reports with matching per-URL Lighthouse JSON for every eligible HTML page; no trace was collected for missing reports",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "LAYOUT_SHIFT_CULPRITS",
+       "reason": "not fully measured by this native crawl: supply input.lighthouse_reports with matching per-URL Lighthouse JSON for every eligible HTML page; no trace was collected for missing reports",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "IMAGE_DELIVERY",
+       "reason": "not fully measured by this native crawl: supply input.lighthouse_reports with matching per-URL Lighthouse JSON for every eligible HTML page; no trace was collected for missing reports",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "FORCED_REFLOW",
+       "reason": "not fully measured by this native crawl: supply input.lighthouse_reports with matching per-URL Lighthouse JSON for every eligible HTML page; no trace was collected for missing reports",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "JS_EXECUTION_TIME",
+       "reason": "not fully measured by this native crawl: supply input.lighthouse_reports with matching per-URL Lighthouse JSON for every eligible HTML page; no trace was collected for missing reports",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_MISSING_HTML_ATTRIBUTE",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_INVALID_DOCTYPE",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_MISSING_HEAD",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_MISSING_BODY",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_INVALID_CHARSET",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_INVALID_VIEWPORT",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_INVALID_RUNTIME",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_INVALID_BOILERPLATE",
+       "reason": "no applicable document-bound native markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_SCRIPT_MISSING",
+       "reason": "no page declares an AMP target (rel=amphtml)",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "AMP_BOILERPLATE_INVALID",
+       "reason": "no page declares an AMP target (rel=amphtml)",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "A11Y_HTML_LANG_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "A11Y_FORM_LABEL_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 1,
+       "id": "A11Y_IMAGE_ALT_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "fired",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "A11Y_HEADING_ORDER",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "A11Y_MAIN_LANDMARK_MISSING",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "STRUCTURED_DATA_SCHEMA_ERROR",
+       "reason": "",
+       "severity": "warning",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": 0,
+       "id": "STRUCTURED_DATA_SCHEMA_WARNING",
+       "reason": "",
+       "severity": "notice",
+       "state": "silent",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "STRUCTURED_DATA_RICH_RESULT_REQUIRED_MISSING",
+       "reason": "one or more native documents lack measured markup evidence",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GSC_ORPHAN",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NO_SEARCH_DATA",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NON_INDEXABLE_WITH_SEARCH_DATA",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GSC_INDEXED_WITH_ISSUES",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GSC_AMP_INVALID",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GSC_RICH_RESULTS_INVALID",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GSC_INDEXABLE_NOT_INDEXED",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GSC_USER_CANONICAL_NOT_SELECTED",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GSC_URL_NOT_ON_GOOGLE",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "GA_ORPHAN_URL",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NO_GA_DATA",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NON_INDEXABLE_WITH_GA_DATA",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "BOUNCE_RATE_ABOVE_70",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "METRIKA_ORPHAN_URL",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NO_METRIKA_DATA",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "NON_INDEXABLE_WITH_METRIKA_DATA",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "warning",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
+       "id": "METRIKA_BOUNCE_RATE_ABOVE_70",
+       "reason": "the scan belongs to no project with linked Search Console, GA4 or Metrika data",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      }
+     ],
+     "checks_disabled": 0,
+     "checks_run": 167,
+     "checks_skipped": 133,
+     "checks_total": 300,
+     "findings_total": 154,
+     "issues_total": 154,
+     "reason": "",
+     "state": "exact"
     },
     "limit": 1,
     "next_offset": 1,
@@ -3283,7 +5729,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -3309,7 +5755,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -3324,7 +5770,7 @@
     "max_bytes": 4096
    },
    "result": {
-    "bytes": 2720,
+    "bytes": 2732,
     "columns": [
      "url_id",
      "url",
@@ -3360,7 +5806,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -3373,7 +5819,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -3386,7 +5832,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -3399,7 +5845,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -3412,7 +5858,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -3425,7 +5871,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -3438,7 +5884,7 @@
       "crawl_depth": 1,
       "h1": "Large page",
       "indexable": true,
-      "response_time": 0.001,
+      "response_time": 0.003,
       "size_bytes": 183641,
       "status_code": 200,
       "title": "Large page",
@@ -3503,7 +5949,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -3815,7 +6261,7 @@
     "sort": "title"
    },
    "result": {
-    "bytes": 2720,
+    "bytes": 2732,
     "columns": [
      "url_id",
      "url",
@@ -3851,7 +6297,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -3864,7 +6310,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -3877,7 +6323,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -3890,7 +6336,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -3903,7 +6349,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -3929,7 +6375,7 @@
       "crawl_depth": 1,
       "h1": "Large page",
       "indexable": true,
-      "response_time": 0.001,
+      "response_time": 0.003,
       "size_bytes": 183641,
       "status_code": 200,
       "title": "Large page",
@@ -3942,7 +6388,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -3994,7 +6440,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4063,7 +6509,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4146,7 +6592,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4215,7 +6661,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4284,7 +6730,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4352,7 +6798,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4421,7 +6867,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4503,7 +6949,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4572,7 +7018,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4640,7 +7086,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4708,7 +7154,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4723,7 +7169,7 @@
     "preset": "canonical_missing"
    },
    "result": {
-    "bytes": 809,
+    "bytes": 815,
     "columns": [
      "url_id",
      "url",
@@ -4764,7 +7210,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -4777,7 +7223,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -4790,7 +7236,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -4816,7 +7262,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4831,7 +7277,7 @@
     "preset": "images_missing_alt"
    },
    "result": {
-    "bytes": 262,
+    "bytes": 264,
     "columns": [
      "url_id",
      "url",
@@ -4873,7 +7319,7 @@
       "crawl_depth": 1,
       "h1": "Images page",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 474,
       "status_code": 200,
       "title": "Images page",
@@ -4899,7 +7345,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -4914,7 +7360,7 @@
     "preset": "noindex_meta"
    },
    "result": {
-    "bytes": 266,
+    "bytes": 268,
     "columns": [
      "url_id",
      "url",
@@ -4956,7 +7402,7 @@
       "crawl_depth": 1,
       "h1": "Noindex page",
       "indexable": false,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 350,
       "status_code": 200,
       "title": "Noindex page",
@@ -4982,7 +7428,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5051,7 +7497,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5134,7 +7580,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5203,7 +7649,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5218,7 +7664,7 @@
     "preset": "duplicate_titles"
    },
    "result": {
-    "bytes": 540,
+    "bytes": 544,
     "columns": [
      "url_id",
      "url",
@@ -5260,7 +7706,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -5273,7 +7719,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -5299,7 +7745,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5327,7 +7773,7 @@
     "preset": "inlinks"
    },
    "result": {
-    "bytes": 809,
+    "bytes": 815,
     "columns": [
      "url_id",
      "url",
@@ -5369,7 +7815,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -5382,7 +7828,7 @@
       "crawl_depth": 1,
       "h1": "About the basic site",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.002,
       "size_bytes": 442,
       "status_code": 200,
       "title": "About the basic site",
@@ -5395,7 +7841,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -5421,7 +7867,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5490,7 +7936,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5505,7 +7951,7 @@
     "preset": "description_duplicate"
    },
    "result": {
-    "bytes": 540,
+    "bytes": 544,
     "columns": [
      "url_id",
      "url",
@@ -5547,7 +7993,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.004,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -5560,7 +8006,7 @@
       "crawl_depth": 1,
       "h1": "Duplicate title",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 595,
       "status_code": 200,
       "title": "Duplicate title",
@@ -5586,7 +8032,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5655,7 +8101,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5672,7 +8118,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -5715,7 +8161,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -5741,7 +8187,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5758,7 +8204,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -5801,7 +8247,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -5827,7 +8273,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5844,7 +8290,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -5887,7 +8333,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -5913,7 +8359,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -5930,7 +8376,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -5973,7 +8419,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -5999,7 +8445,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6016,7 +8462,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6059,7 +8505,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6085,7 +8531,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6102,7 +8548,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6145,7 +8591,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6171,7 +8617,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6188,7 +8634,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6231,7 +8677,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6257,7 +8703,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6274,7 +8720,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6317,7 +8763,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6343,7 +8789,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6360,7 +8806,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6403,7 +8849,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6429,7 +8875,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6446,7 +8892,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6489,7 +8935,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6515,7 +8961,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6532,7 +8978,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6575,7 +9021,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6601,7 +9047,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6618,7 +9064,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6661,7 +9107,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6687,7 +9133,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6704,7 +9150,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6747,7 +9193,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6773,7 +9219,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6790,7 +9236,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6833,7 +9279,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6859,7 +9305,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6876,7 +9322,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -6919,7 +9365,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -6945,7 +9391,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -6962,7 +9408,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7005,7 +9451,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7031,7 +9477,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -7048,7 +9494,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7091,7 +9537,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7117,7 +9563,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -7134,7 +9580,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7177,7 +9623,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7203,7 +9649,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -7220,7 +9666,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7263,7 +9709,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7289,7 +9735,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -7306,7 +9752,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7349,7 +9795,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7375,7 +9821,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -7392,7 +9838,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7435,7 +9881,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7461,7 +9907,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -7478,7 +9924,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7521,7 +9967,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7547,7 +9993,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",
@@ -7564,7 +10010,7 @@
     "limit": 1
    },
    "result": {
-    "bytes": 259,
+    "bytes": 261,
     "columns": [
      "url_id",
      "url",
@@ -7607,7 +10053,7 @@
       "crawl_depth": 0,
       "h1": "Basic site home",
       "indexable": true,
-      "response_time": 0.0,
+      "response_time": 0.001,
       "size_bytes": 672,
       "status_code": 200,
       "title": "Basic site home",
@@ -7633,7 +10079,7 @@
       "reason": "committed native crawl observations",
       "state": "complete"
      },
-     "scan_uuid": "d7e2c454-97b2-4939-b765-41f6b2c2b8a8",
+     "scan_uuid": "b5e42124-ef27-4a58-8631-e78f8c67417d",
      "source_kind": "native"
     },
     "state": "available",

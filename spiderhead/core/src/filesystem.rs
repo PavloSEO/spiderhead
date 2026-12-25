@@ -112,8 +112,21 @@ pub(crate) fn atomic_write_with(
     let _ = fs::remove_file(&staged);
     published?;
     if durable {
-        File::open(directory)?.sync_all()?;
+        sync_directory(directory)?;
     }
+    Ok(())
+}
+
+/// Flush a directory's entries so a new or renamed file survives a crash.
+#[cfg(unix)]
+pub fn sync_directory(directory: &Path) -> io::Result<()> {
+    File::open(directory)?.sync_all()
+}
+
+/// Windows does not open a directory as a file and has no directory flush: NTFS
+/// journals the entry itself.
+#[cfg(not(unix))]
+pub fn sync_directory(_directory: &Path) -> io::Result<()> {
     Ok(())
 }
 

@@ -18,6 +18,22 @@ struct DomainTool {
     name: String,
 }
 
+/// Run a tool the way `tools/call` does: owner-only actions stay refused and a
+/// handler's own `ok: false` is an error.
+pub(crate) fn call_tool(name: &str, args: Value) -> Result<Value, crate::error::ToolError> {
+    DomainTool {
+        name: name.to_owned(),
+    }
+    .run(args)
+}
+
+/// What a client tells its model about this server before the first call.
+const INSTRUCTIONS: &str = "SpiderHead audits websites and finishes the SEO work: crawls, \
+findings with evidence, fixes, rechecks, reports. Start with seo_start: it names the next step \
+for a site or a project. If a tool you need is not listed, find it with seo_tool_catalog \
+(include_arguments: true) and call it with seo_tool_run. A skipped check was not measured: never \
+report it as clean. Ask the person before anything paid or destructive.";
+
 impl ToolHandler for DomainTool {
     fn call(
         &self,
@@ -25,6 +41,12 @@ impl ToolHandler for DomainTool {
         args: Value,
         _ctx: &CallContext,
     ) -> Result<Value, crate::error::ToolError> {
+        self.run(args)
+    }
+}
+
+impl DomainTool {
+    fn run(&self, args: Value) -> Result<Value, crate::error::ToolError> {
         let handler = self
             .name
             .strip_prefix("seo_")
@@ -194,6 +216,7 @@ impl Server {
             json!({
                 "protocolVersion": protocol::negotiate_protocol_version(requested.unwrap_or("")),
                 "capabilities": protocol::server_capabilities(),
+                "instructions": INSTRUCTIONS,
                 "serverInfo": {
                     "name": self.catalog.server_name(),
                     "version": protocol::SERVER_VERSION,
@@ -243,7 +266,10 @@ impl Server {
         let mut arguments = arguments;
         let schema = self.catalog.effective_input_schema(spec);
         if let (Some(schema), Ok(cwd)) = (&schema, std::env::current_dir()) {
-            crate::discovery::fill_project(name, schema, &mut arguments, &cwd);
+            crate::discovery::rename_scan(schema, &mut arguments);
+            if arguments.get("scan_file").is_none() {
+                crate::discovery::fill_project(name, schema, &mut arguments, &cwd);
+            }
         }
         let arguments = match schema {
             Some(schema) => match validation::validate_arguments(&schema, &arguments) {
@@ -429,7 +455,7 @@ mod tests {
     }
 
     #[test]
-    fn router_advertises_exactly_the_four_root_tools() {
+    fn router_advertises_exactly_its_tools() {
         let server = Server::new(Profile::Router);
         let out = responses(
             &server,
@@ -444,9 +470,13 @@ mod tests {
         assert_eq!(
             names,
             vec![
+                "seo_audit_brief",
                 "seo_doctor",
+                "seo_start",
+                "seo_tool_run",
                 "seo_tool_catalog",
                 "seo_inspect_url",
+                "seo_crawl_site",
                 "seo_audit_workflow"
             ]
         );

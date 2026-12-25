@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.10.0
+
+- Packages: ready binaries for Windows x86_64, Linux x86_64 and arm64 (glibc 2.35 or newer) and Intel Macs, next to macOS on Apple silicon. The release build runs each binary on its system before it is attached: version, `doctor`, a crawl and the MCP server.
+- Windows: a crawl saves its audit. The lock of the audit file and the flush of its folder failed there.
+- First steps: `start` (MCP `seo_start`) names the next command for a site or a project. `find` turns plain words, English or Russian, into the command with a line to run. `--help` opens with 15 task sections instead of 260 names; `commands` lists one section, one role or everything. Every command has a real description.
+- MCP: `seo_tool_run` calls any tool by name, so a client can list the eight tools of the `router` profile and reach the rest; paid and destructive tools need `confirm: true`. The server sends instructions on connect, and `mcp config` prints the `router` profile unless `--profile` says otherwise. A scan file is accepted as `scan`, `input_path` or `scan_file` alike, and `seo_scan_findings_page` reads a scan file outside a project.
+- CLI: `--input` with a key the command does not know is an error that names the key; a repeated option is an error instead of keeping the last value in silence.
+- Crawl: the crawl reads the sitemaps robots.txt declares, by default. The setting `sitemaps.auto_discover` was documented and had no effect, so pages without internal links were missed. New crawls can hold more pages than old ones; `--set sitemaps.auto_discover=false` crawls by links alone. The answer of `crawl-site` leaves out the row per check (200 KB on any site); the saved audit keeps it.
+- Crawl: up to three URLs per second by default instead of two, with up to four requests in flight. A site that answers within a third of a second gets the full pace; one that takes a second gets about two. The crawl still slows down on 429, 5xx and timeouts. A page limit no longer implies a time limit that could end the crawl on a slow site early. A new schedule starts from the same defaults: 50,000 URLs, three per second.
+- Scan: `audit-brief` names each broken or redirected address, where it leads and the pages that link to it (`linked_from`), and places image findings on the page that holds the image. `scan-findings-page` reads crawls made with `resources.fetch`.
+- Reports: the site audit shows the pages to edit for broken and redirected links, counts HTML pages apart from other addresses and says how many checks had no data.
+- Checks: `READABILITY_DIFFICULT` goes by the measured score and no longer flags "Fairly Difficult" pages above the threshold. `summary.by_severity` counts opportunities.
 - Screaming Frog: `sf run` (MCP `sf_audit_run`) works. `--exports-dir` audits existing CSV/XLSX exports without Screaming Frog installed and writes `audit.json` and `audit.md` with severity counts and the checks it had to skip, with reasons; `--crawl`, `--crawl-list` and `--load-crawl` run the installed licensed Screaming Frog CLI first. `sf save-config` copies the latest crawl configuration.
 - Reports: `report-deck` (MCP `seo_report_deck`) writes a finished report as slides: PDF, HTML or JSON, English or Russian. The `site-audit` template takes a scan, a project or the `audit.json` of `sf run`; an agent can also pass its own slides in the `spiderhead.deck/1` format.
 - Reports: `report-build --format pdf` prints a crawl audit with that template: about 15 pages instead of 80. The browserless PDF writer, which left findings out and still answered "complete", is removed; a PDF needs a local Chrome, Edge or Chromium.

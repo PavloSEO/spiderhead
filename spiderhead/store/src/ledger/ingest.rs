@@ -259,7 +259,7 @@ pub fn create_ledger(
                 e.into()
             }
         })?;
-        std::fs::File::open(&parent)?.sync_all()?;
+        spiderhead_core::filesystem::sync_directory(&parent)?;
         Ok(())
     })();
     let _ = std::fs::remove_file(&temporary);

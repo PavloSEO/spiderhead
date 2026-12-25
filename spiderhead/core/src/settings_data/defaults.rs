@@ -31,7 +31,7 @@ pub const DEFAULTS_JSON: &str = r#"{
     "redirect_hop_hsts_probe": false
   },
   "sitemaps": {
-    "auto_discover": false
+    "auto_discover": true
   },
   "discovery": {
     "hyperlinks": {
@@ -91,11 +91,11 @@ pub const DEFAULTS_JSON: &str = r#"{
     "unavailable_means_stop": true
   },
   "speed": {
-    "min_delay_seconds": 0.5,
+    "min_delay_seconds": 0.3333333333333333,
     "max_delay_seconds": 60.0,
     "adaptive": true,
     "stop_after_consecutive_timeouts": 5,
-    "concurrency": 1
+    "concurrency": 4
   },
   "output": {
     "dir": "",

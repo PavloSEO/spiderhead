@@ -182,3 +182,33 @@ fn inline_input_json_names_the_scan_and_url_keys() {
     assert_eq!(document["state"], json!("available"), "{document}");
     let _ = std::fs::remove_dir_all(&work);
 }
+
+/// A key nobody declares is an error that names it, never a silent default.
+#[test]
+fn an_unknown_input_key_is_named() {
+    let input = json!({"site_url": "sc-domain:example.com", "scpoe": "x"}).to_string();
+    let (code, out) = run_cli(&argv(&["gsc-query", "--input", &input]));
+    assert_eq!(code, 1);
+    assert!(
+        out.stderr.contains("unknown keys for gsc-query: scpoe"),
+        "{}",
+        out.stderr
+    );
+    assert!(out.stderr.contains("start_date"), "{}", out.stderr);
+}
+
+/// Only the last of two `--url` values used to be checked, without a word.
+#[test]
+fn a_repeated_option_is_refused() {
+    let tree = registry();
+    let mut out = Output::default();
+    let line = argv(&[
+        "parse",
+        "--url",
+        "https://a.test/",
+        "--url",
+        "https://b.test/",
+    ]);
+    let code = run(&line, &tree, &mut out);
+    assert!(code.is_err() || code.is_ok_and(|code| code.0 != 0));
+}
