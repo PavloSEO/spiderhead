@@ -1645,12 +1645,14 @@
    "en": [
     "download and accumulate GSC and Metrika data",
     "store history locally",
-    "fetch daily search statistics"
+    "fetch daily search statistics",
+    "load Google Analytics GA4 by day"
    ],
    "ru": [
     "накопить данные из GSC и Метрики",
     "скачать статистику в базу",
-    "сохранить историю поисковых данных"
+    "сохранить историю поисковых данных",
+    "загрузить Google Analytics GA4 по дням"
    ],
    "example": "spiderhead sources-sync --source gsc --resource sc-domain:example.com --db sources.sqlite"
   },
@@ -2170,12 +2172,14 @@
    "en": [
     "paid backlink profile",
     "who links to my domain",
-    "paid list of referring domains"
+    "paid list of referring domains",
+    "import backlinks from Ahrefs, Semrush, Majestic or Moz"
    ],
    "ru": [
     "кто ссылается на сайт",
     "платно ссылочный профиль",
-    "внешние ссылки домена"
+    "внешние ссылки домена",
+    "загрузить ссылки из Ahrefs, Semrush, Majestic или Moz"
    ],
    "example": "spiderhead backlinks-profile --domain example.com --db backlinks.sqlite --limit 100"
   },
@@ -4176,12 +4180,22 @@
    "en": [
     "paid generic provider request with saved evidence",
     "paid raw API request",
-    "fetch data with evidence"
+    "fetch data with evidence",
+    "Bing Webmaster Tools data",
+    "Microsoft Clarity data",
+    "PageSpeed Insights data",
+    "DataForSEO backlinks",
+    "GA4 landing pages"
    ],
    "ru": [
     "платно собрать данные у провайдера",
     "запрос к API с сохранением ответа",
-    "универсальный платный сбор"
+    "универсальный платный сбор",
+    "данные Bing Webmaster Tools",
+    "данные Microsoft Clarity",
+    "данные PageSpeed Insights",
+    "ссылки из DataForSEO",
+    "страницы входа из GA4"
    ],
    "example": "spiderhead provider-collect --help"
   },
