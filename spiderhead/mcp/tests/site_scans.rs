@@ -83,6 +83,47 @@ fn a_scan_moved_into_the_site_file_answers_to_its_old_path() {
 }
 
 #[test]
+fn a_project_keeps_the_newest_scan_file_and_all_scans_in_the_site_file() {
+    let project = tempfile::tempdir().unwrap();
+    let scans = project.path().join("scans");
+    std::fs::create_dir(&scans).unwrap();
+    std::fs::write(project.path().join("project.json"), "{}").unwrap();
+    let add = |name: &str| {
+        let scan = scans.join(format!("{name}.sqlite"));
+        std::fs::copy(fixture(name), &scan).unwrap();
+        let con = rusqlite::Connection::open(&scan).unwrap();
+        con.execute(
+            "UPDATE scan SET lifecycle='finished', finish_reason='finished'",
+            [],
+        )
+        .unwrap();
+        scan
+    };
+    let unknown = scans.join("older.sqlite");
+    std::fs::copy(fixture("markup_healthy"), &unknown).unwrap();
+    let first = add("markup_defective");
+    let kept = spiderhead_store::site_file::keep(&first).unwrap().unwrap();
+    assert_eq!((kept.number, kept.files_deleted.len()), (1, 0));
+    assert!(first.is_file() && unknown.is_file());
+    std::fs::remove_file(&unknown).unwrap();
+    let second = add("markup_healthy");
+    let kept = spiderhead_store::site_file::keep(&second).unwrap().unwrap();
+    assert_eq!((kept.number, kept.files_deleted.len()), (2, 1));
+    assert!(second.is_file() && !first.exists());
+    let pages = |path: &Path| {
+        dispatch(
+            "scan_inspect",
+            &json!({"input_path": path, "table": "pages"}),
+        )
+        .unwrap()
+    };
+    assert_eq!(
+        pages(&first)["rows"],
+        pages(&fixture("markup_defective"))["rows"]
+    );
+}
+
+#[test]
 fn removing_shows_the_list_first() {
     let work = tempfile::tempdir().unwrap();
     let site = work.path().join("scans.sqlite");
