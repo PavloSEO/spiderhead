@@ -329,15 +329,34 @@ fn out_of_range_collector_pid_is_unknown_not_an_observer_crash() {
 }
 
 #[test]
-fn second_start_is_refused_while_a_live_scan_runs() {
+fn second_start_is_refused_only_for_the_same_scan_file() {
     let dir = testkit::scratch("runobs", "busy");
     let root = project(&dir);
-    let first = start(&root);
-    let err = try_start(&root).expect_err("second start must refuse");
+    let start_into = |name: &str| {
+        run_observation::start(
+            &root,
+            "native",
+            "spider",
+            100,
+            0,
+            0,
+            None,
+            "synthetic",
+            Some(&format!("{}/scans/{name}.sqlite", root.display())),
+            false,
+            None,
+            None,
+            None,
+            None,
+        )
+    };
+    let first = start_into("one").expect("first");
+    start_into("two").expect("a second scan runs beside the first");
+    let err = start_into("one").expect_err("one file, one writer");
     assert_eq!(
         err.to_string(),
         format!(
-            "project busy; owner={} pid={}",
+            "scan file busy; owner={} pid={}",
             first["id"].as_str().unwrap(),
             std::process::id()
         )
@@ -363,7 +382,7 @@ fn abandoned_scan_does_not_block_a_new_start() {
 }
 
 #[test]
-fn simultaneous_starts_admit_exactly_one_scan() {
+fn simultaneous_starts_admit_one_writer_of_a_scan_file() {
     let dir = testkit::scratch("runobs", "one-scan");
     let root = std::sync::Arc::new(project(&dir));
     let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
@@ -400,7 +419,7 @@ fn simultaneous_starts_admit_exactly_one_scan() {
         .collect();
     assert_eq!(results.iter().filter(|r| *r == "started").count(), 1);
     let busy = results.iter().find(|r| *r != "started").expect("busy");
-    assert!(busy.starts_with("project busy; owner="), "got: {busy}");
+    assert!(busy.starts_with("scan file busy; owner="), "got: {busy}");
     let status = run_observation::status(&root, 20).expect("status");
     let running: Vec<_> = status["items"]
         .as_array()

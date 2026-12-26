@@ -328,11 +328,39 @@ pub fn add_competitors(directory: &Path, competitors: &Value) -> ProjectsResult<
 
 /// `list_competitors`: read the recorded competitor candidates.
 pub fn list_competitors(directory: &Path) -> ProjectsResult<Value> {
+    let (root, _project) = workspace_load(directory)?;
     let status = preparation_status(directory)?;
-    Ok(json!({
-        "ok": true,
-        "competitors": status.get("competitors").cloned().unwrap_or_else(|| json!([])),
-    }))
+    let mut competitors = status
+        .get("competitors")
+        .cloned()
+        .unwrap_or_else(|| json!([]));
+    for row in competitors.as_array_mut().into_iter().flatten() {
+        let folder = row["directory"].as_str().unwrap_or_default().to_owned();
+        if folder.is_empty() {
+            continue;
+        }
+        if let Some(scan) = newest_scan(&root.join(&folder)) {
+            row["state"] = json!("scanned");
+            row["last_scan"] = json!(format!("{folder}/scans/{scan}"));
+        }
+    }
+    Ok(json!({"ok": true, "competitors": competitors}))
+}
+
+/// File name of the newest scan kept in one workspace.
+fn newest_scan(workspace: &Path) -> Option<String> {
+    std::fs::read_dir(workspace.join("scans"))
+        .ok()?
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            // `scan.audit.sqlite` is the audit kept beside its scan.
+            let scan = name.ends_with(".sqlite") && !name.ends_with(".audit.sqlite");
+            let changed = entry.metadata().ok()?.modified().ok()?;
+            scan.then_some((changed, name))
+        })
+        .max()
+        .map(|(_, name)| name)
 }
 
 /// `remove_competitor`: drop one candidate; its workspace stays on disk untouched.

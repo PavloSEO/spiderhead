@@ -8,7 +8,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -268,7 +268,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -480,7 +480,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -685,7 +685,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -746,7 +746,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -851,7 +851,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1037,7 +1037,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1070,7 +1070,7 @@
      "exports_retained": true,
      "ok": true,
      "project_uuid": "<UUID>",
-     "trash_path": "/private<DIR>/Trash/proj-<TS>-<ID>"
+     "trash_path": "<DIR>/Trash/proj-<TS>-<ID>"
     }
    },
    {
@@ -1117,7 +1117,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1156,7 +1156,7 @@
      },
      "created": true,
      "ok": true,
-     "path": "/private<DIR>/proj"
+     "path": "<DIR>/proj"
     }
    },
    {
@@ -1174,7 +1174,7 @@
      },
      "created": false,
      "ok": true,
-     "path": "/private<DIR>/proj"
+     "path": "<DIR>/proj"
     }
    },
    {
@@ -1183,7 +1183,7 @@
    {
     "ok": {
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "removed": {
       "resource": "prop-1",
       "service": "gsc"
@@ -1351,7 +1351,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1455,7 +1455,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1514,7 +1514,7 @@
       }
      ],
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "reason": "preview only; pass apply=true to record these facts"
     }
    },
@@ -1545,7 +1545,7 @@
       }
      ],
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "reason": "facts recorded; apply project priorities to act on them"
     }
    },
@@ -1556,7 +1556,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1681,7 +1681,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",

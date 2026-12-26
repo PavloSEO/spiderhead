@@ -216,23 +216,31 @@ fn pid_alive(pid: i64) -> Result<(), &'static str> {
     }
 }
 
-/// Existence probe via `OpenProcess`: success or access denied means the pid
-/// exists; `ERROR_INVALID_PARAMETER` means it is gone.
+/// Existence probe via `OpenProcess`: access denied means the pid exists,
+/// `ERROR_INVALID_PARAMETER` means it is gone. An ended process stays openable
+/// for as long as anybody, such as its launcher, holds a handle to it.
 #[cfg(windows)]
 fn pid_alive(pid: i64) -> Result<(), &'static str> {
-    use windows_sys::Win32::Foundation::CloseHandle;
-    use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+    use windows_sys::Win32::Foundation::{CloseHandle, WAIT_OBJECT_0};
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
+    };
     const ERROR_INVALID_PARAMETER: i32 = 87;
     let Ok(pid) = u32::try_from(pid) else {
         return Err("unknown");
     };
-    // SAFETY: plain handle query; the handle is closed on success.
-    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
-    if !handle.is_null() {
-        unsafe {
+    // SAFETY: the handle is checked, only waited on without blocking, and closed.
+    unsafe {
+        let handle = OpenProcess(
+            PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE,
+            0,
+            pid,
+        );
+        if !handle.is_null() {
+            let ended = WaitForSingleObject(handle, 0) == WAIT_OBJECT_0;
             CloseHandle(handle);
+            return if ended { Err("abandoned") } else { Ok(()) };
         }
-        return Ok(());
     }
     match std::io::Error::last_os_error().raw_os_error() {
         Some(ERROR_INVALID_PARAMETER) => Err("abandoned"),

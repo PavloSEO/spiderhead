@@ -8121,7 +8121,7 @@
    {
     "name": "concurrency",
     "type": "int",
-    "default": "3"
+    "default": "20"
    },
    {
     "name": "approve_large_crawl",

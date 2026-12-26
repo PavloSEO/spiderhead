@@ -54,7 +54,7 @@ fn small_crawls_are_admitted_without_approval_and_large_ones_are_not() {
     let dir = scratch("admission");
     let project = dir.0.join("site");
     workspace::create_project(&project, "https://example.test/", None, None, None, None).unwrap();
-    for (pages, admitted) in [(50, true), (50_000, true), (60_000, false)] {
+    for (pages, admitted) in [(50, true), (500_000, true), (600_000, false)] {
         let config = settings(&[("limits.max_urls", json!(pages))], &["limits.max_urls"]);
         assert_eq!(
             runtime::admission(&project, &config, false).unwrap()["ok"],
@@ -77,4 +77,24 @@ fn competitor_url_keeps_the_host_as_entered() {
     }))
     .unwrap();
     assert_eq!(row["url"], json!("https://www.example.test/shop"));
+}
+
+#[test]
+fn a_policy_change_names_only_the_rules_that_change() {
+    let dir = scratch("policy-change");
+    let project = dir.0.join("site");
+    workspace::create_project(&project, "https://example.test/", None, None, None, None).unwrap();
+    let change = |policy, revision| {
+        runtime::project_policy(&project, Some(&policy), true, Some(revision), None)
+    };
+    let first = change(json!({"competitor_limit": 9}), 0).unwrap();
+    assert_eq!(first["policy"]["competitor_limit"], json!(9));
+    let quick = json!({"pages": 10, "requests": 30, "seconds": 20});
+    let second = change(json!({ "quick_crawl": quick }), 1).unwrap();
+    assert_eq!(second["policy"]["quick_crawl"], quick);
+    assert_eq!(second["policy"]["competitor_limit"], json!(9));
+    let error = change(json!({"competitors": 3}), 2)
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("no rule competitors"), "{error}");
 }

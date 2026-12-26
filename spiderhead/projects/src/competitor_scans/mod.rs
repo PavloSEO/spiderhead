@@ -34,12 +34,12 @@ pub use truncate_1024::*;
 const MAX_COMPETITORS: usize = 20;
 /// Every site is its own origin with its own pace, so all of them may run at once.
 const MAX_CONCURRENCY: i64 = MAX_COMPETITORS as i64;
-const MAX_SITE_URLS: i64 = 10_000;
-const MAX_TOTAL_URLS: i64 = 50_000;
-const MAX_SITE_SECONDS: i64 = 3600;
-const MAX_TOTAL_SECONDS: i64 = 8 * 3600;
-const MAX_SITE_REQUESTS: i64 = 30_000;
-const MAX_TOTAL_REQUESTS: i64 = 60_000;
+const MAX_SITE_URLS: i64 = 500_000;
+const MAX_TOTAL_URLS: i64 = MAX_SITE_URLS * MAX_COMPETITORS as i64;
+const MAX_SITE_SECONDS: i64 = MAX_SITE_URLS * 2;
+const MAX_TOTAL_SECONDS: i64 = MAX_SITE_SECONDS * MAX_COMPETITORS as i64;
+const MAX_SITE_REQUESTS: i64 = 2_000_000;
+const MAX_TOTAL_REQUESTS: i64 = MAX_SITE_REQUESTS * MAX_COMPETITORS as i64;
 const MAX_RUN_MANIFESTS: usize = 100;
 const MAX_MANIFEST_BYTES: u64 = 2 * 1024 * 1024;
 
@@ -220,9 +220,10 @@ pub fn read_manifest(root: &Path, run_id: &str, project_uuid: &str) -> ProjectsR
             b.values()
                 .any(|v| !is_int(v) || v.as_i64().is_some_and(|n| n < 0))
         })
-        || document["budgets"]["max_urls"].as_i64() != Some(MAX_TOTAL_URLS)
-        || document["budgets"]["max_requests"].as_i64() != Some(MAX_TOTAL_REQUESTS)
-        || document["budgets"]["max_seconds"].as_i64() != Some(MAX_TOTAL_SECONDS)
+        // Runs recorded by earlier versions carry their smaller ceilings.
+        || document["budgets"]["max_urls"].as_i64() > Some(MAX_TOTAL_URLS)
+        || document["budgets"]["max_requests"].as_i64() > Some(MAX_TOTAL_REQUESTS)
+        || document["budgets"]["max_seconds"].as_i64() > Some(MAX_TOTAL_SECONDS)
     {
         return Err(competitor_error(
             "competitor scan run has an unsupported shape",

@@ -17,9 +17,6 @@ use spiderhead_store::scan_lease::{Lease, NativeScanLease, PageCommit};
 use crate::collect;
 use crate::scope::Scope;
 
-/// Depth ceiling (`MAX_DEPTH_CEILING`).
-pub const MAX_DEPTH_CEILING: i64 = 20;
-
 /// The per-batch operator hook: shared because the project reporter lives
 /// across runs, and `Send` because the crawl may run on a worker thread.
 pub type OnBatchHook =
@@ -52,7 +49,7 @@ pub struct CrawlOptions {
     pub concurrency: u32,
     /// Stop once this many URLs are materialized; 0 disables the limit.
     pub max_urls: i64,
-    /// Link depth limit, clamped to `MAX_DEPTH_CEILING`.
+    /// Link depth limit; a negative value lifts it.
     pub max_depth: i64,
     /// Total HTTP request budget for the run; 0 disables the limit.
     pub max_requests: i64,
@@ -737,7 +734,12 @@ async fn crawl_loop(
         throttle.apply_robots_floor(delay);
         crawl_delay_applied = Some(delay);
     }
-    let depth_limit = options.max_depth.clamp(0, MAX_DEPTH_CEILING);
+    // -1 lifts the limit.
+    let depth_limit = if options.max_depth < 0 {
+        i64::MAX
+    } else {
+        options.max_depth
+    };
     let mut finish_reason = "finished".to_string();
     let mut stopped_reason = String::new();
     let mut interrupted = false;

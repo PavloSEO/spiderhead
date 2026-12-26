@@ -90,9 +90,9 @@ fn tools<'a>(
 }
 
 #[test]
-fn aggregate_request_budget_refuses_before_crawl_or_lock() {
+fn an_oversized_site_budget_refuses_before_crawl_or_lock() {
     let dir = testkit::scratch("competitor", "budget");
-    let (root, _rows, revision) = project(&dir, 5, 10_000);
+    let (root, _rows, revision) = project(&dir, 5, 500_001);
     let calls = Mutex::new(Vec::new());
     let crawl =
         |kwargs: &Map<String, Value>, _progress: &SiteProgress| -> Result<Value, CrawlFault> {
@@ -112,7 +112,7 @@ fn aggregate_request_budget_refuses_before_crawl_or_lock() {
     )
     .expect_err("budget refuses");
     assert!(
-        err.to_string().contains("aggregate competitor"),
+        err.to_string().contains("max_urls must be 1..500000"),
         "got: {err}"
     );
     assert!(calls.lock().unwrap().is_empty());
@@ -152,9 +152,9 @@ fn successful_run_records_per_site_and_fixed_budgets() {
             "urls": 500,
             "requests": 1_500,
             "seconds": 1_000,
-            "max_urls": 50_000,
-            "max_requests": 60_000,
-            "max_seconds": 28_800,
+            "max_urls": 10_000_000,
+            "max_requests": 40_000_000,
+            "max_seconds": 20_000_000,
         })
     );
     let calls = calls.lock().unwrap();

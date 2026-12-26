@@ -53,11 +53,11 @@ fn profile_name_re() -> &'static Regex {
 pub fn default_policy() -> Value {
     json!({
         "evidence_hash": {"max_bytes": 1073741824, "max_seconds": 5},
-        "approval_thresholds": {"pages": 50000, "requests": 200000, "seconds": 100000},
+        "approval_thresholds": {"pages": 500000, "requests": 2000000, "seconds": 1000000},
         "quick_crawl": {"pages": 50, "requests": 150, "seconds": 60},
         "crawl_profile": null,
         "crawl_overrides": {},
-        "competitor_limit": 5,
+        "competitor_limit": 20,
     })
 }
 
@@ -229,6 +229,32 @@ fn positive(value: &Value, label: &str) -> ProjectsResult<i64> {
             "{label} must be a positive bounded integer"
         ))),
     }
+}
+
+/// `base` with the given rules replaced; the others stay as they are.
+fn changed_policy(base: &Value, changes: Option<&Value>) -> ProjectsResult<Value> {
+    let mut policy = base.clone();
+    let Some(changes) = changes else {
+        return Ok(policy);
+    };
+    let known = default_policy();
+    let changes = changes
+        .as_object()
+        .ok_or_else(|| crate::error::value("crawl policy must be an object"))?;
+    for (name, rule) in changes {
+        if known.get(name).is_none() {
+            let names: Vec<&str> = known
+                .as_object()
+                .map(|rules| rules.keys().map(String::as_str).collect())
+                .unwrap_or_default();
+            return Err(crate::error::value(format!(
+                "crawl policy has no rule {name}; it takes {}",
+                names.join(", ")
+            )));
+        }
+        policy[name] = rule.clone();
+    }
+    Ok(policy)
 }
 
 /// Check a policy object against the collector's settings validation.
@@ -406,13 +432,8 @@ pub fn project_policy(
     if !apply {
         let current = read_project_policy(&root, &project_uuid)?;
         let fallback = default_policy();
-        let selected = validate_policy(match policy {
-            Some(p) => p,
-            None => match &current {
-                Some(c) => &c["policy"],
-                None => &fallback,
-            },
-        })?;
+        let base = current.as_ref().map_or(&fallback, |c| &c["policy"]);
+        let selected = validate_policy(&changed_policy(base, policy)?)?;
         return Ok(json!({
             "ok": true,
             "applied": false,
@@ -435,13 +456,8 @@ pub fn project_policy(
     }
     let current = read_project_policy(&root, &project_uuid)?;
     let fallback = default_policy();
-    let selected = validate_policy(match policy {
-        Some(p) => p,
-        None => match &current {
-            Some(c) => &c["policy"],
-            None => &fallback,
-        },
-    })?;
+    let base = current.as_ref().map_or(&fallback, |c| &c["policy"]);
+    let selected = validate_policy(&changed_policy(base, policy)?)?;
     let revision = current
         .as_ref()
         .map_or(0, |c| c["revision"].as_i64().unwrap_or(0));

@@ -69,7 +69,7 @@ fn observer_projects_scans_coverage_and_methods_per_declared_site() {
     assert_eq!(policy["revision"], 0);
     assert_eq!(
         policy["policy"]["approval_thresholds"],
-        json!({"pages": 50000, "requests": 200000, "seconds": 100000})
+        json!({"pages": 500000, "requests": 2000000, "seconds": 1000000})
     );
     assert_eq!(
         policy["policy"]["quick_crawl"],
@@ -77,7 +77,7 @@ fn observer_projects_scans_coverage_and_methods_per_declared_site() {
     );
     assert!(policy["policy"]["crawl_profile"].is_null());
     assert_eq!(policy["policy"]["crawl_overrides"], json!({}));
-    assert_eq!(policy["policy"]["competitor_limit"], 5);
+    assert_eq!(policy["policy"]["competitor_limit"], 20);
     assert_eq!(
         policy["policy"]["evidence_hash"],
         json!({"max_bytes": 1073741824, "max_seconds": 5})

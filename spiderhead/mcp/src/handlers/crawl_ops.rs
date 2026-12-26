@@ -203,9 +203,37 @@ pub fn project_competitors_scan(args: &Value) -> Result<Value, ToolError> {
         .and_then(Value::as_bool)
         .ok_or_else(|| missing_option("project-competitors-scan", "confirm", &ACCEPTED))?;
     let crawl = |kwargs: &serde_json::Map<String, Value>,
-                 _progress: &spiderhead_projects::competitor_scans::SiteProgress|
+                 progress: &spiderhead_projects::competitor_scans::SiteProgress|
      -> Result<Value, CrawlFault> {
-        match super::crawl::crawl_site(&Value::Object(kwargs.clone())) {
+        let watch = std::sync::Arc::new(super::crawl::SiteWatch::default());
+        let finished = std::sync::atomic::AtomicBool::new(false);
+        let (result, stopped) = std::thread::scope(|scope| {
+            let follower = scope.spawn(|| loop {
+                let done = finished.load(std::sync::atomic::Ordering::Acquire);
+                let (fetched, queued) = watch.counts();
+                if let Err(reason) = progress(fetched, queued) {
+                    watch.stop();
+                    return Some(reason);
+                }
+                if done {
+                    return None;
+                }
+                std::thread::park_timeout(std::time::Duration::from_millis(500));
+            });
+            let result =
+                super::crawl::crawl_site_watched(&Value::Object(kwargs.clone()), watch.clone());
+            finished.store(true, std::sync::atomic::Ordering::Release);
+            follower.thread().unpark();
+            (result, follower.join().ok().flatten())
+        });
+        // A crawl that ended by itself keeps its result; only a parked one was interrupted.
+        let parked = result
+            .as_ref()
+            .is_ok_and(|result| result["finish_reason"] == "interrupted");
+        if let (true, Some((name, message))) = (parked, stopped) {
+            return Err(CrawlFault::Interrupted(name, message));
+        }
+        match result {
             Ok(result) => Ok(result),
             Err(ToolError::Failed(message)) => Err(CrawlFault::Failed(message)),
             Err(ToolError::NotYetAvailable(name)) => {
@@ -223,7 +251,7 @@ pub fn project_competitors_scan(args: &Value) -> Result<Value, ToolError> {
         task_id,
         expected,
         confirm,
-        opt_int(&args, "concurrency").unwrap_or(3),
+        opt_int(&args, "concurrency").unwrap_or(20),
         opt_bool(&args, "approve_large_crawl").unwrap_or(false),
         opt_str(&args, "producer_build"),
         &tools,
