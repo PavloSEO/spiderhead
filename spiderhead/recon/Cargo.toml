@@ -24,4 +24,5 @@ encoding_rs.workspace = true
 reqwest = { workspace = true, features = ["blocking", "cookies", "json"] }
 
 [dev-dependencies]
+tempfile.workspace = true
 spiderhead-golden.workspace = true

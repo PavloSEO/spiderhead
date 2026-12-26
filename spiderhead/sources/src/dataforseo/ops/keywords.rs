@@ -135,6 +135,14 @@ pub async fn search_volume<T: Transport>(
     }
 }
 
+/// Whether a result leads to `google.<zone>/goto`, which hides the site behind it.
+fn is_google_redirect(url: &str) -> bool {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let host = host.strip_prefix("www.").unwrap_or(host);
+    host.starts_with("google.") && path.split(['?', '/', '#']).next() == Some("goto")
+}
+
 /// `keyword_ideas(seed, ...)` — expand a seed phrase (Google's Wordstat left column).
 pub async fn keyword_ideas<T: Transport>(
     env: &DfsEnv<'_, T>,
@@ -263,6 +271,8 @@ pub async fn serp<T: Transport>(
             "location_code": code,
             "language_code": args.language.unwrap_or(&default_lang),
             "depth": depth_int,
+            // Google hides the sites behind its own redirects; the provider can follow them.
+            "resolve_goto_urls": true,
         })],
         1,
         &GateArgs {
@@ -293,13 +303,42 @@ pub async fn serp<T: Transport>(
                 "query": query,
                 "cost_usd": outcome.cost,
                 "errors": outcome.errors,
-                "docs": rows.iter().map(|&i| json!({
-                    "pos": field(i, "rank_absolute"),
-                    "url": field(i, "url"),
-                    "domain": field(i, "domain"),
-                    "title": field(i, "title"),
-                })).collect::<Vec<_>>(),
+                "docs": rows.iter().map(|&i| {
+                    let mut doc = json!({
+                        "pos": field(i, "rank_absolute"),
+                        "url": field(i, "url"),
+                        "domain": field(i, "domain"),
+                        "title": field(i, "title"),
+                    });
+                    if doc["url"].as_str().is_some_and(is_google_redirect) {
+                        doc["domain"] = Value::Null;
+                        doc["domain_reason"] = json!("a Google redirect that was not resolved");
+                    }
+                    doc
+                }).collect::<Vec<_>>(),
             }))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_google_redirect;
+
+    #[test]
+    fn only_the_redirects_of_google_hide_a_site() {
+        for hidden in [
+            "https://google.com/goto?url=abc",
+            "https://www.google.com.br/goto?url=abc",
+        ] {
+            assert!(is_google_redirect(hidden), "{hidden}");
+        }
+        for shown in [
+            "https://google.com/maps",
+            "https://news.google.com/goto-news",
+            "https://example.com/goto?url=https://google.com/goto",
+        ] {
+            assert!(!is_google_redirect(shown), "{shown}");
         }
     }
 }

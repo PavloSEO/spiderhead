@@ -127,12 +127,6 @@
        "evidence": "HTML: /wp-includes/",
        "name": "WordPress",
        "version": "6.5"
-      },
-      {
-       "category": "cms",
-       "evidence": "meta name=generator",
-       "name": "WordPress 6.5",
-       "version": "6.5"
       }
      ],
      "library": [
@@ -171,12 +165,6 @@
       "category": "cms",
       "evidence": "HTML: /wp-includes/",
       "name": "WordPress",
-      "version": "6.5"
-     },
-     {
-      "category": "cms",
-      "evidence": "meta name=generator",
-      "name": "WordPress 6.5",
       "version": "6.5"
      },
      {

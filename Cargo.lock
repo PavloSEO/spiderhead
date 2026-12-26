@@ -2946,6 +2946,7 @@ dependencies = [
  "spiderhead-formats",
  "spiderhead-golden",
  "spiderhead-parse",
+ "tempfile",
  "thiserror",
  "url",
 ]

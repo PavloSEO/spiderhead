@@ -3386,7 +3386,7 @@
        "application/json"
       ]
      ],
-     "body": "[{\"keyword\": \"buy shoes\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 10}]",
+     "body": "[{\"keyword\": \"buy shoes\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 10, \"resolve_goto_urls\": true}]",
      "timeout": 120
     }
    ],
@@ -3485,7 +3485,7 @@
        "application/json"
       ]
      ],
-     "body": "[{\"keyword\": \"x\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 10}]",
+     "body": "[{\"keyword\": \"x\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 10, \"resolve_goto_urls\": true}]",
      "timeout": 120
     }
    ],

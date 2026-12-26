@@ -21,49 +21,138 @@ pub(super) fn version_re() -> &'static Regex {
     &RE
 }
 
-/// Extract `<script src>` values through the DOM.
-pub(super) fn script_sources(html: &str) -> Vec<String> {
+/// What a page says about its own technology, lower-cased and split by place.
+pub(super) struct Page {
+    /// The whole document.
+    html: String,
+    /// Names and values of attributes, hosts of links, and inline scripts. The text of the
+    /// page, descriptions of images and paths of links are left out: they are its content.
+    marked: String,
+    /// `src` of every script, as written.
+    pub scripts: Vec<String>,
+    scripts_low: String,
+}
+
+/// Attributes that hold content and not code.
+const CONTENT_ATTRIBUTES: [&str; 8] = [
+    "alt",
+    "title",
+    "content",
+    "value",
+    "placeholder",
+    "summary",
+    "aria-label",
+    "aria-description",
+];
+
+pub(super) fn read_page(html: &str) -> Page {
     let soup = Soup::parse_document(html);
-    let sel = scraper::Selector::parse("script[src]").unwrap_or_else(|e| panic!("{e}"));
-    soup.select(&sel)
-        .filter_map(|tag| tag.value().attr("src").map(str::to_string))
-        .collect()
+    let all = scraper::Selector::parse("*").unwrap_or_else(|e| panic!("{e}"));
+    let mut marked = String::new();
+    let mut scripts = Vec::new();
+    for tag in soup.select(&all) {
+        let name = tag.value().name();
+        for (attribute, value) in tag.value().attrs() {
+            if CONTENT_ATTRIBUTES.contains(&attribute) {
+                continue;
+            }
+            marked.push(' ');
+            marked.push_str(attribute);
+            marked.push(' ');
+            if name == "a" && attribute == "href" {
+                marked.push_str(&_host(value));
+            } else {
+                marked.push_str(value);
+            }
+        }
+        if name != "script" {
+            continue;
+        }
+        match tag.value().attr("src") {
+            Some(src) => scripts.push(src.to_string()),
+            None => {
+                let text: String = tag.text().collect();
+                let data = tag
+                    .value()
+                    .attr("type")
+                    .is_some_and(|kind| kind.contains("json"));
+                // Next.js sends the text of the page inside such scripts.
+                if !data && !text.contains("__next_f") {
+                    marked.push(' ');
+                    marked.push_str(&text);
+                }
+            }
+        }
+    }
+    Page {
+        html: html.to_lowercase(),
+        marked: marked.to_lowercase(),
+        scripts_low: scripts.join(" ").to_lowercase(),
+        scripts,
+    }
+}
+
+/// Response headers that name the software behind a site. Others, such as a content security
+/// policy, list addresses the site only uses.
+const SOFTWARE_HEADERS: [&str; 8] = [
+    "server",
+    "via",
+    "x-powered-by",
+    "x-powered-cms",
+    "x-generator",
+    "x-cdn",
+    "x-server",
+    "x-backend-server",
+];
+
+/// Whether `marker` stands in `text` and does not start inside another word; with `whole` it
+/// does not run on into one either (`jquery` is in `jquery3.js`, not in `jqueryish.js`).
+fn stands_in(text: &str, marker: &str, whole: bool) -> bool {
+    let starts_word = marker.starts_with(|c: char| c.is_alphanumeric());
+    let ends_word = whole && marker.ends_with(|c: char| c.is_alphanumeric());
+    text.match_indices(marker).any(|(at, _)| {
+        let before = text[..at].chars().next_back();
+        let after = text[at + marker.len()..].chars().next();
+        !(starts_word && before.is_some_and(char::is_alphanumeric)
+            || ends_word && after.is_some_and(char::is_alphabetic))
+    })
 }
 
 /// Human-readable evidence when a fingerprint matches.
-pub fn _match(
+fn evidence(
     kind: &str,
     marker: &str,
-    html_low: &str,
+    page: &Page,
     headers: &BTreeMap<String, String>,
     cookies: &BTreeMap<String, String>,
-    scripts_low: &str,
 ) -> Option<String> {
     let low = marker.to_lowercase();
-    if kind == "header" && headers.contains_key(&low) {
-        return Some(format!("header {marker}"));
-    }
-    if kind == "value" {
-        for (name, value) in headers {
-            if value.to_lowercase().contains(&low) {
-                return Some(format!("{name}: {}", &value[..value.len().min(60)]));
-            }
+    match kind {
+        "header" => headers
+            .contains_key(&low)
+            .then(|| format!("header {marker}")),
+        "value" => SOFTWARE_HEADERS.iter().find_map(|name| {
+            let value = headers.get(*name)?;
+            stands_in(&value.to_lowercase(), &low, false).then(|| {
+                let shown: String = value.chars().take(60).collect();
+                format!("{name}: {shown}")
+            })
+        }),
+        "cookie" => cookies
+            .keys()
+            .find(|name| name.to_lowercase().contains(&low))
+            .map(|name| format!("cookie {name}")),
+        "html" => {
+            // A bare word is looked for in the code of the page, an address anywhere.
+            let word = low
+                .chars()
+                .all(|c| c.is_alphanumeric() || matches!(c, '-' | '_'));
+            let text = if word { &page.marked } else { &page.html };
+            stands_in(text, &low, word).then(|| format!("HTML: {marker}"))
         }
+        "script" => stands_in(&page.scripts_low, &low, true).then(|| format!("script: {marker}")),
+        _ => None,
     }
-    if kind == "cookie" {
-        for name in cookies.keys() {
-            if name.to_lowercase().contains(&low) {
-                return Some(format!("cookie {name}"));
-            }
-        }
-    }
-    if kind == "html" && html_low.contains(&low) {
-        return Some(format!("HTML: {marker}"));
-    }
-    if kind == "script" && scripts_low.contains(&low) {
-        return Some(format!("script: {marker}"));
-    }
-    None
 }
 
 /// Read response cookies without letting a malformed `Set-Cookie` abort the
@@ -159,13 +248,11 @@ pub fn analyze_tech(html: &str, input: &AnalyzeInput) -> Json {
     malformed.dedup();
     let html: String = html.chars().take(max_html_bytes()).collect();
     let page_url = input.final_url.clone().unwrap_or_else(|| input.url.clone());
-    let html_low = html.to_lowercase();
-    let scripts = script_sources(&html);
-    let scripts_low = scripts.join(" ").to_lowercase();
+    let page = read_page(&html);
 
     let mut found: BTreeMap<String, Json> = BTreeMap::new();
     for (category, name, kind, marker) in SIGNATURES.iter() {
-        if let Some(hit) = _match(kind, marker, &html_low, &headers, &cookies, &scripts_low) {
+        if let Some(hit) = evidence(kind, marker, &page, &headers, &cookies) {
             found
                 .entry(name.clone())
                 .or_insert_with(|| json!({"name": name, "category": category, "evidence": hit}));
@@ -176,21 +263,26 @@ pub fn analyze_tech(html: &str, input: &AnalyzeInput) -> Json {
         .captures(&html)
         .map(|m| m[1].trim().to_string());
     if let Some(label) = &generator {
-        found.entry(label.clone()).or_insert_with(
-            || json!({"name": label, "category": "cms", "evidence": "meta name=generator"}),
-        );
+        // "Astro v7.5.2" is the Astro of the table with a version, not another technology.
         let label_low = label.to_lowercase();
-        let mut names: Vec<String> = Vec::new();
-        for (n, entry) in &found {
-            if entry["category"].as_str() == Some("cms") && label_low.contains(&n.to_lowercase()) {
-                names.push(n.clone());
-            }
-        }
-        for n in names {
-            if let Some(ver) = version_re().captures(label) {
-                if let Some(entry) = found.get_mut(&n) {
-                    entry["version"] = json!(ver[1].to_string());
-                }
+        let known = SIGNATURES
+            .iter()
+            .filter(|(_, name, _, _)| {
+                label_low
+                    .strip_prefix(&name.to_lowercase())
+                    .is_some_and(|rest| !rest.starts_with(char::is_alphanumeric))
+            })
+            .max_by_key(|(_, name, _, _)| name.len());
+        let (name, category) = match known {
+            Some((category, name, _, _)) => (name.clone(), category.as_str()),
+            None => (label.clone(), "cms"),
+        };
+        let entry = found.entry(name.clone()).or_insert_with(
+            || json!({"name": name, "category": category, "evidence": "meta name=generator"}),
+        );
+        if known.is_some() {
+            if let Some(version) = version_re().captures(label) {
+                entry["version"] = json!(version[1].to_string());
             }
         }
     }
@@ -222,7 +314,7 @@ pub fn analyze_tech(html: &str, input: &AnalyzeInput) -> Json {
         &html,
         &headers,
         &cookies,
-        &scripts,
+        &page.scripts,
         &page_url,
         configured_path.as_deref(),
     ) {
@@ -285,7 +377,8 @@ pub fn analyze_tech(html: &str, input: &AnalyzeInput) -> Json {
     }
 
     let page_host = _host(&page_url);
-    let third_party: Vec<String> = scripts
+    let third_party: Vec<String> = page
+        .scripts
         .iter()
         .map(|s| _host(s))
         .filter(|h| !h.is_empty() && *h != page_host)
@@ -318,7 +411,7 @@ pub fn analyze_tech(html: &str, input: &AnalyzeInput) -> Json {
         "generator": generator,
         "technologies": technologies,
         "by_category": Json::Object(by_cat_json),
-        "scripts_total": scripts.len(),
+        "scripts_total": page.scripts.len(),
         "third_party_hosts": third_party,
         "malformed_cookies": malformed,
         "external_db": external_report,
