@@ -24,6 +24,7 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a ChatGPT user",
       "status": "allowed_default",
       "token": "ChatGPT-User",
@@ -42,24 +43,6 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
-      "purpose": "source retrieval for Claude",
-      "status": "allowed_default",
-      "token": "Claude-Web",
-      "type": "retrieval",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": false,
-      "declared_in_robots": false,
-      "purpose": "Anthropic model training and research",
-      "status": "allowed_default",
-      "token": "anthropic-ai",
-      "type": "training",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": false,
-      "declared_in_robots": false,
       "purpose": "retrieval for Perplexity answers",
       "status": "allowed_default",
       "token": "PerplexityBot",
@@ -69,6 +52,7 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a Perplexity user",
       "status": "allowed_default",
       "token": "Perplexity-User",
@@ -83,6 +67,35 @@
       "token": "Google-Extended",
       "type": "training",
       "vendor": "Google (Gemini)"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "crawls a site owner requests for Vertex AI agents",
+      "status": "allowed_default",
+      "token": "Google-CloudVertexBot",
+      "type": "retrieval",
+      "vendor": "Google (Vertex AI)"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "an agent acting for a Google user",
+      "status": "allowed_default",
+      "token": "Google-Agent",
+      "type": "user",
+      "vendor": "Google"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "sources a user adds to a Gemini notebook",
+      "status": "allowed_default",
+      "token": "Google-GeminiNotebook",
+      "type": "user",
+      "vendor": "Google"
      },
      {
       "blocked_root": false,
@@ -123,10 +136,20 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
-      "purpose": "page retrieval for Meta products",
+      "purpose": "search indexing for Meta AI answers",
+      "status": "allowed_default",
+      "token": "Meta-WebIndexer",
+      "type": "retrieval",
+      "vendor": "Meta"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by a user of Meta products",
       "status": "allowed_default",
       "token": "Meta-ExternalFetcher",
-      "type": "retrieval",
+      "type": "user",
       "vendor": "Meta"
      },
      {
@@ -136,6 +159,25 @@
       "status": "allowed_default",
       "token": "Amazonbot",
       "type": "training",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Alexa and similar answers",
+      "status": "allowed_default",
+      "token": "Amzn-SearchBot",
+      "type": "retrieval",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by an Amazon user",
+      "status": "allowed_default",
+      "token": "Amzn-User",
+      "type": "user",
       "vendor": "Amazon"
      },
      {
@@ -200,29 +242,67 @@
       "token": "MistralAI-User",
       "type": "user",
       "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Mistral answers",
+      "status": "allowed_default",
+      "token": "MistralAI-Index",
+      "type": "retrieval",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "Mistral model training",
+      "status": "allowed_default",
+      "token": "MistralAI-Training",
+      "type": "training",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "training of open language models",
+      "status": "allowed_default",
+      "token": "AI2Bot",
+      "type": "training",
+      "vendor": "Ai2"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "Yandex says it does not take the common group (User-agent: *) into account: name it to block it",
+      "purpose": "keeps pages out of Yandex AI answers, does not crawl",
+      "status": "allowed_default",
+      "token": "YandexAdditional",
+      "type": "retrieval",
+      "vendor": "Yandex"
      }
     ],
     "declared_groups": 1,
     "ok": true,
+    "retired_in_robots": [],
     "summary": {
-     "allowed_default": 21,
+     "allowed_default": 29,
      "allowed_explicit": 0,
      "blocked": 1,
      "by_type": {
       "retrieval": {
-       "allowed": 7,
+       "allowed": 10,
        "blocked": 0
       },
       "training": {
-       "allowed": 10,
+       "allowed": 11,
        "blocked": 1
       },
       "user": {
-       "allowed": 4,
+       "allowed": 8,
        "blocked": 0
       }
      },
-     "total": 22
+     "total": 30
     }
    },
    "name": "gptbot_blocked",
@@ -252,6 +332,7 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a ChatGPT user",
       "status": "allowed_default",
       "token": "ChatGPT-User",
@@ -270,24 +351,6 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
-      "purpose": "source retrieval for Claude",
-      "status": "allowed_default",
-      "token": "Claude-Web",
-      "type": "retrieval",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": false,
-      "declared_in_robots": false,
-      "purpose": "Anthropic model training and research",
-      "status": "allowed_default",
-      "token": "anthropic-ai",
-      "type": "training",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": false,
-      "declared_in_robots": false,
       "purpose": "retrieval for Perplexity answers",
       "status": "allowed_default",
       "token": "PerplexityBot",
@@ -297,6 +360,7 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a Perplexity user",
       "status": "allowed_default",
       "token": "Perplexity-User",
@@ -311,6 +375,35 @@
       "token": "Google-Extended",
       "type": "training",
       "vendor": "Google (Gemini)"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "crawls a site owner requests for Vertex AI agents",
+      "status": "allowed_default",
+      "token": "Google-CloudVertexBot",
+      "type": "retrieval",
+      "vendor": "Google (Vertex AI)"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "an agent acting for a Google user",
+      "status": "allowed_default",
+      "token": "Google-Agent",
+      "type": "user",
+      "vendor": "Google"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "sources a user adds to a Gemini notebook",
+      "status": "allowed_default",
+      "token": "Google-GeminiNotebook",
+      "type": "user",
+      "vendor": "Google"
      },
      {
       "blocked_root": false,
@@ -351,10 +444,20 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
-      "purpose": "page retrieval for Meta products",
+      "purpose": "search indexing for Meta AI answers",
+      "status": "allowed_default",
+      "token": "Meta-WebIndexer",
+      "type": "retrieval",
+      "vendor": "Meta"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by a user of Meta products",
       "status": "allowed_default",
       "token": "Meta-ExternalFetcher",
-      "type": "retrieval",
+      "type": "user",
       "vendor": "Meta"
      },
      {
@@ -364,6 +467,25 @@
       "status": "allowed_default",
       "token": "Amazonbot",
       "type": "training",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Alexa and similar answers",
+      "status": "allowed_default",
+      "token": "Amzn-SearchBot",
+      "type": "retrieval",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by an Amazon user",
+      "status": "allowed_default",
+      "token": "Amzn-User",
+      "type": "user",
       "vendor": "Amazon"
      },
      {
@@ -428,29 +550,67 @@
       "token": "MistralAI-User",
       "type": "user",
       "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Mistral answers",
+      "status": "allowed_default",
+      "token": "MistralAI-Index",
+      "type": "retrieval",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "Mistral model training",
+      "status": "allowed_default",
+      "token": "MistralAI-Training",
+      "type": "training",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "training of open language models",
+      "status": "allowed_default",
+      "token": "AI2Bot",
+      "type": "training",
+      "vendor": "Ai2"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "Yandex says it does not take the common group (User-agent: *) into account: name it to block it",
+      "purpose": "keeps pages out of Yandex AI answers, does not crawl",
+      "status": "allowed_default",
+      "token": "YandexAdditional",
+      "type": "retrieval",
+      "vendor": "Yandex"
      }
     ],
     "declared_groups": 1,
     "ok": true,
+    "retired_in_robots": [],
     "summary": {
-     "allowed_default": 22,
+     "allowed_default": 30,
      "allowed_explicit": 0,
      "blocked": 0,
      "by_type": {
       "retrieval": {
-       "allowed": 7,
+       "allowed": 10,
        "blocked": 0
       },
       "training": {
-       "allowed": 11,
+       "allowed": 12,
        "blocked": 0
       },
       "user": {
-       "allowed": 4,
+       "allowed": 8,
        "blocked": 0
       }
      },
-     "total": 22
+     "total": 30
     }
    },
    "name": "default_allowed",
@@ -480,6 +640,7 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a ChatGPT user",
       "status": "blocked",
       "token": "ChatGPT-User",
@@ -498,24 +659,6 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
-      "purpose": "source retrieval for Claude",
-      "status": "blocked",
-      "token": "Claude-Web",
-      "type": "retrieval",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": true,
-      "declared_in_robots": false,
-      "purpose": "Anthropic model training and research",
-      "status": "blocked",
-      "token": "anthropic-ai",
-      "type": "training",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": true,
-      "declared_in_robots": false,
       "purpose": "retrieval for Perplexity answers",
       "status": "blocked",
       "token": "PerplexityBot",
@@ -525,6 +668,7 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a Perplexity user",
       "status": "blocked",
       "token": "Perplexity-User",
@@ -539,6 +683,35 @@
       "token": "Google-Extended",
       "type": "training",
       "vendor": "Google (Gemini)"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "crawls a site owner requests for Vertex AI agents",
+      "status": "blocked",
+      "token": "Google-CloudVertexBot",
+      "type": "retrieval",
+      "vendor": "Google (Vertex AI)"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "an agent acting for a Google user",
+      "status": "blocked",
+      "token": "Google-Agent",
+      "type": "user",
+      "vendor": "Google"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "sources a user adds to a Gemini notebook",
+      "status": "blocked",
+      "token": "Google-GeminiNotebook",
+      "type": "user",
+      "vendor": "Google"
      },
      {
       "blocked_root": true,
@@ -579,10 +752,20 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
-      "purpose": "page retrieval for Meta products",
+      "purpose": "search indexing for Meta AI answers",
+      "status": "blocked",
+      "token": "Meta-WebIndexer",
+      "type": "retrieval",
+      "vendor": "Meta"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by a user of Meta products",
       "status": "blocked",
       "token": "Meta-ExternalFetcher",
-      "type": "retrieval",
+      "type": "user",
       "vendor": "Meta"
      },
      {
@@ -592,6 +775,25 @@
       "status": "blocked",
       "token": "Amazonbot",
       "type": "training",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Alexa and similar answers",
+      "status": "blocked",
+      "token": "Amzn-SearchBot",
+      "type": "retrieval",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by an Amazon user",
+      "status": "blocked",
+      "token": "Amzn-User",
+      "type": "user",
       "vendor": "Amazon"
      },
      {
@@ -656,29 +858,67 @@
       "token": "MistralAI-User",
       "type": "user",
       "vendor": "Mistral"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Mistral answers",
+      "status": "blocked",
+      "token": "MistralAI-Index",
+      "type": "retrieval",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "Mistral model training",
+      "status": "blocked",
+      "token": "MistralAI-Training",
+      "type": "training",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "training of open language models",
+      "status": "blocked",
+      "token": "AI2Bot",
+      "type": "training",
+      "vendor": "Ai2"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "Yandex says it does not take the common group (User-agent: *) into account: name it to block it",
+      "purpose": "keeps pages out of Yandex AI answers, does not crawl",
+      "status": "allowed_default",
+      "token": "YandexAdditional",
+      "type": "retrieval",
+      "vendor": "Yandex"
      }
     ],
     "declared_groups": 2,
     "ok": true,
+    "retired_in_robots": [],
     "summary": {
-     "allowed_default": 0,
+     "allowed_default": 1,
      "allowed_explicit": 1,
-     "blocked": 21,
+     "blocked": 28,
      "by_type": {
       "retrieval": {
-       "allowed": 0,
-       "blocked": 7
+       "allowed": 1,
+       "blocked": 9
       },
       "training": {
        "allowed": 1,
-       "blocked": 10
+       "blocked": 11
       },
       "user": {
        "allowed": 0,
-       "blocked": 4
+       "blocked": 8
       }
      },
-     "total": 22
+     "total": 30
     }
    },
    "name": "explicit_allow",
@@ -708,6 +948,7 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a ChatGPT user",
       "status": "allowed_default",
       "token": "ChatGPT-User",
@@ -726,24 +967,6 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
-      "purpose": "source retrieval for Claude",
-      "status": "allowed_default",
-      "token": "Claude-Web",
-      "type": "retrieval",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": false,
-      "declared_in_robots": false,
-      "purpose": "Anthropic model training and research",
-      "status": "allowed_default",
-      "token": "anthropic-ai",
-      "type": "training",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": false,
-      "declared_in_robots": false,
       "purpose": "retrieval for Perplexity answers",
       "status": "allowed_default",
       "token": "PerplexityBot",
@@ -753,6 +976,7 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a Perplexity user",
       "status": "allowed_default",
       "token": "Perplexity-User",
@@ -767,6 +991,35 @@
       "token": "Google-Extended",
       "type": "training",
       "vendor": "Google (Gemini)"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "crawls a site owner requests for Vertex AI agents",
+      "status": "allowed_default",
+      "token": "Google-CloudVertexBot",
+      "type": "retrieval",
+      "vendor": "Google (Vertex AI)"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "an agent acting for a Google user",
+      "status": "allowed_default",
+      "token": "Google-Agent",
+      "type": "user",
+      "vendor": "Google"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "sources a user adds to a Gemini notebook",
+      "status": "allowed_default",
+      "token": "Google-GeminiNotebook",
+      "type": "user",
+      "vendor": "Google"
      },
      {
       "blocked_root": false,
@@ -807,10 +1060,20 @@
      {
       "blocked_root": false,
       "declared_in_robots": false,
-      "purpose": "page retrieval for Meta products",
+      "purpose": "search indexing for Meta AI answers",
+      "status": "allowed_default",
+      "token": "Meta-WebIndexer",
+      "type": "retrieval",
+      "vendor": "Meta"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by a user of Meta products",
       "status": "allowed_default",
       "token": "Meta-ExternalFetcher",
-      "type": "retrieval",
+      "type": "user",
       "vendor": "Meta"
      },
      {
@@ -820,6 +1083,25 @@
       "status": "allowed_default",
       "token": "Amazonbot",
       "type": "training",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Alexa and similar answers",
+      "status": "allowed_default",
+      "token": "Amzn-SearchBot",
+      "type": "retrieval",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by an Amazon user",
+      "status": "allowed_default",
+      "token": "Amzn-User",
+      "type": "user",
       "vendor": "Amazon"
      },
      {
@@ -884,29 +1166,67 @@
       "token": "MistralAI-User",
       "type": "user",
       "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Mistral answers",
+      "status": "allowed_default",
+      "token": "MistralAI-Index",
+      "type": "retrieval",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "Mistral model training",
+      "status": "allowed_default",
+      "token": "MistralAI-Training",
+      "type": "training",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "purpose": "training of open language models",
+      "status": "allowed_default",
+      "token": "AI2Bot",
+      "type": "training",
+      "vendor": "Ai2"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "Yandex says it does not take the common group (User-agent: *) into account: name it to block it",
+      "purpose": "keeps pages out of Yandex AI answers, does not crawl",
+      "status": "allowed_default",
+      "token": "YandexAdditional",
+      "type": "retrieval",
+      "vendor": "Yandex"
      }
     ],
     "declared_groups": 0,
     "ok": true,
+    "retired_in_robots": [],
     "summary": {
-     "allowed_default": 22,
+     "allowed_default": 30,
      "allowed_explicit": 0,
      "blocked": 0,
      "by_type": {
       "retrieval": {
-       "allowed": 7,
+       "allowed": 10,
        "blocked": 0
       },
       "training": {
-       "allowed": 11,
+       "allowed": 12,
        "blocked": 0
       },
       "user": {
-       "allowed": 4,
+       "allowed": 8,
        "blocked": 0
       }
      },
-     "total": 22
+     "total": 30
     }
    },
    "name": "empty",
@@ -936,6 +1256,7 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a ChatGPT user",
       "status": "blocked",
       "token": "ChatGPT-User",
@@ -954,24 +1275,6 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
-      "purpose": "source retrieval for Claude",
-      "status": "blocked",
-      "token": "Claude-Web",
-      "type": "retrieval",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": true,
-      "declared_in_robots": false,
-      "purpose": "Anthropic model training and research",
-      "status": "blocked",
-      "token": "anthropic-ai",
-      "type": "training",
-      "vendor": "Anthropic"
-     },
-     {
-      "blocked_root": true,
-      "declared_in_robots": false,
       "purpose": "retrieval for Perplexity answers",
       "status": "blocked",
       "token": "PerplexityBot",
@@ -981,6 +1284,7 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
       "purpose": "fetches requested by a Perplexity user",
       "status": "blocked",
       "token": "Perplexity-User",
@@ -995,6 +1299,35 @@
       "token": "Google-Extended",
       "type": "training",
       "vendor": "Google (Gemini)"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "crawls a site owner requests for Vertex AI agents",
+      "status": "blocked",
+      "token": "Google-CloudVertexBot",
+      "type": "retrieval",
+      "vendor": "Google (Vertex AI)"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "an agent acting for a Google user",
+      "status": "blocked",
+      "token": "Google-Agent",
+      "type": "user",
+      "vendor": "Google"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "sources a user adds to a Gemini notebook",
+      "status": "blocked",
+      "token": "Google-GeminiNotebook",
+      "type": "user",
+      "vendor": "Google"
      },
      {
       "blocked_root": true,
@@ -1035,10 +1368,20 @@
      {
       "blocked_root": true,
       "declared_in_robots": false,
-      "purpose": "page retrieval for Meta products",
+      "purpose": "search indexing for Meta AI answers",
+      "status": "blocked",
+      "token": "Meta-WebIndexer",
+      "type": "retrieval",
+      "vendor": "Meta"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by a user of Meta products",
       "status": "blocked",
       "token": "Meta-ExternalFetcher",
-      "type": "retrieval",
+      "type": "user",
       "vendor": "Meta"
      },
      {
@@ -1048,6 +1391,25 @@
       "status": "blocked",
       "token": "Amazonbot",
       "type": "training",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Alexa and similar answers",
+      "status": "blocked",
+      "token": "Amzn-SearchBot",
+      "type": "retrieval",
+      "vendor": "Amazon"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "note": "the vendor says fetches a user asks for may ignore robots.txt",
+      "purpose": "fetches requested by an Amazon user",
+      "status": "blocked",
+      "token": "Amzn-User",
+      "type": "user",
       "vendor": "Amazon"
      },
      {
@@ -1112,29 +1474,67 @@
       "token": "MistralAI-User",
       "type": "user",
       "vendor": "Mistral"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "search indexing for Mistral answers",
+      "status": "blocked",
+      "token": "MistralAI-Index",
+      "type": "retrieval",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "Mistral model training",
+      "status": "blocked",
+      "token": "MistralAI-Training",
+      "type": "training",
+      "vendor": "Mistral"
+     },
+     {
+      "blocked_root": true,
+      "declared_in_robots": false,
+      "purpose": "training of open language models",
+      "status": "blocked",
+      "token": "AI2Bot",
+      "type": "training",
+      "vendor": "Ai2"
+     },
+     {
+      "blocked_root": false,
+      "declared_in_robots": false,
+      "note": "Yandex says it does not take the common group (User-agent: *) into account: name it to block it",
+      "purpose": "keeps pages out of Yandex AI answers, does not crawl",
+      "status": "allowed_default",
+      "token": "YandexAdditional",
+      "type": "retrieval",
+      "vendor": "Yandex"
      }
     ],
     "declared_groups": 1,
     "ok": true,
+    "retired_in_robots": [],
     "summary": {
-     "allowed_default": 0,
+     "allowed_default": 1,
      "allowed_explicit": 0,
-     "blocked": 22,
+     "blocked": 29,
      "by_type": {
       "retrieval": {
-       "allowed": 0,
-       "blocked": 7
+       "allowed": 1,
+       "blocked": 9
       },
       "training": {
        "allowed": 0,
-       "blocked": 11
+       "blocked": 12
       },
       "user": {
        "allowed": 0,
-       "blocked": 4
+       "blocked": 8
       }
      },
-     "total": 22
+     "total": 30
     }
    },
    "name": "wildcard_block",

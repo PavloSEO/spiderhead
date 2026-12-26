@@ -5156,8 +5156,8 @@
   {
    "ua": "meta-externalagent",
    "bot": {
-    "name": "Facebook",
-    "family": "social",
+    "name": "Meta-ExternalAgent",
+    "family": "ai",
     "rdns_suffixes": [],
     "verifiable": false
    }

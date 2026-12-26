@@ -13,6 +13,8 @@
 - Checks: `tech-detect` names fewer technologies that are not there (#176). A marker is looked for in its place and as a whole word: bare words in the code of the page and not in its text, script markers in script addresses, server names in the headers that name software and not in a security policy. Astro without islands, current Webflow and Wix are found, and a generator tag adds a version to a known technology instead of naming it twice.
 - Checks: a technology database of your own (`SEOHEAD_TECH_DB`) is read as published: an empty pattern needs the header or meta tag to be there, a single string is a list of one, and `scriptSrc` is matched.
 - Sources: `google-serp` asks DataForSEO to follow the redirects Google puts in place of the sites (#177), which can take up to 40 seconds longer. An address that stays hidden has `domain: null` and a reason instead of `google.com`.
+- Checks: `ai-bots-check` knows 30 AI crawlers by the names their vendors document (#179), with a note where a vendor says robots.txt may be ignored. `Claude-Web` and `anthropic-ai`, which Anthropic no longer lists, are reported in `retired_in_robots` when a site still names them.
+- Logs: `Claude-User`, `Perplexity-User`, `Amzn-User` and other AI crawlers without "bot" in their names are no longer counted among people, in server logs and in Cloudflare data. Meta's AI crawlers are told from its link previews. Visits of Anthropic, Amazon, Mistral and DuckAssist crawlers are checked against the address lists their vendors publish.
 
 ## 0.10.0
 

@@ -16,25 +16,14 @@
    "token": "ChatGPT-User",
    "vendor": "OpenAI",
    "type": "user",
-   "purpose": "fetches requested by a ChatGPT user"
+   "purpose": "fetches requested by a ChatGPT user",
+   "note": "the vendor says fetches a user asks for may ignore robots.txt"
   },
   {
    "token": "ClaudeBot",
    "vendor": "Anthropic",
    "type": "training",
    "purpose": "Anthropic model training"
-  },
-  {
-   "token": "Claude-Web",
-   "vendor": "Anthropic",
-   "type": "retrieval",
-   "purpose": "source retrieval for Claude"
-  },
-  {
-   "token": "anthropic-ai",
-   "vendor": "Anthropic",
-   "type": "training",
-   "purpose": "Anthropic model training and research"
   },
   {
    "token": "PerplexityBot",
@@ -46,13 +35,34 @@
    "token": "Perplexity-User",
    "vendor": "Perplexity",
    "type": "user",
-   "purpose": "fetches requested by a Perplexity user"
+   "purpose": "fetches requested by a Perplexity user",
+   "note": "the vendor says fetches a user asks for may ignore robots.txt"
   },
   {
    "token": "Google-Extended",
    "vendor": "Google (Gemini)",
    "type": "training",
    "purpose": "Gemini and Vertex AI model training"
+  },
+  {
+   "token": "Google-CloudVertexBot",
+   "vendor": "Google (Vertex AI)",
+   "type": "retrieval",
+   "purpose": "crawls a site owner requests for Vertex AI agents"
+  },
+  {
+   "token": "Google-Agent",
+   "vendor": "Google",
+   "type": "user",
+   "purpose": "an agent acting for a Google user",
+   "note": "the vendor says fetches a user asks for may ignore robots.txt"
+  },
+  {
+   "token": "Google-GeminiNotebook",
+   "vendor": "Google",
+   "type": "user",
+   "purpose": "sources a user adds to a Gemini notebook",
+   "note": "the vendor says fetches a user asks for may ignore robots.txt"
   },
   {
    "token": "Applebot-Extended",
@@ -79,16 +89,36 @@
    "purpose": "Meta AI training and indexing"
   },
   {
-   "token": "Meta-ExternalFetcher",
+   "token": "Meta-WebIndexer",
    "vendor": "Meta",
    "type": "retrieval",
-   "purpose": "page retrieval for Meta products"
+   "purpose": "search indexing for Meta AI answers"
+  },
+  {
+   "token": "Meta-ExternalFetcher",
+   "vendor": "Meta",
+   "type": "user",
+   "purpose": "fetches requested by a user of Meta products",
+   "note": "the vendor says fetches a user asks for may ignore robots.txt"
   },
   {
    "token": "Amazonbot",
    "vendor": "Amazon",
    "type": "training",
    "purpose": "Amazon model training"
+  },
+  {
+   "token": "Amzn-SearchBot",
+   "vendor": "Amazon",
+   "type": "retrieval",
+   "purpose": "search indexing for Alexa and similar answers"
+  },
+  {
+   "token": "Amzn-User",
+   "vendor": "Amazon",
+   "type": "user",
+   "purpose": "fetches requested by an Amazon user",
+   "note": "the vendor says fetches a user asks for may ignore robots.txt"
   },
   {
    "token": "cohere-ai",
@@ -131,6 +161,44 @@
    "vendor": "Mistral",
    "type": "user",
    "purpose": "fetches requested by a Le Chat user"
+  },
+  {
+   "token": "MistralAI-Index",
+   "vendor": "Mistral",
+   "type": "retrieval",
+   "purpose": "search indexing for Mistral answers"
+  },
+  {
+   "token": "MistralAI-Training",
+   "vendor": "Mistral",
+   "type": "training",
+   "purpose": "Mistral model training"
+  },
+  {
+   "token": "AI2Bot",
+   "vendor": "Ai2",
+   "type": "training",
+   "purpose": "training of open language models"
+  },
+  {
+   "token": "YandexAdditional",
+   "vendor": "Yandex",
+   "type": "retrieval",
+   "purpose": "keeps pages out of Yandex AI answers, does not crawl",
+   "own_group_only": true,
+   "note": "Yandex says it does not take the common group (User-agent: *) into account: name it to block it"
+  }
+ ],
+ "retired": [
+  {
+   "token": "Claude-Web",
+   "vendor": "Anthropic",
+   "note": "Anthropic lists ClaudeBot, Claude-User and Claude-SearchBot only"
+  },
+  {
+   "token": "anthropic-ai",
+   "vendor": "Anthropic",
+   "note": "Anthropic lists ClaudeBot, Claude-User and Claude-SearchBot only"
   }
  ]
 }
