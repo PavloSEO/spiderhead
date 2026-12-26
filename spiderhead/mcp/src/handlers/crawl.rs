@@ -954,13 +954,7 @@ fn crawl_scan(
         .map_err(|e| ToolError::Failed(e.to_string()))?
         .block_on(spider::crawl_site(&mut scan, &options))
         .map_err(ToolError::Failed)?;
-    finish_response(
-        &mut scan,
-        settings,
-        &outcome.finish_reason,
-        scan_path,
-        false,
-    )
+    finish_response(&mut scan, settings, &outcome, scan_path, false)
 }
 
 /// The counts, retention and audit shared by the fresh and resumed routes:
@@ -968,7 +962,7 @@ fn crawl_scan(
 fn finish_response(
     scan: &mut spiderhead_store::native_scan::NativeScan,
     settings: &Map<String, Value>,
-    finish_reason: &str,
+    outcome: &spider::CrawlOutcome,
     scan_path: &Path,
     resumed: bool,
 ) -> Result<Value, ToolError> {
@@ -985,20 +979,19 @@ fn finish_response(
     // The audit consumes the retained scan and publishes the companion
     // (`_audit_crawl_result` streaming branch): the response embeds only the
     // summary and the three rendering flags, the rows stay in the artifact.
-    let (mut header, collections) = super::provider_evidence::audit_document(Path::new(&scan_text))
-        .map_err(ToolError::Failed)?;
-    // `resumed` is a live CrawlResult field the artifact itself does not
-    // retain; the audit run block records it exactly as the handler knew it.
-    if resumed {
-        if let Some(run) = header.get_mut("run").and_then(Value::as_object_mut) {
-            run.insert("crawl_resumed".into(), json!(true));
+    let header = super::provider_evidence::audit_to_companion(Path::new(&scan_text), |header| {
+        // `resumed` is a live CrawlResult field the artifact itself does not
+        // retain; the audit run block records it exactly as the handler knew it.
+        if resumed {
+            if let Some(run) = header.get_mut("run").and_then(Value::as_object_mut) {
+                run.insert("crawl_resumed".into(), json!(true));
+            }
         }
-    }
-    spiderhead_checks::audit::write_audit_v2(Path::new(&scan_text), &header, &collections)
-        .map_err(ToolError::Failed)?;
-    Ok(response(
+    })
+    .map_err(ToolError::Failed)?;
+    let mut answer = response(
         settings,
-        finish_reason,
+        &outcome.finish_reason,
         &snapshot,
         html_bodies,
         header.get("summary").and_then(Value::as_object),
@@ -1006,7 +999,11 @@ fn finish_response(
         &scan_text,
         finalized,
         resumed,
-    ))
+    );
+    if let (Some(rendering), Some(answer)) = (&outcome.rendering, answer.as_object_mut()) {
+        answer.insert("rendering".into(), rendering.clone());
+    }
+    Ok(answer)
 }
 
 /// What a resume must repeat: the scan's own start URL, effective settings and
@@ -1289,7 +1286,7 @@ fn resume_scan(
     finish_response(
         &mut scan,
         &inputs.settings,
-        &outcome.finish_reason,
+        &outcome,
         Path::new(resume),
         true,
     )

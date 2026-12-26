@@ -50,6 +50,7 @@ fn ctx(rows: Vec<Page>) -> AuditContext {
 
 fn found(ctx: &AuditContext) -> std::collections::BTreeSet<&str> {
     ctx.issues
+        .recent()
         .iter()
         .map(|i| i.check.as_str())
         .filter(|c| AMP_CODES.contains(c))
@@ -151,6 +152,7 @@ fn one_amp_page_shared_by_two_desktop_pages_is_reported_once() {
     technical::check_amp_pairing(&mut c);
     let non_200: Vec<_> = c
         .issues
+        .recent()
         .iter()
         .filter(|i| i.check == "AMP_NON_200")
         .collect();

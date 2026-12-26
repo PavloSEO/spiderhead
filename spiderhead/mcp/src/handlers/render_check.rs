@@ -59,9 +59,13 @@ pub fn render_check(args: &Value) -> Result<Value, ToolError> {
     };
     let raw_page = parse_html(&raw_html, &final_url, &options)
         .map_err(|e| ToolError::Failed(e.to_string()))?;
-    let rendered_html = super::net::block_on(spiderhead_render::render_document(&final_url, 30.0))
-        .map_err(ToolError::Failed)?
-        .map_err(|e| ToolError::Failed(format!("render failed: {e}")))?;
+    let rendered_html = super::net::block_on(spiderhead_render::render_document(
+        &final_url,
+        spiderhead_core::user_agents::DEFAULT_USER_AGENT,
+        30.0,
+    ))
+    .map_err(ToolError::Failed)?
+    .map_err(|e| ToolError::Failed(format!("render failed: {e}")))?;
     let rendered = parse_html(&rendered_html, &final_url, &options)
         .map_err(|e| ToolError::Failed(e.to_string()))?;
     let raw_summary = summary(&raw_page, raw_html.len());

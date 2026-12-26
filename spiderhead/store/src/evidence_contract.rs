@@ -1120,6 +1120,26 @@ const LIFTED: [(&str, &[&str]); 3] = [
     ("internationalization", &["items", "declarations"]),
 ];
 
+/// Take the row lists out of corpus derivations, leaving `[]`; each comes with its JSON
+/// pointer in the audit document.
+pub fn lift_corpus_rows(payload: &mut Obj) -> Result<Vec<(String, Vec<Value>)>, StoreError> {
+    let mut lifted = Vec::new();
+    for (section, names) in LIFTED {
+        let block = payload
+            .get_mut(section)
+            .and_then(Value::as_object_mut)
+            .ok_or_else(|| bad(&format!("saved corpus derivation has no {section} block")))?;
+        for name in names {
+            let Some(Value::Array(rows)) = block.get_mut(*name) else {
+                return Err(bad(&format!("saved corpus {section} has no {name} list")));
+            };
+            let pointer = format!("/summary/saved_corpus_derivations/{section}/{name}");
+            lifted.push((pointer, std::mem::take(rows)));
+        }
+    }
+    Ok(lifted)
+}
+
 /// Attach corpus derivations to an audit header without reading collections.
 ///
 /// When `collections` is given, each lifted row list is registered there under its JSON pointer
@@ -1147,27 +1167,15 @@ pub fn attach_saved_corpus_header<'a>(
         ));
     }
     if let Some(collections) = collections {
-        for (section, names) in LIFTED {
-            let mut block = as_obj(payload.get(section))
-                .cloned()
-                .ok_or_else(|| bad(&format!("saved corpus derivation has no {section} block")))?;
-            for name in names {
-                let rows = match block.get(*name) {
-                    Some(Value::Array(list)) => list.clone(),
-                    _ => return Err(bad(&format!("saved corpus {section} has no {name} list"))),
-                };
-                let pointer = format!("/summary/saved_corpus_derivations/{section}/{name}");
-                let rows = Arc::new(rows);
-                collections.push((
-                    pointer,
-                    Rows::new(move || {
-                        let rows = Arc::clone(&rows);
-                        Box::new((0..rows.len()).map(move |index| rows[index].clone()))
-                    }),
-                ));
-                block.insert((*name).into(), Value::Array(Vec::new()));
-            }
-            payload.insert(section.into(), Value::Object(block));
+        for (pointer, rows) in lift_corpus_rows(&mut payload)? {
+            let rows = Arc::new(rows);
+            collections.push((
+                pointer,
+                Rows::new(move || {
+                    let rows = Arc::clone(&rows);
+                    Box::new((0..rows.len()).map(move |index| rows[index].clone()))
+                }),
+            ));
         }
     }
     summary.insert("saved_corpus_derivations".into(), Value::Object(payload));

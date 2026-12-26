@@ -10,4 +10,5 @@ serde_json.workspace = true
 toml = "0.8"
 sha2.workspace = true
 spiderhead-golden.workspace = true
+spiderhead-testsite.workspace = true
 zstd.workspace = true

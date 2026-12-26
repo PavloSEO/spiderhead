@@ -54,7 +54,7 @@ fn html_pages_excludes_redirect_and_error_stubs() {
 fn text_page(url: &str, fields: &[(&str, &str)]) -> Page {
     let mut page = page(url, 200, "text/html", "Indexable");
     for (key, value) in fields {
-        page.rec.insert((*key).to_owned(), (*value).into());
+        page.rec.insert(*key, (*value).into());
     }
     page
 }
@@ -62,6 +62,7 @@ fn text_page(url: &str, fields: &[(&str, &str)]) -> Page {
 fn found(ctx: &AuditContext, check: &str) -> Vec<String> {
     let mut urls: Vec<String> = ctx
         .issues
+        .recent()
         .iter()
         .filter(|issue| issue.check == check)
         .filter_map(|issue| issue.target_url.clone())
@@ -118,6 +119,7 @@ fn templated(titles: &[&str]) -> usize {
     ctx.thresholds.templated_title_share = 0.6;
     check_templated_titles(&mut ctx);
     ctx.issues
+        .recent()
         .iter()
         .filter(|issue| issue.check == "TITLE_TEMPLATED")
         .count()
@@ -147,7 +149,7 @@ fn a_brand_at_the_end_of_titles_is_not_templating() {
 fn a_small_page_is_not_large_because_the_others_are_smaller() {
     let sized = |url: &str, bytes: i64| {
         let mut page = page(url, 200, "text/html", "Indexable");
-        page.rec.insert("size_bytes".to_owned(), bytes.into());
+        page.rec.insert("size_bytes", bytes.into());
         page
     };
     let mut ctx = AuditContext::new(vec![

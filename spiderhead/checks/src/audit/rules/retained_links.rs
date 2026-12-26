@@ -2,6 +2,7 @@
 //! (reference the reference suite, wired in the reference suite).
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 use serde_json::{json, Value};
 use spiderhead_parse::dom::{self, ElementRef};
@@ -11,6 +12,7 @@ use spiderhead_store::bodies::{read_page_document, MAX_DOCUMENT_BYTES};
 
 use super::details;
 use super::stored::SELECTED_LINKS;
+use crate::audit::pool::Pool;
 use crate::audit::AuditContext;
 
 const MAX_LOCATIONS: usize = 200;
@@ -19,10 +21,10 @@ const HOP_CAP: usize = 20;
 struct Edge {
     link_id: i64,
     source_id: i64,
-    source: String,
-    destination: String,
-    anchor: String,
-    position: String,
+    source: Arc<str>,
+    destination: Arc<str>,
+    anchor: Arc<str>,
+    position: Arc<str>,
     nofollow: bool,
     target: Option<usize>,
     internal: bool,
@@ -117,10 +119,10 @@ fn excused_by_body(
 
 fn location(e: &Edge) -> Value {
     json!({
-        "source_url": e.source,
-        "destination_url": e.destination,
-        "anchor": e.anchor,
-        "link_position": if e.position.is_empty() { Value::Null } else { json!(e.position) },
+        "source_url": &*e.source,
+        "destination_url": &*e.destination,
+        "anchor": &*e.anchor,
+        "link_position": if e.position.is_empty() { Value::Null } else { json!(&*e.position) },
         "follow": !e.nofollow,
     })
 }
@@ -162,15 +164,16 @@ pub fn check_retained_links(ctx: &mut AuditContext) {
          FROM l JOIN urls src ON src.url_id=l.source_url_id JOIN urls dst ON dst.url_id=l.destination_url_id"
     );
     let mut edges: Vec<Edge> = Vec::new();
+    let mut pool = Pool::default();
     if let Ok(mut stmt) = con.prepare(&sql) {
         let rows = stmt.query_map([], |r| {
             Ok((
                 r.get::<_, i64>(0)?,
                 r.get::<_, i64>(1)?,
-                r.get::<_, String>(2)?,
-                r.get::<_, String>(3)?,
-                r.get::<_, String>(4)?,
-                r.get::<_, String>(5)?,
+                pool.column(r, 2),
+                pool.column(r, 3),
+                pool.column(r, 4),
+                pool.column(r, 5),
                 r.get::<_, i64>(6)?,
             ))
         });

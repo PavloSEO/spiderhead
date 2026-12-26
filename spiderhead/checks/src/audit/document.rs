@@ -2,15 +2,18 @@
 //! second half + `AuditResult.audit_v2_parts`), evidence-contract and saved-corpus
 //! attachment, and writing through `store::audit_v2::write_audit_v2`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
 use std::path::Path;
 
 use indexmap::IndexMap;
 use serde_json::{Map, Value};
 use spiderhead_formats::check_registry;
+use spiderhead_formats::models::Rows;
 
 use super::context::AuditContext;
-use super::model::{Issue, SkippedCheck};
+use super::findings::Findings;
+use super::model::SkippedCheck;
 
 /// Checks withheld when the crawl did not reach every URL (`UNLINKED_FINDING_CHECKS`,
 /// `GRAPH_WIDE_FINDING_CHECKS`, `DEPTH_FINDING_CHECKS`).
@@ -97,27 +100,26 @@ fn health_score(
 }
 
 /// `_implausible_checks`: checks covering >50% of crawled pages, by distinct target page.
-fn implausible_checks(issues: &[Issue], n_pages: usize) -> Vec<Value> {
+fn implausible_checks(issues: &Findings, n_pages: usize) -> Vec<Value> {
     if n_pages == 0 {
         return Vec::new();
     }
-    let mut pages_by_check: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
-    for issue in issues {
+    // Hashes instead of addresses: a large site has millions of (check, page) pairs.
+    let mut pages_by_check: BTreeMap<String, HashSet<u64>> = BTreeMap::new();
+    let hash = |url: &str| BuildHasherDefault::<DefaultHasher>::default().hash_one(url);
+    for issue in issues.iter() {
         if IMAGE_TARGETED.contains(&issue.check.as_str()) {
             continue;
         }
-        let mut targets = BTreeSet::new();
-        if let Some(url) = &issue.target_url {
-            targets.insert(url.clone());
-        }
+        let mut targets: Vec<u64> = issue.target_url.as_deref().map(hash).into_iter().collect();
         for loc in &issue.locations {
             if let Some(u) = loc.get("url").and_then(Value::as_str) {
-                targets.insert(u.to_owned());
+                targets.push(hash(u));
             }
         }
         if !targets.is_empty() {
             pages_by_check
-                .entry(&issue.check)
+                .entry(issue.check.clone())
                 .or_default()
                 .extend(targets);
         }
@@ -153,7 +155,7 @@ fn implausible_checks(issues: &[Issue], n_pages: usize) -> Vec<Value> {
 /// `requires_rendering`).
 pub struct AuditDoc {
     /// `issues` after dedupe/sort/id/fingerprint assignment.
-    pub issues: Vec<Issue>,
+    pub issues: Findings,
     /// Completed summary block.
     pub summary: Map<String, Value>,
     /// Suppressed findings (empty without a configured policy).
@@ -163,6 +165,9 @@ pub struct AuditDoc {
     /// `checks_disabled` entries.
     pub disabled: Vec<SkippedCheck>,
 }
+
+/// The collections of an audit.v2 document, their rows made on every pass.
+type RowSets<'a> = IndexMap<String, Rows<'a>>;
 
 /// The audit.v2 document pair: JSON header plus ordered collection rows.
 pub type AuditParts = (Map<String, Value>, IndexMap<String, Vec<Value>>);
@@ -174,7 +179,7 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
     let sitemap_summary = ctx.sitemap_summary.clone();
     let urls_crawled = ctx.pages.len();
     let n_pages = ctx.html_pages().len();
-    let no_response = ctx.issues.iter().any(|i| i.check == "NO_RESPONSE");
+    let no_response = ctx.issues.has("NO_RESPONSE");
     let (crawl_valid, invalid_reason) = crawl_validity(n_pages, no_response, urls_crawled);
     let urls_in_sitemap = sitemap_summary
         .get("urls_in_sitemap")
@@ -192,7 +197,7 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
         let withhold = |checks: &[&str], reason: &str, ctx: &mut AuditContext| {
             let mut fired: Vec<String> = checks
                 .iter()
-                .filter(|c| ctx.issues.iter().any(|i| &i.check == *c) || !ctx.fired(c))
+                .filter(|c| ctx.issues.has(c) || !ctx.fired(c))
                 .map(|c| (*c).to_owned())
                 .collect();
             fired.sort();
@@ -232,10 +237,10 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
     let mut by_severity: BTreeMap<String, i64> = BTreeMap::new();
     let mut by_check: BTreeMap<String, i64> = BTreeMap::new();
     let mut fired_ids: BTreeSet<&str> = BTreeSet::new();
-    for issue in &ctx.issues {
-        *by_severity.entry(issue.severity.clone()).or_default() += 1;
-        *by_check.entry(issue.check.clone()).or_default() += 1;
-        fired_ids.insert(issue.check.as_str());
+    for head in ctx.issues.heads() {
+        *by_severity.entry(head.severity.to_owned()).or_default() += 1;
+        *by_check.entry(head.check.to_owned()).or_default() += 1;
+        fired_ids.insert(head.check);
     }
     let registry = check_registry::builtin().ok();
     let all_ids: BTreeSet<&str> = registry
@@ -486,13 +491,13 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
 /// `AuditResult.audit_v2_parts`: a JSON header plus the ordered collections.
 /// `link_rel` and `fragment_links` land in `summary` before this is called, as the
 /// streaming handler does.
-pub fn audit_v2_parts(
+fn audit_v2_parts<'a>(
     run: &Map<String, Value>,
     summary: &Map<String, Value>,
-    doc: &AuditDoc,
-    ctx: &AuditContext,
+    doc: &'a AuditDoc,
+    ctx: &'a AuditContext,
     version: &str,
-) -> (Map<String, Value>, IndexMap<String, Vec<Value>>) {
+) -> (Map<String, Value>, RowSets<'a>) {
     let mut run = run.clone();
     run.insert(
         "checks_skipped".into(),
@@ -526,31 +531,25 @@ pub fn audit_v2_parts(
     header.insert("pages".into(), Value::Array(Vec::new()));
     header.insert("groups".into(), Value::Array(Vec::new()));
 
-    let mut collections: IndexMap<String, Vec<Value>> = IndexMap::new();
+    let mut collections: RowSets<'a> = IndexMap::new();
     collections.insert(
         "/issues".into(),
-        doc.issues
-            .iter()
-            .map(|i| Value::Object(i.to_json()))
-            .collect(),
+        Rows::new(|| Box::new(doc.issues.iter().map(|i| Value::Object(i.to_json())))),
     );
     collections.insert(
         "/pages".into(),
-        ctx.pages
-            .iter()
-            .map(|p| Value::Object(p.to_json()))
-            .collect(),
+        Rows::new(|| Box::new(ctx.pages.iter().map(|p| Value::Object(p.to_json())))),
     );
     collections.insert(
         "/groups".into(),
-        ctx.groups
-            .iter()
-            .map(|g| Value::Object(g.to_json()))
-            .collect(),
+        Rows::new(|| Box::new(ctx.groups.iter().map(|g| Value::Object(g.to_json())))),
     );
     if !doc.suppressed_issues.is_empty() {
         header.insert("suppressed_issues".into(), Value::Array(Vec::new()));
-        collections.insert("/suppressed_issues".into(), doc.suppressed_issues.clone());
+        collections.insert(
+            "/suppressed_issues".into(),
+            Rows::new(|| Box::new(doc.suppressed_issues.iter().cloned())),
+        );
     }
     if let Some(Value::Object(sitemap)) = summary.get("sitemap").cloned() {
         for (name, values) in sitemap {
@@ -560,7 +559,10 @@ pub fn audit_v2_parts(
                     name.replace('~', "~0").replace('/', "~1")
                 );
                 set_pointer(&mut header, &pointer, Value::Array(Vec::new()));
-                collections.insert(pointer, rows);
+                collections.insert(
+                    pointer,
+                    Rows::new(move || Box::new(rows.clone().into_iter())),
+                );
             }
         }
     }
@@ -657,22 +659,40 @@ fn build_run(
     Ok(run)
 }
 
-/// The streaming handler's complete assembly: `run` + `finalize` +
-/// `audit_v2_parts` + `attach_contract_parts` + `attach_saved_corpus_header`,
-/// then `write_audit_v2`. Returns `(header, collections)` — the caller decides
-/// whether the companion sqlite is also written.
-pub fn assemble(ctx: &mut AuditContext, _scan_path: &Path) -> Result<AuditParts, String> {
+/// The complete assembly: `run` + `finalize` + `audit_v2_parts` +
+/// `attach_contract_parts` + `attach_saved_corpus_header`, all rows in memory.
+pub fn assemble(ctx: &mut AuditContext) -> Result<AuditParts, String> {
+    assemble_into(ctx, |header, collections| {
+        let collections = collections
+            .into_iter()
+            .map(|(pointer, rows)| (pointer, rows.iter().collect()))
+            .collect();
+        Ok((header, collections))
+    })
+}
+
+/// Hand the document to `deliver`, which reads the rows one at a time.
+pub(super) fn assemble_into<T>(
+    ctx: &mut AuditContext,
+    deliver: impl FnOnce(Map<String, Value>, RowSets<'_>) -> Result<T, String>,
+) -> Result<T, String> {
     let con = ctx.scan.take().ok_or("no scan connection")?;
-    let result = assemble_inner(ctx, &con);
+    // One read transaction: without it every row locks and unlocks the file.
+    let transaction = con.execute_batch("BEGIN").is_ok();
+    let result = assemble_inner(ctx, &con, deliver);
+    if transaction {
+        let _ = con.execute_batch("COMMIT");
+    }
     ctx.scan = Some(con);
     result
 }
 
-/// `assemble` over the borrowed scan connection (`ctx.scan` is parked outside).
-fn assemble_inner(
+/// [`assemble_into`] over the borrowed scan connection (`ctx.scan` is parked outside).
+fn assemble_inner<T>(
     ctx: &mut AuditContext,
     con: &rusqlite::Connection,
-) -> Result<AuditParts, String> {
+    deliver: impl FnOnce(Map<String, Value>, RowSets<'_>) -> Result<T, String>,
+) -> Result<T, String> {
     let scan = super::load::scan_run(con).map_err(|e| e.to_string())?;
     let writer_version: String = con
         .query_row(
@@ -683,15 +703,12 @@ fn assemble_inner(
         .map_err(|e| e.to_string())?;
     let mut run = build_run(ctx, &scan, con)?;
     let doc = finalize(ctx, &mut run);
-    let (mut header, mut collections) =
-        audit_v2_parts(&run, &doc.summary.clone(), &doc, ctx, &writer_version);
+    let (mut header, mut plain) = audit_v2_parts(&run, &doc.summary, &doc, ctx, &writer_version);
     // `_segment_counts` only exists when the operator declared segments.
     header.insert("segments".into(), Value::Object(Map::new()));
-    let issues = collections.swap_remove("/issues").unwrap_or_default();
-    let issue_rows = spiderhead_formats::models::Rows::new(move || {
-        let rows = issues.clone();
-        Box::new(rows.into_iter())
-    });
+    let issue_rows = plain
+        .swap_remove("/issues")
+        .unwrap_or_else(|| Rows::new(|| Box::new(std::iter::empty())));
     let (header, annotated) = spiderhead_store::evidence_contract::attach_contract_parts(
         &header,
         &issue_rows,
@@ -699,7 +716,7 @@ fn assemble_inner(
         Some(con),
     )
     .map_err(|e| e.to_string())?;
-    let mut lifted: Vec<(String, spiderhead_formats::models::Rows)> = Vec::new();
+    let mut lifted: Vec<(String, Rows)> = Vec::new();
     let derived: Option<&Map<String, Value>> = ctx.saved_corpus.as_ref().and_then(Value::as_object);
     let header = spiderhead_store::evidence_contract::attach_saved_corpus_header(
         &header,
@@ -709,12 +726,17 @@ fn assemble_inner(
         &spiderhead_store::corpus_derivations::DefaultSources,
     )
     .map_err(|e| e.to_string())?;
-    let annotated: Vec<Value> = annotated.iter().collect();
+    // The annotated issues borrow `issue_rows`, so all rows move to its lifetime.
+    let mut collections: RowSets<'_> = plain
+        .iter()
+        .map(|(pointer, rows)| (pointer.clone(), Rows::new(move || rows.iter())))
+        .collect();
     collections.insert("/issues".into(), annotated);
-    for (pointer, rows) in lifted {
-        collections.insert(pointer, rows.iter().collect());
+    collections.extend(lifted);
+    for (pointer, rows) in &ctx.corpus_rows {
+        collections.insert(pointer.clone(), Rows::new(move || rows.iter()));
     }
-    Ok((header, collections))
+    deliver(header, collections)
 }
 
 /// Run the whole audit over a stored native scan and write `<scan>.audit-v2.sqlite`.
@@ -725,6 +747,24 @@ pub fn write_audit_v2(
     header: &Map<String, Value>,
     collections: &IndexMap<String, Vec<Value>>,
 ) -> Result<std::path::PathBuf, String> {
+    let binding = binding_of(scan_path)?;
+    spiderhead_store::audit_v2::write_audit_v2(scan_path, header, collections, &binding)
+        .map_err(|e| e.to_string())
+}
+
+/// [`write_audit_v2`] for rows made while they are written.
+pub(super) fn write_audit_v2_rows(
+    scan_path: &Path,
+    header: &Map<String, Value>,
+    collections: &RowSets<'_>,
+) -> Result<std::path::PathBuf, String> {
+    let binding = binding_of(scan_path)?;
+    spiderhead_store::audit_v2::write_audit_v2_rows(scan_path, header, collections, &binding)
+        .map_err(|e| e.to_string())
+}
+
+/// What ties an audit to the state of its scan.
+fn binding_of(scan_path: &Path) -> Result<Map<String, Value>, String> {
     let con = rusqlite::Connection::open_with_flags(
         scan_path,
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
@@ -743,6 +783,5 @@ pub fn write_audit_v2(
     binding.insert("evidence_revision".into(), Value::from(revision));
     binding.insert("analyzer_version".into(), Value::from(writer_version));
     binding.insert("analyzer_revision".into(), Value::from(writer_revision));
-    spiderhead_store::audit_v2::write_audit_v2(scan_path, header, collections, &binding)
-        .map_err(|e| e.to_string())
+    Ok(binding)
 }

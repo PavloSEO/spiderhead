@@ -7,17 +7,21 @@
 mod aggregate;
 mod context;
 mod document;
+pub mod fields;
+pub mod findings;
 mod load;
 mod model;
 mod orchestrate;
+mod pool;
 pub mod robots;
 pub mod rules;
 
 use serde_json::Value;
+use spiderhead_store::filed_rows::FiledRows;
 
 pub use aggregate::aggregate;
 pub use context::{AuditContext, Thresholds};
-pub use document::{assemble, audit_v2_parts, finalize, write_audit_v2, AuditDoc, AuditParts};
+pub use document::{assemble, finalize, write_audit_v2, AuditDoc, AuditParts};
 pub use load::{load_pages, scan_run, LoadError, ScanRun};
 pub use model::{norm_url, Group, Issue, Page, SkippedCheck};
 pub use orchestrate::{native_check_ids, run_provider, run_rules, skip_unsupported_set};
@@ -38,7 +42,12 @@ fn hydrate(ctx: &mut AuditContext) -> Result<(), LoadError> {
         .map_err(|e| LoadError::Store(e.to_string()))?;
     if let Some(corpus) = ctx.saved_corpus.as_ref().and_then(|v| v.as_object()) {
         if let Some(Value::Object(i18n)) = corpus.get("internationalization") {
-            ctx.native_hreflang = Some(Value::Object(i18n.clone()));
+            ctx.native_hreflang = Some(std::sync::Arc::new(Value::Object(
+                i18n.iter()
+                    .filter(|(name, _)| *name != "items")
+                    .map(|(name, value)| (name.clone(), value.clone()))
+                    .collect(),
+            )));
             // The corpus owner's self_codes index: declared, active, valid
             // self-referencing rows only — the set the confirmation pass reads
             // when the derivation ran.
@@ -106,12 +115,13 @@ pub fn audit_scan_with(
     path: &std::path::Path,
     provider: Option<ProviderReader>,
 ) -> Result<AuditContext, LoadError> {
-    let pages = load_pages(path)?;
-    let mut ctx = AuditContext::new(pages);
+    // The pages come last: preparing the corpus needs much memory for a moment.
+    let mut ctx = AuditContext::new(Vec::new());
     let con =
         rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     // `AnalysisGraph` requires file-backed temporary storage (`_graph_access`).
     con.execute_batch("PRAGMA temp_store=FILE")?;
+    spiderhead_store::scan_artifact::read_ahead(&con)?;
     ctx.scan = Some(con);
     ctx.saved_corpus = spiderhead_store::corpus_derivations::derive(
         ctx.scan.as_ref().ok_or(LoadError::Missing)?,
@@ -125,6 +135,15 @@ pub fn audit_scan_with(
         .map(|s| (*s).to_owned())
         .collect();
     hydrate(&mut ctx)?;
+    if let Some(serde_json::Value::Object(corpus)) = &mut ctx.saved_corpus {
+        let lifted = spiderhead_store::evidence_contract::lift_corpus_rows(corpus)
+            .map_err(|error| LoadError::Store(error.to_string()))?;
+        ctx.corpus_rows = lifted
+            .into_iter()
+            .map(|(pointer, rows)| (pointer, FiledRows::new(rows)))
+            .collect();
+    }
+    ctx.pages = load_pages(path)?;
     // The retained renderer/navigation readers error without them.
     rules::install_render_checks();
     orchestrate::skip_unsupported(&mut ctx);
@@ -161,5 +180,20 @@ pub fn audit_v2_document_with(
     provider: Option<ProviderReader>,
 ) -> Result<document::AuditParts, String> {
     let mut ctx = audit_scan_with(path, provider).map_err(|e| e.to_string())?;
-    document::assemble(&mut ctx, path)
+    document::assemble(&mut ctx)
+}
+
+/// Audit the stored scan and write `<scan>.audit-v2.sqlite` as the findings are made.
+/// `edit` may change the header before it is written; the header comes back.
+pub fn audit_to_companion(
+    path: &std::path::Path,
+    provider: Option<ProviderReader>,
+    edit: impl FnOnce(&mut serde_json::Map<String, serde_json::Value>),
+) -> Result<serde_json::Map<String, serde_json::Value>, String> {
+    let mut ctx = audit_scan_with(path, provider).map_err(|e| e.to_string())?;
+    document::assemble_into(&mut ctx, |mut header, collections| {
+        edit(&mut header);
+        document::write_audit_v2_rows(path, &header, &collections)?;
+        Ok(header)
+    })
 }

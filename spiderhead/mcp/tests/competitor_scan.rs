@@ -11,7 +11,7 @@ use spiderhead_projects::coverage;
 use spiderhead_projects::runtime::{add_competitors, list_competitors};
 use spiderhead_projects::workspace::create_project;
 
-const PAGES: usize = 60;
+const PAGES: usize = 300;
 
 /// A project takes named sites only. Not every resolver knows names under `localhost`.
 fn localhost_names_resolve() -> bool {
@@ -91,6 +91,14 @@ fn scan(root: &Path, revision: i64, run_id: &str) -> Result<Value, String> {
     .map_err(|error| error.to_string())
 }
 
+fn status(root: &Path, run_id: &str) -> Option<Value> {
+    handlers::dispatch(
+        "project_competitors_scan_status",
+        &json!({"directory": root.to_string_lossy(), "run_id": run_id}),
+    )
+    .ok()
+}
+
 #[test]
 fn finished_scans_report_their_pages_and_the_list_shows_them() {
     if !localhost_names_resolve() {
@@ -119,12 +127,18 @@ fn a_cancelled_run_stops_inside_a_site() {
         return;
     }
     let rivals = [site(Duration::from_millis(100))];
-    let (root, revision) = project("cancel", &rivals, 50);
+    let (root, revision) = project("cancel", &rivals, PAGES as i64);
     let run_id = "0b7a1c86-54f5-4a53-9f6e-2b8a4b1f7a02";
-    let started = std::time::Instant::now();
     let outcome = std::thread::scope(|scope| {
         let running = scope.spawn(|| scan(&root, revision, run_id));
-        std::thread::sleep(Duration::from_secs(3));
+        // Cancel once the site is being read, however long this machine needs for it.
+        let reading = || {
+            status(&root, run_id)
+                .is_some_and(|run| run["results"][0]["fetched"].as_i64().is_some_and(|n| n > 0))
+        };
+        while !reading() && !running.is_finished() {
+            std::thread::sleep(Duration::from_millis(200));
+        }
         handlers::dispatch(
             "project_competitors_scan_cancel",
             &json!({"directory": root.to_string_lossy(), "run_id": run_id}),
@@ -132,20 +146,15 @@ fn a_cancelled_run_stops_inside_a_site() {
         .expect("cancel");
         running.join().expect("scan thread")
     });
-    // Fifty pages at three per second take over 16 seconds.
-    assert!(started.elapsed() < Duration::from_secs(12), "{outcome:?}");
     assert_eq!(outcome, Err("competitor scan cancelled".to_owned()));
-    let run = handlers::dispatch(
-        "project_competitors_scan_status",
-        &json!({"directory": root.to_string_lossy(), "run_id": run_id}),
-    )
-    .expect("status");
+    let run = status(&root, run_id).expect("status");
     let site = &run["results"][0];
     assert_eq!(site["state"], json!("interrupted"), "{run}");
     assert!(
         site["fetched"]
             .as_i64()
-            .is_some_and(|n| (1..50).contains(&n)),
+            // The whole site takes over 100 seconds at three pages per second.
+            .is_some_and(|n| (1..PAGES as i64).contains(&n)),
         "{run}"
     );
     let _ = std::fs::remove_dir_all(root.parent().expect("scratch"));

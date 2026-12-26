@@ -230,6 +230,7 @@ fn run(path: &Path) -> (AuditContext, Map<String, Value>) {
 
 fn findings(ctx: &AuditContext) -> HashSet<(String, String)> {
     ctx.issues
+        .recent()
         .iter()
         .map(|i| (i.check.clone(), i.target_url.clone().unwrap_or_default()))
         .collect()
@@ -375,6 +376,7 @@ fn all_retained_contradictions_and_fifteen_clean_showcase_pages() {
     for status_check in &STATUS_CHECKS[..4] {
         for issue in ctx
             .issues
+            .recent()
             .iter()
             .filter(|i| i.check == *status_check)
             .filter_map(|i| i.target_url.as_deref())
@@ -392,6 +394,7 @@ fn all_retained_contradictions_and_fifteen_clean_showcase_pages() {
     assert_eq!(result["sitemap_status_unmeasured"].as_i64(), Some(1));
     let resources: Vec<&str> = ctx
         .issues
+        .recent()
         .iter()
         .filter(|i| i.check == "ROBOTS_BLOCKS_RESOURCES")
         .filter_map(|i| i.details.get("target_url").and_then(Value::as_str))
@@ -405,10 +408,12 @@ fn all_retained_contradictions_and_fifteen_clean_showcase_pages() {
     );
     assert!(ctx
         .issues
+        .recent()
         .iter()
         .all(|i| i.details.get("evidence_source") == Some(&json!("retained_scan"))));
     assert!(ctx
         .issues
+        .recent()
         .iter()
         .filter(|i| i.check.starts_with("SITEMAP_URL_"))
         .all(|i| i.details.get("source_url").is_some()));
@@ -486,6 +491,7 @@ fn partial_crawl_suppresses_orphan_but_keeps_missing_fetched_canonical() {
     let (ctx, result) = run(&path);
     assert_eq!(
         ctx.issues
+            .recent()
             .iter()
             .map(|i| i.check.as_str())
             .collect::<Vec<_>>(),
@@ -564,6 +570,7 @@ fn summary_keeps_bounded_examples_and_complete_findings() {
     );
     assert_eq!(
         ctx.issues
+            .recent()
             .iter()
             .filter(|i| i.check == "SITEMAP_ORPHAN")
             .count(),
@@ -589,7 +596,7 @@ fn entrypoint_needs_no_inbound_link_and_does_not_create_desync() {
         scan.close();
     }
     let (ctx, result) = run(&path);
-    assert!(ctx.issues.is_empty(), "issues: {:?}", ctx.issues);
+    assert!(ctx.issues.is_empty(), "issues: {:?}", ctx.issues.recent());
     let skipped: HashSet<&str> = ctx.skipped.iter().map(|s| s.id.as_str()).collect();
     for check in &STATUS_CHECKS[..4] {
         assert!(!skipped.contains(check), "{check} must not be skipped");

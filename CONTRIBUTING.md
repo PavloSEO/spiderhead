@@ -36,6 +36,8 @@ Crates are layered; a crate may depend only on crates of the same or a lower lay
 | `cargo xtask rebaseline` | regenerates the frozen fixtures and baselines (`SPIDERHEAD_BLESS=1`), compresses large JSON fixtures, refreshes the raw-scan checksums |
 | `cargo xtask version <show\|set X.Y.Z\|check [--tag T]>` | every spelling of the product version (workspace `Cargo.toml`, README badge, `CITATION.cff`, user-agent presets); `check` fails on a mismatch and runs first in `ci` |
 | `cargo xtask golden --slice <id> [--site S]` | structural diff of output against the frozen baselines (`--self-test` checks the differ) |
+| `cargo xtask test-site [--sites N] [--pages N] [--port P] [--js PERCENT] [--latency MS] [--limit N]` | sites on localhost with a page per known defect (`/defects/`), any number of pages, pages filled by a script, a slow server or one that refuses requests above `--limit` per second |
+| `cargo xtask load [--sites N] [--pages N] [--render 1] [--rate N] [--binary PATH]` | crawls all of these sites at once and prints requests per second, peak memory and disk; `--render 1` runs them with JavaScript |
 | `cargo xtask dist [--target T]` | release build into `target/dist/<version>/cli/` with `MANIFEST.json` and `SHA256SUMS` |
 | `cargo xtask package macos\|linux\|windows` | installers from the dist folder (`windows` only on a Windows host) |
 

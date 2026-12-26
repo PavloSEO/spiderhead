@@ -219,9 +219,8 @@ mod tests {
                     indexability: "Indexable".to_owned(),
                     ..Page::default()
                 };
-                page.rec.insert("title".into(), (*title).into());
-                page.rec
-                    .insert("meta_description".into(), (*description).into());
+                page.rec.insert("title", (*title).into());
+                page.rec.insert("meta_description", (*description).into());
                 page
             })
             .collect();
@@ -232,6 +231,7 @@ mod tests {
         let mut ctx = AuditContext::new(pages);
         judge(&mut ctx, &languages);
         ctx.issues
+            .recent()
             .iter()
             .map(|issue| {
                 let text = |key: &str| issue.details[key].as_str().unwrap_or("").to_owned();

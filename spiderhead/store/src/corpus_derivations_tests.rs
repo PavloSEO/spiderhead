@@ -15,13 +15,13 @@ fn page(id: i64, url: &str) -> Obj {
 }
 
 fn maps(pages: &[Obj]) -> PageMaps {
-    let (mut by_id, mut by_norm) = (BTreeMap::new(), BTreeMap::<String, Vec<Obj>>::new());
+    let (mut by_id, mut by_norm) = (BTreeMap::new(), BTreeMap::<String, Vec<i64>>::new());
     for item in pages {
         let id = item["url_id"].as_i64().unwrap();
         by_norm
             .entry(norm_url(item["url"].as_str()).unwrap())
             .or_default()
-            .push(item.clone());
+            .push(id);
         by_id.insert(id, item.clone());
     }
     (by_id, by_norm)

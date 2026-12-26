@@ -91,7 +91,7 @@ fn store(pages: &[StorePage]) -> AuditContext {
 
 fn fired(ctx: &AuditContext) -> Map<String, Value> {
     let mut out = Map::new();
-    for issue in &ctx.issues {
+    for issue in ctx.issues.recent() {
         out.entry(issue.check.clone())
             .or_insert_with(|| Value::Array(vec![]))
             .as_array_mut()
@@ -511,7 +511,7 @@ fn add_page(
         } else {
             "Non-Indexable".into()
         },
-        rec,
+        rec: rec.into(),
         ..Page::default()
     });
     id
@@ -564,7 +564,7 @@ fn add_body(ctx: &mut AuditContext, con: &Connection, path: &str, html: &str) {
     )
     .unwrap();
     if let Some(page) = ctx.pages.iter_mut().find(|p| p.url == url) {
-        page.rec.insert("document_id".into(), json!(document_id));
+        page.rec.insert("document_id", json!(document_id));
     }
 }
 
@@ -628,13 +628,18 @@ fn issue<'a>(
     target: &str,
 ) -> &'a spiderhead_checks::audit::Issue {
     ctx.issues
+        .recent()
         .iter()
         .find(|i| i.check == check && i.target_url.as_deref() == Some(target))
         .unwrap()
 }
 
 fn checks(ctx: &AuditContext) -> Vec<&str> {
-    ctx.issues.iter().map(|i| i.check.as_str()).collect()
+    ctx.issues
+        .recent()
+        .iter()
+        .map(|i| i.check.as_str())
+        .collect()
 }
 
 #[test]
@@ -798,6 +803,7 @@ fn redirect_loop_and_unfetched_chain_are_distinct() {
     );
     let unresolved = ctx
         .issues
+        .recent()
         .iter()
         .find(|i| i.check == "REDIRECT_CHAIN")
         .unwrap();

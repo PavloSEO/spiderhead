@@ -16,6 +16,7 @@ use json::dumps;
 use rusqlite::{params, Connection};
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
+use spiderhead_formats::models::Rows;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -445,6 +446,24 @@ pub fn write_audit_v2(
     collections: &IndexMap<String, Vec<Value>>,
     binding: &Map<String, Value>,
 ) -> Result<PathBuf, StoreError> {
+    let rows = collections
+        .iter()
+        .map(|(pointer, rows)| {
+            let rows = Rows::new(move || Box::new(rows.iter().cloned()));
+            (pointer.clone(), rows)
+        })
+        .collect();
+    write_audit_v2_rows(scan_path, header, &rows, binding)
+}
+
+/// [`write_audit_v2`] for rows made while they are written, so that the findings of a
+/// large scan never sit in memory together.
+pub fn write_audit_v2_rows(
+    scan_path: &Path,
+    header: &Map<String, Value>,
+    collections: &IndexMap<String, Rows<'_>>,
+    binding: &Map<String, Value>,
+) -> Result<PathBuf, StoreError> {
     let path = std::path::absolute(scan_path)?;
     let companion = audit_v2_path(&path);
     let meta = fs::symlink_metadata(&path);
@@ -527,7 +546,7 @@ pub fn write_audit_v2(
 fn build_companion(
     temporary: &Path,
     stored_header: &mut Value,
-    collections: &IndexMap<String, Vec<Value>>,
+    collections: &IndexMap<String, Rows<'_>>,
     binding_json: &str,
 ) -> Result<(), StoreError> {
     let con = Connection::open(temporary)?;
@@ -559,7 +578,7 @@ fn build_companion(
 fn fill_companion(
     con: &Connection,
     stored_header: &mut Value,
-    collections: &IndexMap<String, Vec<Value>>,
+    collections: &IndexMap<String, Rows<'_>>,
     binding_json: &str,
 ) -> Result<(), StoreError> {
     let mut counts: Vec<(&String, i64)> = Vec::new();
@@ -569,11 +588,10 @@ fn fill_companion(
             [pointer],
         )?;
         let mut count: i64 = 0;
-        for source in rows {
-            if contains_group_marker(source) {
+        for mut row in rows.iter() {
+            if contains_group_marker(&row) {
                 return Err(fail("audit.v2 input uses a reserved group marker"));
             }
-            let mut row = source.clone();
             if pointer == "/groups" {
                 if let Value::Object(map) = &mut row {
                     store_group_row(con, map, count)?;

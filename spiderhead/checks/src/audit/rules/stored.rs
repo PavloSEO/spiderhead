@@ -30,9 +30,12 @@ const REPEATABLE: [&str; 5] = [
 const PAGE_RESPONSES_SQL: &str =
     "SELECT u.url, p.status_code, p.content_type, r.effective_headers_redacted_json \
     FROM pages AS p JOIN urls AS u USING(url_id) \
-    LEFT JOIN responses AS r ON r.response_id = (\
-      SELECT MAX(response_id) FROM responses WHERE effective_url_id = p.url_id AND purpose = 'page'\
-    ) ORDER BY p.page_ordinal";
+    LEFT JOIN (\
+      SELECT effective_url_id, MAX(response_id) AS response_id FROM responses \
+      WHERE purpose = 'page' GROUP BY effective_url_id\
+    ) AS last ON last.effective_url_id = p.url_id \
+    LEFT JOIN responses AS r ON r.response_id = last.response_id \
+    ORDER BY p.page_ordinal";
 
 /// Stored (name, value) pairs in wire order, names lower-cased; `None` when they do not parse.
 fn header_pairs(raw: Option<&str>) -> Option<Vec<(String, String)>> {
@@ -229,17 +232,19 @@ pub(crate) const SELECTED_LINKS: &str = "WITH l AS ( SELECT l.* FROM links l WHE
  AND NOT EXISTS (SELECT 1 FROM links later WHERE later.source_url_id=r.source_url_id AND later.evidence_representation=r.evidence_representation \
  AND later.destination_url_id=r.destination_url_id AND (later.ordinal>r.ordinal OR (later.ordinal=r.ordinal AND later.link_id>r.link_id))) ) ";
 
+fn leads_to_localhost(url: &str) -> bool {
+    hostname(url)
+        .ok()
+        .flatten()
+        .is_some_and(|host| is_localhost(&host))
+}
+
 /// `link_findings.outlinks_to_localhost`: edges pointing at a loopback address --
 /// a dev/staging reference leaked into production markup.
 pub(crate) fn outlinks_to_localhost(edges: &[(String, String)]) -> Vec<Map<String, Value>> {
     edges
         .iter()
-        .filter(|(_, destination)| {
-            hostname(destination)
-                .ok()
-                .flatten()
-                .is_some_and(|h| is_localhost(&h))
-        })
+        .filter(|(_, destination)| leads_to_localhost(destination))
         .map(|(source, destination)| {
             details([
                 ("target_url", json!(source)),
@@ -262,7 +267,10 @@ pub fn check_localhost_outlinks(ctx: &mut AuditContext) {
         if let Ok(rows) =
             stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
         {
-            edges = rows.flatten().collect();
+            edges = rows
+                .flatten()
+                .filter(|(_, destination)| leads_to_localhost(destination))
+                .collect();
         }
     }
     for item in outlinks_to_localhost(&edges) {

@@ -24,6 +24,7 @@ spiderhead-core.workspace = true
 spiderhead-formats.workspace = true
 spiderhead-parse.workspace = true
 spiderhead-store.workspace = true
+tempfile.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
@@ -31,4 +32,3 @@ rust_xlsxwriter.workspace = true
 spiderhead-fetch.workspace = true
 spiderhead-golden.workspace = true
 spiderhead-sources.workspace = true
-tempfile.workspace = true

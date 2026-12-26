@@ -33,7 +33,7 @@ fn norm(url: &str) -> String {
     crate::audit::norm_url(url)
 }
 
-fn rec(page: &Page) -> &Map<String, Value> {
+fn rec(page: &Page) -> &crate::audit::fields::Fields {
     &page.rec
 }
 
@@ -229,7 +229,7 @@ pub fn check_link_score(ctx: &mut AuditContext) {
         if let Some(score) = by_url.get(page.url.as_str()) {
             let rounded = (score * 1e6).round() / 1e6;
             page.metrics
-                .insert("link_score_computed".into(), Value::from(rounded));
+                .insert("link_score_computed", Value::from(rounded));
         }
     }
     if count < 5 || median <= 0.0 {
@@ -311,6 +311,10 @@ pub fn check_inlink_composition(ctx: &mut AuditContext) {
         }
         return;
     };
+    let mut first_page = std::collections::HashMap::with_capacity(ctx.pages.len());
+    for (i, page) in ctx.pages.iter().enumerate() {
+        first_page.entry(norm(&page.url)).or_insert(i);
+    }
     for row in rows {
         let Some(&target_indexable) = by_norm.get(&row.destination_key) else {
             continue;
@@ -318,11 +322,7 @@ pub fn check_inlink_composition(ctx: &mut AuditContext) {
         if !target_indexable {
             continue;
         }
-        let Some(i) = ctx
-            .pages
-            .iter()
-            .position(|p| norm(&p.url) == row.destination_key)
-        else {
+        let Some(&i) = first_page.get(&row.destination_key) else {
             continue;
         };
         if rec(&ctx.pages[i])

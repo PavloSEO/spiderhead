@@ -4,7 +4,10 @@ use std::collections::BTreeSet;
 
 use serde_json::{Map, Value};
 use spiderhead_formats::check_registry;
+use spiderhead_store::filed_rows::FiledRows;
+use std::sync::Arc;
 
+use super::findings::Findings;
 use super::model::{Group, Issue, Page, SkippedCheck};
 
 /// Analyzer fields a native stored scan always measures: the
@@ -241,6 +244,33 @@ impl Default for Thresholds {
     }
 }
 
+/// Positions of the pages by address, as written and normalized. The first page
+/// wins where an address repeats.
+struct PageIndex {
+    pages: usize,
+    by_url: std::collections::HashMap<String, usize>,
+    by_norm: std::collections::HashMap<String, Vec<usize>>,
+}
+
+impl PageIndex {
+    fn new(pages: &[Page]) -> Self {
+        let mut index = Self {
+            pages: pages.len(),
+            by_url: std::collections::HashMap::with_capacity(pages.len()),
+            by_norm: std::collections::HashMap::with_capacity(pages.len()),
+        };
+        for (i, page) in pages.iter().enumerate() {
+            index.by_url.entry(page.url.clone()).or_insert(i);
+            index
+                .by_norm
+                .entry(super::model::norm_url(&page.url))
+                .or_default()
+                .push(i);
+        }
+        index
+    }
+}
+
 /// Findings and skips of one audit run.
 #[derive(Default)]
 pub struct AuditContext {
@@ -248,12 +278,16 @@ pub struct AuditContext {
     pub scan: Option<rusqlite::Connection>,
     /// Saved corpus derivations (duplicates, structured data, internationalization) of the scan.
     pub saved_corpus: Option<Value>,
+    /// The long row lists of `saved_corpus`, by their JSON pointer in the audit document.
+    pub corpus_rows: Vec<(String, FiledRows)>,
     /// Every crawled page, in scan order.
     pub pages: Vec<Page>,
+    /// Pages by address; see [`AuditContext::page_index`].
+    index: std::sync::Mutex<Option<PageIndex>>,
     /// Thresholds in force.
     pub thresholds: Thresholds,
     /// Findings in the order rules added them.
-    pub issues: Vec<Issue>,
+    pub issues: Findings,
     /// Groups in creation order.
     pub groups: Vec<Group>,
     /// Checks that could not be answered.
@@ -274,7 +308,7 @@ pub struct AuditContext {
     /// The crawl's start URL when one exists (`ctx.start_url`).
     pub start_url: Option<String>,
     /// `saved_corpus["internationalization"]` — retained hreflang declarations.
-    pub native_hreflang: Option<Value>,
+    pub native_hreflang: Option<Arc<Value>>,
     /// `ctx._saved_corpus.owner.self_codes`: each page's self-declared hreflang
     /// codes keyed by normalized URL, filled only when the corpus derivation
     /// ran (the declared-rows index semantics, not the fallback fold).
@@ -582,7 +616,27 @@ impl AuditContext {
 
     /// The index of `url` in `pages` (`ctx.page_by_url[url]`), when the page exists.
     pub fn page_index(&self, url: &str) -> Option<usize> {
-        self.pages.iter().position(|p| p.url == url)
+        self.lookup(|index| index.by_url.get(url).copied())
+    }
+
+    /// The pages whose normalized address is `key`, in page order.
+    pub fn pages_by_norm(&self, key: &str) -> Vec<&Page> {
+        self.lookup(|index| index.by_norm.get(key).cloned().unwrap_or_default())
+            .into_iter()
+            .map(|i| &self.pages[i])
+            .collect()
+    }
+
+    /// Ask the address index, built on first use and again when pages were added.
+    fn lookup<T>(&self, ask: impl FnOnce(&PageIndex) -> T) -> T {
+        let mut slot = self.index.lock().unwrap_or_else(|p| p.into_inner());
+        if slot
+            .as_ref()
+            .is_none_or(|index| index.pages != self.pages.len())
+        {
+            *slot = None;
+        }
+        ask(slot.get_or_insert_with(|| PageIndex::new(&self.pages)))
     }
 
     /// Whether the check already produced findings (`check_id in _fired_ids`).
@@ -670,7 +724,7 @@ impl AuditContext {
     /// `ctx.retract`: withdraw a check's findings and record why it cannot be
     /// answered (the partial-crawl withholding path in `aggregate`).
     pub fn retract(&mut self, check: &str, reason: &str) {
-        self.issues.retain(|i| i.check != check);
+        self.issues.remove(check);
         self.fired.remove(check);
         self.skip(check, reason);
     }

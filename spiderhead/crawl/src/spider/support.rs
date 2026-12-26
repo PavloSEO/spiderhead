@@ -619,8 +619,90 @@ pub fn bin_load_delay(rate: f64) -> f64 {
     }
 }
 
+/// The forms of a page as the scan stores them.
+pub(super) fn form_rows(
+    page: &spiderhead_parse::models::ParsedPage,
+    url: &str,
+) -> Vec<Map<String, Value>> {
+    page.forms
+        .iter()
+        .map(|form| {
+            Map::from_iter([
+                ("page".to_owned(), json!(url)),
+                ("method".to_owned(), json!(form.method)),
+                ("action".to_owned(), json!(form.action)),
+                ("has_password".to_owned(), json!(form.has_password)),
+            ])
+        })
+        .collect()
+}
+
+/// The browser of one run and what it achieved; idle unless `rendering.mode = js`.
+pub(super) struct Rendering {
+    renderer: Option<spiderhead_render::Renderer>,
+    tally: std::sync::Mutex<Tally>,
+}
+
+/// Pages rendered, pages that kept their static result, and a sample of those.
+#[derive(Default)]
+struct Tally {
+    rendered: u64,
+    failed: u64,
+    failures: Vec<Value>,
+}
+
+/// Failed pages named in the report; the count is always complete.
+const FAILURES_NAMED: usize = 100;
+
+impl Rendering {
+    pub(super) fn new(config: &Value) -> Self {
+        Self {
+            renderer: render_mode_is_js(config).then(Default::default),
+            tally: Default::default(),
+        }
+    }
+
+    /// `fetched` with its rendered DOM where the page could be rendered.
+    pub(super) async fn apply(
+        &self,
+        mut fetched: crate::collect::Fetched,
+        url: &str,
+        options: &super::CrawlOptions,
+    ) -> crate::collect::Fetched {
+        let Some(renderer) = &self.renderer else {
+            return fetched;
+        };
+        let outcome = render_into(&mut fetched, url, options, renderer).await;
+        let mut tally = self.tally.lock().unwrap_or_else(|p| p.into_inner());
+        match outcome {
+            Ok(true) => tally.rendered += 1,
+            Ok(false) => {}
+            Err(error) => {
+                tally.failed += 1;
+                if tally.failures.len() < FAILURES_NAMED {
+                    tally.failures.push(json!({"url": url, "error": error}));
+                }
+            }
+        }
+        drop(tally);
+        fetched
+    }
+
+    /// Close the browser and report the pages rendered and failed.
+    pub(super) async fn finish(self) -> Option<Value> {
+        self.renderer?.close().await;
+        let tally = self.tally.into_inner().unwrap_or_else(|p| p.into_inner());
+        Some(json!({
+            "pages_rendered": tally.rendered,
+            "pages_failed": tally.failed,
+            "first_error": tally.failures.first(),
+            "failures": tally.failures,
+        }))
+    }
+}
+
 /// True when the effective config asks for JavaScript rendering (`rendering.mode = js`).
-pub(super) fn render_mode_is_js(config: &Value) -> bool {
+fn render_mode_is_js(config: &Value) -> bool {
     config
         .get("rendering")
         .and_then(|r| r.get("mode"))
@@ -632,46 +714,36 @@ pub(super) fn render_mode_is_js(config: &Value) -> bool {
 ///
 /// The record fields, parsed page and body text come from the rendered
 /// document, so discovery follows links that only exist after script
-/// execution. A page that cannot be rendered keeps its static result and the
-/// reason lands in `render_error`. Returns whether the rendered DOM was used.
-pub(super) async fn render_into(
+/// execution. Returns whether the rendered DOM was used; a page that cannot be
+/// rendered keeps its static result and the reason comes back as the error.
+async fn render_into(
     fetched: &mut crate::collect::Fetched,
     url: &str,
     options: &super::CrawlOptions,
-) -> bool {
+    renderer: &spiderhead_render::Renderer,
+) -> Result<bool, String> {
     let status_ok = fetched
         .record
         .get("status_code")
         .and_then(Value::as_i64)
         .is_some_and(|code| (200..300).contains(&code));
     if !status_ok || !is_html_record(&fetched.record) || fetched.parsed.is_none() {
-        return false;
+        return Ok(false);
     }
     // Rendering waits for load plus script time; never longer than the request timeout.
-    let rendered =
-        match spiderhead_render::render_document(url, options.timeout_seconds.max(5.0)).await {
-            Ok(html) => html,
-            Err(message) => {
-                fetched.record.insert("render_error".into(), json!(message));
-                return false;
-            }
-        };
-    match spiderhead_parse::parse_html(&rendered, url, &options.parse_options) {
-        Ok(parsed) => {
-            for (key, value) in crate::record::from_parsed(&parsed) {
-                fetched.record.insert(key, value);
-            }
-            fetched.parsed = Some(parsed);
-            fetched.html = Some(rendered);
-            true
-        }
-        Err(error) => {
-            fetched
-                .record
-                .insert("render_error".into(), json!(error.to_string()));
-            false
-        }
+    let timeout = options.timeout_seconds.max(5.0);
+    let rendered = renderer
+        .render(url, &options.user_agent, timeout)
+        .await
+        .map_err(|error| error.to_string())?;
+    let parsed = spiderhead_parse::parse_html(&rendered, url, &options.parse_options)
+        .map_err(|error| error.to_string())?;
+    for (key, value) in crate::record::from_parsed(&parsed) {
+        fetched.record.insert(key, value);
     }
+    fetched.parsed = Some(parsed);
+    fetched.html = Some(rendered);
+    Ok(true)
 }
 
 #[cfg(test)]

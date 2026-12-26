@@ -23,7 +23,7 @@ fn active(item: &Value) -> bool {
 
 /// `ctx.native_hreflang`: the retained internationalization block. `None`
 /// means no derivation ran — the export-path fallbacks apply.
-fn native_i18n(ctx: &AuditContext) -> Option<Value> {
+fn native_i18n(ctx: &AuditContext) -> Option<std::sync::Arc<Value>> {
     ctx.native_hreflang.clone()
 }
 
@@ -458,13 +458,8 @@ pub fn check_hreflang(ctx: &mut AuditContext) {
         }
         let (mut offenders, mut unmeasured) = (Vec::new(), 0);
         for (lang, dest) in &targets {
-            let page = ctx.pages.iter().find(|p| p.url == *dest).or_else(|| {
-                let key = norm_url(dest);
-                let list: Vec<&crate::audit::Page> = ctx
-                    .pages
-                    .iter()
-                    .filter(|p| norm_url(&p.url) == key)
-                    .collect();
+            let page = ctx.page_index(dest).map(|i| &ctx.pages[i]).or_else(|| {
+                let list = ctx.pages_by_norm(&norm_url(dest));
                 list.iter()
                     .find(|p| p.is_2xx())
                     .copied()

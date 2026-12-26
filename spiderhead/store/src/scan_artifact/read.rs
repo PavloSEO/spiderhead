@@ -286,6 +286,13 @@ pub fn remember_validated(key: &ValidatedKey) {
     }
 }
 
+/// Let a reading connection use the memory a large scan needs. With the 2 MB default
+/// cache an audit of 500,000 pages waits for the disk most of its time. The mapped
+/// part belongs to the system's file cache, so parallel audits do not add it up.
+pub fn read_ahead(con: &Connection) -> rusqlite::Result<()> {
+    con.execute_batch("PRAGMA mmap_size=2147418112; PRAGMA cache_size=-8192;")
+}
+
 /// Return a fully validated read-only connection; the caller must close it.
 ///
 /// Optional query budgets activate only after full artifact validation. They

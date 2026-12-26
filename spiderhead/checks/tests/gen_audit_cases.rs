@@ -310,7 +310,7 @@ fn page_of(spec: &Map<String, Value>, measured: &std::collections::BTreeSet<Stri
         content_type: get("content_type").as_str().unwrap_or("").to_owned(),
         indexability: get("indexability").as_str().unwrap_or("").to_owned(),
         indexability_status: get("indexability_status").as_str().unwrap_or("").to_owned(),
-        rec,
+        rec: rec.into(),
         ..Page::default()
     };
     page.fill_metrics();
@@ -414,6 +414,7 @@ fn actual_json(ctx: &AuditContext) -> Value {
         "issues".into(),
         Value::Array(
             ctx.issues
+                .recent()
                 .iter()
                 .map(|i| Value::Object(i.to_json()))
                 .collect(),
@@ -474,7 +475,7 @@ fn actual_json(ctx: &AuditContext) -> Value {
     );
     let mut metrics = Map::new();
     for page in &ctx.pages {
-        metrics.insert(page.url.clone(), Value::Object(page.metrics.clone()));
+        metrics.insert(page.url.clone(), Value::Object(page.metrics.to_map()));
     }
     out.insert("page_metrics".into(), Value::Object(metrics));
     if let Some(evidence) = &ctx.provider_evidence {
@@ -539,7 +540,7 @@ fn run_case(case: &Map<String, Value>) -> (Vec<Divergence>, Value) {
                 "start_url" => {
                     ctx.start_url = v.as_str().map(str::to_owned).filter(|u| !u.is_empty())
                 }
-                "native_hreflang" => ctx.native_hreflang = Some(v.clone()),
+                "native_hreflang" => ctx.native_hreflang = Some(v.clone().into()),
                 "saved_corpus" => ctx.saved_corpus = Some(v.clone()),
                 // The corpus owner's self_codes index the confirmation pass
                 // reads when a derivation ran (`ctx._saved_corpus` in the

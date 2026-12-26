@@ -76,7 +76,7 @@ fn pagination_records(ctx: &AuditContext) -> Vec<(usize, Map<String, Value>)> {
         return ctx
             .html_pages()
             .into_iter()
-            .map(|i| (i, ctx.pages[i].rec.clone()))
+            .map(|i| (i, ctx.pages[i].rec.to_map()))
             .collect();
     }
     let Some(con) = ctx.scan.as_ref() else {
@@ -621,7 +621,7 @@ fn check_unnumbered_pagination(
                 };
                 pagination_record(&declarations)
             } else {
-                ctx.pages[t].rec.clone()
+                ctx.pages[t].rec.to_map()
             };
             let Some(counterpart) = target_rec
                 .get(format!("rel_{reverse}").as_str())

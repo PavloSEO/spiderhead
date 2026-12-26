@@ -17,7 +17,7 @@ fn page(url: &str, rec: serde_json::Map<String, Value>) -> Page {
         status_code: Some(200),
         content_type: "text/html".into(),
         indexability: "Indexable".into(),
-        rec,
+        rec: rec.into(),
         ..Page::default()
     }
 }
@@ -30,6 +30,7 @@ fn ctx(pages: Vec<Page>, fields: &[&str]) -> AuditContext {
 
 fn fired<'a>(ctx: &'a AuditContext, check: &str) -> Vec<&'a str> {
     ctx.issues
+        .recent()
         .iter()
         .filter(|i| i.check == check)
         .filter_map(|i| i.target_url.as_deref())
@@ -42,6 +43,7 @@ fn details<'a>(
     url: &str,
 ) -> &'a serde_json::Map<String, Value> {
     &ctx.issues
+        .recent()
         .iter()
         .find(|i| i.check == check && i.target_url.as_deref() == Some(url))
         .unwrap()
@@ -293,6 +295,7 @@ fn one_finding_per_page_rather_than_one_per_link() {
     links::check_link_placement(&mut c);
     assert_eq!(
         c.issues
+            .recent()
             .iter()
             .filter(|i| i.check == "LINK_INSIDE_HEADING")
             .count(),
