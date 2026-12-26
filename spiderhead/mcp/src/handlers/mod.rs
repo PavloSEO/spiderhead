@@ -38,6 +38,7 @@ pub mod scan_pages;
 pub mod semantics;
 pub mod sf;
 pub mod sf_run;
+pub mod site_scans;
 pub mod sources;
 pub mod sources_arsenkin;
 pub mod sources_cloudflare;
@@ -81,6 +82,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("scan_snapshot", scan_ops::scan_snapshot),
         ("scan_pin", scan_ops::scan_pin),
         ("scan_prune", scan_ops::scan_prune),
+        ("site_scans", site_scans::site_scans),
         ("scan_config_diff", scan_ops::scan_config_diff),
         ("scan_body_diff", scan_ops::scan_body_diff),
         ("scan_navigation", scan_ops::scan_navigation),

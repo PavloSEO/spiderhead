@@ -5009,6 +5009,168 @@
         "full"
       ],
       "spec": {
+        "name": "seo_site_scans",
+        "description": "Keep all scans of a site in one small file: list, add, take out, name, pin, delete. Remove shows the list unless apply is set.",
+        "inputSchema": {
+          "properties": {
+            "file": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "File"
+            },
+            "project": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Project"
+            },
+            "action": {
+              "default": "list",
+              "enum": [
+                "list",
+                "add",
+                "take",
+                "describe",
+                "remove"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "scan": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Scan"
+            },
+            "number": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Number"
+            },
+            "out": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Out"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Name"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Note"
+            },
+            "pin": {
+              "default": false,
+              "title": "Pin",
+              "type": "boolean"
+            },
+            "unpin": {
+              "default": false,
+              "title": "Unpin",
+              "type": "boolean"
+            },
+            "keep_newest": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Keep Newest"
+            },
+            "older_than_days": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Older Than Days"
+            },
+            "apply": {
+              "default": false,
+              "title": "Apply",
+              "type": "boolean"
+            }
+          },
+          "title": "seo_site_scansArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "seo_site_scansDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      }
+    },
+    {
+      "group": "scan",
+      "profiles": [
+        "full"
+      ],
+      "spec": {
         "name": "seo_scan_body_diff",
         "description": "Compare retained bodies across scans or static/rendered bodies in one scan offline.",
         "inputSchema": {

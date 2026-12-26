@@ -37,6 +37,13 @@ pub(super) const COMMANDS: &[CommandContract] = &[
         form(InputKind::LocalFile, &["plan"], ""),
         form(InputKind::ProjectDirectory, &["project"], "Defaults the directory to project scans/; apply remains explicit."),
     ], ""),
+    command("site-scans", Some("site_scans"), &[
+        form(InputKind::LocalFile, &["file"], "One SQLite file with all scans of a site."),
+        form(InputKind::ProjectDirectory, &["project"], "Defaults the file to project site/scans.sqlite."),
+        form(InputKind::ScanArtifact, &["scan"], "Scan to add; it is read back and compared before it counts as stored."),
+        form(InputKind::LocalFile, &["out"], "New scan file written by take; an existing output is refused."),
+        form(InputKind::Selector, &["number", "keep_newest", "older_than_days"], "Which scans to take, describe or remove."),
+    ], ""),
     command("scan-body-diff", Some("scan_body_diff"), &[
         form(InputKind::ScanArtifact, &["left", "right"], ""),
         form(InputKind::Selector, &["url", "representation", "left_representation", "right_representation", "variant_key"], "Selects one exact URL and retained representation from both scans."),

@@ -207,6 +207,31 @@ impl SiteFile {
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
+    /// Scans that a clean-up would delete, oldest first: not pinned, finished or stopped,
+    /// beyond the `keep_newest` latest and, when given, older than `older_than_days`.
+    pub fn deletable(
+        &self,
+        keep_newest: usize,
+        older_than_days: Option<i64>,
+    ) -> Result<Vec<SiteScan>, StoreError> {
+        let limit: Option<String> = match older_than_days {
+            Some(days) => self.con.query_row(
+                "SELECT strftime('%Y-%m-%dT%H:%M:%SZ', 'now', ?1)",
+                [format!("-{days} days")],
+                |row| row.get(0),
+            )?,
+            None => None,
+        };
+        let mut scans = self
+            .scans()?
+            .split_off(keep_newest.min(self.scans()?.len()));
+        scans.retain(|scan| {
+            !scan.pinned && limit.as_ref().is_none_or(|limit| scan.started_at < *limit)
+        });
+        scans.reverse();
+        Ok(scans)
+    }
+
     /// Change the name, the note or the pin of a scan; `None` leaves a field as it is.
     pub fn describe(
         &self,
