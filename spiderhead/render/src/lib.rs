@@ -111,9 +111,8 @@ impl Session {
                 .await
                 .map_err(|e| format!("page failed: {e}"))?;
             // A page that never finishes loading still has a DOM worth reading.
-            match tokio::time::timeout(timeout, page.goto(url)).await {
-                Ok(Err(e)) => return Err(format!("page failed: {e}")),
-                Ok(Ok(_)) | Err(_) => {}
+            if let Ok(Err(e)) = tokio::time::timeout(timeout, page.goto(url)).await {
+                return Err(format!("page failed: {e}"));
             }
             page.content()
                 .await

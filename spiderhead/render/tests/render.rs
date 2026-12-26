@@ -13,7 +13,7 @@ async fn renders_the_js_fixture_page() {
     }
     let server = FixtureServer::start("basic");
     let url = format!("{}/js.html", server.base);
-    let html = spiderhead_render::render_document(&url, 60.0)
+    let html = spiderhead_render::render_document(&url, "SpiderHead-test", 60.0)
         .await
         .expect("render");
     assert!(html.contains("/js-only.html"), "JS-injected link missing");

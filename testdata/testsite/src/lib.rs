@@ -132,7 +132,7 @@ impl Server {
         while let Some(path) = request_path(&mut reader) {
             if self.over_the_limit() {
                 let count = self.refused.fetch_add(1, Ordering::Relaxed);
-                if count % 2 == 1 {
+                if !count.is_multiple_of(2) {
                     return;
                 }
                 let refusal = "HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\n\r\n";
@@ -297,7 +297,7 @@ impl Server {
 fn kind_of(n: usize) -> &'static str {
     match n {
         0..=CHILDREN => "/category/",
-        _ if n % 7 == 0 => "/article/",
+        _ if n.is_multiple_of(7) => "/article/",
         _ => "/product/",
     }
 }
