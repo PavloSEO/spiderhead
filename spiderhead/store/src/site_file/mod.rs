@@ -5,6 +5,7 @@
 //! [`SiteFile::take`] gives the same scan file again. What scans share is stored once:
 //! addresses, link blocks and page sources.
 
+mod changes;
 mod keep;
 mod links;
 mod pack;
@@ -21,7 +22,8 @@ use sha2::{Digest, Sha256};
 
 use crate::audit_v2::companion_path as audit_v2_path;
 use crate::error::StoreError;
-pub use keep::{keep, Kept};
+pub use changes::{Changes, LinkChange};
+pub use keep::{keep, move_in, Kept, Moved};
 use spiderhead_core::filesystem::PrivateMode;
 pub use unpacked::{file_of, resolve};
 

@@ -198,3 +198,103 @@ fn page_sources_share_a_dictionary_and_come_back_byte_for_byte() {
     site.take(no, &out).unwrap();
     assert_eq!(content(&out), content(&scan));
 }
+
+/// A scan of ten pages with a menu of `links` (address, text) on the first `on` pages.
+fn with_menu(folder: &Path, name: &str, on: i64, links: &[(&str, &str)]) -> PathBuf {
+    let path = folder.join(format!("{name}.sqlite"));
+    copy(
+        &Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../testdata/golden/raw-scans/canonical-hreflang/scan.sqlite"),
+        &path,
+    );
+    let con = Connection::open(&path).unwrap();
+    con.execute("UPDATE scan SET scan_uuid=?1", [format!("uuid-{name}")])
+        .unwrap();
+    for (seq, (url, anchor)) in links.iter().enumerate() {
+        con.execute("INSERT OR IGNORE INTO urls(url) VALUES(?1)", [url])
+            .unwrap();
+        con.execute(
+            "INSERT INTO links(source_url_id, destination_url_id, source_document_id, ordinal, \
+             anchor, raw_href, evidence_representation, anchor_source, nofollow, position, \
+             rel_json, target) \
+             SELECT source_url_id, (SELECT url_id FROM urls WHERE url=?1), \
+             max(source_document_id), 1000+?2, ?3, ?1, max(evidence_representation), \
+             max(anchor_source), 0, 'nav', '[]', '' FROM links WHERE source_url_id IN \
+             (SELECT DISTINCT source_url_id FROM links ORDER BY 1 LIMIT ?4) GROUP BY source_url_id",
+            params![url, seq as i64, anchor, on],
+        )
+        .unwrap();
+    }
+    path
+}
+
+#[test]
+fn changes_of_a_menu_are_named() {
+    let work = tempfile::tempdir().unwrap();
+    let mut site = SiteFile::open(&work.path().join("scans.sqlite")).unwrap();
+    let home = "https://menu.test/";
+    let old = [
+        (home, "Home"),
+        ("https://menu.test/price", "Prices"),
+        ("https://menu.test/blog", "Blog"),
+        ("https://menu.test/jobs", "Jobs"),
+    ];
+    let new = [
+        (home, "Home"),
+        ("https://menu.test/price", "Plans"),
+        ("https://menu.test/news", "Blog"),
+        ("https://menu.test/help", "Help"),
+    ];
+    for scan in [
+        with_menu(work.path(), "old", 10, &old),
+        with_menu(work.path(), "same", 10, &old),
+        with_menu(work.path(), "new", 10, &new),
+        with_menu(work.path(), "part", 5, &new),
+    ] {
+        site.put(&scan).unwrap();
+    }
+    let quiet = site.link_changes(1, 2).unwrap();
+    assert!(quiet.changes.is_empty(), "{:?}", quiet.changes);
+    assert_eq!(quiet.pages, 10);
+
+    let found = site.link_changes(1, 3).unwrap();
+    let said: Vec<_> = found
+        .changes
+        .iter()
+        .map(|c| {
+            (
+                c.change,
+                c.url.as_str(),
+                c.anchor.as_str(),
+                c.was.as_deref(),
+            )
+        })
+        .collect();
+    for wanted in [
+        ("added", "https://menu.test/help", "Help", None),
+        ("removed", "https://menu.test/jobs", "Jobs", None),
+        (
+            "renamed",
+            "https://menu.test/price",
+            "Plans",
+            Some("Prices"),
+        ),
+        (
+            "retargeted",
+            "https://menu.test/news",
+            "Blog",
+            Some("https://menu.test/blog"),
+        ),
+    ] {
+        assert!(said.contains(&wanted), "{wanted:?} in {said:?}");
+    }
+    assert_eq!(said.len(), 4, "{said:?}");
+    assert!(found.changes.iter().all(|c| c.example.starts_with("http")));
+
+    let half = site.link_changes(3, 4).unwrap();
+    assert_eq!(half.changes.len(), 4, "{:?}", half.changes);
+    assert!(half
+        .changes
+        .iter()
+        .all(|c| c.change == "spread" && (c.pages_before, c.pages_after) == (10, 5)));
+}

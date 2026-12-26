@@ -69,6 +69,9 @@ fn bytes_of(path: &Path) -> u64 {
 pub fn site_scans(args: &Value) -> Result<Value, ToolError> {
     let args = super::kwargs(args);
     let action = opt_str(&args, "action").unwrap_or("list");
+    if action == "move" {
+        return move_scans(&args);
+    }
     let path = site_path(&args)?;
     if action != "add" && !path.is_file() {
         return Err(refuse(format!(
@@ -131,8 +134,13 @@ pub fn site_scans(args: &Value) -> Result<Value, ToolError> {
             site.describe(number, name, note, pin).map_err(failed)?;
             json!({"scan": find(&site, number)?})
         }
+        "changes" => changes(&site, &args)?,
         "remove" => remove(&mut site, &args)?,
-        _ => return Err(refuse("action must be list, add, take, describe or remove")),
+        _ => {
+            return Err(refuse(
+                "action must be list, add, move, take, describe, changes or remove",
+            ))
+        }
     };
     if let Some(answer) = answer.as_object_mut() {
         answer.insert("action".into(), action.into());
@@ -148,6 +156,73 @@ fn find(site: &SiteFile, number: i64) -> Result<SiteScan, ToolError> {
         .into_iter()
         .find(|scan| scan.number == number)
         .ok_or_else(|| refuse(format!("the site file has no scan #{number}")))
+}
+
+/// Move the scan files of a project into its site file: the plan, or with `apply` the work.
+fn move_scans(args: &Map<String, Value>) -> Result<Value, ToolError> {
+    if opt_str(args, "project").is_none() {
+        return Err(refuse("move needs --project"));
+    }
+    let apply = opt_bool(args, "apply") == Some(true);
+    if apply && spiderhead_projects::action_log::current_interface() == "mcp" {
+        spiderhead_projects::permissions::require_mcp_allowed("scan.delete")
+            .map_err(|error| refuse(error.to_string()))?;
+    }
+    let mut named = args.clone();
+    named.remove("file");
+    let file = site_path(&named)?;
+    let project = file.ancestors().nth(2).unwrap_or(Path::new("."));
+    let scans = spiderhead_store::site_file::move_in(project, apply).map_err(failed)?;
+    let going = |scan: &&spiderhead_store::site_file::Moved| scan.result != "stays";
+    let mut answer = json!({
+        "action": "move",
+        "applied": apply,
+        "file": file,
+        "file_bytes": bytes_of(&file),
+        "files_moved": scans.iter().filter(going).count(),
+        "bytes_moved": scans.iter().filter(going).map(|scan| scan.bytes).sum::<u64>(),
+        "scans": scans,
+    });
+    if !apply {
+        answer["next"] = json!(
+            "repeat with --apply; each scan is stored and compared before its file is deleted"
+        );
+    }
+    Ok(answer)
+}
+
+/// Longest list of changed links in one answer.
+const CHANGES_SHOWN: usize = 200;
+
+/// Repeated links that differ between two scans: those named, or the last two finished.
+fn changes(site: &SiteFile, args: &Map<String, Value>) -> Result<Value, ToolError> {
+    let pair = match opt_str(args, "number") {
+        Some(text) => numbers(text)?,
+        None => {
+            let mut last: Vec<i64> = site
+                .scans()
+                .map_err(failed)?
+                .into_iter()
+                .filter(|scan| scan.state == "finished")
+                .map(|scan| scan.number)
+                .take(2)
+                .collect();
+            last.reverse();
+            last
+        }
+    };
+    let [before, after] = pair[..] else {
+        return Err(refuse("changes compares two finished scans: --number 3,7"));
+    };
+    let mut found = site.link_changes(before, after).map_err(failed)?;
+    let total = found.changes.len();
+    found.changes.truncate(CHANGES_SHOWN);
+    let mut answer = json!(found);
+    answer["total"] = json!(total);
+    if found.pages < found.repeated_from {
+        answer["warning"] = json!("the scans share too few pages with links to compare");
+    }
+    Ok(answer)
 }
 
 /// Show what would go; delete it only with `apply`.

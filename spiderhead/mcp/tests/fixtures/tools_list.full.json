@@ -4155,7 +4155,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Keep all scans of a site in one small file: list, add, take out, name, pin, delete. Remove shows the list unless apply is set.",
+   "description": "Keep all scans of a site in one small file: list, add, take out, name, pin, delete. Changes names menu links and other repeated links that differ between two scans. Move takes all scan files of a project in. Move and remove show the list unless apply is set.",
    "inputSchema": {
     "properties": {
      "action": {
@@ -4163,8 +4163,10 @@
       "enum": [
        "list",
        "add",
+       "move",
        "take",
        "describe",
+       "changes",
        "remove"
       ],
       "title": "Action",

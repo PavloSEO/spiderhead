@@ -2771,7 +2771,7 @@
  {
   "name": "seo_site_scans",
   "command": "site-scans",
-  "summary": "Keep all scans of a site in one small file: list, add, take out, name, pin, delete. Remove shows the list unless apply is set.",
+  "summary": "Keep all scans of a site in one small file: list, add, take out, name, pin, delete. Changes names menu links and other repeated links that differ between two scans. Move takes all scan files of a project in. Move and remove show the list unless apply is set.",
   "notes": "",
   "arguments": [
    {
