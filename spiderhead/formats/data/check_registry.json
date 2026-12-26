@@ -273,8 +273,8 @@
    "id": "META_LANGUAGE_MISMATCH",
    "severity": "warning",
    "source": "crawl:language_evidence",
-   "message": "Title or description is written in another language than the page declares",
-   "fix": "Translate the field, or correct the lang attribute when the text is right and the attribute is wrong. The finding names the field, the text and the script it uses."
+   "message": "Title, description or text is written in another language than the page declares",
+   "fix": "Translate it, or correct the lang attribute when the text is right and the attribute is wrong. The finding names the field, shows the text and says what it is written in; for the text of a page it gives the share in the other language."
   },
   {
    "id": "DESC_TOO_LONG",

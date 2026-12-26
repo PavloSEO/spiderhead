@@ -25,6 +25,7 @@ pub mod semantic;
 pub mod sitemap;
 pub mod stored;
 pub mod technical;
+mod text_language;
 
 use serde_json::{Map, Value};
 

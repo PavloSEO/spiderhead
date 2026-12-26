@@ -13,7 +13,7 @@ use spiderhead_store::corpus_inputs::{
 use spiderhead_store::error::StoreError;
 
 use super::{details, round_to};
-use crate::audit::AuditContext;
+use crate::audit::{norm_url, AuditContext};
 
 const SEPARATORS: [&str; 6] = [" | ", " — ", " - ", " · ", " :: ", " // "];
 const MIN_IQR_FRACTION_OF_MEDIAN: f64 = 0.10;
@@ -292,6 +292,60 @@ pub fn check_dom(ctx: &mut AuditContext) {
 // Near-duplicate content — retained native document (`check_content_duplication`)
 // --------------------------------------------------------------------------
 
+/// Pages of one language for different regions that name each other through hreflang: the same
+/// text on `en-GB` and `en-US` is what the markup is for, and not a duplicate.
+struct RegionalVersions {
+    /// `(page, page it names)` for links within one language.
+    links: std::collections::HashSet<(String, String)>,
+}
+
+impl RegionalVersions {
+    fn read(ctx: &AuditContext) -> Self {
+        let mut links = std::collections::HashSet::new();
+        let declarations = ctx
+            .native_hreflang
+            .as_ref()
+            .and_then(|native| native["declarations"].as_array());
+        if let (Some(rows), Some(own)) = (declarations, ctx.corpus_self_codes.as_ref()) {
+            for row in rows {
+                let text = |key: &str| row[key].as_str().unwrap_or_default();
+                let (source, code) = (
+                    norm_url(text("source_identity")),
+                    text("lang").to_lowercase(),
+                );
+                let language = code.split('-').next().unwrap_or_default();
+                let same = own.get(&source).is_some_and(|codes| {
+                    codes.iter().any(|one| {
+                        let one = one.to_lowercase();
+                        one != code && one.split('-').next() == Some(language)
+                    })
+                });
+                if same {
+                    links.insert((source, norm_url(text("target_identity"))));
+                }
+            }
+        }
+        Self { links }
+    }
+
+    /// `members` without the regional versions of a page already in the list.
+    fn without(&self, members: &[String]) -> Vec<String> {
+        let mut kept: Vec<String> = Vec::new();
+        for url in members {
+            let version = norm_url(url);
+            let known = kept.iter().any(|other| {
+                let pair = (version.clone(), norm_url(other));
+                let back = (pair.1.clone(), pair.0.clone());
+                self.links.contains(&pair) && self.links.contains(&back)
+            });
+            if !known {
+                kept.push(url.clone());
+            }
+        }
+        kept
+    }
+}
+
 /// `check_content_duplication`: NEAR_DUPLICATE and DUPLICATE_BY_HASH over content-area text.
 pub fn check_content_duplication(ctx: &mut AuditContext) {
     let candidate_pages = ctx.indexable_html_pages();
@@ -409,8 +463,12 @@ pub fn check_content_duplication(ctx: &mut AuditContext) {
         }
     };
 
+    let regional = RegionalVersions::read(ctx);
     for cluster in &report.clusters {
-        let mut members = cluster.members.clone();
+        let mut members = regional.without(&cluster.members);
+        if members.len() < 2 {
+            continue;
+        }
         members.sort();
         let group = ctx.add_group("NEAR_DUPLICATE", None, members.clone());
         for url in &members {
@@ -458,7 +516,10 @@ pub fn check_content_duplication(ctx: &mut AuditContext) {
         );
     }
     for exact in &report.exact_duplicates {
-        let mut members = exact.members.clone();
+        let mut members = regional.without(&exact.members);
+        if members.len() < 2 {
+            continue;
+        }
         members.sort();
         let group = ctx.add_group("DUPLICATE_BY_HASH", None, members.clone());
         for url in &members {

@@ -15,6 +15,8 @@
 - Sources: `google-serp` asks DataForSEO to follow the redirects Google puts in place of the sites (#177), which can take up to 40 seconds longer. An address that stays hidden has `domain: null` and a reason instead of `google.com`.
 - Checks: `ai-bots-check` knows 30 AI crawlers by the names their vendors document (#179), with a note where a vendor says robots.txt may be ignored. `Claude-Web` and `anthropic-ai`, which Anthropic no longer lists, are reported in `retired_in_robots` when a site still names them.
 - Logs: `Claude-User`, `Perplexity-User`, `Amzn-User` and other AI crawlers without "bot" in their names are no longer counted among people, in server logs and in Cloudflare data. Meta's AI crawlers are told from its link previews. Visits of Anthropic, Amazon, Mistral and DuckAssist crawlers are checked against the address lists their vendors publish.
+- Checks: `META_LANGUAGE_MISMATCH` also reads the paragraphs of a page and finds those left untranslated (#180), with a sample, the language and the share of the text. It tells 18 languages apart by their words, so English on a German page is found too. Quotes, code, menus and parts with their own `lang` are left alone. A page with several problems keeps them all: the first in the finding, the others in its `also`; before, only one was kept.
+- Checks: pages of one language for different regions that name each other through hreflang are no longer reported as `NEAR_DUPLICATE` or `DUPLICATE_BY_HASH`.
 
 ## 0.10.0
 

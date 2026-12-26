@@ -961,3 +961,94 @@ fn a_missing_declared_sitemap_does_not_stop_the_crawl() {
     assert_eq!(answer["urls_collected"], json!(2));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Untranslated paragraphs are found in the text of a page, and versions of one language for
+/// two regions are not duplicates of each other.
+#[test]
+fn texts_are_compared_with_the_language_and_region_of_a_page() {
+    const ENGLISH: &str = "The crawler reads every page of the site and keeps it in one file, \
+        so that a check you run later does not have to ask the server again.";
+    const GERMAN: &str = "Der Crawler liest die Seiten der Website und speichert sie in einer \
+        Datei, damit die Prüfung nicht noch einmal auf den Server zugreifen muss.";
+    let story = |topic: &str| {
+        (0..12)
+            .map(|n| format!("<p>Part {n} is about {topic} and how it was made in year {n}.</p>"))
+            .collect::<String>()
+    };
+    let (bread, cheese) = (story("bread"), story("cheese"));
+    let site = Site::start(
+        Behavior {
+            latency: Duration::ZERO,
+            recycle_after: None,
+        },
+        move |base, path| {
+            let regions = format!(
+                "<link rel=\"alternate\" hreflang=\"en-GB\" href=\"{base}/gb\">\
+             <link rel=\"alternate\" hreflang=\"en-US\" href=\"{base}/us\">"
+            );
+            let (lang, head, body) = match path {
+                "/" => (
+                    "en",
+                    "",
+                    ["gb", "us", "one", "two", "de"]
+                        .map(|p| format!("<a href=\"/{p}\">{p}</a>"))
+                        .concat(),
+                ),
+                "/gb" => ("en-GB", regions.as_str(), bread.clone()),
+                "/us" => ("en-US", regions.as_str(), bread.clone()),
+                "/one" | "/two" => ("en", "", cheese.clone()),
+                "/de" => (
+                "de",
+                "<meta name=\"description\" content=\"このページにはサイトの説明があります。\">",
+                format!("<p>{GERMAN}</p><p>{ENGLISH}</p>"),
+            ),
+                _ => return None,
+            };
+            Some((
+                "text/html; charset=utf-8",
+                format!(
+                    "<!doctype html><html lang=\"{lang}\"><head><title>Page {path}</title>{head}\
+                 </head><body><main><h1>Page</h1>{body}</main></body></html>"
+                ),
+            ))
+        },
+    );
+    let work = tempfile::tempdir().expect("work folder");
+    let project = work.path().join("project");
+    handlers::dispatch(
+        "project_new",
+        &json!({"directory": project.to_string_lossy(), "target": "https://example.com/"}),
+    )
+    .expect("project_new");
+    let result = crawl(json!({
+        "url": format!("{}/", site.base), "max_urls": 20, "min_delay": 0,
+        "project": project.to_string_lossy(),
+        "scan_out": project.join("scans").join("site.sqlite").to_string_lossy(),
+    }));
+    assert_eq!(result["finish_reason"], "finished", "{result:?}");
+    let of = |check: &str| {
+        let page = handlers::dispatch(
+            "scan_findings_page",
+            &json!({"project": project.to_string_lossy(), "query": check, "limit": 100}),
+        )
+        .expect("scan_findings_page");
+        page["items"].as_array().cloned().unwrap_or_default()
+    };
+    let language = of("META_LANGUAGE_MISMATCH");
+    assert_eq!(language.len(), 1, "{language:?}");
+    assert_eq!(
+        language[0]["target_url"],
+        json!(format!("{}/de", site.base))
+    );
+    let details = &language[0]["details"];
+    assert_eq!(details["field"], "meta_description", "{details}");
+    assert_eq!(details["also"][0]["field"], "text", "{details}");
+    assert_eq!(details["also"][0]["text_language"], "en");
+    let same: std::collections::BTreeSet<String> = ["NEAR_DUPLICATE", "DUPLICATE_BY_HASH"]
+        .into_iter()
+        .flat_map(of)
+        .filter_map(|item| item["target_url"].as_str().map(str::to_owned))
+        .collect();
+    let copies = ["one", "two"].map(|p| format!("{}/{p}", site.base));
+    assert_eq!(same, copies.into_iter().collect());
+}
