@@ -7,6 +7,7 @@
 
 mod links;
 mod pack;
+mod sources;
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -40,13 +41,6 @@ CREATE TABLE tables (
 CREATE TABLE chunks (
   scan_no INTEGER NOT NULL, part TEXT NOT NULL, name TEXT NOT NULL, seq INTEGER NOT NULL,
   rows INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (scan_no, part, name, seq));
-CREATE TABLE bodies (
-  sha256 TEXT NOT NULL, codec TEXT NOT NULL, decoded_bytes INTEGER NOT NULL,
-  stored_bytes INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (sha256, codec));
-CREATE TABLE scan_bodies (
-  scan_no INTEGER NOT NULL, seq INTEGER NOT NULL, sha256 TEXT NOT NULL, codec TEXT NOT NULL,
-  PRIMARY KEY (scan_no, seq)) WITHOUT ROWID;
-CREATE INDEX scan_bodies_in ON scan_bodies(sha256, codec);
 ";
 
 /// One scan as the list shows it.
@@ -103,8 +97,9 @@ impl SiteFile {
             con.query_row("SELECT count(*) FROM sqlite_master", [], |row| row.get(0))?;
         if tables == 0 {
             con.execute_batch(&format!(
-                "{SCHEMA}{}PRAGMA application_id={APPLICATION_ID}; PRAGMA user_version={VERSION};",
-                links::SCHEMA
+                "{SCHEMA}{}{}PRAGMA application_id={APPLICATION_ID}; PRAGMA user_version={VERSION};",
+                links::SCHEMA,
+                sources::SCHEMA
             ))?;
         }
         con.execute_batch("COMMIT")?;
@@ -252,7 +247,9 @@ impl SiteFile {
             transaction.execute("DELETE FROM scans WHERE scan_no=?1", [no])?;
         }
         transaction.execute_batch(
-            "DELETE FROM bodies WHERE (sha256, codec) NOT IN (SELECT sha256, codec FROM scan_bodies);
+            "DELETE FROM bodies WHERE body_id NOT IN (SELECT body_id FROM scan_bodies);
+             DELETE FROM dictionaries WHERE dictionary_id NOT IN
+               (SELECT dictionary_id FROM bodies WHERE dictionary_id IS NOT NULL);
              DELETE FROM link_blocks WHERE block_id NOT IN (SELECT block_id FROM page_blocks);
              DELETE FROM block_links WHERE block_id NOT IN (SELECT block_id FROM link_blocks);",
         )?;
@@ -404,7 +401,7 @@ fn put_part(site: &Connection, from: &Connection, no: i64, part: &str) -> Result
     }
     if part == "scan" {
         links::put(site, from, no)?;
-        put_bodies(site, from, no)?;
+        sources::put(site, from, no)?;
     }
     Ok(())
 }
@@ -441,28 +438,6 @@ fn cell<'a>(row: &'a rusqlite::Row<'_>, index: usize) -> rusqlite::Result<ToSqlO
     row.get_ref(index).map(ToSqlOutput::Borrowed)
 }
 
-fn put_bodies(site: &Connection, from: &Connection, no: i64) -> Result<(), StoreError> {
-    let mut read = from.prepare(
-        "SELECT sha256, codec, decoded_bytes, stored_bytes, data FROM bodies ORDER BY rowid",
-    )?;
-    let mut add = site.prepare("INSERT OR IGNORE INTO bodies VALUES(?1,?2,?3,?4,?5)")?;
-    let mut link = site.prepare("INSERT INTO scan_bodies VALUES(?1,?2,?3,?4)")?;
-    let mut rows = read.query([])?;
-    let mut seq = 0;
-    while let Some(row) = rows.next()? {
-        add.execute(params![
-            cell(row, 0)?,
-            cell(row, 1)?,
-            cell(row, 2)?,
-            cell(row, 3)?,
-            cell(row, 4)?
-        ])?;
-        link.execute(params![no, seq, cell(row, 0)?, cell(row, 1)?])?;
-        seq += 1;
-    }
-    Ok(())
-}
-
 /// Write one part into an open empty database.
 fn restore(site: &Connection, no: i64, part: &str, out: &Connection) -> Result<(), StoreError> {
     let schema: String = site.query_row(
@@ -480,24 +455,7 @@ fn restore(site: &Connection, no: i64, part: &str, out: &Connection) -> Result<(
     }
     if part == "scan" {
         links::take(site, out, no)?;
-        let mut read = site.prepare(
-            "SELECT b.sha256, b.codec, b.decoded_bytes, b.stored_bytes, b.data FROM scan_bodies s \
-             JOIN bodies b USING(sha256, codec) WHERE s.scan_no=?1 ORDER BY s.seq",
-        )?;
-        let mut add = out.prepare(
-            "INSERT INTO bodies(sha256, codec, decoded_bytes, stored_bytes, data) \
-             VALUES(?1,?2,?3,?4,?5)",
-        )?;
-        let mut rows = read.query([no])?;
-        while let Some(row) = rows.next()? {
-            add.execute(params![
-                cell(row, 0)?,
-                cell(row, 1)?,
-                cell(row, 2)?,
-                cell(row, 3)?,
-                cell(row, 4)?
-            ])?;
-        }
+        sources::take(site, out, no)?;
         // The rows above are judged by the same digest as every other table.
         for name in ["links", "bodies"] {
             let (_, _, digest) = each_row(out, name, &mut |_| Ok(()))?;

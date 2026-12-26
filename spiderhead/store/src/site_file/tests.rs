@@ -15,7 +15,9 @@ fn scans() -> Vec<PathBuf> {
             } else if name.ends_with(".sqlite") && !name.contains("audit-v2") {
                 let is_scan = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
                     .and_then(|con| {
-                        con.query_row("SELECT lifecycle FROM scan WHERE singleton=1", [], |_| Ok(()))?;
+                        con.query_row("SELECT lifecycle FROM scan WHERE singleton=1", [], |_| {
+                            Ok(())
+                        })?;
                         con.query_row("SELECT count(*) FROM links", [], |_| Ok(()))
                     });
                 if is_scan.is_ok() {
@@ -155,4 +157,44 @@ fn another_database_is_not_a_site_file() {
     copy(&scans()[0], &scan);
     assert!(!SiteFile::is_site_file(&scan));
     assert!(SiteFile::open(&scan).is_err());
+}
+
+#[test]
+fn page_sources_share_a_dictionary_and_come_back_byte_for_byte() {
+    let work = tempfile::tempdir().unwrap();
+    let scan = work.path().join("scan.sqlite");
+    copy(&scans()[0], &scan);
+    let con = Connection::open(&scan).unwrap();
+    let mut stored = 0;
+    for n in 0..300u64 {
+        let words: String = (0..200)
+            .map(|k| format!("<li>word {}</li>", (n * 7919 + k * k * 31) % 5000))
+            .collect();
+        let page = format!("<!doctype html><title>Page {n}</title><nav>the same menu</nav>{words}");
+        let body = crate::bodies::encode_body(page.as_bytes()).unwrap();
+        stored += body.stored_bytes;
+        con.execute(
+            "INSERT INTO bodies(sha256, codec, decoded_bytes, stored_bytes, data) VALUES(?1,?2,?3,?4,?5)",
+            params![body.sha256, body.codec, body.decoded_bytes, body.stored_bytes, body.data],
+        )
+        .unwrap();
+    }
+    con.close().unwrap();
+    let mut site = SiteFile::open(&work.path().join("scans.sqlite")).unwrap();
+    let no = site.put(&scan).unwrap();
+    let (packed, bytes): (i64, i64) = site
+        .con
+        .query_row(
+            "SELECT count(*), sum(length(data)) FROM bodies WHERE dictionary_id IS NOT NULL",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert!(
+        packed >= 300 && bytes < stored,
+        "{packed} packed, {bytes} of {stored}"
+    );
+    let out = work.path().join("out.sqlite");
+    site.take(no, &out).unwrap();
+    assert_eq!(content(&out), content(&scan));
 }
