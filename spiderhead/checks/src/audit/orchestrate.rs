@@ -382,6 +382,7 @@ pub fn run_inlinks(ctx: &mut AuditContext) {
     rules::hreflang::check_hreflang(ctx);
     // check_hreflang_confirmation_consistency.
     rules::hreflang::check_hreflang_consistency(ctx);
+    rules::hreflang::check_hreflang_versions(ctx);
     rules::inlinks_graph::check_link_score(ctx);
     rules::inlinks_graph::check_inlink_composition(ctx);
     rules::inlinks_graph::check_discovery_path(ctx);

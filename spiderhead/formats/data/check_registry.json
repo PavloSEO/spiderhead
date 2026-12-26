@@ -1133,6 +1133,13 @@
    "doc_url": "scenarios/hreflang-return-links.md"
   },
   {
+   "id": "HREFLANG_SHORTER_VERSION",
+   "severity": "notice",
+   "source": "crawl:heading_outline",
+   "message": "A language version has clearly fewer sections or images than the other versions",
+   "fix": "Compare the page with the fullest version named in the finding: translate the missing parts, or leave it when the page is shorter on purpose."
+  },
+  {
    "id": "HREFLANG_INCONSISTENT_CONFIRMATION",
    "severity": "warning",
    "source": "inlinks:All Hreflang",

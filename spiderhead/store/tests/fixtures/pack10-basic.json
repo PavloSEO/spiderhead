@@ -4437,6 +4437,14 @@
       },
       {
        "findings": null,
+       "id": "HREFLANG_SHORTER_VERSION",
+       "reason": "no two stored pages name each other as versions of one page",
+       "severity": "notice",
+       "state": "skipped",
+       "suppressed_findings": 0
+      },
+      {
+       "findings": null,
        "id": "HREFLANG_INCONSISTENT_CONFIRMATION",
        "reason": "the native crawl retained no hreflang declarations",
        "severity": "warning",
@@ -5710,8 +5718,8 @@
      ],
      "checks_disabled": 0,
      "checks_run": 167,
-     "checks_skipped": 133,
-     "checks_total": 300,
+     "checks_skipped": 134,
+     "checks_total": 301,
      "findings_total": 154,
      "issues_total": 154,
      "reason": "",

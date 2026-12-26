@@ -240,6 +240,115 @@ pub fn check_hreflang_noindex(ctx: &mut AuditContext) {
     }
 }
 
+/// Sections or images a version may lack before it counts as shorter than the others.
+const MISSING_PARTS: f64 = 2.0;
+/// The share of what the other versions have, at which it does.
+const SHORT_VERSION: f64 = 0.75;
+/// A page with more sections than this is a list of cards, and lists differ by language.
+const LIST_SECTIONS: usize = 25;
+
+/// Sections (h2 and h3 of the content) and images of a page; `None` when not stored.
+fn parts(page: &crate::audit::Page) -> Option<(usize, usize)> {
+    let sections = super::content_meta::heading_outline_of(page)?
+        .iter()
+        .filter(|heading| {
+            matches!(heading["level"].as_i64(), Some(2 | 3)) && s(heading, "region") == "content"
+        })
+        .count();
+    let images = page.rec.get("images_total").and_then(Value::as_u64)?;
+    Some((sections, images as usize))
+}
+
+fn median(mut values: Vec<usize>) -> f64 {
+    values.sort_unstable();
+    let half = values.len() / 2;
+    if values.len() % 2 == 1 {
+        values[half] as f64
+    } else {
+        (values[half - 1] + values[half]) as f64 / 2.0
+    }
+}
+
+/// `HREFLANG_SHORTER_VERSION`: among pages that name each other as versions of one page, those
+/// with clearly fewer sections or images than the others usually have.
+pub fn check_hreflang_versions(ctx: &mut AuditContext) {
+    const CHECK: &str = "HREFLANG_SHORTER_VERSION";
+    let native = native_i18n(ctx);
+    let declarations = native
+        .as_ref()
+        .and_then(|native| native["declarations"].as_array())
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    // Versions of one page name the same set of addresses, their own among them.
+    let mut named: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for item in declarations.iter().filter(|item| active(item)) {
+        if !s(item, "lang").eq_ignore_ascii_case(XDEFAULT) {
+            named
+                .entry(s(item, "source_identity"))
+                .or_default()
+                .insert(s(item, "target_identity"));
+        }
+    }
+    let mut sets: BTreeMap<BTreeSet<&str>, Vec<&str>> = BTreeMap::new();
+    for (source, targets) in named {
+        if targets.contains(source) {
+            sets.entry(targets).or_default().push(source);
+        }
+    }
+    let rep = super::pagination::norm_index(ctx).1;
+    let indexable: std::collections::HashSet<usize> =
+        ctx.indexable_html_pages().into_iter().collect();
+    let mut compared = false;
+    let mut found = Vec::new();
+    for versions in sets.into_values() {
+        let pages: Vec<(&str, usize, usize)> = versions
+            .iter()
+            .filter_map(|identity| rep.get(*identity))
+            .filter(|i| indexable.contains(i))
+            .filter_map(|&i| {
+                let page = &ctx.pages[i];
+                parts(page).map(|(sections, images)| (page.url.as_str(), sections, images))
+            })
+            .collect();
+        if pages.len() < 2 {
+            continue;
+        }
+        compared = true;
+        let sections = median(pages.iter().map(|page| page.1).collect());
+        let images = median(pages.iter().map(|page| page.2).collect());
+        let fullest = pages.iter().max_by_key(|page| (page.1, page.2));
+        let short = |own: usize, usual: f64| {
+            usual - own as f64 >= MISSING_PARTS && own as f64 <= usual * SHORT_VERSION
+        };
+        if fullest.is_some_and(|page| page.1 > LIST_SECTIONS) {
+            continue;
+        }
+        for (url, own_sections, own_images) in &pages {
+            if short(*own_sections, sections) || short(*own_images, images) {
+                let detail = details([
+                    ("sections", json!(own_sections)),
+                    ("sections_usual", json!(sections)),
+                    ("images", json!(own_images)),
+                    ("images_usual", json!(images)),
+                    ("versions_compared", json!(pages.len())),
+                    ("fullest_version", json!(fullest.map(|page| page.0))),
+                ]);
+                found.push(((*url).to_owned(), detail));
+            }
+        }
+    }
+    if !compared {
+        ctx.skip(
+            CHECK,
+            "no two stored pages name each other as versions of one page",
+        );
+        return;
+    }
+    for (url, detail) in found {
+        ctx.add(CHECK, Some(&url), detail);
+    }
+}
+
 /// `check_hreflang_confirmation_consistency` (native path):
 /// `HREFLANG_INCONSISTENT_CONFIRMATION` — a page's declared code for a
 /// counterpart disagrees with the counterpart's own self-reference set.

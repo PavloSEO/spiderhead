@@ -737,6 +737,12 @@
   "severity": "warning",
   "source": "SF-derived"
  },
+ "HREFLANG_SHORTER_VERSION": {
+  "fix": "Compare the page with the fullest version named in the finding: translate the missing parts, or leave it when the page is shorter on purpose.",
+  "message": "A language version has clearly fewer sections or images than the other versions",
+  "severity": "notice",
+  "source": "crawl:heading_outline"
+ },
  "HREFLANG_UNLINKED_TARGET": {
   "fix": "Add an ordinary internal link to the hreflang alternate, or confirm relying on the hreflang annotation alone for discovery is intentional.",
   "message": "Hreflang alternate target has no hyperlink pointing to it anywhere in the crawl",
