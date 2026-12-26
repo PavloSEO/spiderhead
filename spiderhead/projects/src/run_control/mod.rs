@@ -1,5 +1,6 @@
 //! Cooperative pause/stop and live rate requests for durable native crawl runs
 
+use spiderhead_core::filesystem::RealPath as _;
 use spiderhead_core::filesystem::{PrivateMode, StatCompat};
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -301,8 +302,8 @@ fn active_root(directory: &Path, run_id: &str) -> ProjectsResult<PathBuf> {
     if unresolved.is_symlink() {
         return Err(value("native crawl scan path must not be a symlink"));
     }
-    let path = unresolved.canonicalize().unwrap_or(unresolved);
-    let resolved_root = root.canonicalize().unwrap_or_else(|_| root.clone());
+    let path = unresolved.real_path().unwrap_or(unresolved);
+    let resolved_root = root.real_path().unwrap_or_else(|_| root.clone());
     if !path.starts_with(&resolved_root) || !path.is_file() {
         return Err(value("native crawl scan path is unsafe or unavailable"));
     }

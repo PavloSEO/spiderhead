@@ -31,7 +31,10 @@ impl NativeScanSchemaMixin {
         timeout_seconds: Option<f64>,
     ) -> Result<Map<String, Value>, StoreError> {
         runtime()?;
-        let source = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        let source = spiderhead_core::filesystem::RealPath::real_path(
+            AsRef::<std::path::Path>::as_ref(path),
+        )
+        .unwrap_or_else(|_| path.to_path_buf());
         let timeout = timeout_seconds.unwrap_or_else(|| default_timeout(&source));
         if !timeout.is_finite() || timeout <= 0.0 {
             return Err(bad("native inspection timeout must be positive"));

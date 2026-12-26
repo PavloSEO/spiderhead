@@ -228,7 +228,7 @@ pub fn delete_project(directory: &Path, client: &str) -> ProjectsResult<Value> {
     let mut destination: Option<PathBuf> = None;
     let pending_sequence: i64;
     {
-        let _guard = project_write_lock(&root, 5.0)?;
+        let mut guard = Some(project_write_lock(&root, 5.0)?);
         let pending = crate::action_log::record_root(
             &root,
             client,
@@ -297,6 +297,10 @@ pub fn delete_project(directory: &Path, client: &str) -> ProjectsResult<Value> {
                 &Uuid::new_v4().simple().to_string()[..8]
             );
             let target = trash.join(name);
+            // Windows does not move a folder while a file inside it is open, the lock included.
+            if cfg!(windows) {
+                drop(guard.take());
+            }
             std::fs::rename(&root, &target).map_err(ProjectsError::Io)?;
             destination = Some(target);
             Ok(())

@@ -76,7 +76,7 @@ ruzstd = "0.9"
 rust_xlsxwriter = { version = "0.105", features = ["constant_memory"] }
 zip = { version = "9.1", default-features = false, features = ["deflate"] }
 zstd = "0.14"
-windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem", "Win32_Networking_WinSock", "Win32_Foundation", "Win32_System_Threading"] }
+windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem", "Win32_Networking_WinSock", "Win32_Foundation", "Win32_System_Threading", "Win32_System_IO"] }
 
 # Fast inner loop: light debug info links faster; deps are optimized once
 # (they rarely change) so tests over parsers and SQLite run quicker.

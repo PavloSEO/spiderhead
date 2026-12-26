@@ -4,6 +4,7 @@
 //! lifecycle around existing native or export calls; the observer reads the document and
 //! checks whether the recorded local PID is still alive.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
@@ -91,7 +92,7 @@ fn resolve_nonstrict(path: &Path) -> PathBuf {
     let mut missing = Vec::new();
     let mut cursor = path.to_path_buf();
     loop {
-        match cursor.canonicalize() {
+        match cursor.real_path() {
             Ok(resolved) => {
                 let mut out = resolved;
                 for component in missing.iter().rev() {
@@ -116,7 +117,7 @@ fn relative_artifact(root: &Path, artifact: Option<&str>) -> ProjectsResult<Valu
     };
     let path = Path::new(artifact);
     let relative = root
-        .canonicalize()
+        .real_path()
         .ok()
         .and_then(|root| {
             resolve_nonstrict(path)
@@ -137,7 +138,7 @@ fn relative_artifact(root: &Path, artifact: Option<&str>) -> ProjectsResult<Valu
             "collector artifact must be under scans/ or reports/",
         ));
     }
-    Ok(json!(relative.to_string_lossy()))
+    Ok(json!(spiderhead_core::filesystem::stored_path(&relative)))
 }
 
 fn empty(project_uuid: &str) -> Value {
@@ -145,6 +146,7 @@ fn empty(project_uuid: &str) -> Value {
 }
 
 /// A platform process-start identity, when the host exposes one.
+#[cfg(not(windows))]
 fn process_identity(pid: i64) -> Option<String> {
     let output = std::process::Command::new("ps")
         .args(["-o", "lstart=", "-p", &pid.to_string()])
@@ -158,6 +160,41 @@ fn process_identity(pid: i64) -> Option<String> {
         None
     } else {
         Some(value)
+    }
+}
+
+/// The creation time of the process, which a reused id does not share.
+#[cfg(windows)]
+fn process_identity(pid: i64) -> Option<String> {
+    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, WAIT_TIMEOUT};
+    use windows_sys::Win32::System::Threading::{
+        GetProcessTimes, OpenProcess, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION,
+        PROCESS_SYNCHRONIZE,
+    };
+    let pid = u32::try_from(pid).ok()?;
+    // SAFETY: the handle is checked and closed; the times are plain out values.
+    unsafe {
+        let handle = OpenProcess(
+            PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE,
+            0,
+            pid,
+        );
+        if handle.is_null() {
+            return None;
+        }
+        let mut times: [FILETIME; 4] = std::mem::zeroed();
+        let [created, exited, kernel, user] = &mut times;
+        let read = GetProcessTimes(handle, created, exited, kernel, user) != 0;
+        // A process that has ended keeps its id while somebody holds a handle.
+        let running = WaitForSingleObject(handle, 0) == WAIT_TIMEOUT;
+        CloseHandle(handle);
+        (read && running).then(|| {
+            let created = times[0];
+            format!(
+                "{:08x}{:08x}",
+                created.dwHighDateTime, created.dwLowDateTime
+            )
+        })
     }
 }
 
@@ -186,8 +223,11 @@ fn pid_alive(pid: i64) -> Result<(), &'static str> {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
     const ERROR_INVALID_PARAMETER: i32 = 87;
+    let Ok(pid) = u32::try_from(pid) else {
+        return Err("unknown");
+    };
     // SAFETY: plain handle query; the handle is closed on success.
-    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid as u32) };
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
     if !handle.is_null() {
         unsafe {
             CloseHandle(handle);

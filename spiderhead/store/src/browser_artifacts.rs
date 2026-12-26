@@ -100,7 +100,9 @@ fn resolve_lenient(path: &Path) -> PathBuf {
     let mut existing = absolute.clone();
     let mut tail: Vec<OsString> = Vec::new();
     loop {
-        match fs::canonicalize(&existing) {
+        match spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(
+            &existing,
+        )) {
             Ok(real) => {
                 let mut out = real;
                 for part in tail.iter().rev() {
@@ -523,7 +525,8 @@ fn move_screenshot_inner(
     source: &Path,
     staged: &Path,
 ) -> Result<IndexMap<String, Value>, StoreError> {
-    let resolved = fs::canonicalize(source)?;
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(source))?;
     if is_symlink(source)
         || !resolved.ancestors().skip(1).any(|parent| parent == staged)
         || !is_file(&resolved)
@@ -678,7 +681,10 @@ pub fn save(
             let candidate = Path::new(staged);
             if !is_symlink(candidate) && is_file(candidate) {
                 let staged_root = resolve_lenient(&staging_dir(scan_path));
-                let inside = fs::canonicalize(candidate)
+                let inside =
+                    spiderhead_core::filesystem::RealPath::real_path(
+                        AsRef::<std::path::Path>::as_ref(candidate),
+                    )
                     .map(|real| real.ancestors().skip(1).any(|parent| parent == staged_root))
                     .unwrap_or(false);
                 if inside {

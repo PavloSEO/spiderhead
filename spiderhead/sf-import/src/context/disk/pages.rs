@@ -7,7 +7,9 @@ use spiderhead_formats::models::Page;
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
-use super::{normalize_slice, page_from_state, page_state, temp_sqlite, unlink, DiskError};
+use super::{
+    normalize_slice, page_from_state, page_state, release, temp_sqlite, unlink, DiskError,
+};
 use crate::normalize::{norm_url, Object};
 
 /// disk state and a bounded LRU of decoded pages.
@@ -353,6 +355,7 @@ impl DiskPages {
         self.weights.clear();
         self.lru.clear();
         self.cache_bytes = 0;
+        release(&mut self.con);
         unlink(&self.path);
     }
 }

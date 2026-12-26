@@ -1,4 +1,5 @@
 use super::*;
+use spiderhead_core::filesystem::RealPath as _;
 
 /// `_source_readiness`: explicit access state preserved, nothing guessed.
 pub fn source_readiness(entry: &Value, as_of: Option<Date>) -> ProjectsResult<Value> {
@@ -103,7 +104,7 @@ pub(super) fn list_zones(project: &Path, limit: i64, offset: i64) -> ProjectsRes
         }
     }
     let con = Connection::open_with_flags(
-        path.canonicalize().unwrap_or(path.clone()),
+        path.real_path().unwrap_or(path.clone()),
         OpenFlags::SQLITE_OPEN_READ_ONLY,
     )
     .map_err(|e| value(e.to_string()))?;

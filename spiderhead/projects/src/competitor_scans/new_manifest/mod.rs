@@ -25,10 +25,8 @@ pub(super) fn new_manifest(
             plan["url"].as_str().unwrap_or_default(),
             &uuid::Uuid::new_v4().to_string(),
         )?;
-        let scan_resolved = scan_path
-            .canonicalize()
-            .unwrap_or_else(|_| scan_path.clone());
-        let root_resolved = target_root.canonicalize().map_err(ProjectsError::Io)?;
+        let scan_resolved = scan_path.real_path().unwrap_or_else(|_| scan_path.clone());
+        let root_resolved = target_root.real_path().map_err(ProjectsError::Io)?;
         let artifact = scan_resolved
             .strip_prefix(&root_resolved)
             .map(|r| r.to_string_lossy().replace('\\', "/"))

@@ -6,6 +6,7 @@ license.workspace = true
 description = "SpiderHead core (models, config, doctor, contracts)."
 
 [dependencies]
+jiff.workspace = true
 ring = { workspace = true }
 rusqlite = { workspace = true }
 base64 = { workspace = true }

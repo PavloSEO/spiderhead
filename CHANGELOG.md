@@ -5,7 +5,11 @@
 ## 0.10.0
 
 - Packages: ready binaries for Windows x86_64, Linux x86_64 and arm64 (glibc 2.35 or newer) and Intel Macs, next to macOS on Apple silicon. The release build runs each binary on its system before it is attached: version, `doctor`, a crawl and the MCP server.
-- Windows: a crawl saves its audit. The lock of the audit file and the flush of its folder failed there.
+- Windows: a crawl saves its audit; pause and rate changes reach a project crawl; competitor scans run; time zones of imported data are known; a project can be deleted and a scan backed up; an installed Chrome is found. Paths are shown without the `\\?\` prefix.
+- Crawl: large crawls keep their pace. The summary of the whole scan was counted again after every page, so a crawl slowed from 190 to 40 pages per second within the first 6,000; the same test site now holds about 400.
+- Sources: the home page joins its traffic whether or not the address ends in a slash (#186); it used to fall out of `crawl-enrich` and `evidence-join`.
+- Competitors: up to 20 sites are scanned at the same time instead of 3; three stay the default.
+- README lists the data sources, and `find` knows them by name: Bing, Clarity, GA4, PageSpeed, Ahrefs, Semrush, Majestic, Moz.
 - First steps: `start` (MCP `seo_start`) names the next command for a site or a project. `find` turns plain words, English or Russian, into the command with a line to run. `--help` opens with 15 task sections instead of 260 names; `commands` lists one section, one role or everything. Every command has a real description.
 - MCP: `seo_tool_run` calls any tool by name, so a client can list the eight tools of the `router` profile and reach the rest; paid and destructive tools need `confirm: true`. The server sends instructions on connect, and `mcp config` prints the `router` profile unless `--profile` says otherwise. A scan file is accepted as `scan`, `input_path` or `scan_file` alike, and `seo_scan_findings_page` reads a scan file outside a project.
 - CLI: `--input` with a key the command does not know is an error that names the key; a repeated option is an error instead of keeping the last value in silence.

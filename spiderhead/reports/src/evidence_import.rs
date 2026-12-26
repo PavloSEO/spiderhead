@@ -186,6 +186,7 @@ fn is_known_timezone(name: &str) -> bool {
     ]
     .iter()
     .any(|root| Path::new(root).join(name).is_file())
+        || (cfg!(windows) && spiderhead_core::time_zone::is_known(name))
 }
 
 /// Validate an absolute http(s) origin with no path.

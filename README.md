@@ -44,6 +44,9 @@ New here? `spiderhead start --url https://example.com` names the next step for a
   missing, from robots.txt and Markdown to DNS records and payment.
 - **Projects, not one-off runs.** Results live next to your site in a `seo/` folder, so the next
   session starts where the last one ended.
+- **Competitors next to your site.** A project keeps up to 20 rivals, each in its own folder with its
+  own scans, and crawls them side by side; the agent compares the same page types: titles, text,
+  markup, technologies.
 - **Local-first.** No hosted account, no telemetry; paid providers run only with your key and your
   confirmation.
 
@@ -60,6 +63,25 @@ New here? `spiderhead start --url https://example.com` names the next step for a
 Not finished yet: `images-optimize`. Commands without code behind them are left out of `--help`. See the [roadmap](ROADMAP.md).
 
 <p align="center"><img src="docs/assets/cli-bots.svg" alt="Terminal: spiderhead logs-bots --help, showing bot verification options" width="100%"></p>
+
+## Data it works with
+
+A crawl shows what is broken. These sources show which of it costs traffic. All are optional and use
+your own access; paid calls always ask first.
+
+| What | Sources |
+|---|---|
+| Search performance | Google Search Console, Bing Webmaster Tools, Yandex Webmaster |
+| Visits and behaviour | Google Analytics 4, Microsoft Clarity, Yandex Metrica |
+| Speed | Chrome UX Report (field data), PageSpeed Insights |
+| Keywords and results pages | DataForSEO for Google in any country, Yandex Wordstat and Search, Topvisor, Arsenkin |
+| Backlinks | exports from Ahrefs, Semrush, Majestic, Moz and Search Console, or DataForSEO |
+| Servers and edge | access logs of nginx, Apache and other servers, Cloudflare analytics and Logpush |
+| Other crawlers | Screaming Frog exports |
+| Public records | Wayback Machine, certificate logs (crt.sh), WHOIS and DNS |
+
+`spiderhead sources-doctor` shows which of them are ready on your machine. There is no window to
+click: the agent or the terminal is the interface.
 
 ## Install
 

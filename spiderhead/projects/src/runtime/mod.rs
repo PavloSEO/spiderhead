@@ -6,6 +6,7 @@
 //! `.project-backups/`, and is serialized by a per-project OS write lock.
 
 use spiderhead_core::filesystem::PrivateMode;
+use spiderhead_core::filesystem::RealPath as _;
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::fs;
@@ -114,7 +115,7 @@ impl Drop for ProjectWriteLock {
 /// Reentrant within one thread; other processes acquire within `timeout_seconds` or get a
 /// clear busy error.
 pub fn project_write_lock(root: &Path, timeout_seconds: f64) -> ProjectsResult<ProjectWriteLock> {
-    let key = io(root.canonicalize())?.to_string_lossy().to_string();
+    let key = io(root.real_path())?.to_string_lossy().to_string();
     let already = HELD_LOCKS.with(|held| held.borrow().contains_key(&key));
     if already {
         HELD_LOCKS.with(|held| {

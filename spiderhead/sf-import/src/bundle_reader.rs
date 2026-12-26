@@ -8,6 +8,7 @@
 //! the reference fake-JDBC layer). The user's bundle is never written to: the
 //! database directory is copied to a temporary location and opened read-only.
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -638,9 +639,7 @@ fn connect(
         );
     }
 
-    let resolved = db_dir
-        .canonicalize()
-        .unwrap_or_else(|_| db_dir.to_path_buf());
+    let resolved = db_dir.real_path().unwrap_or_else(|_| db_dir.to_path_buf());
     let url = format!("jdbc:derby:directory:{}", resolved.display());
     // Ensure the driver class is initialized; some hosted JVMs skip JDBC autoload.
     let _ = jpype.class_loadable(DERBY_DRIVER_CLASS);

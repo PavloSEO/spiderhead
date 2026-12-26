@@ -173,7 +173,9 @@ pub fn open_light(path: &Path) -> Result<Connection, StoreError> {
             "scan file does not exist",
         ));
     }
-    let resolved = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(path))
+            .unwrap_or_else(|_| path.to_path_buf());
     let wrap =
         |e: rusqlite::Error| links_error("scan_not_available", format!("cannot read scan: {e}"));
     let con = spiderhead_core::sqlite::open_readonly(

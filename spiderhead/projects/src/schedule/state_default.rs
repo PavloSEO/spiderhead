@@ -1,4 +1,5 @@
 use super::*;
+use spiderhead_core::filesystem::RealPath as _;
 
 pub(super) fn state_default(project_uuid: &str) -> Value {
     json!({
@@ -100,8 +101,8 @@ pub(super) fn competitor_targets(root: &Path, project: &Value) -> ProjectsResult
         if child.is_symlink() {
             return Err(value("unsafe competitor project reference"));
         }
-        let resolved_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
-        let resolved_child = child.canonicalize().unwrap_or(child.clone());
+        let resolved_root = root.real_path().unwrap_or_else(|_| root.to_path_buf());
+        let resolved_child = child.real_path().unwrap_or(child.clone());
         if !resolved_child.starts_with(&resolved_root) {
             return Err(value("unsafe competitor project reference"));
         }
@@ -276,8 +277,8 @@ pub(super) fn stored_scan_path(root: &Path, raw_value: &Value) -> Value {
     } else {
         root.join(path)
     };
-    let resolved_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
-    let resolved = path.canonicalize().unwrap_or(path);
+    let resolved_root = root.real_path().unwrap_or_else(|_| root.to_path_buf());
+    let resolved = path.real_path().unwrap_or(path);
     match resolved.strip_prefix(&resolved_root) {
         Ok(rel) => json!(rel.to_string_lossy().replace('\\', "/")),
         Err(_) => raw_value.clone(),
@@ -312,12 +313,12 @@ pub(super) fn resume_scan_path(root: &Path, raw_value: &Value) -> ProjectsResult
     let path = Path::new(raw);
     let scans_root = root
         .join("scans")
-        .canonicalize()
+        .real_path()
         .unwrap_or_else(|_| root.join("scans"));
     if !path.is_absolute() && !is_windows_absolute(raw) {
         let candidate = root
             .join(path)
-            .canonicalize()
+            .real_path()
             .unwrap_or_else(|_| root.join(path));
         if !candidate.starts_with(&scans_root) {
             return Err(value(
@@ -327,7 +328,7 @@ pub(super) fn resume_scan_path(root: &Path, raw_value: &Value) -> ProjectsResult
         return Ok(Some(candidate.to_string_lossy().to_string()));
     }
     let parts: Vec<String> = if path.is_absolute() {
-        let resolved = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+        let resolved = path.real_path().unwrap_or_else(|_| path.to_path_buf());
         if let Ok(rel) = resolved.strip_prefix(&scans_root) {
             let _ = rel;
             return Ok(Some(resolved.to_string_lossy().to_string()));
@@ -350,7 +351,7 @@ pub(super) fn resume_scan_path(root: &Path, raw_value: &Value) -> ProjectsResult
             let rebased = root
                 .join("scans")
                 .join(relative.join(std::path::MAIN_SEPARATOR_STR));
-            let resolved = rebased.canonicalize().unwrap_or(rebased.clone());
+            let resolved = rebased.real_path().unwrap_or(rebased.clone());
             if resolved.starts_with(&scans_root) && rebased.is_file() && !rebased.is_symlink() {
                 return Ok(Some(rebased.to_string_lossy().to_string()));
             }

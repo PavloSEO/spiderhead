@@ -1,5 +1,6 @@
 //! LRU-cached retained-scan evidence reads and revision hashing
 
+use spiderhead_core::filesystem::RealPath as _;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
@@ -147,7 +148,7 @@ pub fn stat_state(path: &Path) -> Option<(u64, u64, i64, i64)> {
 }
 
 fn canonical(path: &Path) -> PathBuf {
-    path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
+    path.real_path().unwrap_or_else(|_| path.to_path_buf())
 }
 
 fn encode_json(item: &Value) -> String {

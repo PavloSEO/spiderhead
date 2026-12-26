@@ -21,7 +21,7 @@ use rusqlite::types::Value as SqlValue;
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::{json, Map, Value};
 use std::cell::Cell;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -109,6 +109,9 @@ pub type Failpoint = Box<dyn Fn(&str)>;
 /// Cached `(corpus summary, reanalysis capability)` pair.
 type CachedSummary = (BTreeMap<String, Value>, Option<BTreeMap<String, String>>);
 
+/// One kind of page commit and the highest `(response_id, document_id)` it covers.
+type CommitKind = (String, (i64, i64));
+
 /// Audit header plus its collections keyed by JSON pointer, in document order.
 pub type AuditParts = (Map<String, Value>, IndexMap<String, Vec<Value>>);
 
@@ -123,6 +126,11 @@ pub struct NativeScan {
     events: Cell<Option<EventState>>,
     sparse_summary: Option<CachedSummary>,
     stable_corpus_summary: Option<CachedSummary>,
+    /// Kinds of page commits the stored corpus summary already covers; see
+    /// [`NativeScan::sync_corpus_after_commit`].
+    pub(crate) corpus_commit_kinds: HashSet<String>,
+    /// Highest `(response_id, document_id)` those commits covered.
+    corpus_commit_ids: (i64, i64),
     #[allow(dead_code)] // read by the page-commit layer (scan_lease)
     pub(crate) page_ordinal_next: Option<i64>,
     #[allow(dead_code)] // read by the page-commit layer (scan_lease)
@@ -202,6 +210,8 @@ impl NativeScan {
             events: Cell::new(event_state),
             sparse_summary: None,
             stable_corpus_summary: None,
+            corpus_commit_kinds: HashSet::new(),
+            corpus_commit_ids: (0, 0),
             page_ordinal_next: None,
             page_columns,
             v2_pages,
@@ -580,6 +590,95 @@ impl NativeScan {
         })
     }
 
+    /// Update declared corpus availability after one page commit.
+    ///
+    /// A page commit only appends rows, and the summary asks whether some row of a kind
+    /// exists, never how many there are. A commit that adds nothing but kinds already
+    /// covered leaves the summary as it is, so the growing corpus is not counted again
+    /// for every page. Fetched resources change state later and always take the full count.
+    pub fn sync_corpus_after_commit(
+        &mut self,
+        url_id: i64,
+        committed_document_id: Option<i64>,
+        resource_inventory_state: Option<&str>,
+    ) -> Result<(), StoreError> {
+        let Some((kind, ids)) = self.corpus_commit_kind(url_id)? else {
+            return self.sync_corpus(committed_document_id, resource_inventory_state);
+        };
+        let mut kinds = std::mem::take(&mut self.corpus_commit_kinds);
+        if kinds.contains(&kind) {
+            #[cfg(debug_assertions)]
+            self.assert_corpus_summary_is_current()?;
+        } else {
+            self.sync_corpus(committed_document_id, resource_inventory_state)?;
+            kinds.insert(kind);
+        }
+        self.corpus_commit_kinds = kinds;
+        self.corpus_commit_ids = ids;
+        Ok(())
+    }
+
+    /// Every fact of the last page commit that the corpus summary reads, as one text, with
+    /// the highest row ids it covers. `None` when resources are fetched.
+    fn corpus_commit_kind(&self, url_id: i64) -> Result<Option<CommitKind>, StoreError> {
+        let con = self.con();
+        let config = json_column(con, "SELECT config_json FROM scan WHERE singleton=1")?;
+        if config
+            .pointer("/resources/fetch")
+            .is_some_and(|v| v.as_bool().unwrap_or(!v.is_null()))
+        {
+            return Ok(None);
+        }
+        let parse_limit = config
+            .pointer("/limits/max_response_bytes")
+            .and_then(Value::as_i64)
+            .unwrap_or(0);
+        let (last_response, last_document) = self.corpus_commit_ids;
+        let kind: String = con.query_row(
+            "SELECT (SELECT json_array(lower(p.content_type) LIKE '%html%', p.status_code IS NULL,
+                        p.representation, p.document_id IS NULL,
+                        EXISTS(SELECT 1 FROM responses r WHERE r.request_url_id=p.url_id AND r.purpose='page'))
+                     FROM pages p WHERE p.url_id=?1)
+                || (SELECT json_group_array(DISTINCT json_array(r.body_state, r.body_sha256 IS NULL))
+                     FROM responses r WHERE r.response_id>?2)
+                || (SELECT json_group_array(DISTINCT json_array(d.url_id=?1, d.representation, d.body_state,
+                        d.body_sha256 IS NULL, b.decoded_bytes<=?4,
+                        lower(COALESCE(r.content_type,'')) LIKE '%html%', c.completeness))
+                     FROM (SELECT document_id FROM documents WHERE document_id>?3
+                           UNION SELECT document_id FROM documents WHERE url_id=?1) n
+                     JOIN documents d ON d.document_id=n.document_id
+                     LEFT JOIN responses r ON r.response_id=d.source_response_id
+                     LEFT JOIN bodies b ON b.sha256=d.body_sha256
+                     LEFT JOIN context_items c ON c.kind='resource_inventory'
+                        AND c.item_key='document:'||d.document_id)",
+            [url_id, last_response, last_document, parse_limit],
+            |r| r.get(0),
+        )?;
+        let ids = con.query_row(
+            "SELECT COALESCE((SELECT MAX(response_id) FROM responses),0), \
+             COALESCE((SELECT MAX(document_id) FROM documents),0)",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        Ok(Some((kind, ids)))
+    }
+
+    /// Test builds prove every skipped count against the full one.
+    #[cfg(debug_assertions)]
+    fn assert_corpus_summary_is_current(&mut self) -> Result<(), StoreError> {
+        let read = |scan: &Self| -> Result<(Value, i64), StoreError> {
+            let con = scan.con();
+            Ok((
+                json_column(con, "SELECT capabilities_json FROM scan WHERE singleton=1")?,
+                con.query_row("SELECT corpus_partial FROM scan", [], |r| r.get(0))?,
+            ))
+        };
+        let kept = read(self)?;
+        self.sync_corpus(None, None)?;
+        assert_eq!(kept, read(self)?, "a skipped corpus count was needed");
+        Ok(())
+    }
+
     /// Update declared corpus availability in the evidence transaction.
     /// `committed_document_id` and `resource_inventory_state` default to none.
     pub fn sync_corpus(
@@ -587,6 +686,7 @@ impl NativeScan {
         committed_document_id: Option<i64>,
         resource_inventory_state: Option<&str>,
     ) -> Result<(), StoreError> {
+        self.corpus_commit_kinds.clear();
         // Field-level borrow: sync_corpus assigns self.*_summary while `con` is still live.
         let con = self
             .con

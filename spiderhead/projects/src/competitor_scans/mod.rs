@@ -5,6 +5,7 @@
 //! caller-injected `crawl_site` handler so no network work hides inside the project layer.
 
 use spiderhead_core::filesystem::PrivateMode;
+use spiderhead_core::filesystem::RealPath as _;
 use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Component, Path, PathBuf};
@@ -31,7 +32,8 @@ pub use new_manifest::*;
 pub use truncate_1024::*;
 
 const MAX_COMPETITORS: usize = 20;
-const MAX_CONCURRENCY: i64 = 3;
+/// Every site is its own origin with its own pace, so all of them may run at once.
+const MAX_CONCURRENCY: i64 = MAX_COMPETITORS as i64;
 const MAX_SITE_URLS: i64 = 10_000;
 const MAX_TOTAL_URLS: i64 = 50_000;
 const MAX_SITE_SECONDS: i64 = 3600;
@@ -401,7 +403,7 @@ fn scan_reference(root: &Path, target: &Path, result: &Value) -> ProjectsResult<
     let scan_path = resolve_lenient(&source_path);
     let scans_root = resolve_lenient(&target.join("scans"));
     let root_resolved = root
-        .canonicalize()
+        .real_path()
         .map_err(|_| value("crawl result is not a retained child-project scan"))?;
     let relative = scan_path
         .strip_prefix(&root_resolved)
@@ -446,7 +448,7 @@ fn targets(root: &Path, project: &Value, task: &Value) -> ProjectsResult<Vec<Val
     {
         return Err(value("the task has no bounded competitor list"));
     }
-    let root_resolved = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let root_resolved = root.real_path().unwrap_or_else(|_| root.to_path_buf());
     let mut found: HashMap<String, Value> = HashMap::new();
     for row in candidates.and_then(|c| c.as_array()).into_iter().flatten() {
         let probe = (|| -> ProjectsResult<Option<(String, Value)>> {
@@ -469,7 +471,7 @@ fn targets(root: &Path, project: &Value, task: &Value) -> ProjectsResult<Vec<Val
             if child.is_symlink() {
                 return Ok(None);
             }
-            let child_resolved = child.canonicalize().map_err(ProjectsError::Io)?;
+            let child_resolved = child.real_path().map_err(ProjectsError::Io)?;
             if !child_resolved.starts_with(&root_resolved) {
                 return Ok(None);
             }

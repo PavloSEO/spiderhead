@@ -199,7 +199,7 @@ pub(super) fn competitor_workspaces(
             "url": candidate["url"],
             "source": candidate["source"],
             "observed_at": candidate["observed_at"],
-            "directory": child.strip_prefix(root).unwrap_or(&child).to_string_lossy(),
+            "directory": spiderhead_core::filesystem::stored_path(child.strip_prefix(root).unwrap_or(&child)),
             "project_uuid": child_project["project_uuid"],
             "state": "candidate; audit not run",
         }));

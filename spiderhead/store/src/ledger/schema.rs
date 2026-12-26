@@ -570,7 +570,8 @@ pub fn validate(con: &Connection) -> Result<(), StoreError> {
 
 /// Open a ledger read-only (query-only, foreign keys on).
 pub fn reader(path: &Path) -> Result<Connection, StoreError> {
-    let resolved = std::fs::canonicalize(path)?;
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(path))?;
     Ok(spiderhead_core::sqlite::open_readonly(
         &resolved,
         Duration::from_secs(5),

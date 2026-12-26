@@ -351,6 +351,38 @@ pub fn try_lock_exclusive(file: &File) -> io::Result<()> {
     try_lock_exclusive_impl(file)
 }
 
+/// The resolved absolute path of an existing file or folder, spelled the usual way.
+///
+/// Windows resolves a path to its verbatim form (`\\?\C:\site`), which other programs
+/// refuse and nobody types; the short form names the same file.
+pub trait RealPath {
+    /// Like `canonicalize`, without the verbatim prefix of a drive path.
+    fn real_path(&self) -> io::Result<PathBuf>;
+}
+
+impl RealPath for Path {
+    fn real_path(&self) -> io::Result<PathBuf> {
+        let resolved = fs::canonicalize(self)?;
+        #[cfg(windows)]
+        if let Some(text) = resolved
+            .to_str()
+            .and_then(|text| text.strip_prefix(r"\\?\"))
+        {
+            // Longer paths and network shares need the verbatim form.
+            if text.as_bytes().get(1) == Some(&b':') && text.len() < 248 {
+                return Ok(PathBuf::from(text));
+            }
+        }
+        Ok(resolved)
+    }
+}
+
+/// A relative path as project files store it: `/` between folders on every system.
+pub fn stored_path(path: &Path) -> String {
+    path.to_string_lossy()
+        .replace(std::path::MAIN_SEPARATOR, "/")
+}
+
 #[cfg(unix)]
 fn try_lock_exclusive_impl(file: &File) -> io::Result<()> {
     use std::os::fd::AsRawFd;
@@ -361,12 +393,20 @@ fn try_lock_exclusive_impl(file: &File) -> io::Result<()> {
     Ok(())
 }
 
+/// Windows refuses reads and writes of a locked range to every other handle. Locks here
+/// only keep owners apart, as `flock` does, so they take one byte far past any file end.
+#[cfg(windows)]
+pub const LOCK_BYTE_LOW: u32 = u32::MAX - 1;
+/// High half of the offset of the locked byte.
+#[cfg(windows)]
+pub const LOCK_BYTE_HIGH: u32 = 0x7FFF_FFFF;
+
 #[cfg(windows)]
 fn try_lock_exclusive_impl(file: &File) -> io::Result<()> {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::Storage::FileSystem::LockFile;
-    // SAFETY: plain lock call on a live handle; byte range covers the file.
-    if unsafe { LockFile(file.as_raw_handle(), 0, 0, u32::MAX, u32::MAX) } == 0 {
+    // SAFETY: plain lock call on a live handle.
+    if unsafe { LockFile(file.as_raw_handle(), LOCK_BYTE_LOW, LOCK_BYTE_HIGH, 1, 0) } == 0 {
         return Err(io::Error::last_os_error());
     }
     Ok(())
@@ -393,7 +433,7 @@ fn unlock_file_impl(file: &File) {
     use windows_sys::Win32::Storage::FileSystem::UnlockFile;
     // SAFETY: releases exactly the range [`try_lock_exclusive_impl`] took.
     unsafe {
-        UnlockFile(file.as_raw_handle(), 0, 0, u32::MAX, u32::MAX);
+        UnlockFile(file.as_raw_handle(), LOCK_BYTE_LOW, LOCK_BYTE_HIGH, 1, 0);
     }
 }
 

@@ -318,7 +318,7 @@ pub(super) static LOCAL_RUN_LOCKS: LazyLock<Mutex<HashMap<PathBuf, &'static Mute
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub(super) fn local_run_lock(root: &Path) -> &'static Mutex<()> {
-    let key = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let key = root.real_path().unwrap_or_else(|_| root.to_path_buf());
     let mut map = LOCAL_RUN_LOCKS.lock().unwrap_or_else(|e| e.into_inner());
     map.entry(key)
         .or_insert_with(|| Box::leak(Box::new(Mutex::new(()))))

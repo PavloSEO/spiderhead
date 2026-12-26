@@ -5,6 +5,7 @@
 //! validates the whole document without executing template references.
 
 use spiderhead_core::filesystem::PrivateMode;
+use spiderhead_core::filesystem::RealPath as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -50,7 +51,7 @@ pub fn directory(path: &Path, label: &str) -> ProjectsResult<PathBuf> {
             "{label} must be an existing non-symlink directory"
         )));
     }
-    io(path.canonicalize())
+    io(path.real_path())
 }
 
 /// Validate a bounded absolute HTTP(S) site identity and normalize it.

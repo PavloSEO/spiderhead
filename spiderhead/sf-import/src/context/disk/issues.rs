@@ -7,7 +7,8 @@ use spiderhead_formats::models::Issue;
 use std::path::PathBuf;
 
 use super::{
-    dedupe_merge, issue_from_state, issue_state, normalize_slice, temp_sqlite, unlink, DiskError,
+    dedupe_merge, issue_from_state, issue_state, normalize_slice, release, temp_sqlite, unlink,
+    DiskError,
 };
 use crate::normalize::Object;
 
@@ -150,6 +151,7 @@ impl DiskIssues {
             return;
         }
         self.closed = true;
+        release(&mut self.con);
         unlink(&self.path);
     }
 }
@@ -404,6 +406,7 @@ impl DiskIssueResults {
             return;
         }
         self.closed = true;
+        release(&mut self.con);
         unlink(&self.path);
     }
 }

@@ -432,6 +432,10 @@ pub fn extract_suggest(args: &Value) -> Result<Value, ToolError> {
 
 /// The `html` argument: a local file path when one exists there, inline markup otherwise.
 fn sample_document(html: &str) -> Result<String, ToolError> {
+    // Markup is no file name; Windows says so with an error of its own.
+    if html.trim_start().starts_with('<') || html.trim().is_empty() {
+        return Ok(html.to_owned());
+    }
     match std::fs::read_to_string(html) {
         Ok(text) => Ok(text),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(html.to_owned()),

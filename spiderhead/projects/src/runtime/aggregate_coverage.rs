@@ -49,7 +49,7 @@ pub fn aggregate_coverage(
             let path = root.join(rel_path);
             if path.is_symlink()
                 || !path
-                    .canonicalize()
+                    .real_path()
                     .map_err(ProjectsError::Io)?
                     .starts_with(&root)
             {
@@ -85,7 +85,7 @@ pub fn aggregate_coverage(
                         .to_owned(),
                 );
                 let child_key = path
-                    .canonicalize()
+                    .real_path()
                     .map(|p| p.to_string_lossy().to_string())
                     .unwrap_or_default();
                 if !views.contains_key(&child_key) {

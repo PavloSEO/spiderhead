@@ -59,7 +59,9 @@ fn utc_now_iso() -> String {
 
 /// What a damaged scan can still say about itself: `(scan_uuid, checkpoint_available)`.
 fn probe_damaged(path: &Path) -> (Option<String>, Option<bool>) {
-    let Ok(resolved) = std::fs::canonicalize(path) else {
+    let Ok(resolved) =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(path))
+    else {
         return (None, None);
     };
     let Ok(con) = Connection::open_with_flags(&resolved, OpenFlags::SQLITE_OPEN_READ_ONLY) else {

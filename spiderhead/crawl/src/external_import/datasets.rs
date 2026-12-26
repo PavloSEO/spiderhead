@@ -189,12 +189,14 @@ pub(super) fn dataset_path(
             "{label}.file must be an existing regular file inside the manifest directory"
         )));
     }
-    let resolved = std::fs::canonicalize(&path).map_err(|error| {
-        ExternalCrawlImportError(format!(
-            "cannot inspect {label}.file '{relative}': {}",
-            io_message(&error)
-        ))
-    })?;
+    let resolved =
+        spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(&path))
+            .map_err(|error| {
+            ExternalCrawlImportError(format!(
+                "cannot inspect {label}.file '{relative}': {}",
+                io_message(&error)
+            ))
+        })?;
     if !resolved.starts_with(root) {
         return Err(ExternalCrawlImportError(format!(
             "{label}.file must be an existing regular file inside the manifest directory"

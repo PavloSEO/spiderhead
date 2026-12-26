@@ -422,8 +422,9 @@ pub(super) fn source_artifacts(
     let (body_ref, body_hash) = if retain_body {
         let relative = directory
             .strip_prefix(root)
-            .map(|p| p.join(format!("{token}.body.html")))
-            .map(|p| p.to_string_lossy().into_owned())
+            .map(|p| {
+                spiderhead_core::filesystem::stored_path(&p.join(format!("{token}.body.html")))
+            })
             .unwrap_or_default();
         let (reference, digest_value) = monitor_artifact(
             root,
@@ -450,8 +451,9 @@ pub(super) fn source_artifacts(
     });
     let relative = directory
         .strip_prefix(root)
-        .map(|p| p.join(format!("{token}.validation.json")))
-        .map(|p| p.to_string_lossy().into_owned())
+        .map(|p| {
+            spiderhead_core::filesystem::stored_path(&p.join(format!("{token}.validation.json")))
+        })
         .unwrap_or_default();
     let payload = format!("{}\n", dumps_default(&validation));
     let (validation_ref, validation_hash) = monitor_artifact(root, &relative, payload.as_bytes())?;
