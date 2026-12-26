@@ -657,7 +657,7 @@ fn checked_url_budget_refuses_above_ceiling_instead_of_clamping() {
 fn page_budget_binds_the_request_budget_and_leaves_time_unlimited() {
     let mut settings = ok(&[("limits.max_urls", json!(100))]);
     bind_budgets_to_page_budget(&mut settings, &BTreeSet::new());
-    assert_eq!(settings["limits"]["max_requests"], 300);
+    assert_eq!(settings["limits"]["max_requests"], 1300);
     assert_eq!(settings["limits"]["max_crawl_seconds"], 0);
 }
 

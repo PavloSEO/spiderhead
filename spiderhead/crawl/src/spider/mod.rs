@@ -404,6 +404,7 @@ pub async fn crawl_site(
             scan.seed_frontier(&[start_entry(&options.start_url)])
                 .map_err(|e| e.to_string())?;
         }
+        throttle.set_request_limit(options.max_requests.max(0) as u64);
         if let Some(stopped) =
             load_sitemaps(scan, options, &scope, sitemap_only, &mut throttle).await?
         {

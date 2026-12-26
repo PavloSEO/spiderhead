@@ -289,6 +289,77 @@ fn a_large_sitemap_index_never_fails_the_crawl() {
     let _ = std::fs::remove_dir_all(&work);
 }
 
+/// A site with more sitemaps than a small crawl has requests for its pages.
+fn many_sitemaps() -> Site {
+    Site::start(
+        Behavior {
+            latency: Duration::ZERO,
+            recycle_after: None,
+        },
+        |origin, path| {
+            if path == "/robots.txt" {
+                return Some((
+                    "text/plain",
+                    format!("{ROBOTS}Sitemap: {origin}/sitemap_index.xml\n"),
+                ));
+            }
+            if path == "/sitemap_index.xml" {
+                let children: String = (0..40)
+                    .map(|c| format!("<sitemap><loc>{origin}/sitemap-{c}.xml</loc></sitemap>"))
+                    .collect();
+                return Some((
+                    "application/xml",
+                    format!(
+                        "<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">{children}</sitemapindex>"
+                    ),
+                ));
+            }
+            if let Some(c) = path
+                .strip_prefix("/sitemap-")
+                .and_then(|p| p.strip_suffix(".xml"))
+            {
+                let c: usize = c.parse().ok()?;
+                return Some(("application/xml", urlset(origin, c * 5, (c + 1) * 5)));
+            }
+            if path == "/" {
+                return Some(("text/html", page(0)));
+            }
+            let n = path.strip_prefix("/u/")?.parse().ok()?;
+            Some(("text/html", page(n)))
+        },
+    )
+}
+
+/// `--max-urls 5` reads five pages, however many sitemaps the site has.
+#[test]
+fn a_small_crawl_reads_its_pages_on_a_site_with_many_sitemaps() {
+    let (site, work) = (many_sitemaps(), scratch("many-sitemaps"));
+    let scan = work.join("scan.sqlite");
+    let result = crawl(json!({
+        "url": format!("{}/", site.base), "max_urls": 5, "min_delay": 0,
+        "scan_out": scan.to_string_lossy(),
+    }));
+    assert_eq!(result["finish_reason"], "url_limit", "{result:?}");
+    assert_eq!(result["summary"]["totals"]["urls_crawled"], 5, "{result:?}");
+    let _ = std::fs::remove_dir_all(&work);
+}
+
+/// Sitemaps stop at a budget set by hand, and the scan stays readable.
+#[test]
+fn sitemaps_that_use_up_the_request_budget_leave_a_good_scan() {
+    let (site, work) = (many_sitemaps(), scratch("spent-on-sitemaps"));
+    let scan = work.join("scan.sqlite");
+    let result = crawl(json!({
+        "url": format!("{}/", site.base), "max_urls": 5, "min_delay": 0,
+        "overrides": {"limits.max_requests": 12},
+        "scan_out": scan.to_string_lossy(),
+    }));
+    assert_eq!(result["finish_reason"], "request_limit", "{result:?}");
+    assert_eq!(context_count(&scan, "sitemap_declared_url") % 5, 0);
+    assert!(result["summary"].is_object(), "audited: {result:?}");
+    let _ = std::fs::remove_dir_all(&work);
+}
+
 /// With a fixed rate of 10 requests per second and ten requests in flight, a
 /// server that needs 300 ms per answer is crawled in parallel, not one by one.
 #[test]
