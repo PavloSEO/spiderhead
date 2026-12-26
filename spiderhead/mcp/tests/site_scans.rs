@@ -127,6 +127,19 @@ fn a_project_keeps_the_newest_scan_file_and_all_scans_in_the_site_file() {
         pages(&first)["rows"],
         pages(&fixture("markup_defective"))["rows"]
     );
+    // Each scan has one page; the first scan is read from the site file.
+    for (url, newest, first) in [
+        ("https://example.test/", "present", "absent"),
+        ("https://example.test/amp", "absent", "present"),
+    ] {
+        let history = spiderhead_store::url_history::url_history(&scans, url, 50).unwrap();
+        assert_eq!(history["state"], "available", "{}", history["errors"]);
+        let states: Vec<_> = history["scans"].as_array().unwrap().iter().collect();
+        assert_eq!(
+            (&states[0]["state"], &states[1]["state"]),
+            (&json!(newest), &json!(first))
+        );
+    }
 }
 
 #[test]
