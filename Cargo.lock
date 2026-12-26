@@ -3105,6 +3105,7 @@ dependencies = [
  "unicode-general-category",
  "url",
  "uuid",
+ "zstd",
 ]
 
 [[package]]

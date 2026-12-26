@@ -76,6 +76,7 @@ pub mod scan_links;
 pub mod scan_schema;
 pub mod schema_sql;
 pub mod seams;
+pub mod site_file;
 pub mod sitemap_generator;
 pub mod sitemaps;
 pub mod status;
