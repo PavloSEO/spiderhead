@@ -8,6 +8,7 @@
 mod links;
 mod pack;
 mod sources;
+mod unpacked;
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -18,6 +19,8 @@ use sha2::{Digest, Sha256};
 
 use crate::audit_v2::audit_v2_path;
 use crate::error::StoreError;
+pub use unpacked::resolve;
+
 use pack::{damaged, unpack, Chunk, Packer};
 
 /// `SHsf` in the file header.
@@ -58,6 +61,8 @@ pub struct SiteScan {
     pub finished_at: Option<String>,
     /// Lifecycle of the scan: `finished`, `interrupted`, …
     pub state: String,
+    /// When the scan was put here, or last replaced.
+    pub added_at: String,
     /// Pages in the scan.
     pub pages: i64,
     /// Findings of its audit, when there is one.
@@ -186,7 +191,7 @@ impl SiteFile {
     pub fn scans(&self) -> Result<Vec<SiteScan>, StoreError> {
         let mut read = self.con.prepare(
             "SELECT scan_no, scan_uuid, start_url, started_at, finished_at, state, pages, issues, \
-             name, note, pinned, file_bytes FROM scans ORDER BY started_at DESC, scan_no DESC",
+             name, note, pinned, file_bytes, added_at FROM scans ORDER BY started_at DESC, scan_no DESC",
         )?;
         let rows = read.query_map([], |row| {
             Ok(SiteScan {
@@ -202,6 +207,7 @@ impl SiteFile {
                 note: row.get(9)?,
                 pinned: row.get(10)?,
                 file_bytes: row.get(11)?,
+                added_at: row.get(12)?,
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
@@ -357,7 +363,8 @@ fn register(
         clear(site, no)?;
         site.execute(
             "UPDATE scans SET start_url=?2, started_at=?3, finished_at=?4, state=?5, pages=?6, \
-             issues=?7, file_bytes=?8 WHERE scan_no=?1",
+             issues=?7, file_bytes=?8, \
+             added_at=strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE scan_no=?1",
             params![no, start_url, started, finished, state, pages, issues, bytes],
         )?;
         return Ok(no);

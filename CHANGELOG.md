@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Scans: `site-scans` (MCP `seo_site_scans`) keeps all scans of a site, with their audits, in one SQLite file, each under a number that is never reused. What scans share is stored once: page sources, addresses and the link blocks of menus and footers. Three scans of one site went from 679 MB to 88. Every scan is read back and compared row by row before it counts as stored, and `--action take` gives the same files again. Scans can be named, noted, pinned and deleted; deleting shows the list first.
+- Every command that reads a scan also takes one from a site file: `--scan site/scans.sqlite#12`, `#name`, or no number for the newest finished scan.
+
 ## 0.10.0
 
 - Packages: ready binaries for Windows x86_64, Linux x86_64 and arm64 (glibc 2.35 or newer) and Intel Macs, next to macOS on Apple silicon. The release build runs each binary on its system before it is attached: version, `doctor`, a crawl and the MCP server.

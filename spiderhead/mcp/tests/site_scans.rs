@@ -1,0 +1,75 @@
+//! A site file through the tool handlers: put scans in, use them by number, delete them.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+use spiderhead_mcp::handlers::dispatch;
+
+fn fixture(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../sf-import/tests/fixtures/native_checks")
+        .join(name)
+        .join("scan.sqlite")
+}
+
+fn run(args: Value) -> Result<Value, String> {
+    dispatch("site_scans", &args).map_err(|error| error.to_string())
+}
+
+#[test]
+fn a_scan_is_used_by_its_number_like_a_file() {
+    let work = tempfile::tempdir().unwrap();
+    let site = work.path().join("site").join("scans.sqlite");
+    let site = site.to_str().unwrap();
+    for name in ["markup_defective", "markup_healthy"] {
+        let scan = work.path().join(format!("{name}.sqlite"));
+        std::fs::copy(fixture(name), &scan).unwrap();
+        run(json!({"file": site, "action": "add", "scan": scan, "name": name})).unwrap();
+    }
+    let listed = run(json!({"file": site})).unwrap();
+    assert_eq!(listed["total"], 2, "{listed}");
+    for (number, name) in [(1, "markup_defective"), (2, "markup_healthy")] {
+        let args = |scan: String| json!({"scan": scan, "input_path": scan, "table": "pages"});
+        let direct = dispatch(
+            "scan_inspect",
+            &args(fixture(name).to_str().unwrap().to_owned()),
+        )
+        .unwrap();
+        assert!(direct["rows"]
+            .as_array()
+            .is_some_and(|rows| !rows.is_empty()));
+        for by in [format!("{site}#{number}"), format!("{site}#{name}")] {
+            let numbered = dispatch("scan_inspect", &args(by)).unwrap();
+            assert_eq!(numbered["rows"], direct["rows"], "{name}");
+        }
+    }
+    let error = dispatch("scan_inspect", &json!({"input_path": format!("{site}#9")}))
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("no scan #9"), "{error}");
+}
+
+#[test]
+fn removing_shows_the_list_first() {
+    let work = tempfile::tempdir().unwrap();
+    let site = work.path().join("scans.sqlite");
+    let site = site.to_str().unwrap();
+    assert!(
+        run(json!({"file": site})).is_err(),
+        "nothing is created by a list"
+    );
+    assert!(!Path::new(site).exists());
+    let scan = work.path().join("scan.sqlite");
+    std::fs::copy(fixture("markup_healthy"), &scan).unwrap();
+    run(json!({"file": site, "action": "add", "scan": scan})).unwrap();
+    let shown = run(json!({"file": site, "action": "remove", "number": "1"})).unwrap();
+    assert_eq!(
+        (&shown["applied"], &shown["would_remove"][0]["number"]),
+        (&json!(false), &json!(1))
+    );
+    assert_eq!(run(json!({"file": site})).unwrap()["total"], 1);
+    let gone =
+        run(json!({"file": site, "action": "remove", "number": "1", "apply": true})).unwrap();
+    assert_eq!(gone["applied"], true);
+    assert_eq!(run(json!({"file": site})).unwrap()["total"], 0);
+}
