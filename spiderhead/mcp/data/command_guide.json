@@ -1284,6 +1284,23 @@
    "example": "spiderhead scan-prune --directory ./scans --keep-newest 5"
   },
   {
+   "command": "site-scans",
+   "section": "scan",
+   "en": [
+    "all scans of a site in one file",
+    "make scan files smaller",
+    "list scans by number",
+    "pin a scan"
+   ],
+   "ru": [
+    "все сканы сайта в одном файле",
+    "сжать сканы",
+    "список сканов по номерам",
+    "закрепить скан"
+   ],
+   "example": "spiderhead site-scans --file ./site/scans.sqlite --action add --scan ./crawl.sqlite"
+  },
+  {
    "command": "scan-navigation",
    "section": "scan",
    "en": [

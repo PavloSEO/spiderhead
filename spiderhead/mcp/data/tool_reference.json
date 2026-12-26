@@ -2769,6 +2769,86 @@
   "project_aware": true
  },
  {
+  "name": "seo_site_scans",
+  "command": "site-scans",
+  "summary": "Keep all scans of a site in one small file: list, add, take out, name, pin, delete. Remove shows the list unless apply is set.",
+  "notes": "",
+  "arguments": [
+   {
+    "name": "file",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "project",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "action",
+    "type": "str",
+    "default": "'list'"
+   },
+   {
+    "name": "scan",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "number",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "out",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "name",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "note",
+    "type": "str | None",
+    "default": "None"
+   },
+   {
+    "name": "pin",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "unpin",
+    "type": "bool",
+    "default": "False"
+   },
+   {
+    "name": "keep_newest",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "older_than_days",
+    "type": "int | None",
+    "default": "None"
+   },
+   {
+    "name": "apply",
+    "type": "bool",
+    "default": "False"
+   }
+  ],
+  "network": false,
+  "writes": true,
+  "destructive": true,
+  "idempotent": false,
+  "paid": false,
+  "category": "scan",
+  "project_aware": true
+ },
+ {
   "name": "seo_scan_body_diff",
   "command": "scan-body-diff",
   "summary": "Compare retained bodies across scans or static/rendered bodies in one scan offline.",

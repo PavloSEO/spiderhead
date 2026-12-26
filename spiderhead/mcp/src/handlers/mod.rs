@@ -38,6 +38,7 @@ pub mod scan_pages;
 pub mod semantics;
 pub mod sf;
 pub mod sf_run;
+pub mod site_scans;
 pub mod sources;
 pub mod sources_arsenkin;
 pub mod sources_cloudflare;
@@ -81,6 +82,7 @@ pub fn registry() -> Vec<(&'static str, HandlerFn)> {
         ("scan_snapshot", scan_ops::scan_snapshot),
         ("scan_pin", scan_ops::scan_pin),
         ("scan_prune", scan_ops::scan_prune),
+        ("site_scans", site_scans::site_scans),
         ("scan_config_diff", scan_ops::scan_config_diff),
         ("scan_body_diff", scan_ops::scan_body_diff),
         ("scan_navigation", scan_ops::scan_navigation),
@@ -434,11 +436,31 @@ pub fn dispatch(name: &str, args: &Value) -> Result<Value, ToolError> {
     let Some(handler) = registry().into_iter().find(|(key, _)| *key == name) else {
         return Err(ToolError::NotYetAvailable(name.to_string()));
     };
+    let numbered = if name == "site_scans" {
+        None
+    } else {
+        numbered_scans(args)?
+    };
+    let args = numbered.as_ref().unwrap_or(args);
     let host = spiderhead_core::host::SystemHost;
     let root = spiderhead_sources::credentials::default_config_root(&host);
     let account = spiderhead_sources::accounts::resolve(&host, &root, args)
         .map_err(|error| ToolError::Failed(error.to_string()))?;
     spiderhead_sources::accounts::scoped(account, || handler.1(args))
+}
+
+/// `args` with every `scans.sqlite#12` replaced by the file of that scan; `None` when
+/// there is none.
+fn numbered_scans(args: &Value) -> Result<Option<Value>, ToolError> {
+    let mut changed = None;
+    for (key, value) in args.as_object().into_iter().flatten() {
+        let Some(text) = value.as_str() else { continue };
+        if let Some(file) = spiderhead_store::site_file::resolve(text).map_err(failed)? {
+            changed.get_or_insert_with(|| args.clone())[key] =
+                Value::from(file.to_string_lossy().into_owned());
+        }
+    }
+    Ok(changed)
 }
 
 /// The command's keyword arguments, dropping keys the caller left unset (`None`

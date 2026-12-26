@@ -4150,6 +4150,162 @@
   },
   {
    "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Keep all scans of a site in one small file: list, add, take out, name, pin, delete. Remove shows the list unless apply is set.",
+   "inputSchema": {
+    "properties": {
+     "action": {
+      "default": "list",
+      "enum": [
+       "list",
+       "add",
+       "take",
+       "describe",
+       "remove"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "apply": {
+      "default": false,
+      "title": "Apply",
+      "type": "boolean"
+     },
+     "file": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "File"
+     },
+     "keep_newest": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Keep Newest"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Name"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Note"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Number"
+     },
+     "older_than_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Older Than Days"
+     },
+     "out": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Out"
+     },
+     "pin": {
+      "default": false,
+      "title": "Pin",
+      "type": "boolean"
+     },
+     "project": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Project"
+     },
+     "scan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Scan"
+     },
+     "unpin": {
+      "default": false,
+      "title": "Unpin",
+      "type": "boolean"
+     }
+    },
+    "title": "seo_site_scansArguments",
+    "type": "object"
+   },
+   "name": "seo_site_scans",
+   "outputSchema": {
+    "additionalProperties": true,
+    "title": "seo_site_scansDictOutput",
+    "type": "object"
+   }
+  },
+  {
+   "annotations": {
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false,
