@@ -35,6 +35,7 @@ pub mod evidence_contract;
 pub mod evidence_from_scan;
 pub mod exports;
 pub mod external_checks;
+pub mod filed_rows;
 pub mod finding_page;
 pub mod fragment_links;
 pub mod frontier;

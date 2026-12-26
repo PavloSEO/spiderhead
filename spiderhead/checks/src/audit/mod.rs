@@ -17,6 +17,7 @@ pub mod robots;
 pub mod rules;
 
 use serde_json::Value;
+use spiderhead_store::filed_rows::FiledRows;
 
 pub use aggregate::aggregate;
 pub use context::{AuditContext, Thresholds};
@@ -41,7 +42,12 @@ fn hydrate(ctx: &mut AuditContext) -> Result<(), LoadError> {
         .map_err(|e| LoadError::Store(e.to_string()))?;
     if let Some(corpus) = ctx.saved_corpus.as_ref().and_then(|v| v.as_object()) {
         if let Some(Value::Object(i18n)) = corpus.get("internationalization") {
-            ctx.native_hreflang = Some(Value::Object(i18n.clone()));
+            ctx.native_hreflang = Some(std::sync::Arc::new(Value::Object(
+                i18n.iter()
+                    .filter(|(name, _)| *name != "items")
+                    .map(|(name, value)| (name.clone(), value.clone()))
+                    .collect(),
+            )));
             // The corpus owner's self_codes index: declared, active, valid
             // self-referencing rows only — the set the confirmation pass reads
             // when the derivation ran.
@@ -109,8 +115,8 @@ pub fn audit_scan_with(
     path: &std::path::Path,
     provider: Option<ProviderReader>,
 ) -> Result<AuditContext, LoadError> {
-    let pages = load_pages(path)?;
-    let mut ctx = AuditContext::new(pages);
+    // The pages come last: preparing the corpus needs much memory for a moment.
+    let mut ctx = AuditContext::new(Vec::new());
     let con =
         rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     // `AnalysisGraph` requires file-backed temporary storage (`_graph_access`).
@@ -129,6 +135,15 @@ pub fn audit_scan_with(
         .map(|s| (*s).to_owned())
         .collect();
     hydrate(&mut ctx)?;
+    if let Some(serde_json::Value::Object(corpus)) = &mut ctx.saved_corpus {
+        let lifted = spiderhead_store::evidence_contract::lift_corpus_rows(corpus)
+            .map_err(|error| LoadError::Store(error.to_string()))?;
+        ctx.corpus_rows = lifted
+            .into_iter()
+            .map(|(pointer, rows)| (pointer, FiledRows::new(rows)))
+            .collect();
+    }
+    ctx.pages = load_pages(path)?;
     // The retained renderer/navigation readers error without them.
     rules::install_render_checks();
     orchestrate::skip_unsupported(&mut ctx);

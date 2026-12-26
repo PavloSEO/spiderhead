@@ -540,7 +540,7 @@ fn run_case(case: &Map<String, Value>) -> (Vec<Divergence>, Value) {
                 "start_url" => {
                     ctx.start_url = v.as_str().map(str::to_owned).filter(|u| !u.is_empty())
                 }
-                "native_hreflang" => ctx.native_hreflang = Some(v.clone()),
+                "native_hreflang" => ctx.native_hreflang = Some(v.clone().into()),
                 "saved_corpus" => ctx.saved_corpus = Some(v.clone()),
                 // The corpus owner's self_codes index the confirmation pass
                 // reads when a derivation ran (`ctx._saved_corpus` in the

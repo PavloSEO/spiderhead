@@ -118,17 +118,18 @@ pub fn page_rows(con: &Connection) -> Result<Vec<Obj>, StoreError> {
     Ok(pages)
 }
 
-/// Captured pages by `url_id` and by normalized URL.
-pub type PageMaps = (BTreeMap<i64, Obj>, BTreeMap<String, Vec<Obj>>);
+/// Captured pages by `url_id`, and their ids by normalized URL.
+pub type PageMaps = (BTreeMap<i64, Obj>, BTreeMap<String, Vec<i64>>);
 
 pub fn page_index(con: &Connection) -> Result<PageMaps, StoreError> {
-    let (mut by_id, mut by_normalized) = (BTreeMap::new(), BTreeMap::<String, Vec<Obj>>::new());
-    for page in page_rows(con)? {
+    let (mut by_id, mut by_normalized) = (BTreeMap::new(), BTreeMap::<String, Vec<i64>>::new());
+    for_each_page(con, |page| {
         let id = int_of(&page, "url_id")?;
         let key = norm_url(page.get("url").and_then(Value::as_str))?;
-        by_normalized.entry(key).or_default().push(page.clone());
+        by_normalized.entry(key).or_default().push(id);
         by_id.insert(id, page);
-    }
+        Ok(())
+    })?;
     Ok((by_id, by_normalized))
 }
 
@@ -145,7 +146,13 @@ impl PageSource for PageMaps {
         Ok(self.0.get(&id).cloned())
     }
     fn captured(&self, key: &str) -> Result<Vec<Obj>, StoreError> {
-        Ok(self.1.get(key).cloned().unwrap_or_default())
+        Ok(self
+            .1
+            .get(key)
+            .into_iter()
+            .flatten()
+            .filter_map(|id| self.0.get(id).cloned())
+            .collect())
     }
 }
 
@@ -883,11 +890,12 @@ pub fn derive_with(
     streaming: bool,
     sources: &dyn CorpusSources,
 ) -> Result<Obj, StoreError> {
-    let content = content_evidence::read(con, streaming)?;
-    let items = match content.get("items") {
-        Some(Value::Array(list)) => list.clone(),
+    let mut content = content_evidence::read(con, streaming)?;
+    let items = match content.get_mut("items").map(Value::take) {
+        Some(Value::Array(list)) => list,
         _ => Vec::new(),
     };
+    drop(content);
     let Evidence {
         structured,
         language,
@@ -909,10 +917,10 @@ pub fn derive_with(
             streaming,
         )?,
         None => {
-            let page_urls: BTreeMap<i64, String> = page_rows(con)?
-                .iter()
-                .filter_map(|page| Some((page.get("url_id")?.as_i64()?, str_of(page, "url")?)))
-                .collect();
+            let page_urls: BTreeMap<i64, String> = con
+                .prepare("SELECT url_id,u.url FROM pages p JOIN urls u USING(url_id)")?
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+                .collect::<Result<_, _>>()?;
             content_evidence::derive_duplicates(
                 &items,
                 duplicate_threshold,
@@ -1040,25 +1048,26 @@ pub fn derive_with(
         "duplicates".into(),
         Value::Object(duplicates.into_iter().collect()),
     );
-    result.insert(
-        "structured".into(),
-        json!({"states": structured_states, "items": structured}),
-    );
-    result.insert(
-        "internationalization".into(),
-        json!({
-            "declarations": declarations.into_iter().map(Value::Object).collect::<Vec<_>>(),
-            "items": language,
-            "coverage": {
-                "state": coverage_state,
-                "crawl_partial": crawl_partial,
-                "corpus_partial": corpus_partial,
-                "states": relation_states,
-                "reason": reason,
-            },
-            "target_population": "captured pages only; queued or linked URLs are unmeasured",
-        }),
-    );
+    // The lists are moved in: `json!` would copy every row of them.
+    let mut structured_block = json!({"states": structured_states, "items": null});
+    structured_block["items"] = Value::Array(structured);
+    result.insert("structured".into(), structured_block);
+    let mut language_block = json!({
+        "declarations": null,
+        "items": null,
+        "coverage": {
+            "state": coverage_state,
+            "crawl_partial": crawl_partial,
+            "corpus_partial": corpus_partial,
+            "states": relation_states,
+            "reason": reason,
+        },
+        "target_population": "captured pages only; queued or linked URLs are unmeasured",
+    });
+    language_block["declarations"] =
+        Value::Array(declarations.into_iter().map(Value::Object).collect());
+    language_block["items"] = Value::Array(language);
+    result.insert("internationalization".into(), language_block);
     Ok(result)
 }
 

@@ -333,15 +333,16 @@ pub fn evaluate(
         [],
     )?;
     let active = document_rows(con)?;
-    let mut page_by_key: BTreeMap<String, Map<String, Value>> = BTreeMap::new();
-    for page in &pages {
+    let mut page_by_key: BTreeMap<String, usize> = BTreeMap::new();
+    for (at, page) in pages.iter().enumerate() {
         page_by_key
             .entry(canonical_key(str_field(page, "url")))
-            .or_insert_with(|| page.clone());
+            .or_insert(at);
     }
     let mut ev = Evaluator {
         con,
         max_decoded_bytes,
+        pages: &pages,
         page_by_key,
         active,
         documents: BTreeMap::new(),
@@ -363,7 +364,9 @@ pub fn evaluate(
 struct Evaluator<'a> {
     con: &'a Connection,
     max_decoded_bytes: i64,
-    page_by_key: BTreeMap<String, Map<String, Value>>,
+    pages: &'a [Map<String, Value>],
+    /// Positions in `pages`.
+    page_by_key: BTreeMap<String, usize>,
     active: BTreeMap<(i64, String), Map<String, Value>>,
     documents: BTreeMap<i64, DocEvidence>,
     unavailable_sources: Vec<Value>,
@@ -377,6 +380,11 @@ struct Evaluator<'a> {
 }
 
 impl Evaluator<'_> {
+    fn page_at(&self, url: &str) -> Option<&Map<String, Value>> {
+        let at = *self.page_by_key.get(&canonical_key(url))?;
+        self.pages.get(at)
+    }
+
     fn evidence(
         &mut self,
         document: &Map<String, Value>,
@@ -412,7 +420,7 @@ impl Evaluator<'_> {
         String,
         String,
     ) {
-        let Some(mut page) = self.page_by_key.get(&canonical_key(dest_url)).cloned() else {
+        let Some(mut page) = self.page_at(dest_url).cloned() else {
             return (None, None, String::new(), "destination_not_in_scan".into());
         };
         let mut seen: BTreeSet<i64> = BTreeSet::new();
@@ -428,7 +436,7 @@ impl Evaluator<'_> {
             if nxt.is_empty() {
                 break;
             }
-            let Some(nxt_page) = self.page_by_key.get(&canonical_key(&nxt)).cloned() else {
+            let Some(nxt_page) = self.page_at(&nxt).cloned() else {
                 return (
                     Some(page),
                     None,

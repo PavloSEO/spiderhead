@@ -4,6 +4,8 @@ use std::collections::BTreeSet;
 
 use serde_json::{Map, Value};
 use spiderhead_formats::check_registry;
+use spiderhead_store::filed_rows::FiledRows;
+use std::sync::Arc;
 
 use super::findings::Findings;
 use super::model::{Group, Issue, Page, SkippedCheck};
@@ -276,6 +278,8 @@ pub struct AuditContext {
     pub scan: Option<rusqlite::Connection>,
     /// Saved corpus derivations (duplicates, structured data, internationalization) of the scan.
     pub saved_corpus: Option<Value>,
+    /// The long row lists of `saved_corpus`, by their JSON pointer in the audit document.
+    pub corpus_rows: Vec<(String, FiledRows)>,
     /// Every crawled page, in scan order.
     pub pages: Vec<Page>,
     /// Pages by address; see [`AuditContext::page_index`].
@@ -304,7 +308,7 @@ pub struct AuditContext {
     /// The crawl's start URL when one exists (`ctx.start_url`).
     pub start_url: Option<String>,
     /// `saved_corpus["internationalization"]` — retained hreflang declarations.
-    pub native_hreflang: Option<Value>,
+    pub native_hreflang: Option<Arc<Value>>,
     /// `ctx._saved_corpus.owner.self_codes`: each page's self-declared hreflang
     /// codes keyed by normalized URL, filled only when the corpus derivation
     /// ran (the declared-rows index semantics, not the fallback fold).

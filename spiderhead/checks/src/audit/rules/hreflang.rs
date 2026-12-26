@@ -23,7 +23,7 @@ fn active(item: &Value) -> bool {
 
 /// `ctx.native_hreflang`: the retained internationalization block. `None`
 /// means no derivation ran — the export-path fallbacks apply.
-fn native_i18n(ctx: &AuditContext) -> Option<Value> {
+fn native_i18n(ctx: &AuditContext) -> Option<std::sync::Arc<Value>> {
     ctx.native_hreflang.clone()
 }
 

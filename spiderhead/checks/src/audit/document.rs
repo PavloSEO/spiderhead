@@ -733,6 +733,9 @@ fn assemble_inner<T>(
         .collect();
     collections.insert("/issues".into(), annotated);
     collections.extend(lifted);
+    for (pointer, rows) in &ctx.corpus_rows {
+        collections.insert(pointer.clone(), Rows::new(move || rows.iter()));
+    }
     deliver(header, collections)
 }
 
