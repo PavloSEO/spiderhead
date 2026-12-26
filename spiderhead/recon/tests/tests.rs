@@ -595,3 +595,147 @@ fn a_un_m49_region_is_unsupported_by_google_not_malformed() {
     assert!(issues[0].contains("not supported by Google"));
     assert!(!issues[0].contains("malformed"));
 }
+
+fn names(html: &str, headers: &[(&str, &str)]) -> Vec<String> {
+    let input = tech::AnalyzeInput {
+        headers: headers
+            .iter()
+            .map(|(name, value)| (name.to_string(), value.to_string()))
+            .collect(),
+        ..Default::default()
+    };
+    tech::analyze_tech(html, &input)["technologies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|found| found["name"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// Words of the text, foreign words that contain a marker, and addresses in a security
+/// policy name no technology.
+#[test]
+fn technologies_are_not_read_from_the_content_of_a_page() {
+    let page = r#"<html><head><meta name="description" content="Tailwind and Bootstrap">
+        <script type="application/json">{"text": "bulma, vite, hugo-generator"}</script>
+        <script>var config = {"storage": "docstore"};</script>
+        <script src="/js/main.3b24f.js"></script><script src="/js/birthday.js"></script></head>
+        <body class="invite"><h1>Track a parcel: spree, sphinx, rollup and docusaurus</h1>
+        <a href="/parcel">Parcel</a><a href="https://salesforce.com/">CRM</a>
+        <img alt="bootstrap" src="/a.png"></body></html>"#;
+    let policy = [(
+        "Content-Security-Policy",
+        "child-src github.com apache.org nginx.org",
+    )];
+    assert_eq!(names(page, &policy), Vec::<String>::new());
+}
+
+#[test]
+fn technologies_are_found_where_they_leave_marks() {
+    for (page, header, wanted) in [
+        (
+            r#"<link rel="stylesheet" href="/_astro/index.C1.css">"#,
+            ("a", ""),
+            "Astro",
+        ),
+        (r#"<html data-wf-site="686294e2">"#, ("a", ""), "Webflow"),
+        ("", ("X-Wix-Request-Id", "1"), "Wix"),
+        ("", ("Server", "GitHub.com"), "GitHub Pages"),
+        ("", ("Server", "nginx/1.30.9"), "nginx"),
+        (
+            r#"<link href="/css/bootstrap.min.css">"#,
+            ("a", ""),
+            "Bootstrap",
+        ),
+        (
+            r#"<a href="https://ocstore.com/">ocStore</a>"#,
+            ("a", ""),
+            "ocStore",
+        ),
+        (
+            r#"<script src="https://cdn.tailwindcss.com"></script>"#,
+            ("a", ""),
+            "Tailwind CSS",
+        ),
+        (
+            r#"<script src="/js/jquery3.min.js"></script>"#,
+            ("a", ""),
+            "jQuery",
+        ),
+        (
+            r#"<script src="//code.jivosite.com/widget/x"></script>"#,
+            ("a", ""),
+            "Jivo",
+        ),
+        (
+            "<script>ym(1, 'init')</script>",
+            ("a", ""),
+            "Яндекс.Метрика",
+        ),
+    ] {
+        let found = names(page, &[header]);
+        assert!(
+            found.iter().any(|name| name == wanted),
+            "{wanted}: {found:?} in {page}"
+        );
+    }
+}
+
+#[test]
+fn an_external_database_is_read_as_published() {
+    let folder = tempfile::tempdir().unwrap();
+    std::fs::write(
+        folder.path().join("categories.json"),
+        r#"{"1": {"name": "CMS"}}"#,
+    )
+    .unwrap();
+    let shards = folder.path().join("src").join("technologies");
+    std::fs::create_dir_all(&shards).unwrap();
+    std::fs::write(
+        shards.join("a.json"),
+        r#"{"Absent header": {"cats": [1], "headers": {"X-Never-Sent": ""}},
+            "Absent meta": {"cats": [1], "meta": {"never": ""}},
+            "Absent text": {"cats": [1], "html": "zzz-not-here"},
+            "Present header": {"cats": [1], "headers": {"X-Sent": ""}, "implies": "Base"},
+            "By script": {"cats": [1], "scriptSrc": "/_astro/"}}"#,
+    )
+    .unwrap();
+    let headers = [("X-Sent".to_owned(), "yes".to_owned())]
+        .into_iter()
+        .collect();
+    let found = spiderhead_recon::tech_db::detect_external(
+        "<p>text</p>",
+        &headers,
+        &Default::default(),
+        &["/_astro/page.js".to_owned()],
+        "https://site.test/",
+        folder.path().to_str(),
+    )
+    .unwrap();
+    let mut names: Vec<&str> = found["technologies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|one| one["name"].as_str().unwrap())
+        .collect();
+    names.sort_unstable();
+    assert_eq!(names, ["Base", "By script", "Present header"]);
+}
+
+/// The generator tag adds a version to a known technology instead of a second name.
+#[test]
+fn a_generator_and_its_marks_are_one_technology() {
+    let page = r#"<meta name="generator" content="Astro v7.5.2"><script src="/_astro/a.js"></script>
+        <script>bootstrap(app)</script>"#;
+    let found = tech::analyze_tech(page, &tech::AnalyzeInput::default());
+    let all = found["technologies"].as_array().unwrap();
+    assert_eq!(all.len(), 1, "{all:?}");
+    assert_eq!(
+        (&all[0]["name"], &all[0]["category"], &all[0]["version"]),
+        (&json!("Astro"), &json!("framework"), &json!("7.5.2"))
+    );
+    assert_eq!(
+        names(r#"<meta name="generator" content="Own Engine 2.0">"#, &[]),
+        ["Own Engine 2.0"]
+    );
+}

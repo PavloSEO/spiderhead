@@ -80,6 +80,12 @@
   ],
   [
    "cms",
+   "Wix",
+   "header",
+   "x-wix-request-id"
+  ],
+  [
+   "cms",
    "Squarespace",
    "html",
    "static1.squarespace.com"
@@ -94,7 +100,13 @@
    "cms",
    "Webflow",
    "html",
-   "assets.website-files.com"
+   "website-files.com"
+  ],
+  [
+   "cms",
+   "Webflow",
+   "html",
+   "data-wf-site"
   ],
   [
    "cms",
@@ -158,6 +170,12 @@
   ],
   [
    "framework",
+   "Next.js",
+   "header",
+   "x-nextjs-prerender"
+  ],
+  [
+   "framework",
    "Nuxt",
    "html",
    "/_nuxt/"
@@ -173,6 +191,12 @@
    "Astro",
    "html",
    "astro-island"
+  ],
+  [
+   "framework",
+   "Astro",
+   "html",
+   "/_astro/"
   ],
   [
    "framework",
@@ -758,9 +782,51 @@
   ],
   [
    "library",
+   "Tailwind CSS",
+   "script",
+   "cdn.tailwindcss.com"
+  ],
+  [
+   "library",
    "Bootstrap",
    "html",
-   "bootstrap"
+   "bootstrap.min."
+  ],
+  [
+   "library",
+   "Bootstrap",
+   "html",
+   "bootstrap.css"
+  ],
+  [
+   "library",
+   "Bootstrap",
+   "html",
+   "bootstrap.js"
+  ],
+  [
+   "library",
+   "Bootstrap",
+   "html",
+   "bootstrap.bundle"
+  ],
+  [
+   "library",
+   "Bootstrap",
+   "html",
+   "bootstrapcdn.com"
+  ],
+  [
+   "library",
+   "Bootstrap",
+   "html",
+   "/bootstrap/"
+  ],
+  [
+   "library",
+   "Bootstrap",
+   "html",
+   "data-bs-toggle"
   ],
   [
    "library",

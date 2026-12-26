@@ -1117,7 +1117,7 @@
        "method": "POST",
        "path": "/v3/serp/google/organic/live/advanced",
        "query": "",
-       "body": "[{\"keyword\": \"seo audit\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 20}]",
+       "body": "[{\"keyword\": \"seo audit\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 20, \"resolve_goto_urls\": true}]",
        "headers": {
         "authorization": "Basic dGVzdC1sb2dpbjp0ZXN0LXBhc3N3b3Jk",
         "content-type": "application/json"
@@ -1134,7 +1134,7 @@
        "method": "POST",
        "path": "/v3/serp/google/organic/live/advanced",
        "query": "",
-       "body": "[{\"keyword\": \"seo audit\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 10}]",
+       "body": "[{\"keyword\": \"seo audit\", \"location_code\": 2840, \"language_code\": \"en\", \"depth\": 10, \"resolve_goto_urls\": true}]",
        "headers": {
         "authorization": "Basic dGVzdC1sb2dpbjp0ZXN0LXBhc3N3b3Jk",
         "content-type": "application/json"

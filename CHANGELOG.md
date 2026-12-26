@@ -10,6 +10,9 @@
 - Semantics: the confirmed paid run of `collect`, `synonyms`, `cluster` and `exact` works (#296); it used to end with "not yet available in this build". `collect` asks for `--max-seeds`, the number of requests that may be paid, and stops after five failures in a row; a stopped run says so and exits with an error, and `--resume` goes on. Progress goes to stderr and the result is JSON.
 - Sources: Google volume and the SERP work for the districts of Belarus (#297). `--country BY` without a district answers with the free list of districts and their location codes. Labs commands still have no data for Belarus.
 - Sources: a provider that cannot be reached is an error after 10 seconds that names the host and mentions `HTTPS_PROXY` (#298). Such a request was never sent, so it is not recorded as possibly billed and its phrases stay free for the next run.
+- Checks: `tech-detect` names fewer technologies that are not there (#176). A marker is looked for in its place and as a whole word: bare words in the code of the page and not in its text, script markers in script addresses, server names in the headers that name software and not in a security policy. Astro without islands, current Webflow and Wix are found, and a generator tag adds a version to a known technology instead of naming it twice.
+- Checks: a technology database of your own (`SEOHEAD_TECH_DB`) is read as published: an empty pattern needs the header or meta tag to be there, a single string is a list of one, and `scriptSrc` is matched.
+- Sources: `google-serp` asks DataForSEO to follow the redirects Google puts in place of the sites (#177), which can take up to 40 seconds longer. An address that stays hidden has `domain: null` and a reason instead of `google.com`.
 
 ## 0.10.0
 

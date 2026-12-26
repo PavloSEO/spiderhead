@@ -3,7 +3,7 @@
 //! The database stays an external resource
 //! named by `SEOHEAD_TECH_DB` (or an explicit `db_dir`): a directory holding
 //! `categories.json` plus `src/technologies/*.json` (or root-level shards).
-//! Static matching supports `headers`, `html`, `meta`, `cookies`, `scripts`
+//! Static matching supports `headers`, `html`, `meta`, `cookies`, `scriptSrc`, `scripts`
 //! and `url`; `dom`/`js`/`xhr` need a browser and are intentionally skipped.
 //! `implies` is resolved transitively.
 
@@ -14,7 +14,15 @@ use regex::Regex;
 use serde_json::{json, Value as Json};
 
 /// Record fields supported by static, browserless matching.
-const STATIC_FIELDS: [&str; 6] = ["headers", "html", "meta", "cookies", "scripts", "url"];
+const STATIC_FIELDS: [&str; 7] = [
+    "headers",
+    "html",
+    "meta",
+    "cookies",
+    "scriptSrc",
+    "scripts",
+    "url",
+];
 
 /// External database path from `SEOHEAD_TECH_DB`, when configured.
 pub fn get_external_db_path() -> Option<String> {
@@ -172,8 +180,7 @@ fn extract_meta(html: &str) -> BTreeMap<String, String> {
     out
 }
 
-/// A list-of-strings field. A missing or null field is empty; a bare string
-/// is iterated as its characters.
+/// A list-of-strings field. A missing or null field is empty; a bare string is a list of one.
 fn str_list(record: &Json, field: &str) -> Result<Vec<String>, String> {
     match record.get(field) {
         None | Some(Json::Null) => Ok(Vec::new()),
@@ -181,7 +188,7 @@ fn str_list(record: &Json, field: &str) -> Result<Vec<String>, String> {
             .iter()
             .filter_map(|v| v.as_str().map(str::to_string))
             .collect()),
-        Some(Json::String(s)) => Ok(s.chars().map(|c| c.to_string()).collect()),
+        Some(Json::String(s)) => Ok(vec![s.clone()]),
         Some(other) => Err(format!(
             "TypeError: '{}' object is not iterable",
             py_type(other)
@@ -220,13 +227,12 @@ fn py_type(v: &Json) -> &'static str {
 /// malformed record, which reports `external_db_failed` upstream.
 fn match_record(record: &Json, ctx: &Ctx) -> Result<Option<(String, Option<String>)>, String> {
     for (hname, raw) in str_map(record, "headers")? {
+        // An empty pattern means "the header is there", so an absent one matches nothing.
+        let Some(value) = ctx.headers.get(&hname.to_lowercase()) else {
+            continue;
+        };
         let (pat, _) = parse_pattern(&raw);
-        let value = ctx
-            .headers
-            .get(&hname.to_lowercase())
-            .cloned()
-            .unwrap_or_default();
-        if let Some(m) = pat.regex.captures(&value) {
+        if let Some(m) = pat.regex.captures(value) {
             return Ok(Some((
                 format!("header {hname}"),
                 pat.version_tpl.as_ref().map(|t| apply_version(t, &m)),
@@ -243,13 +249,11 @@ fn match_record(record: &Json, ctx: &Ctx) -> Result<Option<(String, Option<Strin
         }
     }
     for (mname, raw) in str_map(record, "meta")? {
+        let Some(value) = ctx.meta.get(&mname.to_lowercase()) else {
+            continue;
+        };
         let (pat, _) = parse_pattern(&raw);
-        let value = ctx
-            .meta
-            .get(&mname.to_lowercase())
-            .cloned()
-            .unwrap_or_default();
-        if let Some(m) = pat.regex.captures(&value) {
+        if let Some(m) = pat.regex.captures(value) {
             return Ok(Some((
                 format!("meta {mname}"),
                 pat.version_tpl.as_ref().map(|t| apply_version(t, &m)),
@@ -265,7 +269,10 @@ fn match_record(record: &Json, ctx: &Ctx) -> Result<Option<(String, Option<Strin
             return Ok(Some((format!("cookie {cname}"), None)));
         }
     }
-    for raw in str_list(record, "scripts")? {
+    // Public databases name the addresses of scripts `scriptSrc`, older ones `scripts`.
+    let mut sources = str_list(record, "scriptSrc")?;
+    sources.extend(str_list(record, "scripts")?);
+    for raw in sources {
         let (pat, _) = parse_pattern(&raw);
         for src in &ctx.scripts {
             if let Some(m) = pat.regex.captures(src) {
@@ -400,11 +407,9 @@ pub fn detect_external(
         let Some(record) = db.technologies.get(&entry_name) else {
             continue;
         };
-        // `for imp in record.get("implies") or []` iterates a string's
-        // characters, so each character becomes one implied technology.
         let implies: Vec<Json> = match record.get("implies") {
             Some(Json::Array(items)) => items.clone(),
-            Some(Json::String(text)) => text.chars().map(|c| json!(c.to_string())).collect(),
+            Some(Json::String(text)) => vec![json!(text)],
             _ => Vec::new(),
         };
         for imp in implies {
@@ -465,4 +470,4 @@ pub fn _implied_names(imp: &Json) -> Vec<String> {
     implied_names(imp)
 }
 /// Static fields this engine can match without a browser.
-pub const _STATIC_FIELDS: [&str; 6] = STATIC_FIELDS;
+pub const _STATIC_FIELDS: [&str; 7] = STATIC_FIELDS;
