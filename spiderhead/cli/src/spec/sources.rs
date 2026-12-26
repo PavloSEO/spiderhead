@@ -515,7 +515,7 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("seed", "--seed", "seed phrase for keyword expansion", Py::TEXT))
         .arg(v("location_code", "--location-code", "DataForSEO location code (2840 is the United States)", Py::INT))
         .arg(v("language", "--language", "language code (default en)", Py::TEXT))
-        .arg(v("country", "--country", "country used by the coverage guard; Russia and Belarus are unsupported", Py::TEXT))
+        .arg(v("country", "--country", "country used by the coverage guard; Russia is unsupported, Belarus needs the location code of a district", Py::TEXT))
         .arg(v("limit", "--limit", "maximum keyword ideas (default 100)", Py::INT))
         .arg(sw("difficulty", "--difficulty", "return keyword difficulty instead of search volume")),
         c("dataforseo-estimate", "Quote supplied prices offline; refresh_prices explicitly reads free account prices.")

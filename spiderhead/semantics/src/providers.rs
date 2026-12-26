@@ -24,6 +24,9 @@ pub struct ProviderError {
     pub ambiguous: bool,
     /// Optional provider payload.
     pub payload: Option<Value>,
+    /// The request never left this computer: nothing was billed, and the next one would
+    /// fail the same way, so a run stops here.
+    pub not_sent: bool,
 }
 
 impl ProviderError {
@@ -33,6 +36,15 @@ impl ProviderError {
             message: message.into(),
             ambiguous: false,
             payload: None,
+            not_sent: false,
+        }
+    }
+
+    /// A failure before anything was sent.
+    pub fn not_sent(message: impl Into<String>) -> Self {
+        Self {
+            not_sent: true,
+            ..Self::retryable(message)
         }
     }
 
@@ -42,6 +54,7 @@ impl ProviderError {
             message: message.into(),
             ambiguous: true,
             payload: None,
+            not_sent: false,
         }
     }
 
@@ -51,6 +64,7 @@ impl ProviderError {
             message: message.into(),
             ambiguous: false,
             payload: Some(payload),
+            not_sent: false,
         }
     }
 }
@@ -147,6 +161,27 @@ pub trait PageParser {
     /// (the error is logged and contributes no text).
     fn fetch(&mut self, url: &str) -> Result<Option<PageParts>, ProviderError>;
 }
+
+/// The live providers of the paid stages. Each method builds its client, so that missing
+/// credentials are told before a stage reserves anything, and lends it to `work`.
+pub trait PaidProviders {
+    /// Yandex Wordstat, for `collect` and `synonyms`.
+    fn demand(&self, work: DemandWork<'_>) -> Result<Value, crate::Error>;
+    /// Yandex search, for `cluster`.
+    fn serp(&self, work: SerpWork<'_>) -> Result<Value, crate::Error>;
+    /// Arsenkin, for `exact`.
+    fn arsenkin(&self, work: ArsenkinWork<'_>) -> Result<Value, crate::Error>;
+}
+
+/// A stage that runs with the Demand provider it is given.
+pub type DemandWork<'w> = &'w mut dyn FnMut(&mut dyn DemandProvider) -> Result<Value, crate::Error>;
+
+/// A stage that runs with the Serp provider it is given.
+pub type SerpWork<'w> = &'w mut dyn FnMut(&mut dyn SerpProvider) -> Result<Value, crate::Error>;
+
+/// A stage that runs with the Arsenkin provider it is given.
+pub type ArsenkinWork<'w> =
+    &'w mut dyn FnMut(&mut dyn ArsenkinProvider) -> Result<Value, crate::Error>;
 
 // ---------------- recorded fakes (test path) ----------------
 

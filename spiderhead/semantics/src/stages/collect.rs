@@ -13,6 +13,9 @@ use crate::norm::{normalize, Filters};
 use crate::providers::DemandProvider;
 use crate::store::Store;
 
+/// A run stops after this many failures one after another: a refused key fails every time.
+const MAX_ERRORS_IN_A_ROW: i64 = 5;
+
 /// Normalize a phrase, dedupe against expanded, queued and blocked phrases, then queue it.
 fn enqueue(
     frontier: &mut VecDeque<(String, i64)>,
@@ -115,7 +118,7 @@ pub fn run(
     }
 
     if frontier.is_empty() {
-        println!(
+        eprintln!(
             "collect: no new seeds; awaiting reconciliation={}",
             blocked.len()
         );
@@ -127,6 +130,8 @@ pub fn run(
     let mut total = store.counts()?.get("_total").copied().unwrap_or(0);
     let t0 = Instant::now();
     let mut quota_hit = false;
+    let mut in_a_row = 0;
+    let mut stopped = None;
     while let Some((phrase, depth)) = frontier.pop_front() {
         if total >= max_phrases || (max_seeds != 0 && done >= max_seeds) {
             break;
@@ -158,7 +163,7 @@ pub fn run(
                 }
                 let short: String = phrase.chars().take(40).collect();
                 let short_msg: String = msg.chars().take(100).collect();
-                println!("  ! {short}: {short_msg} ({state})");
+                eprintln!("  ! {short}: {short_msg} ({state})");
                 let lower = msg.to_lowercase();
                 if ["429", "503", "quota", "resource-exhausted"]
                     .iter()
@@ -167,11 +172,17 @@ pub fn run(
                     quota_hit = true;
                     break;
                 }
+                in_a_row += 1;
+                if exc.not_sent || in_a_row == MAX_ERRORS_IN_A_ROW {
+                    stopped = Some(msg);
+                    break;
+                }
                 continue;
             }
         };
         // Preserve the receipt before processing data; accounting survives parser/write failures.
         n_req += 1;
+        in_a_row = 0;
         store.add_run("collect", 1, 0, &format!("seed={phrase}"))?;
         let mut new = 0i64;
         for (raw_phrase, base) in &exp.pool {
@@ -234,21 +245,25 @@ pub fn run(
         done += 1;
         let rate = done as f64 / t0.elapsed().as_secs_f64().max(1.0);
         let short: String = phrase.chars().take(38).collect();
-        println!(
+        eprintln!(
             "[{done}] d{depth} '{short}' +{new} | pool={total} \
              frontier={} ({rate:.1}/s)",
             frontier.len()
         );
     }
-    println!(
+    eprintln!(
         "collect: expanded={done}, errors={errors}, awaiting reconciliation={}, \
          Wordstat requests={n_req}",
         blocked.len()
     );
-    Ok(json!({
+    let mut summary = json!({
         "quota_hit": quota_hit,
         "expanded": done,
         "errors": errors,
         "blocked": blocked.len(),
-    }))
+    });
+    if let Some(reason) = stopped {
+        summary["stopped"] = json!(reason);
+    }
+    Ok(summary)
 }

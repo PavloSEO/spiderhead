@@ -6620,7 +6620,7 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Google demand via DataForSEO: pass `keywords` for search volume and competition on a\nlist, or `seed` to expand semantics from one phrase (the Google counterpart of\nWordstat's left column). `difficulty=true` returns keyword difficulty instead of volume.\n\nIMPORTANT: DataForSEO does not support locations in Russia or Belarus.\nA request with such a country does NOT go out \u2014 it returns a refusal naming what to use\ninstead (Wordstat, Arsenkin). Use seo_keywords_expand / seo_keywords_exact for Yandex\nand the Russian-speaking market; this tool is for Google and everywhere else.\n\nDefault environment is `sandbox`: real response shape, fake data, nothing charged.\nProduction is an explicit opt-in via DATAFORSEO_ENV=prod.",
+   "description": "Google demand via DataForSEO: pass `keywords` for search volume and competition on a\nlist, or `seed` to expand semantics from one phrase (the Google counterpart of\nWordstat's left column). `difficulty=true` returns keyword difficulty instead of volume.\n\nIMPORTANT: DataForSEO does not support Russia, and Belarus only by district (search volume and\nthe SERP): country=BY without a district answers with the free list of their location codes.\nA request with such a country does NOT go out \u2014 it returns a refusal naming what to use\ninstead (Wordstat, Arsenkin). Use seo_keywords_expand / seo_keywords_exact for Yandex\nand the Russian-speaking market; this tool is for Google and everywhere else.\n\nDefault environment is `sandbox`: real response shape, fake data, nothing charged.\nProduction is an explicit opt-in via DATAFORSEO_ENV=prod.",
    "inputSchema": {
     "properties": {
      "confirm_paid": {
@@ -6742,7 +6742,7 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Google organic results for a query \u2014 who actually ranks. Same geo rules as\nseo_google_keywords: Russia and Belarus are not covered, use seo_serp_fetch (Yandex)\nfor those. Default environment is sandbox.",
+   "description": "Google organic results for a query \u2014 who actually ranks. Same geo rules as\nseo_google_keywords: Russia is not covered, use seo_serp_fetch (Yandex) for it; Belarus\nneeds the location_code of a district. Default environment is sandbox.",
    "inputSchema": {
     "properties": {
      "confirm_paid": {
@@ -15099,7 +15099,7 @@
     "openWorldHint": true,
     "readOnlyHint": false
    },
-   "description": "Preview or run one paid semantic-core stage: collect (Wordstat expansion of seeds.txt),\nsynonyms (Wordstat check of synonyms.txt), cluster (Yandex Search SERP, cached per\nphrase; method=louvain needs the semantics extra) or exact (Arsenkin !W, once, at the\nend). The offline estimate is returned before confirmation; paid: without\nconfirm_paid=true nothing is sent. Every submission is reserved\nbefore the call, so an interrupted or ambiguous request is never paid for twice; charges\nland in the shared spend journal (seo_spend_report).",
+   "description": "Preview or run one paid semantic-core stage: collect (Wordstat expansion of seeds.txt),\nsynonyms (Wordstat check of synonyms.txt), cluster (Yandex Search SERP, cached per\nphrase; method=louvain needs the semantics extra) or exact (Arsenkin !W, once, at the\nend). The offline estimate is returned before confirmation; paid: without\nconfirm_paid=true nothing is sent. A confirmed collect needs max_seeds, the number of requests\nthat may be paid. Every submission is reserved\nbefore the call, so an interrupted or ambiguous request is never paid for twice; charges\nland in the shared spend journal (seo_spend_report).",
    "inputSchema": {
     "properties": {
      "confirm_paid": {

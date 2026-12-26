@@ -8,6 +8,8 @@ pub enum CloudError {
     MissingCredential(String),
     /// A billed request got no usable response, so it may have been charged.
     NetworkAmbiguous(String),
+    /// No connection was made: the request was not sent and not billed.
+    Unreachable(String),
     /// Transport failure; retried when the request was not billed.
     Url(String),
     /// TLS failure; retried the same way as `Url`.
@@ -35,6 +37,7 @@ impl CloudError {
             CloudError::Ssl(_) => "SSLError",
             CloudError::Timeout(_) => "TimeoutError",
             CloudError::Decode(_) => "UnicodeDecodeError",
+            CloudError::Unreachable(_) => "RuntimeError",
             CloudError::Classed { class, .. } => class.as_str(),
         }
     }
@@ -61,6 +64,7 @@ impl std::fmt::Display for CloudError {
             | CloudError::NetworkAmbiguous(message)
             | CloudError::Ssl(message)
             | CloudError::Timeout(message)
+            | CloudError::Unreachable(message)
             | CloudError::Decode(message)
             | CloudError::Classed { message, .. } => f.write_str(message),
         }

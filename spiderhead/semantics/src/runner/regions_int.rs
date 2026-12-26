@@ -2,6 +2,7 @@
 //! per stage, and stage dispatch with captured output.
 
 use super::*;
+use crate::providers::PaidProviders;
 
 pub(super) fn regions_int(cfg: &Cfg) -> i64 {
     let first = cfg
@@ -28,6 +29,16 @@ pub(super) fn engine_available(stage: &str) -> Value {
 /// Run one registered stage and return its document plus captured stdout
 /// Printed lines are rebuilt from the stage results with fixed wording.
 pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Execution, Error> {
+    execute_with(stage, project, options, None)
+}
+
+/// [`execute`] with the live providers that a confirmed paid stage needs.
+pub fn execute_with(
+    stage: &str,
+    project: &str,
+    options: &Options,
+    providers: Option<&dyn PaidProviders>,
+) -> Result<Execution, Error> {
     if !STAGES.contains(&stage) {
         return Err(Error::Config(format!(
             "stage must be one of: {}",
@@ -52,9 +63,16 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
                 logs: Vec::new(),
             });
         }
-        return Err(Error::Config(format!(
-            "{stage} paid execution is not yet available in this build"
-        )));
+        if providers.is_none() {
+            return Err(Error::Config(format!("{stage} needs a paid provider")));
+        }
+        if stage == "collect" && options.max_seeds <= 0 {
+            return Err(Error::Config(
+                "say how many requests may be paid: --max-seeds N (max_seeds); every phrase \
+                 found can be expanded in turn, up to max_depth"
+                    .to_owned(),
+            ));
+        }
     }
     if stage == "mine" {
         return Err(Error::Config(
@@ -351,7 +369,10 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
             let run_id = store
                 .start_stage(stage, estimate.as_ref())
                 .map_err(|e| Error::Config(e.to_string()))?;
-            let summary = run_stage(stage, &store, &cfg, &out, options, project);
+            let summary = match providers.filter(|_| PAID_STAGES.contains(&stage)) {
+                Some(live) => run_paid_stage(stage, &store, &cfg, options, live),
+                None => run_stage(stage, &store, &cfg, &out, options, project),
+            };
             match summary {
                 Ok(summary) => {
                     store
@@ -395,6 +416,48 @@ pub fn execute(stage: &str, project: &str, options: &Options) -> Result<Executio
 
 pub(super) fn reference_of(options: &Options) -> Option<String> {
     options.cluster.clone()
+}
+
+/// Run one confirmed paid stage with its live provider.
+fn run_paid_stage(
+    stage: &str,
+    store: &Store,
+    cfg: &Cfg,
+    options: &Options,
+    live: &dyn PaidProviders,
+) -> Result<Value, Error> {
+    match stage {
+        "collect" => {
+            let folder = cfg.get("_dir").and_then(Value::as_str).unwrap_or(".");
+            let file = Path::new(folder).join(config::cfg_str(cfg, "seeds_file", "seeds.txt"));
+            let text = std::fs::read_to_string(&file)
+                .map_err(|e| Error::Io(format!("{e}: {}", file.display())))?;
+            let seeds: Vec<String> = text
+                .lines()
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+                .map(str::to_owned)
+                .collect();
+            live.demand(&mut |demand| {
+                crate::stages::collect::run(
+                    store,
+                    cfg,
+                    &seeds,
+                    options.max_seeds,
+                    options.max_phrases,
+                    options.resume,
+                    demand,
+                )
+            })
+        }
+        "synonyms" => live.demand(&mut |demand| crate::stages::synonyms::run(store, cfg, demand)),
+        "cluster" => live.serp(&mut |serp| {
+            crate::stages::cluster::run(store, cfg, options.limit, 10, &options.method, serp)
+        }),
+        _ => live.arsenkin(&mut |arsenkin| {
+            crate::stages::exact::run(store, cfg, options.yes, options.limit, arsenkin)
+        }),
+    }
 }
 
 /// Dispatch one free stage to its module.
@@ -480,6 +543,18 @@ pub fn run_quiet(
     confirm_paid: bool,
     options: &Options,
 ) -> Value {
+    run_quiet_with(stage, project, allowed, confirm_paid, options, None)
+}
+
+/// [`run_quiet`] with the live providers that a confirmed paid stage needs.
+pub fn run_quiet_with(
+    stage: &str,
+    project: &str,
+    allowed: &[&str],
+    confirm_paid: bool,
+    options: &Options,
+    providers: Option<&dyn PaidProviders>,
+) -> Value {
     if !allowed.contains(&stage) {
         return json!({
             "ok": false,
@@ -511,7 +586,6 @@ pub fn run_quiet(
     }
     let mut options = options.clone();
     options.json = true;
-    options.resume = false;
     if options.max_seeds == 0 {
         options.max_seeds = 0;
     }
@@ -519,7 +593,7 @@ pub fn run_quiet(
         options.max_phrases = 100_000;
     }
     options.confirm_paid = confirm_paid;
-    match execute(stage, project, &options) {
+    match execute_with(stage, project, &options, providers) {
         Ok(execution) => json!({
             "ok": true,
             "result": execution.result,

@@ -196,6 +196,14 @@ impl<'e, T: Transport> Cloud<'e, T> {
                     }
                     last = (0, json!(format!("network: {err}")));
                 }
+                // A submitted operation is worth waiting for: its answer is paid.
+                Err(CloudError::Unreachable(detail)) if method == "GET" && slot.has_next => {
+                    self.env.sleeper.pause(exponential_pause(slot.index)).await;
+                    last = (0, json!(detail));
+                }
+                Err(CloudError::Unreachable(detail)) if method == "GET" => {
+                    last = (0, json!(detail));
+                }
                 Err(err) => return Err(err),
             }
         }
@@ -535,6 +543,7 @@ impl<'e, T: Transport> Cloud<'e, T> {
         let mut pending: Vec<(Value, Value)> = Vec::new(); // (operation_id, query)
         let mut submitted: Vec<(Value, Value)> = Vec::new(); // (query, operation_id)
         let mut results = Map::new();
+        let mut unreachable = None;
         for query in &unique {
             let body = serp_body(
                 query,
@@ -561,6 +570,11 @@ impl<'e, T: Transport> Cloud<'e, T> {
                     );
                     continue;
                 }
+                // Nothing was sent. The queries submitted before are still collected.
+                Err(CloudError::Unreachable(message)) => {
+                    unreachable = Some(message);
+                    break;
+                }
                 Err(err) => return Err(err),
             };
             if status == 200
@@ -578,6 +592,20 @@ impl<'e, T: Transport> Cloud<'e, T> {
                         "docs": [],
                     }),
                 );
+            }
+        }
+        if let Some(message) = unreachable {
+            if submitted.is_empty() {
+                return Err(CloudError::Unreachable(message));
+            }
+            for query in &unique {
+                let sent = submitted.iter().any(|(done, _)| py_eq(done, query));
+                if !sent && !results.contains_key(&dict_key(query)) {
+                    results.insert(
+                        dict_key(query),
+                        json!({"error": message, "status": "rejected", "docs": []}),
+                    );
+                }
             }
         }
         let operation_ids: Map<String, Value> = submitted

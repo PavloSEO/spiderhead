@@ -89,7 +89,7 @@
    "result": {
     "ok": false,
     "unsupported_geo": "BY",
-    "error": "DataForSEO does not cover BY: Belarus locations are unavailable across DataForSEO services",
+    "error": "DataForSEO does not cover BY: there is no country-wide data for Belarus; Google volume and the SERP work by district",
     "use_instead": [
      "Yandex Wordstat via Yandex Cloud for volume and expansion (keywords-expand)",
      "Arsenkin for exact !W volume and SERP clustering (keywords-exact)",
@@ -240,7 +240,7 @@
    "result": {
     "ok": false,
     "unsupported_geo": "BY",
-    "error": "DataForSEO does not cover BY: Belarus locations are unavailable across DataForSEO services",
+    "error": "DataForSEO does not cover BY: there is no country-wide data for Belarus; Google volume and the SERP work by district",
     "use_instead": [
      "Yandex Wordstat via Yandex Cloud for volume and expansion (keywords-expand)",
      "Arsenkin for exact !W volume and SERP clustering (keywords-exact)",
