@@ -116,8 +116,7 @@ impl crate::registry::CommandHandler for Semantics {
         let stage = stage.as_str();
         let json_output = options.json
             || options.dry_run
-            || (matches!(stage, "collect" | "synonyms" | "cluster" | "exact")
-                && !options.confirm_paid)
+            || matches!(stage, "collect" | "synonyms" | "cluster" | "exact")
             || matches!(
                 stage,
                 "clusters"
@@ -132,7 +131,21 @@ impl crate::registry::CommandHandler for Semantics {
                     | "mark-google"
                     | "marks-google"
             );
-        match runner::execute(stage, project, &options) {
+        let live = if options.confirm_paid {
+            match spiderhead_mcp::handlers::semantics_live::live() {
+                Ok(live) => Some(live),
+                Err(error) => {
+                    out.eprintln(&format!("seohead semantics: {error}"));
+                    return Ok(ExitCode::FAILURE);
+                }
+            }
+        } else {
+            None
+        };
+        let providers = live
+            .as_ref()
+            .map(|live| live as &dyn spiderhead_semantics::providers::PaidProviders);
+        match runner::execute_with(stage, project, &options, providers) {
             Ok(execution) => {
                 if json_output {
                     let mut doc = match execution.result.as_object() {
@@ -150,6 +163,10 @@ impl crate::registry::CommandHandler for Semantics {
                 // The operation documents carry no `ok` key; the reference semantics
                 // CLI exits 0 whenever the runner returned.
                 let _ = result_exit_code(stage, &Value::Null);
+                if execution.result["state"] == "stopped" {
+                    // What was found before is stored; the run itself did not get through.
+                    return Ok(ExitCode::FAILURE);
+                }
                 Ok(ExitCode::SUCCESS)
             }
             Err(error) => {

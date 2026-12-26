@@ -253,6 +253,9 @@ impl<'e, T: Transport> Client<'e, T> {
                     if kind == "timeout" {
                         return Err(error_text("TimeoutError", "timed out"));
                     }
+                    if crate::http::is_unreachable(&kind) {
+                        return Err(provider("UNREACHABLE", json!(kind)));
+                    }
                     let detail = pyerrs::url_error(&kind);
                     if billed {
                         self.env.record(&Record {

@@ -16085,7 +16085,8 @@
      "quota_hit": true,
      "expanded": 3,
      "errors": 3,
-     "blocked": 3
+     "blocked": 3,
+     "stopped": "HTTP 429 quota exhausted"
     },
     "calls": {
      "demand": [

@@ -1,8 +1,10 @@
 //! DataForSEO client for Google volume, keyword ideas, difficulty, and SERPs.
 //!
 //! Provider boundaries are strict: DataForSEO serves Google and international markets.
-//! Russian or Belarusian requests never reach the network — [`geo_guard`] refuses them up
-//! front because the provider cannot serve those locations while still billing the call.
+//! Russian requests never reach the network — [`geo_guard`] refuses them up front because the
+//! provider cannot serve those locations while still billing the call. Belarus has no
+//! country-wide data either, but Google Ads volume and the SERP work by district:
+//! [`district_guard`] lets a district through and [`districts`] lists them.
 //! Sandbox is the default environment; production requires `env="prod"` (or
 //! `DATAFORSEO_ENV=prod`) and the shared spend gate's `confirm_paid` confirmation.
 
@@ -47,7 +49,7 @@ pub const MAX_ACCOUNT_METADATA_BYTES: usize = 2 * 1024 * 1024;
 fn unsupported_reason(iso: &str) -> Option<&'static str> {
     match iso {
         "RU" => Some("Russia is unavailable in Labs, Google Ads, and SERP"),
-        "BY" => Some("Belarus locations are unavailable across DataForSEO services"),
+        "BY" => Some("there is no country-wide data for Belarus; Google volume and the SERP work by district"),
         _ => None,
     }
 }
@@ -232,6 +234,69 @@ pub fn geo_guard(
     Ok(Some(rejection(&iso)))
 }
 
+/// [`geo_guard`] for Google Ads volume and the SERP, which know the districts of Belarus:
+/// the country passes with the `location_code` of a district. The default code, the United
+/// States, is no district and would answer with foreign numbers.
+pub fn district_guard(
+    country: Option<&Value>,
+    location_code: Option<&Value>,
+) -> Result<Option<Value>, DfsError> {
+    let blocked = geo_guard(country, location_code)?;
+    let district = location_code
+        .and_then(|code| text_rules::to_int(code).ok())
+        .is_some_and(|code| code != 2112 && code != 2840);
+    let belarus = blocked
+        .as_ref()
+        .is_some_and(|answer| answer["unsupported_geo"] == json!("BY"));
+    Ok(blocked.filter(|_| !(belarus && district)))
+}
+
+/// The places of a country that a Google service of DataForSEO knows, by the free list of the
+/// provider: `serp` or `keywords_data` with a lower-case ISO code.
+pub async fn districts<T: Transport>(
+    env: &DfsEnv<'_, T>,
+    service: &str,
+    iso: &str,
+) -> Result<Vec<Value>, DfsError> {
+    let path = match service {
+        "serp" => "v3/serp/google/locations",
+        _ => "v3/keywords_data/google_ads/locations",
+    };
+    // The list is free; the sandbox answers with made-up places.
+    let production = json!("prod");
+    let client = Client::new(
+        env,
+        &ClientArgs {
+            env_name: Some(&production),
+            ..ClientArgs::default()
+        },
+    )?;
+    let request = Request::get(format!("{PROD_BASE}{path}/{iso}"))
+        .header("Authorization", client.auth()?)
+        .timeout(30.0);
+    let failed = |message: String| DfsError::Provider { status: 0, message };
+    let response = client
+        .env
+        .transport
+        .send(&request)
+        .await
+        .map_err(|error| failed(error.to_string()))?;
+    let body: Value = serde_json::from_slice(&response.body)
+        .map_err(|_| failed("the list of locations is not JSON".to_owned()))?;
+    Ok(body["tasks"][0]["result"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|place| {
+            json!({
+                "location_code": place["location_code"],
+                "name": place["location_name"],
+                "type": place["location_type"],
+            })
+        })
+        .collect())
+}
+
 /// Constructor options.
 #[derive(Debug, Default)]
 pub struct ClientArgs<'a> {
@@ -368,6 +433,12 @@ impl<'e, T: Transport> Client<'e, T> {
                     return Err(DfsError::Provider {
                         status: i64::from(response.status),
                         message: message(&text),
+                    });
+                }
+                Err(TransportError::Connect(kind)) if crate::http::is_unreachable(&kind) => {
+                    return Err(DfsError::Provider {
+                        status: 0,
+                        message: kind,
                     });
                 }
                 Err(TransportError::Connect(kind)) => {

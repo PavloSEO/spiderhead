@@ -235,8 +235,28 @@ pub fn google_keywords(args: &Value) -> Result<Value, ToolError> {
     if difficulty {
         run(keyword_difficulty(&env, keywords, &g))?.map_err(fail)
     } else {
-        run(search_volume(&env, keywords, &g))?.map_err(fail)
+        let answer = run(search_volume(&env, keywords, &g))?.map_err(fail)?;
+        with_districts(&env, "keywords_data", answer)
     }
+}
+
+/// A refusal for a country that has data by district only, with the districts to choose from.
+fn with_districts<T: spiderhead_sources::http::Transport>(
+    env: &DfsEnv<'_, T>,
+    service: &str,
+    mut answer: Value,
+) -> Result<Value, ToolError> {
+    if answer["unsupported_geo"] != json!("BY") {
+        return Ok(answer);
+    }
+    answer["next"] = json!("repeat with the location_code of a district");
+    match run(spiderhead_sources::dataforseo::districts(
+        env, service, "by",
+    ))? {
+        Ok(places) => answer["districts"] = json!(places),
+        Err(error) => answer["districts_error"] = json!(error.to_string()),
+    }
+    Ok(answer)
 }
 
 /// `google_serp`: Google organic results for a query in one market.
@@ -248,7 +268,7 @@ pub fn google_serp(args: &Value) -> Result<Value, ToolError> {
     let (host, root) = environment();
     let transport = transport()?;
     let env = DfsEnv::live(&host, &root, &transport);
-    run(serp(
+    let answer = run(serp(
         &env,
         &json!(query),
         &SerpArgs {
@@ -262,7 +282,8 @@ pub fn google_serp(args: &Value) -> Result<Value, ToolError> {
             prices: opt(&args, "prices"),
         },
     ))?
-    .map_err(fail)
+    .map_err(fail)?;
+    with_districts(&env, "serp", answer)
 }
 
 /// A JSON-array argument the CLI passes as JSON text: `--filters '[["etv",">",10]]'`.

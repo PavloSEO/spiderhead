@@ -265,7 +265,7 @@ fn apply_result(
     )?;
     store.commit()?;
     for w in &warnings {
-        println!(
+        eprintln!(
             "  ! exact task {}: {w}",
             task["task_id"].as_i64().unwrap_or(0)
         );
@@ -341,7 +341,7 @@ pub fn run(
         todo.truncate(limit.max(0) as usize);
     }
     if todo.len() as i64 > crate::config::cfg_i64(cfg, "budget_arsenkin_gate", 2000) && !yes {
-        println!(
+        eprintln!(
             "[GATE] exact: {} new phrases exceed budget_arsenkin_gate; pass --yes",
             todo.len()
         );
@@ -396,6 +396,18 @@ pub fn run(
                 store.commit()?;
                 let receipt = match client.set_task("wordstat", &payload) {
                     Ok(r) => r,
+                    Err(exc) if exc.not_sent => {
+                        // Nothing was submitted: the phrases are free for the next run.
+                        store.exec(
+                            "DELETE FROM provider_tasks WHERE id=?",
+                            &[json!(task_row_id)],
+                        )?;
+                        store.commit()?;
+                        return Err(crate::Error::Stage {
+                            stage: "exact".into(),
+                            message: exc.message,
+                        });
+                    }
                     Err(exc) => {
                         let charged = exc
                             .payload
@@ -424,7 +436,7 @@ pub fn run(
                             store.commit()?;
                         }
                         blocked += 1;
-                        println!(
+                        eprintln!(
                             "  ! exact submission {task_row_id}: {}; \
                              automatic resubmission blocked",
                             exc.message
@@ -497,7 +509,7 @@ pub fn run(
                     )?;
                     store.commit()?;
                     pending += 1;
-                    println!(
+                    eprintln!(
                         "  ! exact task {task_id}: {}; the result can be fetched later",
                         exc.message
                     );
@@ -542,7 +554,7 @@ pub fn run(
         )?
         .map(|r| r["c"].as_i64().unwrap_or(0))
         .unwrap_or(0);
-    println!(
+    eprintln!(
         "exact: snapped={snapped}, dead={dead}, pending={pending}, \
          blocked={blocked}, incomplete={incomplete}"
     );

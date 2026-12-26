@@ -52,7 +52,7 @@ pub fn semantics_run(args: &Value) -> Result<Value, ToolError> {
     checked(run_quiet_value(stage, project, &ALLOWED, false, &options))
 }
 
-/// `seo_semantics_paid`: the offline estimate, or a refusal on a real run.
+/// `seo_semantics_paid`: the offline estimate, or the confirmed paid run.
 pub fn semantics_paid(args: &Value) -> Result<Value, ToolError> {
     let args = kwargs(args);
     let Some(stage) = args.get("stage").and_then(Value::as_str) else {
@@ -90,7 +90,15 @@ fn run_quiet_value(
     options: &Options,
 ) -> Value {
     let allowed_static: Vec<&str> = allowed.to_vec();
-    runner::run_quiet(stage, project, &allowed_static, confirm_paid, options)
+    if !confirm_paid {
+        return runner::run_quiet(stage, project, &allowed_static, false, options);
+    }
+    match super::semantics_live::live() {
+        Ok(live) => {
+            runner::run_quiet_with(stage, project, &allowed_static, true, options, Some(&live))
+        }
+        Err(error) => json!({"ok": false, "error": error.to_string()}),
+    }
 }
 
 /// The read-only read-model stages answer as JSON documents.

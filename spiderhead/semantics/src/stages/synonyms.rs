@@ -27,7 +27,7 @@ pub fn run(
         .ok_or_else(|| crate::Error::Config("cfg is missing _dir".into()))?;
     let syn_path = dir.join("synonyms.txt");
     if !syn_path.exists() {
-        println!("synonyms: synonyms.txt is missing");
+        eprintln!("synonyms: synonyms.txt is missing");
         return Ok(json!({"added": 0, "checked": 0}));
     }
     store.exec(
@@ -80,6 +80,7 @@ pub fn run(
     };
     let mut added = 0i64;
     let mut n_req = 0i64;
+    let mut stopped = None;
     let mut rejected = 0i64;
     let mut errors = 0i64;
     for p in cands {
@@ -105,9 +106,10 @@ pub fn run(
                 if exc.ambiguous {
                     blocked.insert(p.clone());
                 }
-                println!("  ! synonyms {p}: {} ({state})", exc.message);
+                eprintln!("  ! synonyms {p}: {} ({state})", exc.message);
                 let lower = exc.message.to_lowercase();
-                if ["429", "503", "quota"].iter().any(|q| lower.contains(q)) {
+                if ["429", "503", "quota"].iter().any(|q| lower.contains(q)) || exc.not_sent {
+                    stopped = Some(exc.message);
                     break;
                 }
                 continue;
@@ -152,11 +154,15 @@ pub fn run(
         )?;
         store.commit()?;
     }
-    println!("synonyms: checked={n_req}, added={added}, rejected={rejected}, errors={errors}");
-    Ok(json!({
+    eprintln!("synonyms: checked={n_req}, added={added}, rejected={rejected}, errors={errors}");
+    let mut summary = json!({
         "added": added,
         "checked": n_req,
         "errors": errors,
         "blocked": blocked.len(),
-    }))
+    });
+    if let Some(reason) = stopped {
+        summary["stopped"] = json!(reason);
+    }
+    Ok(summary)
 }

@@ -7,8 +7,8 @@
 use serde_json::{json, Map, Value};
 
 use super::{
-    attr_err, endpoints, error_text, geo_guard, py_iter, task_errors, task_items, tasks_all_failed,
-    type_err, value_err, Client, ClientArgs, DfsEnv, DfsError, SOURCE,
+    attr_err, district_guard, endpoints, error_text, geo_guard, py_iter, task_errors, task_items,
+    tasks_all_failed, type_err, value_err, Client, ClientArgs, DfsEnv, DfsError, SOURCE,
 };
 use crate::http::Transport;
 use crate::spend::Record;

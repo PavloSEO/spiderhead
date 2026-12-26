@@ -2,9 +2,8 @@
 //! paid preflights, stage execution with the stage
 //! journal, automatic pool exports, and the quiet MCP wrapper.
 //!
-//! Paid stages run their offline estimate here; an actual billed run needs a
-//! provider seam this build does not wire, so `confirm_paid` refuses with an
-//! honest message instead of approximating.
+//! Paid stages answer with their offline estimate until `confirm_paid`; the confirmed run
+//! gets its live providers from the caller ([`execute_with`]).
 
 use std::path::{Path, PathBuf};
 
@@ -209,6 +208,7 @@ impl Options {
 
 /// One execution's result: the document plus the stdout text the stage
 /// produced (kept in `logs` on the JSON path).
+#[derive(Debug)]
 pub struct Execution {
     /// The stage's result document.
     pub result: Value,

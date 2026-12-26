@@ -81,6 +81,9 @@ impl<T: Transport> CloudCall for LiveCloudCall<'_, T> {
                     body: response.body,
                     strict: false,
                 }),
+                Err(TransportError::Connect(kind)) if crate::http::is_unreachable(&kind) => {
+                    Err(CloudError::Unreachable(kind))
+                }
                 Err(TransportError::Connect(kind)) => {
                     Err(CloudError::Url(error_text::url_error(&kind)))
                 }

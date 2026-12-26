@@ -8,7 +8,7 @@ pub struct GeoArgs<'a> {
     pub location_code: Option<&'a Value>,
     /// `language` (`"en"` → `language_code`).
     pub language: Option<&'a Value>,
-    /// `country` — advisory text for `geo_guard`.
+    /// `country` — advisory text for the guards.
     pub country: Option<&'a Value>,
     /// `env`.
     pub env: Option<&'a Value>,
@@ -98,7 +98,7 @@ pub async fn search_volume<T: Transport>(
     let default_code = json!(2840);
     let default_lang = json!("en");
     let code = args.location_code.unwrap_or(&default_code);
-    if let Some(blocked) = geo_guard(args.country, Some(code))? {
+    if let Some(blocked) = district_guard(args.country, Some(code))? {
         return Ok(blocked);
     }
     let list = py_iter(keywords)?;
@@ -252,7 +252,7 @@ pub async fn serp<T: Transport>(
         _ => return Err(value_err("depth must be between 1 and 200")),
     };
     let code = args.location_code.unwrap_or(&default_code);
-    if let Some(blocked) = geo_guard(args.country, Some(code))? {
+    if let Some(blocked) = district_guard(args.country, Some(code))? {
         return Ok(blocked);
     }
     let called = call(

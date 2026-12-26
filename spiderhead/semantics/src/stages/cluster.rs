@@ -283,13 +283,13 @@ pub fn run(
     });
     if limit != 0 {
         rows.truncate(limit.max(0) as usize);
-        println!(
+        eprintln!(
             "warning: cluster --limit {limit} splits clusters; use it for debugging only \
              and run the whole core without --limit."
         );
     }
     if rows.is_empty() {
-        println!("cluster: no kept phrases");
+        eprintln!("cluster: no kept phrases");
         return Ok(json!({"clusters": 0}));
     }
 
@@ -397,12 +397,25 @@ pub fn run(
         }
         store.commit()?;
         let queries: Vec<String> = chunk.to_vec();
-        let res = serp
-            .search_batch(&queries, &region, top)
-            .map_err(|e| crate::Error::Stage {
-                stage: "cluster".into(),
-                message: e.message,
-            })?;
+        let res = match serp.search_batch(&queries, &region, top) {
+            Ok(answer) => answer,
+            Err(error) => {
+                if error.not_sent {
+                    // Nothing was submitted: the phrases are free for the next run.
+                    for p in chunk {
+                        store.exec(
+                            "DELETE FROM serp_fetches WHERE phrase_norm=? AND region=? AND top=?",
+                            &[json!(p), json!(region), json!(top)],
+                        )?;
+                    }
+                    store.commit()?;
+                }
+                return Err(crate::Error::Stage {
+                    stage: "cluster".into(),
+                    message: error.message,
+                });
+            }
+        };
         let mut unresolved: Vec<String> = Vec::new();
         let mut submitted = 0i64;
         for p in chunk {
@@ -498,7 +511,7 @@ pub fn run(
                 "SERP batch incomplete; retained receipts must be recovered before retrying".into(),
             ));
         }
-        println!(
+        eprintln!(
             "  SERP batch {}: +{} (total {})",
             batch_i + 1,
             chunk.len(),
@@ -660,7 +673,7 @@ pub fn run(
         0,
         &format!("method={method}, clusters={made}, SERP requests={n_req}"),
     )?;
-    println!(
+    eprintln!(
         "cluster: method={method}, clusters={made} ({} phrases, SERP requests={n_req})",
         keys.len()
     );

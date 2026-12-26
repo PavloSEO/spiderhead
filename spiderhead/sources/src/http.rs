@@ -183,10 +183,12 @@ impl ReqwestTransport {
     /// Build the default transport with the redirect policies described above.
     pub fn new() -> Result<Self, TransportError> {
         let strict = reqwest::Client::builder()
+            .connect_timeout(CONNECT_TIMEOUT)
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| TransportError::InvalidRequest(e.to_string()))?;
         let follow = reqwest::Client::builder()
+            .connect_timeout(CONNECT_TIMEOUT)
             .redirect(reqwest::redirect::Policy::limited(10))
             .build()
             .map_err(|e| TransportError::InvalidRequest(e.to_string()))?;
@@ -198,7 +200,30 @@ impl ReqwestTransport {
 /// `apikey=` query parameter) into its error text, so it is stripped and the remainder
 /// is scrubbed again.
 fn connect_error(error: reqwest::Error) -> TransportError {
+    if error.is_connect() {
+        let host = error
+            .url()
+            .and_then(|url| url.host_str())
+            .unwrap_or("the server")
+            .to_owned();
+        return TransportError::Connect(format!(
+            "{UNREACHABLE}{host}: a VPN or a firewall may block it; \
+             HTTPS_PROXY sets a proxy for these requests"
+        ));
+    }
     TransportError::Connect(redact_query_secrets(&error.without_url().to_string()))
+}
+
+/// How long a connection may take. Waiting for the answer has its own, longer limit.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// How the message of a failure starts when no connection was made.
+const UNREACHABLE: &str = "cannot connect to ";
+
+/// Whether the failure says that no connection was made: the request was never sent, so
+/// nothing was billed and repeating it is safe.
+pub fn is_unreachable(message: &str) -> bool {
+    message.starts_with(UNREACHABLE)
 }
 
 /// Query parameter names whose values are credentials, longest spelling first.
@@ -559,6 +584,8 @@ mod tests {
             panic!("expected a connect failure, got {error:?}");
         };
         assert!(!message.contains("SECRET123"), "{message}");
+        assert!(super::is_unreachable(message), "{message}");
+        assert!(message.contains("127.0.0.1") && message.contains("HTTPS_PROXY"));
         assert!(!error.to_string().contains("SECRET123"));
     }
 

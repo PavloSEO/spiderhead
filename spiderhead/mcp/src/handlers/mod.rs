@@ -36,6 +36,7 @@ pub mod scan_links;
 pub mod scan_ops;
 pub mod scan_pages;
 pub mod semantics;
+pub mod semantics_live;
 pub mod sf;
 pub mod sf_run;
 pub mod site_scans;
