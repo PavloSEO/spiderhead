@@ -19,11 +19,11 @@ use rusqlite::{params, params_from_iter, Connection, OpenFlags, OptionalExtensio
 use serde_json::{Map, Value as Json};
 use sha2::{Digest, Sha256};
 
-use crate::audit_v2::audit_v2_path;
+use crate::audit_v2::companion_path as audit_v2_path;
 use crate::error::StoreError;
 pub use keep::{keep, Kept};
 use spiderhead_core::filesystem::PrivateMode;
-pub use unpacked::resolve;
+pub use unpacked::{file_of, resolve};
 
 use pack::{damaged, unpack, Chunk, Packer};
 

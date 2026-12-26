@@ -172,8 +172,13 @@ pub(crate) fn fail(message: impl Into<String>) -> StoreError {
     })
 }
 
-/// Return the deterministic companion path for a saved scan.
+/// Where the audit of a saved scan is, also when the scan has gone into the site file.
 pub fn audit_v2_path(scan_path: &Path) -> PathBuf {
+    companion_path(&crate::site_file::file_of(scan_path))
+}
+
+/// The deterministic companion path beside a scan file.
+pub(crate) fn companion_path(scan_path: &Path) -> PathBuf {
     let mut name = scan_path.file_name().unwrap_or_default().to_os_string();
     name.push(".audit-v2.sqlite");
     scan_path.with_file_name(name)

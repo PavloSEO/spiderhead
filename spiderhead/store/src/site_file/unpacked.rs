@@ -4,6 +4,7 @@
 //! into the temporary folder of the system and used from there; the copies are read-only,
 //! so nothing is written where it would be lost.
 
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
 use super::{audit_v2_path, SiteFile, SiteScan};
@@ -31,13 +32,27 @@ pub fn resolve(text: &str) -> Result<Option<PathBuf>, StoreError> {
     unpack(&site, &scan, &std::env::temp_dir().join("spiderhead-scans")).map(Some)
 }
 
+/// `path` itself while it exists, else the unpacked file of the scan it names. Lists of
+/// scans give such paths for scans that live in the site file only.
+pub fn file_of(path: &Path) -> Cow<'_, Path> {
+    if path.exists() {
+        return Cow::Borrowed(path);
+    }
+    match path.to_str().map(resolve) {
+        Some(Ok(Some(file))) => Cow::Owned(file),
+        // The caller reports the missing file under the name it asked for.
+        _ => Cow::Borrowed(path),
+    }
+}
+
 /// The scan of `<project>/scans/<name>.sqlite` when that file has gone into
 /// `<project>/site/scans.sqlite`: records that name the old path stay good.
 fn moved(path: &Path) -> Result<Option<PathBuf>, StoreError> {
     let (Some(folder), Some(name)) = (path.parent(), path.file_name()) else {
         return Ok(None);
     };
-    let site = folder.join("..").join("site").join("scans.sqlite");
+    let project = folder.parent().unwrap_or(folder);
+    let site = project.join("site").join("scans.sqlite");
     if !folder.ends_with("scans") || !site.is_file() || !SiteFile::is_site_file(&site) {
         return Ok(None);
     }
