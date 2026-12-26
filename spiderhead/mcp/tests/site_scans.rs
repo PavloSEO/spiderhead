@@ -59,9 +59,74 @@ fn a_scan_moved_into_the_site_file_answers_to_its_old_path() {
     let before = dispatch("scan_inspect", &args).unwrap();
     let site = project.path().join("site").join("scans.sqlite");
     run(json!({"file": site, "action": "add", "scan": scan})).unwrap();
+    let history = || {
+        dispatch(
+            "scan_list",
+            &json!({"directory": project.path().join("scans")}),
+        )
+        .unwrap()
+    };
+    let on_disk = history();
+    assert_eq!(on_disk["total"], 1, "a scan in both places is one scan");
     std::fs::remove_file(&scan).unwrap();
+    let stored = history();
+    assert_eq!(stored["total"], 1, "{stored}");
+    for field in ["uuid", "path", "lifecycle", "start_url"] {
+        assert_eq!(
+            stored["items"][0][field], on_disk["items"][0][field],
+            "{field}"
+        );
+    }
+    assert_eq!(stored["items"][0]["site_scan"], 1);
     let after = dispatch("scan_inspect", &args).unwrap();
     assert_eq!(after["rows"], before["rows"]);
+}
+
+#[test]
+fn a_project_keeps_the_newest_scan_file_and_all_scans_in_the_site_file() {
+    let project = tempfile::tempdir().unwrap();
+    let scans = project.path().join("scans");
+    std::fs::create_dir(&scans).unwrap();
+    std::fs::write(project.path().join("project.json"), "{}").unwrap();
+    let add = |name: &str| {
+        let scan = scans.join(format!("{name}.sqlite"));
+        std::fs::copy(fixture(name), &scan).unwrap();
+        let con = rusqlite::Connection::open(&scan).unwrap();
+        con.execute(
+            "UPDATE scan SET lifecycle='finished', finish_reason='finished'",
+            [],
+        )
+        .unwrap();
+        scan
+    };
+    let unknown = scans.join("older.sqlite");
+    std::fs::copy(fixture("markup_healthy"), &unknown).unwrap();
+    let first = add("markup_defective");
+    let kept = spiderhead_store::site_file::keep(&first).unwrap().unwrap();
+    assert_eq!((kept.number, kept.files_deleted.len()), (1, 0));
+    assert!(first.is_file() && unknown.is_file());
+    std::fs::remove_file(&unknown).unwrap();
+    let second = add("markup_healthy");
+    let kept = spiderhead_store::site_file::keep(&second).unwrap().unwrap();
+    assert_eq!((kept.number, kept.files_deleted.len()), (2, 1));
+    assert!(second.is_file() && !first.exists());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&kept.file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o077, 0, "scans are private to the user");
+    }
+    let pages = |path: &Path| {
+        dispatch(
+            "scan_inspect",
+            &json!({"input_path": path, "table": "pages"}),
+        )
+        .unwrap()
+    };
+    assert_eq!(
+        pages(&first)["rows"],
+        pages(&fixture("markup_defective"))["rows"]
+    );
 }
 
 #[test]

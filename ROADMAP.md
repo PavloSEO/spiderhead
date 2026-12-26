@@ -1,126 +1,58 @@
 # Roadmap
 
-Milestones and epics. Each epic has a goal and a checklist; checked items are done in the current snapshot.
+Where SpiderHead goes from 0.10 to a stable 1.0. Every open issue belongs to one of the [milestones](https://github.com/PavloSEO/spiderhead/milestones); this page says what each version is for and when it counts as done. There are no dates: a version ships when its condition is met.
 
-## 0.9 — CLI core and log analysis
+| Version | For | Done when |
+|---|---|---|
+| **0.10** | Ready binaries for Windows, Linux and macOS, 500,000 URLs and 20 competitors by default | published |
+| **0.11** | Site file and reliability | 500,000 pages are crawled and audited to the end on a laptop; no known false finding of level "error" |
+| **0.12** | Competitors and imported audits | a site and 20 competitors go from start to report in one command; an export of another audit tool becomes a list of tasks |
+| **0.13** | Own browser and complete checks | every check has a page where it fires and one where it is silent |
+| **0.14** | Device QA, accessibility and speed | one run checks pages of every type on a phone, a tablet and a desktop and gives tasks with screenshots |
+| **0.15** | Data providers | every provider has tests on saved answers, a clear error without a key and an estimate before a paid request |
+| **0.16** | Reports and handover | a report can go to a client without editing |
+| **0.17** | Bug hunt, no new features | two weeks without a new crash, data loss or false error |
+| **1.0** | Stable | everything below |
 
-First public snapshot: the CLI is the primary surface; log analysis with bot verification; MCP via `spiderhead mcp`; project model with autodiscovery and `init`.
+## 0.11 — Site file and reliability
 
-### CLI core
+All scans of a site in one SQLite file, with the history of every page. Audits of hundreds of thousands of pages without holding them in memory, a crawl speed that fits the server, a second try for refused pages. Wrong technology names, stale bot lists and other false findings fixed.
 
-**Goal:** Working command tree, output formats, project model
+## 0.12 — Competitors and imported audits
 
-- [x] ~250 commands registered
-- [x] `spiderhead init`, project autodiscovery, `schema_version` migration hook
-- [x] `spiderhead mcp` subcommand (alias binary kept)
-- [ ] Replace the scheduler's interpreter-based command line with the native binary
+Structure, page types, texts and keywords of a site next to its competitors. Problem lists of Semrush, Ahrefs, Sitebulb and Screaming Frog matched with our checks and merged with our own scan. One way to bring in data from any table.
 
-### Log analysis
+## 0.13 — Own browser and complete checks
 
-**Goal:** Import, summary and bots with IP-range, rDNS and ASN verification
+The browser is downloaded on first use; only the pages that need JavaScript are rendered. Every check runs in a normal crawl. Sign-in, cookies, limits per folder, a message when a crawl ends, and what changed between two crawls.
 
-- [x] `logs-import`, `logs-summary`, `logs-bots`
-- [x] Bot verification: IP ranges, reverse DNS, ASN
-- [ ] Large-log performance pass
+## 0.14 — Device QA, accessibility and speed
 
-### Public snapshot
+Broken layouts, menus and forms on real screen sizes, WCAG rules, field and lab speed data, turned into tasks per page template.
 
-**Goal:** Clean first public history
+## 0.15 — Data providers
 
-- [x] Reference tooling removed from the repo
-- [x] README, ROADMAP, CHANGELOG
-- [x] First tagged release and installers
+More search engines, free backlink sources, search volume from the engines themselves, direct access to the large SEO suites, deeper GA4, Cloudflare logs.
 
-## 0.10 — Remaining commands and Windows
+## 0.16 — Reports and handover
 
-Close the command gaps and ship a Windows build.
+A client PDF with a logo and charts, named reports, tasks sent to Jira, Trello, Asana, Linear and GitHub, Parquet for Python and DuckDB.
 
-### Comparison commands
+## 0.17 — Bug hunt
 
-**Goal:** `compare-*` family
-
-- [ ] compare-crawls
-- [ ] compare-findings
-- [ ] compare-url / compare-report
-
-### Content and images
-
-**Goal:** Content extraction and image tools
-
-- [ ] markdown export / extract
-- [ ] images download / optimize
-- [ ] boilerplate and duplicate reports
-
-### Checks list
-
-**Goal:** Complete checks catalogue
-
-- [ ] every documented check reachable from the CLI
-- [ ] per-check help text
-
-### Cloudflare logs
-
-**Goal:** Logpush and Instant Logs
-
-- [ ] logpush import
-- [ ] instant logs stream
-- [ ] traffic and history reports
-
-### Windows build
-
-**Goal:** Every component builds and runs on Windows
-
-- [x] CLI and MCP
-- [ ] MSI installer
-
-## 0.11 — Agent workflow
-
-An agent takes a site from the first crawl to a list of confirmed fixes with the CLI or MCP alone.
-
-### Audit brief
-
-**Goal:** Say what matters, how to confirm it and what to look at by hand
-
-- [ ] Working document after a crawl: evidence, fix, commands, playbook
-- [ ] Hints for every check
-- [ ] The next command in the answer of every long step
-
-### Log analysis
-
-**Goal:** Join logs with a crawl and separate real bots from fakes
-
-- [ ] Logs joined with a crawl even when some lines cannot be read
-- [ ] Verified bots, crawl waste and unvisited pages in one summary
-
-### Report v2
-
-**Goal:** New report format
-
-- [ ] Report model
-- [ ] HTML / PDF / XLSX outputs
-- [ ] Client-ready templates
+Full runs on real sites of different sizes and engines, a comparison with another crawler on the same sites, lost networks, full disks and damaged files on purpose, fuzzing of the parsers, a day of twenty crawls in a row.
 
 ## 1.0 — Stable
 
-Stable CLI and MCP with a compatibility promise.
+- [ ] No open priority 1 bug and no known loss of data
+- [ ] Every test passes on Windows, Linux and macOS
+- [ ] Command names, MCP tools and file formats are frozen
+- [ ] Files written by 0.10 and later open
+- [ ] Signed installers
+- [ ] The documentation matches the program
 
-### Stabilisation
+A crash, lost data or a false finding does not wait for its version: it is fixed first, in a patch release, with a test.
 
-**Goal:** Freeze the public surface
+## After 1.0
 
-- [ ] Command and tool names frozen
-- [ ] `project.json` and scan formats versioned with migrations
-- [ ] Signed installers for macOS, Linux and Windows
-- [ ] Documentation site
-
-## post-1.0 — AI visibility
-
-Measure and improve visibility in AI search.
-
-### ai-visibility module
-
-**Goal:** Track how AI answers cite a site
-
-- [ ] Prompt sets and sampling
-- [ ] Citation tracking over time
-- [ ] Report section
+Brand mentions and citations in AI answers; news and competitor watch.

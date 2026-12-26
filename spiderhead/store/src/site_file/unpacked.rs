@@ -45,7 +45,8 @@ fn moved(path: &Path) -> Result<Option<PathBuf>, StoreError> {
     let scan = site
         .scans()?
         .into_iter()
-        .find(|scan| name.to_str() == Some(scan.file_name.as_str()));
+        .filter(|scan| name.to_str() == Some(scan.file_name.as_str()))
+        .max_by_key(|scan| scan.number);
     scan.map(|scan| unpack(&site, &scan, &std::env::temp_dir().join("spiderhead-scans")))
         .transpose()
 }

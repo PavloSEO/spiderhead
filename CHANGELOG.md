@@ -4,6 +4,7 @@
 
 - Scans: `site-scans` (MCP `seo_site_scans`) keeps all scans of a site, with their audits, in one SQLite file, each under a number that is never reused. What scans share is stored once: page sources, addresses and the link blocks of menus and footers. Three scans of one site went from 679 MB to 88. Every scan is read back and compared row by row before it counts as stored, and `--action take` gives the same files again. Scans can be named, noted, pinned and deleted; deleting shows the list first.
 - Every command that reads a scan also takes one from a site file: `--scan site/scans.sqlite#12`, `#name`, or no number for the newest finished scan.
+- Projects: a finished crawl goes into `site/scans.sqlite` of the project, and of each competitor, by itself. The newest scan also stays a file in `scans/`; the files of earlier scans are deleted once the same scan, compared row by row, is in the site file. Pinned scans and files the site file does not know stay. `scan-list` shows both, and old paths keep working.
 
 ## 0.10.0
 

@@ -671,6 +671,16 @@ fn crawl_site_project(args: &Map<String, Value>, project_dir: &Path) -> Result<V
                         "checklist_evidence".into(),
                         record_scoped_evidence(&run.root, &url, &scan_out),
                     );
+                    // The crawl is done whatever happens here; a failure is only told.
+                    match spiderhead_store::site_file::keep(Path::new(&scan_out)) {
+                        Ok(None) => {}
+                        Ok(Some(kept)) => {
+                            out.insert("site_file".into(), json!(kept));
+                        }
+                        Err(error) => {
+                            out.insert("site_file".into(), json!({"error": error.to_string()}));
+                        }
+                    }
                 }
             }
             Ok(response)
