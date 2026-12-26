@@ -143,6 +143,65 @@ fn a_project_keeps_the_newest_scan_file_and_all_scans_in_the_site_file() {
 }
 
 #[test]
+fn old_scans_of_a_project_move_in_after_a_plan() {
+    let work = tempfile::tempdir().unwrap();
+    let project = work.path().join("p");
+    dispatch(
+        "project_new",
+        &json!({"directory": project, "target": "https://example.com/"}),
+    )
+    .unwrap();
+    let scans = project.join("scans");
+    std::fs::create_dir_all(&scans).unwrap();
+    for (name, day, state) in [
+        ("markup_defective", "2026-11-01", "finished"),
+        ("markup_healthy", "2026-11-02", "finished"),
+        ("h1_healthy", "2026-11-03", "running"),
+    ] {
+        let from = if name == "h1_healthy" {
+            "markup_healthy"
+        } else {
+            name
+        };
+        let scan = scans.join(format!("{name}.sqlite"));
+        std::fs::copy(fixture(from), &scan).unwrap();
+        rusqlite::Connection::open(&scan)
+            .unwrap()
+            .execute(
+                "UPDATE scan SET lifecycle=?1, created_at=?2, scan_uuid=?3",
+                [state, &format!("{day}T10:00:00Z"), name],
+            )
+            .unwrap();
+    }
+    let before = dispatch(
+        "scan_inspect",
+        &json!({"input_path": scans.join("markup_defective.sqlite"), "table": "pages"}),
+    )
+    .unwrap();
+    let plan = run(json!({"project": project, "action": "move"})).unwrap();
+    assert_eq!(
+        (&plan["applied"], &plan["files_moved"]),
+        (&json!(false), &json!(1)),
+        "{plan}"
+    );
+    assert!(
+        !project.join("site").join("scans.sqlite").exists(),
+        "a plan writes nothing"
+    );
+    let done = run(json!({"project": project, "action": "move", "apply": true})).unwrap();
+    assert_eq!(done["files_moved"], 1, "{done}");
+    let left = |name: &str| scans.join(format!("{name}.sqlite")).exists();
+    assert!(!left("markup_defective") && left("markup_healthy") && left("h1_healthy"));
+    assert_eq!(run(json!({"project": project})).unwrap()["total"], 2);
+    let after = dispatch(
+        "scan_inspect",
+        &json!({"input_path": scans.join("markup_defective.sqlite"), "table": "pages"}),
+    )
+    .unwrap();
+    assert_eq!(after["rows"], before["rows"]);
+}
+
+#[test]
 fn removing_shows_the_list_first() {
     let work = tempfile::tempdir().unwrap();
     let site = work.path().join("scans.sqlite");

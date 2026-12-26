@@ -248,7 +248,7 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("file", "--file", "site file; made with the first added scan", Py::TEXT).vm("FILE"))
         .arg(v("project", "--project", "project directory; uses its site/scans.sqlite", Py::TEXT))
-        .arg(v("action", "--action", "list (default), add, take, describe, changes (menu and other repeated links of two scans) or remove", Py::TEXT.ch(&["list", "add", "take", "describe", "changes", "remove"])))
+        .arg(v("action", "--action", "list (default), add, move (all scan files of a project), take, describe, changes (menu and other repeated links of two scans) or remove", Py::TEXT.ch(&["list", "add", "move", "take", "describe", "changes", "remove"])))
         .arg(v("scan", "--scan", "scan SQLite file to add; its audit comes along", Py::TEXT).vm("FILE"))
         .arg(v("number", "--number", "scan number; changes takes two (default the last two finished), remove also 3,5,8-10", Py::TEXT))
         .arg(v("out", "--out", "new scan SQLite file for take", Py::TEXT).vm("PATH"))
@@ -258,7 +258,7 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(sw("unpin", "--unpin", "allow deleting it again"))
         .arg(v("keep_newest", "--keep-newest", "remove all but this many latest scans", Py::INT))
         .arg(v("older_than_days", "--older-than-days", "remove scans started longer ago", Py::INT))
-        .arg(sw("apply", "--apply", "really delete; without it remove only shows the list")),
+        .arg(sw("apply", "--apply", "really move or delete; without it both only show the list")),
         c("scan-body-diff", "Scan body diff.")
         .arg(v("input", "--input", "JSON object mapped onto the handler arguments", Py::TEXT))
         .arg(v("left", "--left", "earlier scan SQLite file", Py::TEXT))
