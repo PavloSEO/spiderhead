@@ -1290,13 +1290,15 @@
     "all scans of a site in one file",
     "make scan files smaller",
     "list scans by number",
-    "pin a scan"
+    "pin a scan",
+    "what changed in the menu"
    ],
    "ru": [
     "все сканы сайта в одном файле",
     "сжать сканы",
     "список сканов по номерам",
-    "закрепить скан"
+    "закрепить скан",
+    "что изменилось в меню"
    ],
    "example": "spiderhead site-scans --file ./site/scans.sqlite --action add --scan ./crawl.sqlite"
   },

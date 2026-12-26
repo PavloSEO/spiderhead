@@ -131,8 +131,13 @@ pub fn site_scans(args: &Value) -> Result<Value, ToolError> {
             site.describe(number, name, note, pin).map_err(failed)?;
             json!({"scan": find(&site, number)?})
         }
+        "changes" => changes(&site, &args)?,
         "remove" => remove(&mut site, &args)?,
-        _ => return Err(refuse("action must be list, add, take, describe or remove")),
+        _ => {
+            return Err(refuse(
+                "action must be list, add, take, describe, changes or remove",
+            ))
+        }
     };
     if let Some(answer) = answer.as_object_mut() {
         answer.insert("action".into(), action.into());
@@ -148,6 +153,40 @@ fn find(site: &SiteFile, number: i64) -> Result<SiteScan, ToolError> {
         .into_iter()
         .find(|scan| scan.number == number)
         .ok_or_else(|| refuse(format!("the site file has no scan #{number}")))
+}
+
+/// Longest list of changed links in one answer.
+const CHANGES_SHOWN: usize = 200;
+
+/// Repeated links that differ between two scans: those named, or the last two finished.
+fn changes(site: &SiteFile, args: &Map<String, Value>) -> Result<Value, ToolError> {
+    let pair = match opt_str(args, "number") {
+        Some(text) => numbers(text)?,
+        None => {
+            let mut last: Vec<i64> = site
+                .scans()
+                .map_err(failed)?
+                .into_iter()
+                .filter(|scan| scan.state == "finished")
+                .map(|scan| scan.number)
+                .take(2)
+                .collect();
+            last.reverse();
+            last
+        }
+    };
+    let [before, after] = pair[..] else {
+        return Err(refuse("changes compares two finished scans: --number 3,7"));
+    };
+    let mut found = site.link_changes(before, after).map_err(failed)?;
+    let total = found.changes.len();
+    found.changes.truncate(CHANGES_SHOWN);
+    let mut answer = json!(found);
+    answer["total"] = json!(total);
+    if found.pages < found.repeated_from {
+        answer["warning"] = json!("the scans share too few pages with links to compare");
+    }
+    Ok(answer)
 }
 
 /// Show what would go; delete it only with `apply`.
