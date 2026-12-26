@@ -7,6 +7,7 @@
 
 ## 0.10.0
 
+- Crawler: a small `--max-urls` reads its pages on a site with many sitemaps. The request budget derived from it now has 1,000 requests of its own for sitemaps; before, 12 pages meant 36 requests, sitemaps could use them all, and the scan was then refused as damaged.
 - Packages: ready binaries for Windows x86_64, Linux x86_64 and arm64 (glibc 2.35 or newer) and Intel Macs, next to macOS on Apple silicon. The release build runs each binary on its system before it is attached: version, `doctor`, a crawl and the MCP server.
 - Windows: a crawl saves its audit; pause and rate changes reach a project crawl; competitor scans run; time zones of imported data are known; a project can be deleted and a scan backed up; an installed Chrome is found. Paths are shown without the `\\?\` prefix.
 - Crawl: large crawls keep their pace. The summary of the whole scan was counted again after every page, so a crawl slowed from 190 to 40 pages per second within the first 6,000; the same test site now holds about 400.

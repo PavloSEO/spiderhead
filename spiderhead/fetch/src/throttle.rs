@@ -37,6 +37,8 @@ pub struct Throttle {
     consecutive_timeouts: u32,
     consecutive_server_errors: u32,
     requests_used: u64,
+    /// Requests the whole run may make; 0 means no limit.
+    request_limit: u64,
     last_dispatch: Option<Instant>,
     started: Instant,
     elapsed_offset: f64,
@@ -57,6 +59,7 @@ impl Throttle {
             consecutive_timeouts: 0,
             consecutive_server_errors: 0,
             requests_used: 0,
+            request_limit: 0,
             last_dispatch: None,
             started: crate::clock::now(),
             elapsed_offset: 0.0,
@@ -220,6 +223,16 @@ impl Throttle {
     /// Consecutive 2xx responses since the last widening or penalty.
     pub fn consecutive_ok(&self) -> u32 {
         self.consecutive_ok
+    }
+
+    /// Tell the clock how many requests the whole run may make; 0 means no limit.
+    pub fn set_request_limit(&mut self, limit: u64) {
+        self.request_limit = limit;
+    }
+
+    /// Whether the run has made all the requests it may make.
+    pub fn is_spent(&self) -> bool {
+        self.request_limit > 0 && self.requests_used >= self.request_limit
     }
 
     /// Number of dispatches taken from the clock so far.

@@ -526,6 +526,12 @@ pub async fn crawl(
                 break;
             }
             if let Some(gate) = gate.as_deref_mut() {
+                if gate.is_spent() {
+                    walk.errors
+                        .push(json!({"url": targets[0], "error": "request budget reached"}));
+                    walk.truncated = true;
+                    break;
+                }
                 gate.wait().await;
             }
             let documents = futures::future::join_all(
