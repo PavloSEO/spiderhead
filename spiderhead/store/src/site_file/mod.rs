@@ -22,6 +22,7 @@ use sha2::{Digest, Sha256};
 use crate::audit_v2::audit_v2_path;
 use crate::error::StoreError;
 pub use keep::{keep, Kept};
+use spiderhead_core::filesystem::PrivateMode;
 pub use unpacked::resolve;
 
 use pack::{damaged, unpack, Chunk, Packer};
@@ -97,6 +98,12 @@ impl SiteFile {
         {
             std::fs::create_dir_all(folder)?;
         }
+        // Scans may hold pages behind a sign-in: the file is for its owner alone.
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .private_mode(0o600)
+            .open(path)?;
         let con = Connection::open(path)?;
         // Scans that end together wait for each other here.
         con.busy_timeout(Duration::from_secs(1800))?;

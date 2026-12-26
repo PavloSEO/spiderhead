@@ -110,6 +110,12 @@ fn a_project_keeps_the_newest_scan_file_and_all_scans_in_the_site_file() {
     let kept = spiderhead_store::site_file::keep(&second).unwrap().unwrap();
     assert_eq!((kept.number, kept.files_deleted.len()), (2, 1));
     assert!(second.is_file() && !first.exists());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&kept.file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o077, 0, "scans are private to the user");
+    }
     let pages = |path: &Path| {
         dispatch(
             "scan_inspect",

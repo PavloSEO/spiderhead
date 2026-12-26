@@ -117,6 +117,7 @@ fn delete(site: &mut SiteFile, path: &Path, uuid: &str) -> Result<bool, StoreErr
         beside(&audit, "-wal"),
         beside(&audit, "-shm"),
         beside(path, ".writer.lock"),
+        beside(&audit, ".writer.lock"),
     ] {
         let _ = std::fs::remove_file(rest);
     }
