@@ -110,6 +110,21 @@ pub(super) fn audit_document(scan: &Path) -> Result<spiderhead_checks::audit::Au
     }
 }
 
+/// [`audit_document`] written next to the scan, its findings never all in memory.
+pub(super) fn audit_to_companion(
+    scan: &Path,
+    edit: impl FnOnce(&mut serde_json::Map<String, Value>),
+) -> Result<serde_json::Map<String, Value>, String> {
+    match project_of(scan) {
+        Some(project) => spiderhead_checks::audit::audit_to_companion(
+            scan,
+            Some(&|pages, partial| read(&project, pages, partial)),
+            edit,
+        ),
+        None => spiderhead_checks::audit::audit_to_companion(scan, None, edit),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -241,6 +241,33 @@ impl Default for Thresholds {
     }
 }
 
+/// Positions of the pages by address, as written and normalized. The first page
+/// wins where an address repeats.
+struct PageIndex {
+    pages: usize,
+    by_url: std::collections::HashMap<String, usize>,
+    by_norm: std::collections::HashMap<String, Vec<usize>>,
+}
+
+impl PageIndex {
+    fn new(pages: &[Page]) -> Self {
+        let mut index = Self {
+            pages: pages.len(),
+            by_url: std::collections::HashMap::with_capacity(pages.len()),
+            by_norm: std::collections::HashMap::with_capacity(pages.len()),
+        };
+        for (i, page) in pages.iter().enumerate() {
+            index.by_url.entry(page.url.clone()).or_insert(i);
+            index
+                .by_norm
+                .entry(super::model::norm_url(&page.url))
+                .or_default()
+                .push(i);
+        }
+        index
+    }
+}
+
 /// Findings and skips of one audit run.
 #[derive(Default)]
 pub struct AuditContext {
@@ -250,6 +277,8 @@ pub struct AuditContext {
     pub saved_corpus: Option<Value>,
     /// Every crawled page, in scan order.
     pub pages: Vec<Page>,
+    /// Pages by address; see [`AuditContext::page_index`].
+    index: std::sync::Mutex<Option<PageIndex>>,
     /// Thresholds in force.
     pub thresholds: Thresholds,
     /// Findings in the order rules added them.
@@ -582,7 +611,27 @@ impl AuditContext {
 
     /// The index of `url` in `pages` (`ctx.page_by_url[url]`), when the page exists.
     pub fn page_index(&self, url: &str) -> Option<usize> {
-        self.pages.iter().position(|p| p.url == url)
+        self.lookup(|index| index.by_url.get(url).copied())
+    }
+
+    /// The pages whose normalized address is `key`, in page order.
+    pub fn pages_by_norm(&self, key: &str) -> Vec<&Page> {
+        self.lookup(|index| index.by_norm.get(key).cloned().unwrap_or_default())
+            .into_iter()
+            .map(|i| &self.pages[i])
+            .collect()
+    }
+
+    /// Ask the address index, built on first use and again when pages were added.
+    fn lookup<T>(&self, ask: impl FnOnce(&PageIndex) -> T) -> T {
+        let mut slot = self.index.lock().unwrap_or_else(|p| p.into_inner());
+        if slot
+            .as_ref()
+            .is_none_or(|index| index.pages != self.pages.len())
+        {
+            *slot = None;
+        }
+        ask(slot.get_or_insert_with(|| PageIndex::new(&self.pages)))
     }
 
     /// Whether the check already produced findings (`check_id in _fired_ids`).

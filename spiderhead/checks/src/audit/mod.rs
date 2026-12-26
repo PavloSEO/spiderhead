@@ -17,7 +17,7 @@ use serde_json::Value;
 
 pub use aggregate::aggregate;
 pub use context::{AuditContext, Thresholds};
-pub use document::{assemble, audit_v2_parts, finalize, write_audit_v2, AuditDoc, AuditParts};
+pub use document::{assemble, finalize, write_audit_v2, AuditDoc, AuditParts};
 pub use load::{load_pages, scan_run, LoadError, ScanRun};
 pub use model::{norm_url, Group, Issue, Page, SkippedCheck};
 pub use orchestrate::{native_check_ids, run_provider, run_rules, skip_unsupported_set};
@@ -112,6 +112,7 @@ pub fn audit_scan_with(
         rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     // `AnalysisGraph` requires file-backed temporary storage (`_graph_access`).
     con.execute_batch("PRAGMA temp_store=FILE")?;
+    spiderhead_store::scan_artifact::read_ahead(&con)?;
     ctx.scan = Some(con);
     ctx.saved_corpus = spiderhead_store::corpus_derivations::derive(
         ctx.scan.as_ref().ok_or(LoadError::Missing)?,
@@ -161,5 +162,20 @@ pub fn audit_v2_document_with(
     provider: Option<ProviderReader>,
 ) -> Result<document::AuditParts, String> {
     let mut ctx = audit_scan_with(path, provider).map_err(|e| e.to_string())?;
-    document::assemble(&mut ctx, path)
+    document::assemble(&mut ctx)
+}
+
+/// Audit the stored scan and write `<scan>.audit-v2.sqlite` as the findings are made.
+/// `edit` may change the header before it is written; the header comes back.
+pub fn audit_to_companion(
+    path: &std::path::Path,
+    provider: Option<ProviderReader>,
+    edit: impl FnOnce(&mut serde_json::Map<String, serde_json::Value>),
+) -> Result<serde_json::Map<String, serde_json::Value>, String> {
+    let mut ctx = audit_scan_with(path, provider).map_err(|e| e.to_string())?;
+    document::assemble_into(&mut ctx, |mut header, collections| {
+        edit(&mut header);
+        document::write_audit_v2_rows(path, &header, &collections)?;
+        Ok(header)
+    })
 }

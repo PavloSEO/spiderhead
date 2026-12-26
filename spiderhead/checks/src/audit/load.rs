@@ -126,6 +126,7 @@ fn robots_blocked_urls(con: &Connection) -> Result<std::collections::HashSet<Str
 /// Load every page of the scan at `path`, in page order, with its derived verdicts.
 pub fn load_pages(path: &Path) -> Result<Vec<Page>, LoadError> {
     let con = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    spiderhead_store::scan_artifact::read_ahead(&con)?;
     let counts = inlink_counts(&con)?;
     let robots_blocked = robots_blocked_urls(&con)?;
     let mut stmt = con.prepare(

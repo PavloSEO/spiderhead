@@ -979,17 +979,16 @@ fn finish_response(
     // The audit consumes the retained scan and publishes the companion
     // (`_audit_crawl_result` streaming branch): the response embeds only the
     // summary and the three rendering flags, the rows stay in the artifact.
-    let (mut header, collections) = super::provider_evidence::audit_document(Path::new(&scan_text))
-        .map_err(ToolError::Failed)?;
-    // `resumed` is a live CrawlResult field the artifact itself does not
-    // retain; the audit run block records it exactly as the handler knew it.
-    if resumed {
-        if let Some(run) = header.get_mut("run").and_then(Value::as_object_mut) {
-            run.insert("crawl_resumed".into(), json!(true));
+    let header = super::provider_evidence::audit_to_companion(Path::new(&scan_text), |header| {
+        // `resumed` is a live CrawlResult field the artifact itself does not
+        // retain; the audit run block records it exactly as the handler knew it.
+        if resumed {
+            if let Some(run) = header.get_mut("run").and_then(Value::as_object_mut) {
+                run.insert("crawl_resumed".into(), json!(true));
+            }
         }
-    }
-    spiderhead_checks::audit::write_audit_v2(Path::new(&scan_text), &header, &collections)
-        .map_err(ToolError::Failed)?;
+    })
+    .map_err(ToolError::Failed)?;
     let mut answer = response(
         settings,
         &outcome.finish_reason,
