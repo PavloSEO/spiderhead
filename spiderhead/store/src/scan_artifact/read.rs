@@ -359,6 +359,7 @@ fn open_scan_inner(
     require_audit: bool,
     light: bool,
 ) -> Result<(Connection, &'static str), StoreError> {
+    let path = &*crate::site_file::file_of(path);
     let resolved =
         spiderhead_core::filesystem::RealPath::real_path(AsRef::<std::path::Path>::as_ref(path))
             .unwrap_or_else(|_| path.to_path_buf());
