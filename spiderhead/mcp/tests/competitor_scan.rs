@@ -91,6 +91,14 @@ fn scan(root: &Path, revision: i64, run_id: &str) -> Result<Value, String> {
     .map_err(|error| error.to_string())
 }
 
+fn status(root: &Path, run_id: &str) -> Option<Value> {
+    handlers::dispatch(
+        "project_competitors_scan_status",
+        &json!({"directory": root.to_string_lossy(), "run_id": run_id}),
+    )
+    .ok()
+}
+
 #[test]
 fn finished_scans_report_their_pages_and_the_list_shows_them() {
     if !localhost_names_resolve() {
@@ -123,7 +131,14 @@ fn a_cancelled_run_stops_inside_a_site() {
     let run_id = "0b7a1c86-54f5-4a53-9f6e-2b8a4b1f7a02";
     let outcome = std::thread::scope(|scope| {
         let running = scope.spawn(|| scan(&root, revision, run_id));
-        std::thread::sleep(Duration::from_secs(3));
+        // Cancel once the site is being read, however long this machine needs for it.
+        let reading = || {
+            status(&root, run_id)
+                .is_some_and(|run| run["results"][0]["fetched"].as_i64().is_some_and(|n| n > 0))
+        };
+        while !reading() && !running.is_finished() {
+            std::thread::sleep(Duration::from_millis(200));
+        }
         handlers::dispatch(
             "project_competitors_scan_cancel",
             &json!({"directory": root.to_string_lossy(), "run_id": run_id}),
@@ -132,11 +147,7 @@ fn a_cancelled_run_stops_inside_a_site() {
         running.join().expect("scan thread")
     });
     assert_eq!(outcome, Err("competitor scan cancelled".to_owned()));
-    let run = handlers::dispatch(
-        "project_competitors_scan_status",
-        &json!({"directory": root.to_string_lossy(), "run_id": run_id}),
-    )
-    .expect("status");
+    let run = status(&root, run_id).expect("status");
     let site = &run["results"][0];
     assert_eq!(site["state"], json!("interrupted"), "{run}");
     assert!(
