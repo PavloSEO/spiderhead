@@ -163,6 +163,10 @@ impl crate::registry::CommandHandler for Semantics {
                 // The operation documents carry no `ok` key; the reference semantics
                 // CLI exits 0 whenever the runner returned.
                 let _ = result_exit_code(stage, &Value::Null);
+                if execution.result["state"] == "stopped" {
+                    // What was found before is stored; the run itself did not get through.
+                    return Ok(ExitCode::FAILURE);
+                }
                 Ok(ExitCode::SUCCESS)
             }
             Err(error) => {

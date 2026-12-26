@@ -170,6 +170,7 @@ pub fn run(
                     .any(|q| lower.contains(q))
                 {
                     quota_hit = true;
+                    stopped = Some(msg);
                     break;
                 }
                 in_a_row += 1;

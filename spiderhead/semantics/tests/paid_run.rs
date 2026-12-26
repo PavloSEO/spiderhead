@@ -119,6 +119,10 @@ fn an_unreachable_provider_stops_the_run_and_leaves_the_phrases_free() {
         );
     }
     let done = execute_with("collect", &name, &confirmed(10), Some(&live)).unwrap();
+    assert_eq!(
+        done.result["state"], "stopped",
+        "never told as a finished run"
+    );
     let result = &done.result["result"];
     assert!(result["stopped"]
         .as_str()

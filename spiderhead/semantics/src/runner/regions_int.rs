@@ -390,7 +390,7 @@ pub fn execute_with(
                         result: json!({
                             "contract": "spiderhead.semantics.operation.v1",
                             "mode": "write",
-                            "state": "complete",
+                            "state": if summary.get("stopped").is_some() { "stopped" } else { "complete" },
                             "project": project,
                             "stage": stage,
                             "result": summary,
@@ -595,7 +595,7 @@ pub fn run_quiet_with(
     options.confirm_paid = confirm_paid;
     match execute_with(stage, project, &options, providers) {
         Ok(execution) => json!({
-            "ok": true,
+            "ok": execution.result["state"] != json!("stopped"),
             "result": execution.result,
             // The raw stream is captured: each line already ends with \n.
             "logs": execution.logs.concat(),

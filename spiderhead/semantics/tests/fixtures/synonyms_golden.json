@@ -149,7 +149,8 @@
      "added": 3,
      "checked": 5,
      "errors": 2,
-     "blocked": 2
+     "blocked": 2,
+     "stopped": "HTTP 429 quota exhausted"
     },
     "calls": {
      "demand": [
