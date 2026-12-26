@@ -42,4 +42,5 @@ rust_xlsxwriter.workspace = true
 flate2.workspace = true
 spiderhead-golden.workspace = true
 spiderhead-testkit.workspace = true
+spiderhead-testsite.workspace = true
 tempfile.workspace = true

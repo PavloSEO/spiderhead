@@ -1,7 +1,8 @@
-//! Repo automation: `cargo xtask <ci|layers|slices|golden|dist|package|version>`.
+//! Repo automation: `cargo xtask <ci|layers|slices|golden|dist|package|test-site|load|version>`.
 mod dist;
 mod golden;
 mod package;
+mod site;
 mod version;
 
 use serde_json::Value;
@@ -35,6 +36,7 @@ const LAYERS: &[(&str, u8)] = &[
     ("spiderhead-cli", 7),
     ("spiderhead-golden", 7),
     ("spiderhead-testkit", 7),
+    ("spiderhead-testsite", 0),
 ];
 
 fn main() {
@@ -48,10 +50,12 @@ fn main() {
         "golden" => golden::run(&std::env::args().skip(2).collect::<Vec<_>>()),
         "dist" => report(dist::run(&std::env::args().skip(2).collect::<Vec<_>>())),
         "package" => report(package::run(&std::env::args().skip(2).collect::<Vec<_>>())),
+        "test-site" => report(site::serve(&std::env::args().skip(2).collect::<Vec<_>>())),
+        "load" => report(site::load(&std::env::args().skip(2).collect::<Vec<_>>())),
         "version" => report(version::run(&std::env::args().skip(2).collect::<Vec<_>>())),
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci [--quick]|windows-check|layers|slices|rebaseline|golden|dist|package|version>"
+                "usage: cargo xtask <ci [--quick]|windows-check|layers|slices|rebaseline|golden|dist|package|test-site|load|version>"
             );
             false
         }

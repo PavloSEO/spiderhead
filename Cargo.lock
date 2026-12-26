@@ -2716,6 +2716,7 @@ dependencies = [
  "spiderhead-semantics",
  "spiderhead-store",
  "spiderhead-testkit",
+ "spiderhead-testsite",
  "tempfile",
  "thiserror",
 ]
@@ -2865,6 +2866,7 @@ dependencies = [
  "spiderhead-sources",
  "spiderhead-store",
  "spiderhead-testkit",
+ "spiderhead-testsite",
  "tempfile",
  "thiserror",
  "tokio",
@@ -3115,6 +3117,10 @@ dependencies = [
  "toml",
  "zstd",
 ]
+
+[[package]]
+name = "spiderhead-testsite"
+version = "0.10.0"
 
 [[package]]
 name = "stable_deref_trait"
@@ -3999,6 +4005,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "spiderhead-golden",
+ "spiderhead-testsite",
  "toml",
  "zstd",
 ]

@@ -41,3 +41,4 @@ spiderhead-testkit.workspace = true
 spiderhead-store.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
+spiderhead-testsite.workspace = true

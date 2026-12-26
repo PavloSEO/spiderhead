@@ -1259,11 +1259,16 @@ async fn crawl_pages(
                 context.push(inventory.as_object().cloned().unwrap_or_default());
             }
 
+            let forms = fetched
+                .parsed
+                .as_ref()
+                .map(|page| support::form_rows(page, &lease.url))
+                .unwrap_or_default();
             let commit = PageCommit {
                 lease: Some(lease),
                 record: fetched.record,
                 links,
-                forms: Vec::new(),
+                forms,
                 decisions,
                 discovered: Vec::new(),
                 query_reservations: Vec::new(),

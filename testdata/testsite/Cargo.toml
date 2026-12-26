@@ -1,0 +1,6 @@
+[package]
+name = "spiderhead-testsite"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sites on localhost with known defects, any number of pages and a chosen server behaviour."

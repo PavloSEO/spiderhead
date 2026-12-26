@@ -619,6 +619,24 @@ pub fn bin_load_delay(rate: f64) -> f64 {
     }
 }
 
+/// The forms of a page as the scan stores them.
+pub(super) fn form_rows(
+    page: &spiderhead_parse::models::ParsedPage,
+    url: &str,
+) -> Vec<Map<String, Value>> {
+    page.forms
+        .iter()
+        .map(|form| {
+            Map::from_iter([
+                ("page".to_owned(), json!(url)),
+                ("method".to_owned(), json!(form.method)),
+                ("action".to_owned(), json!(form.action)),
+                ("has_password".to_owned(), json!(form.has_password)),
+            ])
+        })
+        .collect()
+}
+
 /// The browser of one run and what it achieved; idle unless `rendering.mode = js`.
 pub(super) struct Rendering {
     renderer: Option<spiderhead_render::Renderer>,
