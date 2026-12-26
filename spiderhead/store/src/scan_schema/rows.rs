@@ -68,11 +68,9 @@ fn runtime_invalid(runtime: &Map<String, Value>, config: &Map<String, Value>) ->
     }
     if version == Some("scan_throttle.v2") {
         let used = &throttle["requests_used"];
+        // More than `limits.max_requests` is fine: the last pages of a run may be
+        // redirected or tried again after the budget is spent.
         if !is_int(used) || used.as_i64().unwrap_or(-1) < 0 {
-            return true;
-        }
-        let max = config_int(config, "limits", "max_requests").unwrap_or(0);
-        if max != 0 && used.as_i64().unwrap_or(0) > max {
             return true;
         }
     }

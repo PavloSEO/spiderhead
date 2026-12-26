@@ -42,7 +42,7 @@ fn page_budget_derives_the_request_budget_and_no_time_budget() {
     };
     let mut settings = load(&input, &IsolatedHost).expect("load");
     bind_budgets_to_page_budget(&mut settings, &set_of(&["limits.max_urls"]));
-    assert_eq!(settings.pointer("/limits/max_requests"), Some(&json!(900)));
+    assert_eq!(settings.pointer("/limits/max_requests"), Some(&json!(1900)));
     assert_eq!(
         settings.pointer("/limits/max_crawl_seconds"),
         Some(&json!(0))

@@ -27,6 +27,9 @@ pub const MAX_MATERIALIZED_URLS: u64 = 50_000;
 pub const MAX_REQUESTS_CEILING: u64 = 2_000_000;
 /// Page-budget ratio: requests implied per page when only `max_urls` is stated.
 pub const BUDGET_REQUESTS_PER_PAGE: u64 = 3;
+/// Added to that budget: the sitemaps of a site are read whatever the number of pages,
+/// and a few pages were lost to them when the budget had no room of its own for it.
+pub const BUDGET_REQUESTS_FOR_SITEMAPS: u64 = 1_000;
 
 static DEFAULTS: OnceLock<Value> = OnceLock::new();
 

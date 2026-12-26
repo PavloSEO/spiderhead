@@ -21,7 +21,8 @@ use crate::envvar::read_env_named;
 use crate::finding_exclusions::validate_rules;
 use crate::host::Host;
 use crate::settings_data::{
-    self, BUDGET_REQUESTS_PER_PAGE, MAX_MATERIALIZED_URLS, MAX_REQUESTS_CEILING, MAX_URLS_CEILING,
+    self, BUDGET_REQUESTS_FOR_SITEMAPS, BUDGET_REQUESTS_PER_PAGE, MAX_MATERIALIZED_URLS,
+    MAX_REQUESTS_CEILING, MAX_URLS_CEILING,
 };
 
 pub use report::{
@@ -224,7 +225,8 @@ pub fn bind_budgets_to_page_budget(settings: &mut Value, explicit: &BTreeSet<Str
     let default_requests = defaults.pointer("/limits/max_requests").cloned();
     let current_requests = settings.pointer("/limits/max_requests").cloned();
     if !explicit.contains("limits.max_requests") && current_requests == default_requests {
-        let value = (BUDGET_REQUESTS_PER_PAGE * pages).min(MAX_REQUESTS_CEILING);
+        let value = (BUDGET_REQUESTS_PER_PAGE * pages + BUDGET_REQUESTS_FOR_SITEMAPS)
+            .min(MAX_REQUESTS_CEILING);
         set_path(settings, "limits.max_requests", Value::from(value));
     }
 }
