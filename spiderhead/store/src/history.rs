@@ -18,6 +18,7 @@ use crate::audit_v2::audit_v2_path;
 use crate::error::StoreError;
 use crate::link_context::cell_value;
 use crate::scan_artifact::{expected, APPLICATION_ID, MAX_RECORD_BYTES, USER_VERSION};
+use crate::site_file::SiteFile;
 
 /// Table columns exposed by `inspect_scan`, keyed by table name.
 pub const TABLE_COLUMNS: &[(&str, &str)] = &[
@@ -566,8 +567,13 @@ pub fn directory(directory: &Path) -> Result<PathBuf, StoreError> {
     Ok(root)
 }
 
-/// Scan metadata of every `*.sqlite` file in a directory, newest first, with per-file errors.
+/// Every scan of a directory, newest first, with per-file errors: its `*.sqlite` files and,
+/// for the `scans/` of a project, the scans that live in `site/scans.sqlite`.
 pub fn catalog(directory_path: &Path) -> Result<(Records, Records), StoreError> {
+    scans_of(directory_path, true)
+}
+
+fn scans_of(directory_path: &Path, stored: bool) -> Result<(Records, Records), StoreError> {
     let mut root = directory(directory_path)?;
     if root.file_name().is_none_or(|n| n != "scans")
         && root.join("project.json").is_file()
@@ -617,6 +623,26 @@ pub fn catalog(directory_path: &Path) -> Result<(Records, Records), StoreError> 
                 }
                 items.push(item);
             }
+        }
+    }
+    let site = root.join("..").join("site").join("scans.sqlite");
+    if stored && root.ends_with("scans") && site.is_file() && SiteFile::is_site_file(&site) {
+        let files: std::collections::HashSet<String> = items
+            .iter()
+            .filter_map(|item| item["uuid"].as_str().map(str::to_owned))
+            .collect();
+        for item in SiteFile::open(&site)?.history(&root)? {
+            if item["uuid"]
+                .as_str()
+                .is_some_and(|uuid| files.contains(uuid))
+            {
+                continue;
+            }
+            used += python_json(&Value::Object(item.clone())).len();
+            if used > CATALOG_BYTE_LIMIT {
+                return Err(scan_error("scan history metadata exceeds 64 MiB"));
+            }
+            items.push(item);
         }
     }
     items.sort_by(|a, b| {
@@ -1050,7 +1076,7 @@ pub fn prune_preview(
     check_policy(older_than_days, keep_newest)?;
     let root = directory(directory_path)?;
     let info = path_identity(&root)?;
-    let (items, errors) = catalog(&root)?;
+    let (items, errors) = scans_of(&root, false)?;
     let mut candidates = Vec::new();
     for item in eligible(&items, older_than_days, keep_newest)? {
         if !lock_is_active(Path::new(item["path"].as_str().unwrap_or("")))? {

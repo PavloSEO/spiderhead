@@ -59,7 +59,25 @@ fn a_scan_moved_into_the_site_file_answers_to_its_old_path() {
     let before = dispatch("scan_inspect", &args).unwrap();
     let site = project.path().join("site").join("scans.sqlite");
     run(json!({"file": site, "action": "add", "scan": scan})).unwrap();
+    let history = || {
+        dispatch(
+            "scan_list",
+            &json!({"directory": project.path().join("scans")}),
+        )
+        .unwrap()
+    };
+    let on_disk = history();
+    assert_eq!(on_disk["total"], 1, "a scan in both places is one scan");
     std::fs::remove_file(&scan).unwrap();
+    let stored = history();
+    assert_eq!(stored["total"], 1, "{stored}");
+    for field in ["uuid", "path", "lifecycle", "start_url"] {
+        assert_eq!(
+            stored["items"][0][field], on_disk["items"][0][field],
+            "{field}"
+        );
+    }
+    assert_eq!(stored["items"][0]["site_scan"], 1);
     let after = dispatch("scan_inspect", &args).unwrap();
     assert_eq!(after["rows"], before["rows"]);
 }

@@ -15,6 +15,7 @@ use std::time::Duration;
 
 use rusqlite::types::{ToSqlOutput, Value};
 use rusqlite::{params, params_from_iter, Connection, OpenFlags, OptionalExtension};
+use serde_json::{Map, Value as Json};
 use sha2::{Digest, Sha256};
 
 use crate::audit_v2::audit_v2_path;
@@ -33,7 +34,7 @@ CREATE TABLE scans (
   start_url TEXT NOT NULL, started_at TEXT NOT NULL, finished_at TEXT, state TEXT NOT NULL,
   pages INTEGER NOT NULL, issues INTEGER, name TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '', pinned INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0,1)),
-  file_name TEXT NOT NULL, file_bytes INTEGER NOT NULL, added_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')));
+  file_name TEXT NOT NULL, history_json TEXT, file_bytes INTEGER NOT NULL, added_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')));
 CREATE TABLE parts (
   scan_no INTEGER NOT NULL, part TEXT NOT NULL CHECK (part IN ('scan','audit')),
   application_id INTEGER NOT NULL, user_version INTEGER NOT NULL, page_size INTEGER NOT NULL,
@@ -216,6 +217,34 @@ impl SiteFile {
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
+    /// The history record of every scan, as [`crate::history::metadata`] gave it for the file
+    /// in `folder`, with the scan's number here. The newest scan of a name owns its old path.
+    pub fn history(&self, folder: &Path) -> Result<Vec<Map<String, Json>>, StoreError> {
+        let mut read = self.con.prepare(
+            "SELECT scan_no, file_name, pinned, history_json FROM scans \
+             WHERE history_json IS NOT NULL ORDER BY scan_no DESC",
+        )?;
+        let mut rows = read.query([])?;
+        let mut names = std::collections::HashSet::new();
+        let mut all = Vec::new();
+        while let Some(row) = rows.next()? {
+            let (number, name): (i64, String) = (row.get(0)?, row.get(1)?);
+            let mut record: Map<String, Json> = serde_json::from_str(&row.get::<_, String>(3)?)?;
+            let path = if names.insert(name.clone()) {
+                folder.join(name).display().to_string()
+            } else {
+                format!("{}#{number}", self.path.display())
+            };
+            record.insert("path".into(), path.into());
+            record.insert("site_scan".into(), number.into());
+            if row.get(2)? {
+                record.insert("pinned".into(), true.into());
+            }
+            all.push(record);
+        }
+        Ok(all)
+    }
+
     /// Scans that a clean-up would delete, oldest first: not pinned, finished or stopped,
     /// beyond the `keep_newest` latest and, when given, older than `older_than_days`.
     pub fn deletable(
@@ -356,6 +385,11 @@ fn register(
     let size = |path: &Path| std::fs::metadata(path).map_or(0, |file| file.len() as i64);
     let bytes = size(path) + size(&audit_v2_path(path));
     let name = path.file_name().unwrap_or_default().to_string_lossy();
+    // What the scan history says about the file; the history shows it once the file is gone.
+    let history = crate::history::metadata(path)
+        .ok()
+        .map(|record| serde_json::to_string(&record))
+        .transpose()?;
     let known: Option<i64> = site
         .query_row(
             "SELECT scan_no FROM scans WHERE scan_uuid=?1",
@@ -367,16 +401,16 @@ fn register(
         clear(site, no)?;
         site.execute(
             "UPDATE scans SET start_url=?2, started_at=?3, finished_at=?4, state=?5, pages=?6, \
-             issues=?7, file_bytes=?8, file_name=?9, \
+             issues=?7, file_bytes=?8, file_name=?9, history_json=?10, \
              added_at=strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE scan_no=?1",
-            params![no, start_url, started, finished, state, pages, issues, bytes, name],
+            params![no, start_url, started, finished, state, pages, issues, bytes, name, history],
         )?;
         return Ok(no);
     }
     site.execute(
         "INSERT INTO scans(scan_uuid, start_url, started_at, finished_at, state, pages, issues, \
-         file_bytes, file_name) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)",
-        params![uuid, start_url, started, finished, state, pages, issues, bytes, name],
+         file_bytes, file_name, history_json) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
+        params![uuid, start_url, started, finished, state, pages, issues, bytes, name, history],
     )?;
     Ok(site.last_insert_rowid())
 }
