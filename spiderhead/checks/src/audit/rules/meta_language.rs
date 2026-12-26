@@ -1,11 +1,15 @@
-//! `META_LANGUAGE_MISMATCH`: a title or description written in another language
-//! than the page declares, judged by script.
+//! `META_LANGUAGE_MISMATCH`: a title, a description or a part of the text written in another
+//! language than the page declares. Titles and descriptions are too short for more than a look
+//! at their script; the paragraphs of the text are told apart by their words.
 
 use std::collections::HashMap;
 
-use serde_json::Value;
+use indexmap::IndexMap;
+use serde_json::{Map, Value};
 
 use super::details;
+use super::heuristics::stored_html;
+use super::text_language::written;
 use crate::audit::AuditContext;
 
 const CHECK: &str = "META_LANGUAGE_MISMATCH";
@@ -17,9 +21,13 @@ const FOREIGN_SHARE: f64 = 0.6;
 const SHARED_TEXT_SHARE: f64 = 0.2;
 /// Latin words that make a description on a non-Latin page untranslated.
 const MIN_LATIN_WORDS: usize = 5;
+/// Share of the text in another language below which it is an odd line.
+const MIN_TEXT_SHARE: f64 = 0.02;
+/// Characters of that text shown in a finding.
+const SAMPLE_CHARS: usize = 200;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-enum Script {
+pub(super) enum Script {
     Latin,
     Cyrillic,
     Greek,
@@ -36,7 +44,7 @@ enum Script {
 
 use Script::*;
 
-fn script_of(c: char) -> Option<Script> {
+pub(super) fn script_of(c: char) -> Option<Script> {
     Some(match c {
         '\u{0370}'..='\u{03FF}' | '\u{1F00}'..='\u{1FFF}' => Greek,
         '\u{0400}'..='\u{052F}' => Cyrillic,
@@ -57,7 +65,7 @@ fn script_of(c: char) -> Option<Script> {
 
 /// Scripts a language is written in; `None` for a language this check does not judge,
 /// including those with more than one official script.
-fn scripts_of(language: &str) -> Option<&'static [Script]> {
+pub(super) fn scripts_of(language: &str) -> Option<&'static [Script]> {
     Some(match language {
         "en" | "es" | "pt" | "fr" | "de" | "it" | "nl" | "pl" | "cs" | "sk" | "sl" | "hr"
         | "ro" | "hu" | "fi" | "sv" | "da" | "no" | "nb" | "nn" | "et" | "lv" | "lt" | "tr"
@@ -138,10 +146,84 @@ fn page_languages(ctx: &AuditContext) -> HashMap<String, String> {
 /// `META_LANGUAGE_MISMATCH` over the indexable pages of a native scan.
 pub fn check_meta_language(ctx: &mut AuditContext) {
     let languages = page_languages(ctx);
-    judge(ctx, &languages);
+    let mut found = judge(ctx, &languages);
+    found.extend(judge_text(ctx, &languages));
+    report(ctx, found);
 }
 
-fn judge(ctx: &mut AuditContext, languages: &HashMap<String, String>) {
+/// What was found on a page, by its address.
+type Found = Vec<(String, Map<String, Value>)>;
+
+/// One finding for a page: an audit keeps one per check and address, so what else was found
+/// there goes into `also`.
+fn report(ctx: &mut AuditContext, found: Found) {
+    let mut pages: IndexMap<String, Map<String, Value>> = IndexMap::new();
+    for (url, detail) in found {
+        match pages.get_mut(&url) {
+            None => {
+                pages.insert(url, detail);
+            }
+            Some(first) => {
+                let also = first
+                    .entry("also")
+                    .or_insert_with(|| Value::Array(Vec::new()));
+                if let Some(list) = also.as_array_mut() {
+                    list.push(Value::Object(detail));
+                }
+            }
+        }
+    }
+    for (url, detail) in pages {
+        ctx.add(CHECK, Some(&url), detail);
+    }
+}
+
+/// Paragraphs of the stored page in another language than the one it declares.
+fn judge_text(ctx: &mut AuditContext, languages: &HashMap<String, String>) -> Found {
+    let (mut found, mut unread, mut last_reason) = (Vec::new(), 0usize, String::new());
+    for i in ctx.indexable_html_pages() {
+        let url = &ctx.pages[i].url;
+        let Some(language) = languages.get(url).filter(|l| scripts_of(l).is_some()) else {
+            continue;
+        };
+        let html = match stored_html(ctx, url) {
+            Ok(html) => html,
+            Err(reason) => {
+                unread += 1;
+                last_reason = reason;
+                continue;
+            }
+        };
+        let Some(page) = written(&html, language) else {
+            continue;
+        };
+        let Some((text, other)) = page.sample else {
+            continue;
+        };
+        let share = page.foreign as f64 / page.letters as f64;
+        if share < MIN_TEXT_SHARE {
+            continue;
+        }
+        let sample: String = text.chars().take(SAMPLE_CHARS).collect();
+        let detail = details([
+            ("field", Value::from("text")),
+            ("text", Value::from(sample)),
+            ("page_language", Value::from(language.as_str())),
+            ("text_language", Value::from(other)),
+            ("share_percent", Value::from((share * 100.0).round() as i64)),
+        ]);
+        found.push((url.clone(), detail));
+    }
+    if unread > 0 {
+        ctx.skip(
+            CHECK,
+            &format!("the text of {unread} pages was not read: {last_reason}"),
+        );
+    }
+    found
+}
+
+fn judge(ctx: &mut AuditContext, languages: &HashMap<String, String>) -> Found {
     let pages: Vec<(usize, &str, &'static [Script])> = ctx
         .indexable_html_pages()
         .into_iter()
@@ -155,7 +237,7 @@ fn judge(ctx: &mut AuditContext, languages: &HashMap<String, String>) {
             CHECK,
             "no page declares a language this check can tell apart by script (native crawl only)",
         );
-        return;
+        return Vec::new();
     }
     let mut found = Vec::new();
     for field in ["title", "meta_description"] {
@@ -198,9 +280,7 @@ fn judge(ctx: &mut AuditContext, languages: &HashMap<String, String>) {
             found.push((page.url.clone(), detail));
         }
     }
-    for (url, detail) in found {
-        ctx.add(CHECK, Some(&url), detail);
-    }
+    found
 }
 
 #[cfg(test)]
@@ -229,7 +309,8 @@ mod tests {
             .map(|(url, language, ..)| ((*url).to_owned(), (*language).to_owned()))
             .collect();
         let mut ctx = AuditContext::new(pages);
-        judge(&mut ctx, &languages);
+        let found = judge(&mut ctx, &languages);
+        report(&mut ctx, found);
         ctx.issues
             .recent()
             .iter()
