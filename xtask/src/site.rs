@@ -1,7 +1,7 @@
 //! `test-site` serves sites with known defects; `load` crawls many of them at once.
 
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
 use spiderhead_testsite::{Options, Site};
@@ -88,6 +88,7 @@ pub fn load(args: &[String]) -> Result<(), String> {
         .map_or_else(|| PathBuf::from("target/release/spiderhead"), PathBuf::from);
     let rate = number(&args, "--rate", 0)?;
     let pages = number(&args, "--pages", 100)?;
+    let rendering = number(&args, "--render", 0)? > 0;
     let work = std::env::temp_dir().join(format!("spiderhead-load-{}", std::process::id()));
     std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
     let started = Instant::now();
@@ -102,11 +103,14 @@ pub fn load(args: &[String]) -> Result<(), String> {
         } else {
             command.args(["--max-urls-per-second", &rate.to_string()]);
         }
-        if number(&args, "--render", 0)? > 0 {
+        if rendering {
             command.args(["--set", "rendering.mode=js"]);
         }
         let child = command
-            .stdout(Stdio::null())
+            .stdout(
+                std::fs::File::create(work.join(format!("site-{n}.json")))
+                    .map_err(|e| e.to_string())?,
+            )
             .stderr(
                 std::fs::File::create(work.join(format!("site-{n}.log")))
                     .map_err(|e| e.to_string())?,
@@ -158,6 +162,20 @@ pub fn load(args: &[String]) -> Result<(), String> {
         served as f64 / seconds,
         disk / 1_048_576
     );
+    if rendering {
+        let count = |key: &str| -> u64 {
+            (0..runs.len())
+                .filter_map(|n| std::fs::read(work.join(format!("site-{n}.json"))).ok())
+                .filter_map(|text| serde_json::from_slice::<serde_json::Value>(&text).ok())
+                .filter_map(|answer| answer["rendering"][key].as_u64())
+                .sum()
+        };
+        println!(
+            "browsers: {} pages rendered, {} not",
+            count("pages_rendered"),
+            count("pages_failed")
+        );
+    }
     // Every page is reachable, so fewer requests than pages means that pages were lost.
     let short = sites
         .iter()
