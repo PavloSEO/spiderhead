@@ -131,6 +131,9 @@ pub struct CrawlOutcome {
     /// Operator control action (`pause` | `stop`) that ended the run at a
     /// batch boundary; `None` for every other end state.
     pub control_action: Option<String>,
+    /// JavaScript rendering of the run: pages rendered and failed, with the first
+    /// error; `None` when the run did not render.
+    pub rendering: Option<Value>,
 }
 
 struct RobotsState {
@@ -351,6 +354,7 @@ pub async fn crawl_site(
             robots_blocked_reasons: Map::new(),
             max_depth_reached: 0,
             control_action: None,
+            rendering: None,
         });
     }
     let enforcement_group = robots::rules_for(&robots_state.groups, &robots_token);
@@ -410,6 +414,7 @@ pub async fn crawl_site(
                 robots_blocked_reasons: Map::new(),
                 max_depth_reached: 0,
                 control_action: None,
+                rendering: None,
             });
         }
     }
@@ -697,9 +702,41 @@ impl Emission<'_> {
     }
 }
 
-/// The BFS fetch loop; split out so the fresh/resume setup reads plainly.
+/// [`crawl_pages`] with the browser of a JavaScript run, closed however the run ends.
 #[allow(clippy::too_many_arguments)]
 async fn crawl_loop(
+    scan: &mut NativeScan,
+    options: &CrawlOptions,
+    scope: Scope,
+    throttle: Throttle,
+    start_instant: Instant,
+    enforcement_group: robots::RobotsGroup,
+    robots_token: &str,
+    no_discovery: bool,
+) -> Result<CrawlOutcome, String> {
+    let rendering = support::Rendering::new(&options.config);
+    let outcome = crawl_pages(
+        scan,
+        options,
+        scope,
+        throttle,
+        start_instant,
+        enforcement_group,
+        robots_token,
+        no_discovery,
+        &rendering,
+    )
+    .await;
+    let rendering = rendering.finish().await;
+    outcome.map(|outcome| CrawlOutcome {
+        rendering,
+        ..outcome
+    })
+}
+
+/// The BFS fetch loop; split out so the fresh/resume setup reads plainly.
+#[allow(clippy::too_many_arguments)]
+async fn crawl_pages(
     scan: &mut NativeScan,
     options: &CrawlOptions,
     mut scope: Scope,
@@ -708,6 +745,7 @@ async fn crawl_loop(
     enforcement_group: robots::RobotsGroup,
     robots_token: &str,
     no_discovery: bool,
+    rendering: &support::Rendering,
 ) -> Result<CrawlOutcome, String> {
     // robots.txt is per origin: the start origin's rules come from the run's
     // robots summary; any other in-scope origin (a subdomain, the other scheme)
@@ -743,7 +781,6 @@ async fn crawl_loop(
     let mut finish_reason = "finished".to_string();
     let mut stopped_reason = String::new();
     let mut interrupted = false;
-    let render_js = support::render_mode_is_js(&options.config);
     let graph_v2 = scan
         .con()
         .query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
@@ -947,16 +984,20 @@ async fn crawl_loop(
         }))
         .await;
         throttle = shared.into_inner().unwrap_or_else(|p| p.into_inner());
+        // The page rows, links and evidence below describe the rendered DOM; the
+        // stored document keeps the `static` representation label.
+        let results = futures::future::join_all(
+            ready
+                .iter()
+                .zip(results)
+                .map(|((lease, _), fetched)| rendering.apply(fetched, &lease.url, options)),
+        )
+        .await;
 
         for (index, ((lease, _), mut fetched)) in ready.into_iter().zip(results).enumerate() {
             fetched
                 .record
                 .insert("crawl_depth".into(), json!(lease.depth));
-            if render_js {
-                // The page row, links and evidence below describe the rendered DOM;
-                // the stored document keeps the `static` representation label.
-                support::render_into(&mut fetched, &lease.url, options).await;
-            }
 
             // Circuit breakers, folded in queue order.
             if throttle.should_stop_timeouts() {
@@ -1285,6 +1326,7 @@ async fn crawl_loop(
             robots_blocked_reasons,
             max_depth_reached,
             control_action: None,
+            rendering: None,
         });
     }
 
@@ -1329,6 +1371,7 @@ async fn crawl_loop(
         robots_blocked_reasons,
         max_depth_reached,
         control_action: None,
+        rendering: None,
     })
 }
 
@@ -1370,6 +1413,7 @@ fn control_stop(
         robots_blocked_reasons,
         max_depth_reached,
         control_action: Some(action.to_string()),
+        rendering: None,
     })
 }
 
