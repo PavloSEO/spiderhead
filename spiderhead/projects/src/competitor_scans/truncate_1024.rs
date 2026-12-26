@@ -450,6 +450,10 @@ pub(super) fn execute_site(
     } else {
         "completed"
     };
+    // Without a total the last progress count stays.
+    if let Some(fetched) = result.get("urls_collected") {
+        site_update(root, shared, index, &[("fetched", fetched.clone())]);
+    }
     site_update(
         root,
         shared,

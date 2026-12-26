@@ -3,7 +3,9 @@
 //! collecting a site into a SQLite scan artifact, auditing the retained
 //! graph, and answering the operation document the CLI prints.
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Map, Value};
@@ -56,6 +58,51 @@ const ACCEPTED: [&str; 22] = [
 /// `observer_run_id` is consumed by the project route only, so it refuses
 /// separately on the plain route.
 const UNCARRIED: [&str; 1] = ["out_dir"];
+
+/// Counts of a crawl another thread follows, and its request to stop.
+#[derive(Default)]
+pub(super) struct SiteWatch {
+    fetched: AtomicI64,
+    queued: AtomicI64,
+    stop: AtomicBool,
+}
+
+impl SiteWatch {
+    /// `(fetched, queued)` at the last batch.
+    pub(super) fn counts(&self) -> (i64, i64) {
+        (
+            self.fetched.load(Ordering::Relaxed),
+            self.queued.load(Ordering::Relaxed),
+        )
+    }
+
+    /// Park the crawl at its next batch.
+    pub(super) fn stop(&self) {
+        self.stop.store(true, Ordering::Relaxed);
+    }
+
+    fn observe(&self, counts: &Value) -> Result<(), String> {
+        for (slot, name) in [(&self.fetched, "fetched"), (&self.queued, "queued")] {
+            slot.store(counts[name].as_i64().unwrap_or(0), Ordering::Relaxed);
+        }
+        if self.stop.load(Ordering::Relaxed) {
+            return Err("stop".to_owned());
+        }
+        Ok(())
+    }
+}
+
+thread_local! {
+    static SITE_WATCH: RefCell<Option<Arc<SiteWatch>>> = const { RefCell::new(None) };
+}
+
+/// [`crawl_site`] followed by `watch` for as long as it runs on this thread.
+pub(super) fn crawl_site_watched(args: &Value, watch: Arc<SiteWatch>) -> Result<Value, ToolError> {
+    SITE_WATCH.with(|slot| *slot.borrow_mut() = Some(watch));
+    let result = crawl_site(args);
+    SITE_WATCH.with(|slot| slot.borrow_mut().take());
+    result
+}
 
 /// `crawl_site`: crawl a start URL into a native scan artifact, then audit it.
 ///
@@ -893,6 +940,16 @@ fn crawl_scan(
         })));
         options.request_gate = Some(project.request_gate.clone());
     }
+    if let Some(watch) = SITE_WATCH.with(|watch| watch.borrow().clone()) {
+        let inner = options.on_batch.take();
+        options.on_batch = Some(Arc::new(Mutex::new(move |counts: &Value| {
+            watch.observe(counts)?;
+            match &inner {
+                Some(hook) => hook.lock().map_err(|_| "batch hook poisoned".to_string())?(counts),
+                None => Ok(BatchControl::default()),
+            }
+        })));
+    }
     let outcome = tokio::runtime::Runtime::new()
         .map_err(|e| ToolError::Failed(e.to_string()))?
         .block_on(spider::crawl_site(&mut scan, &options))
@@ -1333,13 +1390,13 @@ fn spider_options(
             .unwrap_or(4) as u32,
         max_urls: get(limits, "max_urls")
             .and_then(Value::as_i64)
-            .unwrap_or(50_000),
+            .unwrap_or(500_000),
         max_depth: get(limits, "max_depth")
             .and_then(Value::as_i64)
-            .unwrap_or(5),
+            .unwrap_or(-1),
         max_requests: get(limits, "max_requests")
             .and_then(Value::as_i64)
-            .unwrap_or(200_000),
+            .unwrap_or(2_000_000),
         max_crawl_seconds: get(limits, "max_crawl_seconds")
             .and_then(Value::as_f64)
             .unwrap_or(400.0),

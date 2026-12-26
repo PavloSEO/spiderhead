@@ -51,17 +51,17 @@ pub const DEFAULTS_JSON: &str = r#"{
     "resolve_canonical_destination": false
   },
   "limits": {
-    "max_urls": 50000,
-    "max_depth": 5,
+    "max_urls": 500000,
+    "max_depth": -1,
     "max_query_variants_per_path": 5,
     "max_response_bytes": 5242880,
     "max_url_length": 2000,
     "max_crawl_seconds": 0,
-    "max_requests": 200000
+    "max_requests": 2000000
   },
   "external_checks": {
-    "max_targets": 100,
-    "max_hosts": 20,
+    "max_targets": 10000,
+    "max_hosts": 2000,
     "max_requests": 0,
     "max_depth": 0,
     "max_redirects": 5
@@ -116,7 +116,7 @@ pub const DEFAULTS_JSON: &str = r#"{
   },
   "resources": {
     "fetch": false,
-    "max_requests": 200000,
+    "max_requests": 2000000,
     "max_response_bytes": 5242880,
     "graph": {
       "max_requests": 2000,
@@ -148,7 +148,7 @@ pub const DEFAULTS_JSON: &str = r#"{
     "capacity_profile": "stable",
     "body_mode": "captured_entity_bytes",
     "max_body_bytes": 5242880,
-    "max_body_store_bytes": 10737418240,
+    "max_body_store_bytes": 107374182400,
     "min_free_bytes": 1073741824,
     "history_warning_bytes": 21474836480
   },

@@ -1,7 +1,7 @@
 {
  "cli": {
   "files": {
-   "a.warc": "sha256:2ce62e5561ddd7426e60d85058524313451400b792bbe0226e4e9d10961b55d2"
+   "a.warc": "sha256:06e438f48d15ca044f6065c3e0dc74940a1bf88e266c60f7ca3b0382b2a9b126"
   },
   "steps": [
    {
@@ -13,7 +13,7 @@
  },
  "mcp": {
   "files": {
-   "a.warc": "sha256:2ce62e5561ddd7426e60d85058524313451400b792bbe0226e4e9d10961b55d2"
+   "a.warc": "sha256:06e438f48d15ca044f6065c3e0dc74940a1bf88e266c60f7ca3b0382b2a9b126"
   },
   "steps": [
    {

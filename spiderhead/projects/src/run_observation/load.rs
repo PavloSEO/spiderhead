@@ -101,7 +101,7 @@ pub fn optimistic_write<T>(
     unreachable!("optimistic_write loop bounds its attempts")
 }
 
-/// `_owner_busy`: a running record whose controller may still be alive blocks a new scan.
+/// `_owner_busy`: the controller of a running record may still be alive.
 pub(super) fn owner_busy(run: &Value) -> bool {
     let state = runtime_state(
         run["controller_pid"].as_i64(),
@@ -194,10 +194,17 @@ pub fn start(
                 "observer run ID already exists in this project",
             ));
         }
+        // Runs share the pace of their host, so any number may go at once; only one
+        // may write a given scan file.
+        let artifact = json!(relative_artifact(&root, artifact)?);
         for item in document["runs"].as_array().unwrap() {
-            if item["state"].as_str() == Some("running") && owner_busy(item) {
+            if item["state"].as_str() == Some("running")
+                && !artifact.is_null()
+                && item["artifact"] == artifact
+                && owner_busy(item)
+            {
                 return Err(crate::error::value(format!(
-                    "project busy; owner={} pid={}",
+                    "scan file busy; owner={} pid={}",
                     item["id"].as_str().unwrap_or_default(),
                     item["controller_pid"].as_i64().unwrap_or_default()
                 )));
@@ -240,7 +247,7 @@ pub fn start(
                 "origin": origin,
                 "aggregate_max_requests_per_second": aggregate_max_requests_per_second,
             },
-            "artifact": relative_artifact(&root, artifact)?,
+            "artifact": artifact,
             "counters": Value::Object(counter_fields),
             "finish_reason": null,
             "events": [],

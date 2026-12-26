@@ -699,6 +699,10 @@ fn fingerprint_matches_golden_differential_table() {
         &json!({
             "sitemaps": {"auto_discover": false},
             "speed": {"min_delay_seconds": 0.5, "concurrency": 1},
+            "limits": {"max_urls": 50_000, "max_depth": 5, "max_requests": 200_000},
+            "external_checks": {"max_targets": 100, "max_hosts": 20},
+            "resources": {"max_requests": 200_000},
+            "storage": {"max_body_store_bytes": 10_737_418_240_i64},
         }),
     );
     for row in rows {

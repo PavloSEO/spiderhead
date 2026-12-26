@@ -11889,7 +11889,7 @@
       "type": "boolean"
      },
      "concurrency": {
-      "default": 3,
+      "default": 20,
       "title": "Concurrency",
       "type": "integer"
      },

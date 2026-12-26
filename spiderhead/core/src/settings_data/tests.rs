@@ -59,7 +59,7 @@ fn ceiling_is_the_documented_one_million() {
 fn stable_ceilings_have_their_documented_values() {
     assert_eq!(MAX_URLS_CEILING, 1_000_000);
     assert_eq!(MAX_REQUESTS_CEILING, 2_000_000);
-    assert_eq!(defaults()["limits"]["max_urls"], 50_000);
+    assert_eq!(defaults()["limits"]["max_urls"], 500_000);
 }
 
 // Checks membership in the results-affecting list.

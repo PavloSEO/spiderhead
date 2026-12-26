@@ -2,7 +2,7 @@
  {
   "expect": [
    {
-    "ok": "/private<DIR>"
+    "ok": "<DIR>"
    },
    {
     "error": "ValueError: directory must be an existing non-symlink directory"
@@ -11,7 +11,7 @@
     "ok": null
    },
    {
-    "ok": "/private<DIR>/adir"
+    "ok": "<DIR>/adir"
    },
    {
     "error": "ValueError: directory must be an existing non-symlink directory"
@@ -184,7 +184,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -230,7 +230,7 @@
       "template_references": [],
       "version": 1
      },
-     "root": "/private<DIR>/proj"
+     "root": "<DIR>/proj"
     }
    },
    {
@@ -240,7 +240,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -271,7 +271,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -424,7 +424,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -455,7 +455,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -489,7 +489,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -654,7 +654,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -863,7 +863,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -913,7 +913,7 @@
       "template_references": [],
       "version": 1
      },
-     "root": "/private<DIR>/proj"
+     "root": "<DIR>/proj"
     }
    },
    {
@@ -939,7 +939,7 @@
       "template_references": [],
       "version": 1
      },
-     "root": "/private<DIR>/proj"
+     "root": "<DIR>/proj"
     }
    },
    {
@@ -1010,7 +1010,7 @@
       "state": "not_initialized"
      },
      "ok": true,
-     "path": "/private<DIR>/proj",
+     "path": "<DIR>/proj",
      "project": {
       "artifact_directories": {
        "log": "log.md",
@@ -1064,7 +1064,7 @@
       "template_references": [],
       "version": 1
      },
-     "root": "/private<DIR>/proj"
+     "root": "<DIR>/proj"
     }
    },
    {

@@ -48,7 +48,7 @@
    "item_key": "run",
    "kind": "native_config_extension",
    "payload_json": {
-    "effective_fingerprint": "ca704ec63dce2b2d8deebee7ce7a9814c3dae0a3161af45e113db1e50d24c2b0",
+    "effective_fingerprint": "6a310f28da63cb323a0abfe395bca08607311e79c5d25d6af9d176fa5a684ee2",
     "schema_version": "native_config_extension.v1",
     "settings": {
      "http.auth": [],
@@ -5096,10 +5096,10 @@
     },
     "external_checks": {
      "max_depth": 0,
-     "max_hosts": 20,
+     "max_hosts": 2000,
      "max_redirects": 5,
      "max_requests": 0,
-     "max_targets": 100
+     "max_targets": 10000
     },
     "fetch": {
      "retry_server_errors": 0
@@ -5119,7 +5119,7 @@
     },
     "limits": {
      "max_crawl_seconds": 400,
-     "max_depth": 5,
+     "max_depth": -1,
      "max_query_variants_per_path": 5,
      "max_requests": 600,
      "max_response_bytes": 5242880,
@@ -5189,7 +5189,7 @@
       "max_requests": 2000,
       "max_seconds": 0
      },
-     "max_requests": 200000,
+     "max_requests": 2000000,
      "max_response_bytes": 5242880
     },
     "robots": {
@@ -5226,7 +5226,7 @@
      "format_version": "scan.v1",
      "history_warning_bytes": 21474836480,
      "max_body_bytes": 5242880,
-     "max_body_store_bytes": 10737418240,
+     "max_body_store_bytes": 107374182400,
      "min_free_bytes": 1073741824
     }
    },
@@ -5249,7 +5249,7 @@
     "body_mode": "captured_entity_bytes",
     "history_warning_bytes": 21474836480,
     "max_body_bytes": 5242880,
-    "max_body_store_bytes": 10737418240,
+    "max_body_store_bytes": 107374182400,
     "min_free_bytes": 1073741824,
     "policy_version": "scan_retention.v1"
    },

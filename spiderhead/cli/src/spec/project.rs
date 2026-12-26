@@ -325,7 +325,7 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("task_id", "--task-id", "current custom task with structured competitor limits", Py::TEXT).req())
         .arg(v("expected_revision", "--expected-revision", "", Py::INT).req())
         .arg(sw("confirm", "--confirm", "explicitly start competitor crawls"))
-        .arg(v("concurrency", "--concurrency", "parallel sites, 1..20", Py::INT).def("3"))
+        .arg(v("concurrency", "--concurrency", "parallel sites, 1..20", Py::INT).def("20"))
         .arg(v("run_id", "--run-id", "stable UUID for polling, cancellation and safe resume", Py::TEXT))
         .arg(sw("approve_large_crawl", "--approve-large-crawl", ""))
         .arg(v("producer_build", "--producer-build", "explicit producer revision when working outside a clean build", Py::TEXT)),
@@ -607,7 +607,7 @@ pub(crate) fn commands() -> Vec<Command> {
         .arg(v("task_id", "--task-id", "current custom task with structured competitor limits", Py::TEXT).req())
         .arg(v("expected_revision", "--expected-revision", "", Py::INT).req())
         .arg(sw("confirm", "--confirm", "explicitly start competitor crawls"))
-        .arg(v("concurrency", "--concurrency", "parallel sites, 1..20", Py::INT).def("3"))
+        .arg(v("concurrency", "--concurrency", "parallel sites, 1..20", Py::INT).def("20"))
         .arg(v("run_id", "--run-id", "stable UUID for polling, cancellation and safe resume", Py::TEXT))
         .arg(sw("approve_large_crawl", "--approve-large-crawl", ""))
         .arg(v("producer_build", "--producer-build", "explicit producer revision when working outside a clean build", Py::TEXT)))
