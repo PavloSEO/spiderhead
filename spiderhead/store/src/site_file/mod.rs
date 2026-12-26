@@ -33,7 +33,7 @@ CREATE TABLE scans (
   start_url TEXT NOT NULL, started_at TEXT NOT NULL, finished_at TEXT, state TEXT NOT NULL,
   pages INTEGER NOT NULL, issues INTEGER, name TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '', pinned INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0,1)),
-  file_bytes INTEGER NOT NULL, added_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')));
+  file_name TEXT NOT NULL, file_bytes INTEGER NOT NULL, added_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')));
 CREATE TABLE parts (
   scan_no INTEGER NOT NULL, part TEXT NOT NULL CHECK (part IN ('scan','audit')),
   application_id INTEGER NOT NULL, user_version INTEGER NOT NULL, page_size INTEGER NOT NULL,
@@ -61,6 +61,8 @@ pub struct SiteScan {
     pub finished_at: Option<String>,
     /// Lifecycle of the scan: `finished`, `interrupted`, …
     pub state: String,
+    /// Name its own file had.
+    pub file_name: String,
     /// When the scan was put here, or last replaced.
     pub added_at: String,
     /// Pages in the scan.
@@ -191,7 +193,7 @@ impl SiteFile {
     pub fn scans(&self) -> Result<Vec<SiteScan>, StoreError> {
         let mut read = self.con.prepare(
             "SELECT scan_no, scan_uuid, start_url, started_at, finished_at, state, pages, issues, \
-             name, note, pinned, file_bytes, added_at FROM scans ORDER BY started_at DESC, scan_no DESC",
+             name, note, pinned, file_bytes, added_at, file_name FROM scans ORDER BY started_at DESC, scan_no DESC",
         )?;
         let rows = read.query_map([], |row| {
             Ok(SiteScan {
@@ -208,6 +210,7 @@ impl SiteFile {
                 pinned: row.get(10)?,
                 file_bytes: row.get(11)?,
                 added_at: row.get(12)?,
+                file_name: row.get(13)?,
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
@@ -352,6 +355,7 @@ fn register(
     };
     let size = |path: &Path| std::fs::metadata(path).map_or(0, |file| file.len() as i64);
     let bytes = size(path) + size(&audit_v2_path(path));
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
     let known: Option<i64> = site
         .query_row(
             "SELECT scan_no FROM scans WHERE scan_uuid=?1",
@@ -363,16 +367,16 @@ fn register(
         clear(site, no)?;
         site.execute(
             "UPDATE scans SET start_url=?2, started_at=?3, finished_at=?4, state=?5, pages=?6, \
-             issues=?7, file_bytes=?8, \
+             issues=?7, file_bytes=?8, file_name=?9, \
              added_at=strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE scan_no=?1",
-            params![no, start_url, started, finished, state, pages, issues, bytes],
+            params![no, start_url, started, finished, state, pages, issues, bytes, name],
         )?;
         return Ok(no);
     }
     site.execute(
         "INSERT INTO scans(scan_uuid, start_url, started_at, finished_at, state, pages, issues, \
-         file_bytes) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
-        params![uuid, start_url, started, finished, state, pages, issues, bytes],
+         file_bytes, file_name) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)",
+        params![uuid, start_url, started, finished, state, pages, issues, bytes, name],
     )?;
     Ok(site.last_insert_rowid())
 }

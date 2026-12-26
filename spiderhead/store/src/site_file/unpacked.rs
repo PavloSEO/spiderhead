@@ -20,12 +20,34 @@ pub fn resolve(text: &str) -> Result<Option<PathBuf>, StoreError> {
         _ => (text, None),
     };
     let path = Path::new(path);
+    if wanted.is_none() && path.extension().is_some_and(|end| end == "sqlite") && !path.exists() {
+        return moved(path);
+    }
     if !text.contains(".sqlite") || !path.is_file() || !SiteFile::is_site_file(path) {
         return Ok(None);
     }
     let site = SiteFile::open(path)?;
     let scan = choose(site.scans()?, wanted)?;
     unpack(&site, &scan, &std::env::temp_dir().join("spiderhead-scans")).map(Some)
+}
+
+/// The scan of `<project>/scans/<name>.sqlite` when that file has gone into
+/// `<project>/site/scans.sqlite`: records that name the old path stay good.
+fn moved(path: &Path) -> Result<Option<PathBuf>, StoreError> {
+    let (Some(folder), Some(name)) = (path.parent(), path.file_name()) else {
+        return Ok(None);
+    };
+    let site = folder.join("..").join("site").join("scans.sqlite");
+    if !folder.ends_with("scans") || !site.is_file() || !SiteFile::is_site_file(&site) {
+        return Ok(None);
+    }
+    let site = SiteFile::open(&site)?;
+    let scan = site
+        .scans()?
+        .into_iter()
+        .find(|scan| name.to_str() == Some(scan.file_name.as_str()));
+    scan.map(|scan| unpack(&site, &scan, &std::env::temp_dir().join("spiderhead-scans")))
+        .transpose()
 }
 
 fn choose(scans: Vec<SiteScan>, wanted: Option<&str>) -> Result<SiteScan, StoreError> {
@@ -53,21 +75,23 @@ fn choose(scans: Vec<SiteScan>, wanted: Option<&str>) -> Result<SiteScan, StoreE
 
 fn unpack(site: &SiteFile, scan: &SiteScan, cache: &Path) -> Result<PathBuf, StoreError> {
     let folder = cache.join(format!(
-        "{}-{}",
+        "{}-{}-{}",
         scan.scan_uuid,
-        scan.added_at.replace(':', "")
+        scan.added_at.replace(':', ""),
+        scan.file_bytes
     ));
-    let file = folder.join(format!("scan-{}.sqlite", scan.number));
+    let file = folder.join("scan.sqlite");
     if file.is_file() {
         return Ok(file);
     }
     std::fs::create_dir_all(cache)?;
     make_room(cache);
+    // The number is left out: the same scan may have another one in another site file.
     // Unpacked aside and renamed, so that a half-written scan is never used.
     let aside = tempfile::Builder::new()
         .prefix("unpacking-")
         .tempdir_in(cache)?;
-    let new = aside.path().join(format!("scan-{}.sqlite", scan.number));
+    let new = aside.path().join("scan.sqlite");
     site.take(scan.number, &new)?;
     for part in [new.clone(), audit_v2_path(&new)] {
         if let Ok(meta) = std::fs::metadata(&part) {

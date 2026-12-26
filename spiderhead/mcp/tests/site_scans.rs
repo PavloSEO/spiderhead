@@ -50,6 +50,21 @@ fn a_scan_is_used_by_its_number_like_a_file() {
 }
 
 #[test]
+fn a_scan_moved_into_the_site_file_answers_to_its_old_path() {
+    let project = tempfile::tempdir().unwrap();
+    std::fs::create_dir(project.path().join("scans")).unwrap();
+    let scan = project.path().join("scans").join("monday.sqlite");
+    std::fs::copy(fixture("markup_healthy"), &scan).unwrap();
+    let args = json!({"input_path": scan, "table": "pages"});
+    let before = dispatch("scan_inspect", &args).unwrap();
+    let site = project.path().join("site").join("scans.sqlite");
+    run(json!({"file": site, "action": "add", "scan": scan})).unwrap();
+    std::fs::remove_file(&scan).unwrap();
+    let after = dispatch("scan_inspect", &args).unwrap();
+    assert_eq!(after["rows"], before["rows"]);
+}
+
+#[test]
 fn removing_shows_the_list_first() {
     let work = tempfile::tempdir().unwrap();
     let site = work.path().join("scans.sqlite");
