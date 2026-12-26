@@ -468,8 +468,8 @@ fn analyze(
         let Some(found) = backlinks.get(page.url.as_str()) else {
             return false;
         };
-        page.issues = found.issues.clone();
-        page.issue_ids = found.issue_ids.clone();
+        page.issues = found.issues.iter().map(|id| (*id).to_owned()).collect();
+        page.issue_ids = found.finding_ids();
         true
     });
     Ok(AuditResult {
@@ -477,6 +477,7 @@ fn analyze(
         summary,
         issues: document
             .issues
+            .into_vec()
             .into_iter()
             .map(|issue| Issue {
                 check: issue.check,

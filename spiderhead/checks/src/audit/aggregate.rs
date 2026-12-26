@@ -1,7 +1,7 @@
 //! Finding aggregation: de-duplication, stable order, ids, fingerprints and page back-links
 //! (reference the reference suite, in-memory path).
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 use sha1::{Digest, Sha1};
 
@@ -73,7 +73,7 @@ fn dedupe(issues: Vec<Issue>) -> Vec<Issue> {
     out
 }
 
-fn severity_rank(severity: &str) -> u8 {
+pub(super) fn severity_rank(severity: &str) -> u8 {
     match severity {
         "critical" => 0,
         "warning" => 1,
@@ -82,42 +82,52 @@ fn severity_rank(severity: &str) -> u8 {
     }
 }
 
-/// Dedupe, sort by (severity, check, target), number the findings and link them to their pages.
-pub fn aggregate(ctx: &mut AuditContext) {
-    let mut issues = dedupe(std::mem::take(&mut ctx.issues));
+/// Merge repeats, sort by (severity, check, target) and number the findings.
+pub(super) fn arrange(issues: &mut Vec<Issue>) {
+    *issues = dedupe(std::mem::take(issues));
     issues.sort_by(|a, b| {
-        (
-            severity_rank(&a.severity),
-            &a.check,
-            a.target_url
-                .as_deref()
-                .map_or("None".to_owned(), str::to_owned),
-        )
-            .cmp(&(
-                severity_rank(&b.severity),
-                &b.check,
-                b.target_url
-                    .as_deref()
-                    .map_or("None".to_owned(), str::to_owned),
-            ))
+        let target = |issue: &Issue| issue.target_url.clone().unwrap_or("None".to_owned());
+        (severity_rank(&a.severity), &a.check, target(a)).cmp(&(
+            severity_rank(&b.severity),
+            &b.check,
+            target(b),
+        ))
     });
-    let by_url: BTreeMap<String, usize> = ctx
+    for (at, issue) in issues.iter_mut().enumerate() {
+        number(issue, at + 1);
+    }
+}
+
+/// Give a finding its place in the report.
+pub(super) fn number(issue: &mut Issue, place: usize) {
+    issue.id = Some(issue_id(place));
+    issue.fingerprint = Some(fingerprint(issue));
+}
+
+/// `ISSUE-NNNNNN`.
+pub(super) fn issue_id(place: usize) -> String {
+    format!("ISSUE-{place:06}")
+}
+
+/// Arrange the findings and link them to their pages.
+pub fn aggregate(ctx: &mut AuditContext) {
+    let by_url: HashMap<&str, usize> = ctx
         .pages
         .iter()
         .enumerate()
-        .map(|(i, p)| (p.url.clone(), i))
+        .map(|(i, p)| (p.url.as_str(), i))
         .collect();
-    for (n, issue) in issues.iter_mut().enumerate() {
-        let id = format!("ISSUE-{:06}", n + 1);
-        issue.fingerprint = Some(fingerprint(issue));
-        if let Some(&page) = issue.target_url.as_ref().and_then(|u| by_url.get(u)) {
-            let page = &mut ctx.pages[page];
-            if !page.issues.contains(&issue.check) {
-                page.issues.push(issue.check.clone());
-            }
-            page.issue_ids.push(id.clone());
+    let mut links = Vec::new();
+    ctx.issues.aggregate(|place, check, target| {
+        if let Some(&page) = target.and_then(|url| by_url.get(url)) {
+            links.push((page, place as u32, super::fields::shared(check)));
         }
-        issue.id = Some(id);
+    });
+    for (page, place, check) in links {
+        let page = &mut ctx.pages[page];
+        if !page.issues.contains(&check) {
+            page.issues.push(check);
+        }
+        page.issue_ids.push(place);
     }
-    ctx.issues = issues;
 }

@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 /// Hands out shared texts. A menu puts the same addresses and anchors on every page, so
 /// links kept as separate strings took 1.2 GB on a site of 30,000 pages.
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub(super) struct Pool(HashSet<Arc<str>>);
 
 impl Pool {

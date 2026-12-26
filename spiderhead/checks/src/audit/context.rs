@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use serde_json::{Map, Value};
 use spiderhead_formats::check_registry;
 
+use super::findings::Findings;
 use super::model::{Group, Issue, Page, SkippedCheck};
 
 /// Analyzer fields a native stored scan always measures: the
@@ -282,7 +283,7 @@ pub struct AuditContext {
     /// Thresholds in force.
     pub thresholds: Thresholds,
     /// Findings in the order rules added them.
-    pub issues: Vec<Issue>,
+    pub issues: Findings,
     /// Groups in creation order.
     pub groups: Vec<Group>,
     /// Checks that could not be answered.
@@ -719,7 +720,7 @@ impl AuditContext {
     /// `ctx.retract`: withdraw a check's findings and record why it cannot be
     /// answered (the partial-crawl withholding path in `aggregate`).
     pub fn retract(&mut self, check: &str, reason: &str) {
-        self.issues.retain(|i| i.check != check);
+        self.issues.remove(check);
         self.fired.remove(check);
         self.skip(check, reason);
     }

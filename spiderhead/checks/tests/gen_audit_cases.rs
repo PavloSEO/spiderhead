@@ -414,6 +414,7 @@ fn actual_json(ctx: &AuditContext) -> Value {
         "issues".into(),
         Value::Array(
             ctx.issues
+                .recent()
                 .iter()
                 .map(|i| Value::Object(i.to_json()))
                 .collect(),

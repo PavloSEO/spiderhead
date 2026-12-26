@@ -231,6 +231,7 @@ mod tests {
         let mut ctx = AuditContext::new(pages);
         judge(&mut ctx, &languages);
         ctx.issues
+            .recent()
             .iter()
             .map(|issue| {
                 let text = |key: &str| issue.details[key].as_str().unwrap_or("").to_owned();

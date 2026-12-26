@@ -233,6 +233,7 @@ fn checks_match_the_reference_baselines() {
             );
             let have = sorted(
                 ctx.issues
+                    .recent()
                     .iter()
                     .filter(|i| i.check == *check)
                     .map(rust_issue)

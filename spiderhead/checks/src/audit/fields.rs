@@ -15,7 +15,7 @@ pub struct Fields(Vec<(&'static str, Arc<Value>)>);
 
 /// The one shared copy of `name`. Field names are columns and metrics, a fixed set of
 /// about a hundred, so keeping them for the life of the process costs nothing.
-fn shared(name: &str) -> &'static str {
+pub(super) fn shared(name: &str) -> &'static str {
     static NAMES: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
     let mut names = NAMES
         .get_or_init(Default::default)

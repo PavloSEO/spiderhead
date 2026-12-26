@@ -2,7 +2,8 @@
 //! second half + `AuditResult.audit_v2_parts`), evidence-contract and saved-corpus
 //! attachment, and writing through `store::audit_v2::write_audit_v2`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
 use std::path::Path;
 
 use indexmap::IndexMap;
@@ -11,7 +12,8 @@ use spiderhead_formats::check_registry;
 use spiderhead_formats::models::Rows;
 
 use super::context::AuditContext;
-use super::model::{Issue, SkippedCheck};
+use super::findings::Findings;
+use super::model::SkippedCheck;
 
 /// Checks withheld when the crawl did not reach every URL (`UNLINKED_FINDING_CHECKS`,
 /// `GRAPH_WIDE_FINDING_CHECKS`, `DEPTH_FINDING_CHECKS`).
@@ -98,27 +100,26 @@ fn health_score(
 }
 
 /// `_implausible_checks`: checks covering >50% of crawled pages, by distinct target page.
-fn implausible_checks(issues: &[Issue], n_pages: usize) -> Vec<Value> {
+fn implausible_checks(issues: &Findings, n_pages: usize) -> Vec<Value> {
     if n_pages == 0 {
         return Vec::new();
     }
-    let mut pages_by_check: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
-    for issue in issues {
+    // Hashes instead of addresses: a large site has millions of (check, page) pairs.
+    let mut pages_by_check: BTreeMap<String, HashSet<u64>> = BTreeMap::new();
+    let hash = |url: &str| BuildHasherDefault::<DefaultHasher>::default().hash_one(url);
+    for issue in issues.iter() {
         if IMAGE_TARGETED.contains(&issue.check.as_str()) {
             continue;
         }
-        let mut targets = BTreeSet::new();
-        if let Some(url) = &issue.target_url {
-            targets.insert(url.clone());
-        }
+        let mut targets: Vec<u64> = issue.target_url.as_deref().map(hash).into_iter().collect();
         for loc in &issue.locations {
             if let Some(u) = loc.get("url").and_then(Value::as_str) {
-                targets.insert(u.to_owned());
+                targets.push(hash(u));
             }
         }
         if !targets.is_empty() {
             pages_by_check
-                .entry(&issue.check)
+                .entry(issue.check.clone())
                 .or_default()
                 .extend(targets);
         }
@@ -154,7 +155,7 @@ fn implausible_checks(issues: &[Issue], n_pages: usize) -> Vec<Value> {
 /// `requires_rendering`).
 pub struct AuditDoc {
     /// `issues` after dedupe/sort/id/fingerprint assignment.
-    pub issues: Vec<Issue>,
+    pub issues: Findings,
     /// Completed summary block.
     pub summary: Map<String, Value>,
     /// Suppressed findings (empty without a configured policy).
@@ -178,7 +179,7 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
     let sitemap_summary = ctx.sitemap_summary.clone();
     let urls_crawled = ctx.pages.len();
     let n_pages = ctx.html_pages().len();
-    let no_response = ctx.issues.iter().any(|i| i.check == "NO_RESPONSE");
+    let no_response = ctx.issues.has("NO_RESPONSE");
     let (crawl_valid, invalid_reason) = crawl_validity(n_pages, no_response, urls_crawled);
     let urls_in_sitemap = sitemap_summary
         .get("urls_in_sitemap")
@@ -196,7 +197,7 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
         let withhold = |checks: &[&str], reason: &str, ctx: &mut AuditContext| {
             let mut fired: Vec<String> = checks
                 .iter()
-                .filter(|c| ctx.issues.iter().any(|i| &i.check == *c) || !ctx.fired(c))
+                .filter(|c| ctx.issues.has(c) || !ctx.fired(c))
                 .map(|c| (*c).to_owned())
                 .collect();
             fired.sort();
@@ -236,10 +237,10 @@ pub fn finalize(ctx: &mut AuditContext, run: &mut Map<String, Value>) -> AuditDo
     let mut by_severity: BTreeMap<String, i64> = BTreeMap::new();
     let mut by_check: BTreeMap<String, i64> = BTreeMap::new();
     let mut fired_ids: BTreeSet<&str> = BTreeSet::new();
-    for issue in &ctx.issues {
-        *by_severity.entry(issue.severity.clone()).or_default() += 1;
-        *by_check.entry(issue.check.clone()).or_default() += 1;
-        fired_ids.insert(issue.check.as_str());
+    for head in ctx.issues.heads() {
+        *by_severity.entry(head.severity.to_owned()).or_default() += 1;
+        *by_check.entry(head.check.to_owned()).or_default() += 1;
+        fired_ids.insert(head.check);
     }
     let registry = check_registry::builtin().ok();
     let all_ids: BTreeSet<&str> = registry

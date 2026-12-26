@@ -8,6 +8,7 @@ mod aggregate;
 mod context;
 mod document;
 pub mod fields;
+pub mod findings;
 mod load;
 mod model;
 mod orchestrate;

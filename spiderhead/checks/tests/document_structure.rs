@@ -72,6 +72,7 @@ fn ctx(pages: Vec<Page>, fields: &[&str]) -> AuditContext {
 
 fn fired<'a>(ctx: &'a AuditContext, check: &str) -> Vec<&'a str> {
     ctx.issues
+        .recent()
         .iter()
         .filter(|i| i.check == check)
         .filter_map(|i| i.target_url.as_deref())
@@ -84,6 +85,7 @@ fn skipped_ids(ctx: &AuditContext) -> Vec<&str> {
 
 fn details<'a>(ctx: &'a AuditContext, check: &str, url: &str) -> &'a Map<String, Value> {
     &ctx.issues
+        .recent()
         .iter()
         .find(|i| i.check == check && i.target_url.as_deref() == Some(url))
         .unwrap()
@@ -299,6 +301,7 @@ fn duplicate_ids_and_declared_mime_are_observed() {
     technical::check_html_structure(&mut ctx);
     let dups = ctx
         .issues
+        .recent()
         .iter()
         .filter(|i| i.check == "DUPLICATE_ID")
         .collect::<Vec<_>>();
@@ -311,6 +314,7 @@ fn duplicate_ids_and_declared_mime_are_observed() {
     assert_eq!(dups[0].details["count"], json!(2));
     let mime = ctx
         .issues
+        .recent()
         .iter()
         .filter(|i| i.check == "DECLARED_MIME_MISMATCH")
         .collect::<Vec<_>>();

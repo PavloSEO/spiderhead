@@ -62,6 +62,7 @@ fn text_page(url: &str, fields: &[(&str, &str)]) -> Page {
 fn found(ctx: &AuditContext, check: &str) -> Vec<String> {
     let mut urls: Vec<String> = ctx
         .issues
+        .recent()
         .iter()
         .filter(|issue| issue.check == check)
         .filter_map(|issue| issue.target_url.clone())
@@ -118,6 +119,7 @@ fn templated(titles: &[&str]) -> usize {
     ctx.thresholds.templated_title_share = 0.6;
     check_templated_titles(&mut ctx);
     ctx.issues
+        .recent()
         .iter()
         .filter(|issue| issue.check == "TITLE_TEMPLATED")
         .count()

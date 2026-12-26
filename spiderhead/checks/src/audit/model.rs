@@ -19,14 +19,22 @@ pub struct Page {
     /// Metrics derived during the audit (`bytes_per_word`, `size_vs_median_ratio`, ...).
     pub metrics: Fields,
     /// Check ids of the findings on this page (filled by aggregation).
-    pub issues: Vec<String>,
-    /// Ids of the findings on this page (filled by aggregation).
-    pub issue_ids: Vec<String>,
+    pub issues: Vec<&'static str>,
+    /// Numbers of the findings on this page: 7 stands for `ISSUE-000007`.
+    pub issue_ids: Vec<u32>,
     /// The page's own record: title, description, word count, ... (reference `metrics["_record"]`).
     pub rec: Fields,
 }
 
 impl Page {
+    /// Ids of the findings on this page.
+    pub fn finding_ids(&self) -> Vec<String> {
+        self.issue_ids
+            .iter()
+            .map(|&place| super::aggregate::issue_id(place as usize))
+            .collect()
+    }
+
     /// Content-Type names HTML.
     pub fn is_html(&self) -> bool {
         self.content_type.to_lowercase().contains("html")
@@ -99,7 +107,7 @@ impl Page {
         );
         out.insert("metrics".into(), Value::Object(self.metrics.to_map()));
         out.insert("issues".into(), Value::from(self.issues.clone()));
-        out.insert("issue_ids".into(), Value::from(self.issue_ids.clone()));
+        out.insert("issue_ids".into(), Value::from(self.finding_ids()));
         out
     }
 

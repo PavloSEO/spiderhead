@@ -42,6 +42,7 @@ fn numbered(numbers: &[i64], prefix: &str) -> Vec<String> {
 
 fn fired<'a>(ctx: &'a AuditContext, check: &str) -> Vec<&'a str> {
     ctx.issues
+        .recent()
         .iter()
         .filter(|i| i.check == check)
         .filter_map(|i| i.target_url.as_deref())
@@ -50,6 +51,7 @@ fn fired<'a>(ctx: &'a AuditContext, check: &str) -> Vec<&'a str> {
 
 fn details<'a>(ctx: &'a AuditContext, check: &str, url: &str) -> &'a Map<String, Value> {
     &ctx.issues
+        .recent()
         .iter()
         .find(|i| i.check == check && i.target_url.as_deref() == Some(url))
         .unwrap_or_else(|| panic!("{check} finding on {url} missing"))
