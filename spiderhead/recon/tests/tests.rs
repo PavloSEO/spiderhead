@@ -739,3 +739,38 @@ fn a_generator_and_its_marks_are_one_technology() {
         ["Own Engine 2.0"]
     );
 }
+
+/// Names a vendor no longer documents are reported apart, and a bot that skips the common
+/// group is blocked only by its own.
+#[test]
+fn ai_bots_are_reported_by_what_their_vendors_document() {
+    let bot = |report: &serde_json::Value, token: &str| {
+        report["bots"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|bot| bot["token"] == json!(token))
+            .cloned()
+    };
+    let old = ai_bots::check_ai_access("User-agent: Claude-Web\nDisallow: /\n");
+    assert_eq!(bot(&old, "Claude-Web"), None);
+    assert_eq!(old["retired_in_robots"][0]["token"], json!("Claude-Web"));
+    assert_eq!(
+        bot(&old, "ClaudeBot").unwrap()["status"],
+        json!("allowed_default")
+    );
+
+    let all = ai_bots::check_ai_access("User-agent: *\nDisallow: /\n");
+    assert_eq!(bot(&all, "GPTBot").unwrap()["status"], json!("blocked"));
+    assert_eq!(
+        bot(&all, "YandexAdditional").unwrap()["status"],
+        json!("allowed_default")
+    );
+    assert_eq!(all["retired_in_robots"], json!([]));
+
+    let own = ai_bots::check_ai_access("User-agent: YandexAdditional\nDisallow: /\n");
+    assert_eq!(
+        bot(&own, "YandexAdditional").unwrap()["status"],
+        json!("blocked")
+    );
+}

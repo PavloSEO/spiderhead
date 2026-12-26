@@ -737,3 +737,21 @@ fn day_window_keeps_only_requests_inside_it() {
     let v = verifier(Arc::new(FakeResolver::standard()));
     assert!(analyze_log(&write(&dir, &text), &bad, &v).is_err());
 }
+
+/// Every AI preset is named by the import: a crawler without "bot" in its name used to be
+/// counted among people.
+#[test]
+fn every_ai_preset_is_recognised_in_a_log() {
+    let table: serde_json::Value =
+        serde_json::from_str(include_str!("../data/presets.json")).unwrap();
+    for preset in table["presets"].as_array().unwrap() {
+        if preset["group"] != "ai_bot" {
+            continue;
+        }
+        let name = preset["name"].as_str().unwrap();
+        let token = name.split(" (").next().unwrap();
+        let agent = format!("Mozilla/5.0 (compatible; {token}/1.0; +https://vendor.test/)");
+        let found = spiderhead_log_analyzer::bots::detect_bot(Some(&agent));
+        assert_eq!(found.map(|bot| (bot.name, bot.family)), Some((name, "ai")));
+    }
+}

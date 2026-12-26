@@ -11,29 +11,30 @@ use spiderhead_checks::audit::robots::is_allowed;
 
 use crate::robots_txt::parse_robots;
 
-#[derive(serde::Deserialize, serde::Serialize, Clone)]
+#[derive(serde::Deserialize)]
+struct Table {
+    ai_bots: Vec<BotEntry>,
+    retired: Vec<Json>,
+}
+
+#[derive(serde::Deserialize)]
 struct BotEntry {
     token: String,
     vendor: String,
     #[serde(rename = "type")]
     kind: String,
     purpose: String,
+    /// What the vendor says about robots.txt, when it is not plain obedience.
+    note: Option<String>,
+    /// The bot follows a group that names it and not `User-agent: *`.
+    #[serde(default)]
+    own_group_only: bool,
 }
 
-/// Known AI crawlers.
-pub static AI_BOTS: LazyLock<Vec<Json>> = LazyLock::new(|| {
-    #[derive(serde::Deserialize)]
-    struct Table {
-        ai_bots: Vec<BotEntry>,
-    }
-    serde_json::from_str::<Table>(include_str!("data/ai_bots.json"))
+/// Known AI crawlers, by the names their vendors document, and names no longer documented.
+static BOTS: LazyLock<Table> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/ai_bots.json"))
         .unwrap_or_else(|e| panic!("embedded ai_bots table is invalid: {e}"))
-        .ai_bots
-        .iter()
-        .map(
-            |b| json!({"token": b.token, "vendor": b.vendor, "type": b.kind, "purpose": b.purpose}),
-        )
-        .collect()
 });
 
 /// Determine each AI crawler's status from `robots.txt` content, with a fixed set of result keys.
@@ -62,11 +63,12 @@ pub fn check_ai_access(robots_text: &str) -> Json {
         by_type.insert(kind.to_string(), json!({"blocked": 0, "allowed": 0}));
     }
 
-    for bot in AI_BOTS.iter() {
-        let token = bot["token"].as_str().unwrap_or("");
-        let kind = bot["type"].as_str().unwrap_or("");
-        let declared = declared_uas.contains(&token.to_lowercase());
-        let allowed_root = is_allowed(&parsed, "/", token);
+    for bot in &BOTS.ai_bots {
+        let (token, kind) = (bot.token.as_str(), bot.kind.as_str());
+        let low = token.to_lowercase();
+        let declared = declared_uas.contains(&low);
+        let named = declared_uas.iter().any(|ua| low.starts_with(ua.as_str()));
+        let allowed_root = (bot.own_group_only && !named) || is_allowed(&parsed, "/", token);
         let blocked_root = !allowed_root;
 
         let status = if blocked_root {
@@ -83,27 +85,41 @@ pub fn check_ai_access(robots_text: &str) -> Json {
             "allowed_default"
         };
 
-        bots.push(json!({
+        let mut row = json!({
             "token": token,
-            "vendor": bot["vendor"],
+            "vendor": bot.vendor,
             "type": kind,
-            "purpose": bot["purpose"],
+            "purpose": bot.purpose,
             "declared_in_robots": declared,
             "blocked_root": blocked_root,
             "status": status,
-        }));
+        });
+        if let Some(note) = &bot.note {
+            row["note"] = json!(note);
+        }
+        bots.push(row);
     }
+
+    let retired: Vec<&Json> = BOTS
+        .retired
+        .iter()
+        .filter(|bot| {
+            let token = bot["token"].as_str().unwrap_or_default().to_lowercase();
+            declared_uas.contains(&token)
+        })
+        .collect();
 
     json!({
         "ok": true,
         "declared_groups": parsed["groups"].as_array().map(|g| g.len()).unwrap_or(0),
         "summary": {
-            "total": AI_BOTS.len(),
+            "total": bots.len(),
             "blocked": blocked,
             "allowed_explicit": allowed_explicit,
             "allowed_default": allowed_default,
             "by_type": Json::Object(by_type),
         },
         "bots": bots,
+        "retired_in_robots": retired,
     })
 }

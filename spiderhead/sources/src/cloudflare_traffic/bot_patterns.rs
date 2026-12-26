@@ -166,6 +166,91 @@ pub(super) const BOT_PATTERNS: &[BotPattern] = &[
         kind: Pattern::Sub("petalbot"),
     },
     BotPattern {
+        name: "Claude-SearchBot",
+        family: "ai",
+        kind: Pattern::Sub("claude-searchbot"),
+    },
+    BotPattern {
+        name: "Claude-User",
+        family: "ai",
+        kind: Pattern::Sub("claude-user"),
+    },
+    BotPattern {
+        name: "Perplexity-User",
+        family: "ai",
+        kind: Pattern::Sub("perplexity-user"),
+    },
+    BotPattern {
+        name: "OAI-AdsBot",
+        family: "ai",
+        kind: Pattern::Sub("oai-adsbot"),
+    },
+    BotPattern {
+        name: "Amzn-SearchBot",
+        family: "ai",
+        kind: Pattern::Sub("amzn-searchbot"),
+    },
+    BotPattern {
+        name: "Amzn-User",
+        family: "ai",
+        kind: Pattern::Sub("amzn-user"),
+    },
+    BotPattern {
+        name: "MistralAI-User",
+        family: "ai",
+        kind: Pattern::Sub("mistralai-user"),
+    },
+    BotPattern {
+        name: "MistralAI-Index",
+        family: "ai",
+        kind: Pattern::Sub("mistralai-index"),
+    },
+    BotPattern {
+        name: "DuckAssistBot",
+        family: "ai",
+        kind: Pattern::Sub("duckassistbot"),
+    },
+    BotPattern {
+        name: "MistralAI-Training",
+        family: "ai",
+        kind: Pattern::Sub("mistralai-training"),
+    },
+    BotPattern {
+        name: "AI2Bot",
+        family: "ai",
+        kind: Pattern::Sub("ai2bot"),
+    },
+    BotPattern {
+        name: "Google-CloudVertexBot",
+        family: "ai",
+        kind: Pattern::Sub("google-cloudvertexbot"),
+    },
+    BotPattern {
+        name: "Google-Agent",
+        family: "ai",
+        kind: Pattern::Sub("google-agent"),
+    },
+    BotPattern {
+        name: "Google-GeminiNotebook",
+        family: "ai",
+        kind: Pattern::Any(&["google-gemininotebook", "google-notebooklm"]),
+    },
+    BotPattern {
+        name: "Meta-ExternalAgent",
+        family: "ai",
+        kind: Pattern::Sub("meta-externalagent"),
+    },
+    BotPattern {
+        name: "Meta-ExternalFetcher",
+        family: "ai",
+        kind: Pattern::Sub("meta-externalfetcher"),
+    },
+    BotPattern {
+        name: "Meta-WebIndexer",
+        family: "ai",
+        kind: Pattern::Sub("meta-webindexer"),
+    },
+    BotPattern {
         name: "GPTBot (OpenAI)",
         family: "ai",
         kind: Pattern::Sub("gptbot"),
@@ -208,11 +293,7 @@ pub(super) const BOT_PATTERNS: &[BotPattern] = &[
     BotPattern {
         name: "Facebook",
         family: "social",
-        kind: Pattern::Any(&[
-            "facebookexternalhit",
-            "facebookcatalog",
-            "meta-externalagent",
-        ]),
+        kind: Pattern::Any(&["facebookexternalhit", "facebookcatalog"]),
     },
     BotPattern {
         name: "Twitterbot",

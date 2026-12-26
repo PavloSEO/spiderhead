@@ -59,11 +59,35 @@
   },
   {
    "provider": "claudebot",
-   "url": null
+   "url": "https://claude.com/crawling/bots.json"
   },
   {
    "provider": "amazonbot",
-   "url": null
+   "url": "https://amzndevresources.com/amazonbot/amazonbot-ip-addresses.json"
+  },
+  {
+   "provider": "oai-adsbot",
+   "url": "https://openai.com/adsbot.json"
+  },
+  {
+   "provider": "amzn-searchbot",
+   "url": "https://amzndevresources.com/amazonbot/searchbot-ip-addresses.json"
+  },
+  {
+   "provider": "amzn-user",
+   "url": "https://amzndevresources.com/amazonbot/amznuser-ip-addresses.json"
+  },
+  {
+   "provider": "mistralai-user",
+   "url": "https://mistral.ai/mistralai-user-ips.json"
+  },
+  {
+   "provider": "mistralai-index",
+   "url": "https://mistral.ai/mistralai-index-ips.json"
+  },
+  {
+   "provider": "duckassistbot",
+   "url": "https://duckduckgo.com/duckassistbot.json"
   }
  ],
  "presets": [
@@ -407,6 +431,20 @@
    ]
   },
   {
+   "name": "OAI-AdsBot",
+   "group": "ai_bot",
+   "vendor": "openai",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "oai-adsbot"
+   ],
+   "matches": [
+    "*OAI-AdsBot*"
+   ]
+  },
+  {
    "name": "ClaudeBot (Anthropic)",
    "group": "ai_bot",
    "vendor": "anthropic",
@@ -501,11 +539,183 @@
    ]
   },
   {
+   "name": "Amzn-SearchBot",
+   "group": "ai_bot",
+   "vendor": "amazon",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "amzn-searchbot"
+   ],
+   "matches": [
+    "*Amzn-SearchBot*"
+   ]
+  },
+  {
+   "name": "Amzn-User",
+   "group": "ai_bot",
+   "vendor": "amazon",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "amzn-user"
+   ],
+   "matches": [
+    "*Amzn-User*"
+   ]
+  },
+  {
+   "name": "MistralAI-User",
+   "group": "ai_bot",
+   "vendor": "mistral",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "mistralai-user"
+   ],
+   "matches": [
+    "*MistralAI-User*"
+   ]
+  },
+  {
+   "name": "MistralAI-Index",
+   "group": "ai_bot",
+   "vendor": "mistral",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "mistralai-index"
+   ],
+   "matches": [
+    "*MistralAI-Index*"
+   ]
+  },
+  {
+   "name": "DuckAssistBot",
+   "group": "ai_bot",
+   "vendor": "duckduckgo",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "duckassistbot"
+   ],
+   "matches": [
+    "*DuckAssistBot*"
+   ]
+  },
+  {
    "name": "Bytespider (ByteDance)",
    "group": "ai_bot",
    "vendor": "bytedance",
    "verification": [],
    "lists": []
+  },
+  {
+   "name": "MistralAI-Training",
+   "group": "ai_bot",
+   "vendor": "mistral",
+   "verification": [],
+   "lists": [],
+   "matches": [
+    "*MistralAI-Training*"
+   ]
+  },
+  {
+   "name": "AI2Bot",
+   "group": "ai_bot",
+   "vendor": "ai2",
+   "verification": [],
+   "lists": [],
+   "matches": [
+    "*AI2Bot*"
+   ]
+  },
+  {
+   "name": "Google-CloudVertexBot",
+   "group": "ai_bot",
+   "vendor": "google",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "google-common"
+   ],
+   "matches": [
+    "*Google-CloudVertexBot*"
+   ]
+  },
+  {
+   "name": "Google-Agent",
+   "group": "ai_bot",
+   "vendor": "google",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "google-user-agents"
+   ],
+   "matches": [
+    "*Google-Agent*"
+   ]
+  },
+  {
+   "name": "Google-GeminiNotebook",
+   "group": "ai_bot",
+   "vendor": "google",
+   "verification": [
+    "ip_list"
+   ],
+   "lists": [
+    "google-user-fetchers",
+    "google-user-fetchers-google"
+   ],
+   "matches": [
+    "*Google-GeminiNotebook*"
+   ]
+  },
+  {
+   "name": "Meta-ExternalAgent",
+   "group": "ai_bot",
+   "vendor": "facebook",
+   "verification": [
+    "asn"
+   ],
+   "lists": [],
+   "matches": [
+    "*Meta-ExternalAgent*"
+   ],
+   "asn": "AS32934"
+  },
+  {
+   "name": "Meta-ExternalFetcher",
+   "group": "ai_bot",
+   "vendor": "facebook",
+   "verification": [
+    "asn"
+   ],
+   "lists": [],
+   "matches": [
+    "*Meta-ExternalFetcher*"
+   ],
+   "asn": "AS32934"
+  },
+  {
+   "name": "Meta-WebIndexer",
+   "group": "ai_bot",
+   "vendor": "facebook",
+   "verification": [
+    "asn"
+   ],
+   "lists": [],
+   "matches": [
+    "*Meta-WebIndexer*"
+   ],
+   "asn": "AS32934"
   },
   {
    "name": "Facebook",
