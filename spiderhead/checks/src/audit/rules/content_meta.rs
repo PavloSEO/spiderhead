@@ -660,11 +660,9 @@ pub fn check_og(ctx: &mut AuditContext) {
     const OG_FIELDS: [&str; 4] = ["og_title", "og_description", "og_image", "og_url"];
     const MISSING_FIELDS: [&str; 3] = ["og_title", "og_image", "og_url"];
     let pages = ctx.indexable_html_pages();
-    let has_og = pages.iter().any(|&i| {
-        OG_FIELDS
-            .iter()
-            .any(|f| py_truthy(ctx.pages[i].rec.get(*f)))
-    });
+    let has_og = pages
+        .iter()
+        .any(|&i| OG_FIELDS.iter().any(|f| py_truthy(ctx.pages[i].rec.get(f))));
     if !has_og {
         ctx.skip(
             "OG_MISSING",
@@ -682,7 +680,7 @@ pub fn check_og(ctx: &mut AuditContext) {
         }
         let missing: Vec<Value> = MISSING_FIELDS
             .iter()
-            .filter(|f| !py_truthy(page.rec.get(**f)))
+            .filter(|f| !py_truthy(page.rec.get(f)))
             .map(|f| Value::from(f.replace('_', ":")))
             .collect();
         ctx.add(

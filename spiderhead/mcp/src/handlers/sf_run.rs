@@ -371,8 +371,8 @@ fn analyze(
                 content_type: page.content_type.clone().unwrap_or_default(),
                 indexability: page.indexability.clone().unwrap_or_default(),
                 indexability_status: page.indexability_status.clone().unwrap_or_default(),
-                metrics: page.metrics.clone(),
-                rec,
+                metrics: page.metrics.clone().into(),
+                rec: rec.into(),
                 ..engine::Page::default()
             }
         })

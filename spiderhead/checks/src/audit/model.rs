@@ -1,5 +1,6 @@
 //! Plain data of an audit: pages, findings, groups, skipped checks.
 
+use super::fields::Fields;
 use serde_json::{Map, Value};
 
 /// One crawled URL with the metrics the rules read (reference `models.Page`).
@@ -16,13 +17,13 @@ pub struct Page {
     /// Reason accompanying a non-indexable verdict.
     pub indexability_status: String,
     /// Metrics derived during the audit (`bytes_per_word`, `size_vs_median_ratio`, ...).
-    pub metrics: Map<String, Value>,
+    pub metrics: Fields,
     /// Check ids of the findings on this page (filled by aggregation).
     pub issues: Vec<String>,
     /// Ids of the findings on this page (filled by aggregation).
     pub issue_ids: Vec<String>,
     /// The page's own record: title, description, word count, ... (reference `metrics["_record"]`).
-    pub rec: Map<String, Value>,
+    pub rec: Fields,
 }
 
 impl Page {
@@ -96,7 +97,7 @@ impl Page {
             "content_type".into(),
             Value::from(self.content_type.clone()),
         );
-        out.insert("metrics".into(), Value::Object(self.metrics.clone()));
+        out.insert("metrics".into(), Value::Object(self.metrics.to_map()));
         out.insert("issues".into(), Value::from(self.issues.clone()));
         out.insert("issue_ids".into(), Value::from(self.issue_ids.clone()));
         out
@@ -117,12 +118,12 @@ impl Page {
         let h2_count = i64::from(!text("h2").is_empty()) + i64::from(!text("h2_2").is_empty());
         let h1: Vec<Value> = ["h1", "h1_2"]
             .iter()
-            .filter_map(|k| match rec.get(*k) {
+            .filter_map(|k| match rec.get(k) {
                 Some(Value::String(s)) if !s.is_empty() => Some(Value::from(s.clone())),
                 _ => None,
             })
             .collect();
-        let mut m = Map::new();
+        let mut m = Fields::with_capacity(32);
         for (k, v) in [
             ("title", get("title")),
             ("title_length", get("title_length")),
@@ -158,7 +159,11 @@ impl Page {
                 },
             ),
         ] {
-            m.insert(k.into(), v);
+            // Unchanged values stay one copy with the record.
+            match rec.get(k) {
+                Some(known) if *known == v => m.insert_from(k, rec),
+                _ => m.insert(k, v),
+            }
         }
         self.metrics = m;
     }

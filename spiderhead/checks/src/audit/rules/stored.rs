@@ -232,17 +232,19 @@ pub(crate) const SELECTED_LINKS: &str = "WITH l AS ( SELECT l.* FROM links l WHE
  AND NOT EXISTS (SELECT 1 FROM links later WHERE later.source_url_id=r.source_url_id AND later.evidence_representation=r.evidence_representation \
  AND later.destination_url_id=r.destination_url_id AND (later.ordinal>r.ordinal OR (later.ordinal=r.ordinal AND later.link_id>r.link_id))) ) ";
 
+fn leads_to_localhost(url: &str) -> bool {
+    hostname(url)
+        .ok()
+        .flatten()
+        .is_some_and(|host| is_localhost(&host))
+}
+
 /// `link_findings.outlinks_to_localhost`: edges pointing at a loopback address --
 /// a dev/staging reference leaked into production markup.
 pub(crate) fn outlinks_to_localhost(edges: &[(String, String)]) -> Vec<Map<String, Value>> {
     edges
         .iter()
-        .filter(|(_, destination)| {
-            hostname(destination)
-                .ok()
-                .flatten()
-                .is_some_and(|h| is_localhost(&h))
-        })
+        .filter(|(_, destination)| leads_to_localhost(destination))
         .map(|(source, destination)| {
             details([
                 ("target_url", json!(source)),
@@ -265,7 +267,10 @@ pub fn check_localhost_outlinks(ctx: &mut AuditContext) {
         if let Ok(rows) =
             stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
         {
-            edges = rows.flatten().collect();
+            edges = rows
+                .flatten()
+                .filter(|(_, destination)| leads_to_localhost(destination))
+                .collect();
         }
     }
     for item in outlinks_to_localhost(&edges) {

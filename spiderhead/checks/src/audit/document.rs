@@ -702,8 +702,7 @@ fn assemble_inner<T>(
         .map_err(|e| e.to_string())?;
     let mut run = build_run(ctx, &scan, con)?;
     let doc = finalize(ctx, &mut run);
-    let (mut header, mut plain) =
-        audit_v2_parts(&run, &doc.summary, &doc, ctx, &writer_version);
+    let (mut header, mut plain) = audit_v2_parts(&run, &doc.summary, &doc, ctx, &writer_version);
     // `_segment_counts` only exists when the operator declared segments.
     header.insert("segments".into(), Value::Object(Map::new()));
     let issue_rows = plain

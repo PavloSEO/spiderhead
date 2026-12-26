@@ -310,7 +310,7 @@ fn page_of(spec: &Map<String, Value>, measured: &std::collections::BTreeSet<Stri
         content_type: get("content_type").as_str().unwrap_or("").to_owned(),
         indexability: get("indexability").as_str().unwrap_or("").to_owned(),
         indexability_status: get("indexability_status").as_str().unwrap_or("").to_owned(),
-        rec,
+        rec: rec.into(),
         ..Page::default()
     };
     page.fill_metrics();
@@ -474,7 +474,7 @@ fn actual_json(ctx: &AuditContext) -> Value {
     );
     let mut metrics = Map::new();
     for page in &ctx.pages {
-        metrics.insert(page.url.clone(), Value::Object(page.metrics.clone()));
+        metrics.insert(page.url.clone(), Value::Object(page.metrics.to_map()));
     }
     out.insert("page_metrics".into(), Value::Object(metrics));
     if let Some(evidence) = &ctx.provider_evidence {

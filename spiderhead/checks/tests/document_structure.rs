@@ -21,7 +21,7 @@ fn page(url: &str, mut rec: Map<String, Value>) -> Page {
         status_code: Some(200),
         content_type: "text/html".into(),
         indexability: "Indexable".into(),
-        rec,
+        rec: rec.into(),
         ..Page::default()
     }
 }
@@ -117,9 +117,9 @@ fn a_well_formed_document_is_clean_on_every_structure_check() {
 #[test]
 fn a_missing_element_is_caught_by_its_own_check_alone() {
     let mut thin = sound(URL);
-    thin.rec.insert("doctype".into(), json!(""));
-    thin.rec.insert("head_count".into(), json!(0));
-    thin.rec.insert("body_count".into(), json!(0));
+    thin.rec.insert("doctype", json!(""));
+    thin.rec.insert("head_count", json!(0));
+    thin.rec.insert("body_count", json!(0));
     let mut ctx = ctx(
         vec![thin, sound("https://example.test/ok")],
         STRUCTURE_FIELDS,
@@ -145,7 +145,7 @@ fn a_missing_element_is_caught_by_its_own_check_alone() {
 fn a_legacy_doctype_is_invalid_not_missing() {
     let mut legacy = sound(URL);
     legacy.rec.insert(
-        "doctype".into(),
+        "doctype",
         json!("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\">"),
     );
     let mut ctx = ctx(
@@ -160,9 +160,7 @@ fn a_legacy_doctype_is_invalid_not_missing() {
 #[test]
 fn an_invalid_charset_is_a_declared_but_legacy_encoding() {
     let mut legacy = sound(URL);
-    legacy
-        .rec
-        .insert("meta_charset".into(), json!("windows-1251"));
+    legacy.rec.insert("meta_charset", json!("windows-1251"));
     let mut ctx = ctx(
         vec![legacy, sound("https://example.test/ok")],
         STRUCTURE_FIELDS,
@@ -178,7 +176,7 @@ fn an_invalid_charset_is_a_declared_but_legacy_encoding() {
 #[test]
 fn a_header_charset_is_judged_when_no_meta_declaration_exists() {
     let mut header = sound(URL);
-    header.rec.insert("meta_charset".into(), json!(""));
+    header.rec.insert("meta_charset", json!(""));
     header.content_type = "text/html; charset=iso-8859-1".into();
     let mut ctx = ctx(
         vec![header, sound("https://example.test/ok")],
@@ -196,15 +194,11 @@ fn a_header_charset_is_judged_when_no_meta_declaration_exists() {
 #[test]
 fn an_unusable_viewport_is_invalid_not_missing() {
     let mut zoomed = sound("https://example.test/zoomed");
-    zoomed
-        .rec
-        .insert("viewport".into(), json!("initial-scale=0.5"));
+    zoomed.rec.insert("viewport", json!("initial-scale=0.5"));
     let mut no_metrics = sound("https://example.test/no-metrics");
-    no_metrics
-        .rec
-        .insert("viewport".into(), json!("user-scalable=no"));
+    no_metrics.rec.insert("viewport", json!("user-scalable=no"));
     let mut blank = sound("https://example.test/blank");
-    blank.rec.insert("viewport".into(), json!(""));
+    blank.rec.insert("viewport", json!(""));
     let mut ctx = ctx(
         vec![zoomed, no_metrics, blank, sound("https://example.test/ok")],
         STRUCTURE_FIELDS,
@@ -251,7 +245,7 @@ fn missing_columns_skip_instead_of_passing() {
 #[test]
 fn two_body_tags_are_one_finding_not_one_per_element() {
     let mut page = sound("https://example.com/two-bodies");
-    page.rec.insert("body_count".into(), json!(2));
+    page.rec.insert("body_count", json!(2));
     let mut ctx = ctx(vec![page], STRUCTURE_FIELDS);
     technical::check_document_skeleton(&mut ctx);
     assert_eq!(
@@ -263,7 +257,7 @@ fn two_body_tags_are_one_finding_not_one_per_element() {
 #[test]
 fn head_missing_fires_and_body_missing_does_not_double_fire_head_multiple() {
     let mut page = sound("https://example.com/no-head");
-    page.rec.insert("head_count".into(), json!(0));
+    page.rec.insert("head_count", json!(0));
     let mut ctx = ctx(vec![page], STRUCTURE_FIELDS);
     technical::check_document_skeleton(&mut ctx);
     assert_eq!(fired(&ctx, "HEAD_MISSING"), ["https://example.com/no-head"]);
@@ -299,7 +293,7 @@ fn position_checks_skip_honestly_on_a_plain_sf_export() {
 fn duplicate_ids_and_declared_mime_are_observed() {
     let mut dup = sound("https://example.com/duplicate");
     dup.rec
-        .insert("duplicate_ids".into(), json!([{"id": "x", "count": 2}]));
+        .insert("duplicate_ids", json!([{"id": "x", "count": 2}]));
     let mislabeled = page("https://example.com/mislabeled.pdf", Map::new());
     let mut ctx = ctx(vec![dup, mislabeled], STRUCTURE_FIELDS);
     technical::check_html_structure(&mut ctx);
@@ -344,11 +338,9 @@ fn clean_ids_and_matching_mime_stay_silent() {
 #[test]
 fn mobile_alternate_fires_only_for_the_hrefless_declaration() {
     let mut broken = sound("https://example.com/broken");
-    broken
-        .rec
-        .insert("mobile_alternate_broken".into(), json!(1));
+    broken.rec.insert("mobile_alternate_broken", json!(1));
     let mut valid = sound("https://example.com/valid");
-    valid.rec.insert("mobile_alternate_broken".into(), json!(0));
+    valid.rec.insert("mobile_alternate_broken", json!(0));
     let mut ctx = ctx(vec![broken, valid], STRUCTURE_FIELDS);
     technical::check_mobile_alternate(&mut ctx);
     assert_eq!(

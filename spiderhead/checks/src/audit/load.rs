@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use super::fields::Fields;
 use rusqlite::{types::ValueRef, Connection, OpenFlags};
 use serde_json::{Map, Value};
 use spiderhead_parse::parser::meta::robots_directives;
@@ -140,36 +141,32 @@ pub fn load_pages(path: &Path) -> Result<Vec<Page>, LoadError> {
     let mut rows = stmt.query([])?;
     let mut pages = Vec::new();
     while let Some(row) = rows.next()? {
-        let mut rec = Map::new();
+        let mut rec = Fields::with_capacity(names.len() + 16);
         for (i, name) in names.iter().enumerate() {
-            rec.insert(name.clone(), cell(row.get_ref(i)?));
+            rec.insert(name, cell(row.get_ref(i)?));
         }
-        let text = |rec: &Map<String, Value>, k: &str| {
-            rec.get(k).and_then(Value::as_str).unwrap_or("").to_owned()
-        };
+        let text =
+            |rec: &Fields, k: &str| rec.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
         let url = text(&rec, "_url");
         let title = text(&rec, "title");
         let description = text(&rec, "meta_description");
-        rec.insert("title_length".into(), Value::from(title.chars().count()));
-        rec.insert(
-            "desc_length".into(),
-            Value::from(description.chars().count()),
-        );
+        rec.insert("title_length", Value::from(title.chars().count()));
+        rec.insert("desc_length", Value::from(description.chars().count()));
         if text(&rec, "readability").is_empty() {
-            rec.insert("readability".into(), Value::Null);
+            rec.insert("readability", Value::Null);
         }
         let code = rec.get("status_code").and_then(Value::as_i64);
         let (inlinks, unique) = counts.get(&url).copied().unwrap_or((0, 0));
-        rec.insert("inlinks".into(), Value::from(inlinks));
-        rec.insert("unique_inlinks".into(), Value::from(unique));
+        rec.insert("inlinks", Value::from(inlinks));
+        rec.insert("unique_inlinks", Value::from(unique));
         let outlinks = rec.get("outlinks").and_then(Value::as_i64).unwrap_or(0);
         let external = rec
             .get("external_outlinks")
             .and_then(Value::as_i64)
             .unwrap_or(0);
-        rec.insert("outlinks".into(), Value::from((outlinks - external).max(0)));
+        rec.insert("outlinks", Value::from((outlinks - external).max(0)));
         let charset = text(&rec, "charset");
-        rec.insert("meta_charset".into(), Value::from(charset));
+        rec.insert("meta_charset", Value::from(charset));
         let error = text(&rec, "error");
         let status = if !error.is_empty() {
             error
@@ -178,7 +175,7 @@ pub fn load_pages(path: &Path) -> Result<Vec<Page>, LoadError> {
         } else {
             String::new()
         };
-        rec.insert("status".into(), Value::from(status));
+        rec.insert("status", Value::from(status));
         let (state, reason) = indexability(
             robots_blocked.contains(&url),
             code,
@@ -202,7 +199,7 @@ pub fn load_pages(path: &Path) -> Result<Vec<Page>, LoadError> {
                 .get(column)
                 .and_then(Value::as_str)
                 .and_then(|t| serde_json::from_str::<Value>(t).ok());
-            rec.insert(field.into(), parsed.unwrap_or(Value::Null));
+            rec.insert(field, parsed.unwrap_or(Value::Null));
         }
         let mut page = Page {
             status_code: code,
@@ -214,6 +211,8 @@ pub fn load_pages(path: &Path) -> Result<Vec<Page>, LoadError> {
             ..Page::default()
         };
         page.fill_metrics();
+        page.rec.shrink();
+        page.metrics.shrink();
         pages.push(page);
     }
     Ok(pages)

@@ -7,9 +7,11 @@
 mod aggregate;
 mod context;
 mod document;
+pub mod fields;
 mod load;
 mod model;
 mod orchestrate;
+mod pool;
 pub mod robots;
 pub mod rules;
 

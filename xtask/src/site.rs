@@ -87,6 +87,7 @@ pub fn load(args: &[String]) -> Result<(), String> {
         .and_then(|at| args.get(at + 1))
         .map_or_else(|| PathBuf::from("target/release/spiderhead"), PathBuf::from);
     let rate = number(&args, "--rate", 0)?;
+    let pages = number(&args, "--pages", 100)?;
     let work = std::env::temp_dir().join(format!("spiderhead-load-{}", std::process::id()));
     std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
     let started = Instant::now();
@@ -157,13 +158,21 @@ pub fn load(args: &[String]) -> Result<(), String> {
         served as f64 / seconds,
         disk / 1_048_576
     );
-    if failed > 0 || args.iter().any(|arg| arg == "--keep") {
+    // Every page is reachable, so fewer requests than pages means that pages were lost.
+    let short = sites
+        .iter()
+        .filter(|site| site.served() < pages as u64)
+        .count();
+    if failed > 0 || short > 0 || args.iter().any(|arg| arg == "--keep") {
         println!("kept in {}", work.display());
     } else {
         let _ = std::fs::remove_dir_all(&work);
     }
     if failed > 0 {
         return Err(format!("{failed} crawls failed"));
+    }
+    if short > 0 {
+        return Err(format!("{short} sites were crawled only in part"));
     }
     Ok(())
 }

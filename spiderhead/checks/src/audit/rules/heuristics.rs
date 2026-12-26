@@ -91,7 +91,7 @@ pub fn check_html_weight(ctx: &mut AuditContext) {
             let bpw = size / wc;
             ctx.pages[i]
                 .metrics
-                .insert("bytes_per_word".into(), Value::from(round_to(bpw, 1)));
+                .insert("bytes_per_word", Value::from(round_to(bpw, 1)));
             bpw_vals.push(bpw);
         }
     }
@@ -104,10 +104,9 @@ pub fn check_html_weight(ctx: &mut AuditContext) {
         };
         let page = ctx.pages[i].clone();
         let ratio = size / median_div;
-        ctx.pages[i].metrics.insert(
-            "size_vs_median_ratio".into(),
-            Value::from(round_to(ratio, 2)),
-        );
+        ctx.pages[i]
+            .metrics
+            .insert("size_vs_median_ratio", Value::from(round_to(ratio, 2)));
         let outlier = size > LARGE_HTML_FLOOR_BYTES
             && (size > med * t.large_html_x_median || tukey_upper.is_some_and(|u| size > u));
         if size > abs_bytes || outlier {
@@ -240,12 +239,8 @@ pub fn check_dom(ctx: &mut AuditContext) {
         match stored_html(ctx, &ctx.pages[i].url).and_then(|html| dom_metrics(&html)) {
             Ok((depth, nodes)) => {
                 matched += 1;
-                ctx.pages[i]
-                    .metrics
-                    .insert("dom_depth".into(), Value::from(depth));
-                ctx.pages[i]
-                    .metrics
-                    .insert("dom_nodes".into(), Value::from(nodes));
+                ctx.pages[i].metrics.insert("dom_depth", Value::from(depth));
+                ctx.pages[i].metrics.insert("dom_nodes", Value::from(nodes));
                 measured.push(Some((depth, nodes)));
             }
             Err(reason) => {

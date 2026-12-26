@@ -33,7 +33,7 @@ fn norm(url: &str) -> String {
     crate::audit::norm_url(url)
 }
 
-fn rec(page: &Page) -> &Map<String, Value> {
+fn rec(page: &Page) -> &crate::audit::fields::Fields {
     &page.rec
 }
 
@@ -229,7 +229,7 @@ pub fn check_link_score(ctx: &mut AuditContext) {
         if let Some(score) = by_url.get(page.url.as_str()) {
             let rounded = (score * 1e6).round() / 1e6;
             page.metrics
-                .insert("link_score_computed".into(), Value::from(rounded));
+                .insert("link_score_computed", Value::from(rounded));
         }
     }
     if count < 5 || median <= 0.0 {

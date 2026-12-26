@@ -54,7 +54,7 @@ fn html_pages_excludes_redirect_and_error_stubs() {
 fn text_page(url: &str, fields: &[(&str, &str)]) -> Page {
     let mut page = page(url, 200, "text/html", "Indexable");
     for (key, value) in fields {
-        page.rec.insert((*key).to_owned(), (*value).into());
+        page.rec.insert(*key, (*value).into());
     }
     page
 }
@@ -147,7 +147,7 @@ fn a_brand_at_the_end_of_titles_is_not_templating() {
 fn a_small_page_is_not_large_because_the_others_are_smaller() {
     let sized = |url: &str, bytes: i64| {
         let mut page = page(url, 200, "text/html", "Indexable");
-        page.rec.insert("size_bytes".to_owned(), bytes.into());
+        page.rec.insert("size_bytes", bytes.into());
         page
     };
     let mut ctx = AuditContext::new(vec![

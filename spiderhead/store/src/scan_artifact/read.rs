@@ -290,7 +290,7 @@ pub fn remember_validated(key: &ValidatedKey) {
 /// cache an audit of 500,000 pages waits for the disk most of its time. The mapped
 /// part belongs to the system's file cache, so parallel audits do not add it up.
 pub fn read_ahead(con: &Connection) -> rusqlite::Result<()> {
-    con.execute_batch("PRAGMA mmap_size=2147418112; PRAGMA cache_size=-65536;")
+    con.execute_batch("PRAGMA mmap_size=2147418112; PRAGMA cache_size=-8192;")
 }
 
 /// Return a fully validated read-only connection; the caller must close it.

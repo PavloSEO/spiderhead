@@ -2,7 +2,8 @@
 //! (reference the reference suite: the `has_link_evidence` /
 //! `has_form_evidence` / `link_attributes.capture` blocks over `StoredGraph`).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Map, Value};
@@ -11,6 +12,7 @@ use spiderhead_parse::urlutil::hostname;
 
 use super::details;
 use super::stored::SELECTED_LINKS;
+use crate::audit::pool::Pool;
 use crate::audit::AuditContext;
 
 /// How many blocked targets one finding quotes back (reference `_BLOCKED_TARGET_ITEMS`).
@@ -26,47 +28,42 @@ const QUALIFYING_REL: [&str; 3] = ["nofollow", "sponsored", "ugc"];
 
 /// One selected link edge with the attribute columns the predicates read.
 struct Edge {
-    source: String,
-    destination: String,
+    source: Arc<str>,
+    destination: Arc<str>,
     nofollow: bool,
-    rel: Vec<String>,
-    target: String,
-    raw_href: String,
+    rel: Arc<[String]>,
+    target: Arc<str>,
+    raw_href: Arc<str>,
 }
 
 /// `StoredGraph.iter_links`: selected edges in stored page/ordinal order.
 fn iter_links(con: &Connection) -> Vec<Edge> {
     let sql = format!(
-        "{SELECTED_LINKS}SELECT l.*, src.url AS source, dst.url AS destination \
+        "{SELECTED_LINKS}SELECT src.url, dst.url, l.nofollow, l.rel_json, l.target, l.raw_href \
          FROM l JOIN pages AS sp ON sp.url_id=l.source_url_id \
          JOIN urls AS src ON src.url_id=l.source_url_id \
          JOIN urls AS dst ON dst.url_id=l.destination_url_id \
          ORDER BY sp.page_ordinal, l.ordinal, l.link_id"
     );
     let mut edges = Vec::new();
+    let mut pool = Pool::default();
+    let mut rels: HashMap<Arc<str>, Arc<[String]>> = HashMap::new();
     if let Ok(mut stmt) = con.prepare(&sql) {
-        let names: Vec<String> = stmt
-            .column_names()
-            .iter()
-            .map(|s| (*s).to_owned())
-            .collect();
         if let Ok(mut rows) = stmt.query(params![]) {
             while let Ok(Some(row)) = rows.next() {
-                let get = |name: &str| -> usize {
-                    names.iter().position(|n| n == name).unwrap_or(usize::MAX)
-                };
-                let rel: Vec<String> = row
-                    .get::<_, String>(get("rel_json"))
-                    .ok()
-                    .and_then(|s| serde_json::from_str(&s).ok())
-                    .unwrap_or_default();
+                let rel_json = pool.column(row, 3);
+                let rel = rels.entry(rel_json).or_insert_with_key(|text| {
+                    serde_json::from_str::<Vec<String>>(text)
+                        .unwrap_or_default()
+                        .into()
+                });
                 edges.push(Edge {
-                    source: row.get::<_, String>(get("source")).unwrap_or_default(),
-                    destination: row.get::<_, String>(get("destination")).unwrap_or_default(),
-                    nofollow: row.get::<_, i64>(get("nofollow")).unwrap_or(0) != 0,
-                    rel,
-                    target: row.get::<_, String>(get("target")).unwrap_or_default(),
-                    raw_href: row.get::<_, String>(get("raw_href")).unwrap_or_default(),
+                    source: pool.column(row, 0),
+                    destination: pool.column(row, 1),
+                    nofollow: row.get::<_, i64>(2).unwrap_or(0) != 0,
+                    rel: rel.clone(),
+                    target: pool.column(row, 4),
+                    raw_href: pool.column(row, 5),
                 });
             }
         }
@@ -149,15 +146,17 @@ fn blocked_target_set(con: &Connection) -> BTreeSet<String> {
 /// robots-disallowed target; `blocked_targets` keeps at most five sorted URLs.
 fn robots_blocked_outlinks(edges: &[Edge], blocked: &BTreeSet<String>) -> Vec<Map<String, Value>> {
     // First-seen source order mirrors the dict population of the reference loop.
-    let mut by_source: Vec<(String, Vec<String>)> = Vec::new();
+    let mut by_source: Vec<(&str, Vec<&str>)> = Vec::new();
+    let mut place: HashMap<&str, usize> = HashMap::new();
     for edge in edges {
-        if !blocked.contains(&edge.destination) {
+        if !blocked.contains(&*edge.destination) {
             continue;
         }
-        match by_source.iter_mut().find(|(s, _)| *s == edge.source) {
-            Some((_, targets)) => targets.push(edge.destination.clone()),
-            None => by_source.push((edge.source.clone(), vec![edge.destination.clone()])),
-        }
+        let at = *place.entry(&edge.source).or_insert_with(|| {
+            by_source.push((&edge.source, Vec::new()));
+            by_source.len() - 1
+        });
+        by_source[at].1.push(&edge.destination);
     }
     by_source
         .into_iter()
@@ -190,7 +189,7 @@ fn follow_and_nofollow_inlinks(edges: &[Edge], host: &str) -> Vec<String> {
         if host_of(&edge.destination) != host {
             continue;
         }
-        let item = flags.entry(edge.destination.clone()).or_default();
+        let item = flags.entry(edge.destination.to_string()).or_default();
         if edge.nofollow {
             item.1 = true;
         } else {
@@ -210,23 +209,23 @@ fn follow_and_nofollow_inlink_details(
     host: &str,
     max_sources: usize,
 ) -> Vec<Map<String, Value>> {
-    struct Group {
-        sources: BTreeSet<String>,
+    struct Group<'a> {
+        sources: BTreeSet<&'a str>,
         follow: i64,
         nofollow: i64,
     }
     let host = host.to_lowercase();
-    let mut grouped: BTreeMap<String, Group> = BTreeMap::new();
+    let mut grouped: BTreeMap<&str, Group> = BTreeMap::new();
     for edge in edges {
         if host_of(&edge.destination) != host {
             continue;
         }
-        let item = grouped.entry(edge.destination.clone()).or_insert(Group {
+        let item = grouped.entry(&edge.destination).or_insert(Group {
             sources: BTreeSet::new(),
             follow: 0,
             nofollow: 0,
         });
-        item.sources.insert(edge.source.clone());
+        item.sources.insert(&edge.source);
         if edge.nofollow {
             item.nofollow += 1;
         } else {
@@ -258,12 +257,12 @@ fn nofollow_outlinks_items(
     external: bool,
     max_destinations: usize,
 ) -> Vec<Map<String, Value>> {
-    struct Group {
-        destinations: BTreeSet<String>,
+    struct Group<'a> {
+        destinations: BTreeSet<&'a str>,
         occurrences: i64,
     }
     let host = host.to_lowercase();
-    let mut grouped: BTreeMap<String, Group> = BTreeMap::new();
+    let mut grouped: BTreeMap<&str, Group> = BTreeMap::new();
     for edge in edges {
         if !edge.nofollow {
             continue;
@@ -277,11 +276,11 @@ fn nofollow_outlinks_items(
         if !matches {
             continue;
         }
-        let item = grouped.entry(edge.source.clone()).or_insert(Group {
+        let item = grouped.entry(&edge.source).or_insert(Group {
             destinations: BTreeSet::new(),
             occurrences: 0,
         });
-        item.destinations.insert(edge.destination.clone());
+        item.destinations.insert(&edge.destination);
         item.occurrences += 1;
     }
     grouped
@@ -317,14 +316,14 @@ fn http_links_on_https_pages(
             || host_of(&edge.source) != host
             || host_of(&edge.destination) != host
             || !edge.raw_href.to_lowercase().starts_with("http://")
-            || upgraded.contains(&edge.destination)
+            || upgraded.contains(&*edge.destination)
         {
             continue;
         }
         out.push(details([
-            ("target_url", json!(edge.source)),
-            ("destination", json!(edge.destination)),
-            ("raw_href", json!(edge.raw_href)),
+            ("target_url", json!(&*edge.source)),
+            ("destination", json!(&*edge.destination)),
+            ("raw_href", json!(&*edge.raw_href)),
         ]));
     }
     out
@@ -345,8 +344,8 @@ fn unsafe_cross_origin_links(edges: &[Edge]) -> Vec<Map<String, Value>> {
             continue;
         }
         out.push(details([
-            ("target_url", json!(edge.source)),
-            ("destination", json!(edge.destination)),
+            ("target_url", json!(&*edge.source)),
+            ("destination", json!(&*edge.destination)),
         ]));
     }
     out
@@ -359,9 +358,9 @@ fn protocol_relative_links(edges: &[Edge]) -> Vec<Map<String, Value>> {
         .filter(|edge| edge.raw_href.starts_with("//"))
         .map(|edge| {
             details([
-                ("target_url", json!(edge.source)),
-                ("destination", json!(edge.destination)),
-                ("raw_href", json!(edge.raw_href)),
+                ("target_url", json!(&*edge.source)),
+                ("destination", json!(&*edge.destination)),
+                ("raw_href", json!(&*edge.raw_href)),
             ])
         })
         .collect()
@@ -383,8 +382,8 @@ fn internal_sponsored_ugc_links(edges: &[Edge], host: &str) -> Vec<Map<String, V
             continue;
         }
         out.push(details([
-            ("target_url", json!(edge.source)),
-            ("destination", json!(edge.destination)),
+            ("target_url", json!(&*edge.source)),
+            ("destination", json!(&*edge.destination)),
             ("rel", json!(tokens.into_iter().collect::<Vec<_>>())),
         ]));
     }
@@ -404,8 +403,8 @@ fn mixed_rel_links(edges: &[Edge]) -> Vec<Map<String, Value>> {
             continue;
         }
         out.push(details([
-            ("target_url", json!(edge.source)),
-            ("destination", json!(edge.destination)),
+            ("target_url", json!(&*edge.source)),
+            ("destination", json!(&*edge.destination)),
             ("rel", json!(tokens.iter().collect::<Vec<_>>())),
             (
                 "qualifying_rel",
@@ -946,12 +945,12 @@ mod tests {
 
     fn edge(source: &str, destination: &str) -> Edge {
         Edge {
-            source: source.to_string(),
-            destination: destination.to_string(),
+            source: source.into(),
+            destination: destination.into(),
             nofollow: false,
-            rel: Vec::new(),
-            target: String::new(),
-            raw_href: String::new(),
+            rel: [].into(),
+            target: "".into(),
+            raw_href: "".into(),
         }
     }
 
@@ -966,8 +965,8 @@ mod tests {
         Edge {
             nofollow,
             rel: rel.iter().map(|t| t.to_string()).collect(),
-            target: target.to_string(),
-            raw_href: raw_href.to_string(),
+            target: target.into(),
+            raw_href: raw_href.into(),
             ..edge(source, destination)
         }
     }

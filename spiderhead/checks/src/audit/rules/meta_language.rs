@@ -219,9 +219,8 @@ mod tests {
                     indexability: "Indexable".to_owned(),
                     ..Page::default()
                 };
-                page.rec.insert("title".into(), (*title).into());
-                page.rec
-                    .insert("meta_description".into(), (*description).into());
+                page.rec.insert("title", (*title).into());
+                page.rec.insert("meta_description", (*description).into());
                 page
             })
             .collect();

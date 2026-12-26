@@ -232,7 +232,10 @@ impl Server {
         let path = format!("{}{n}", kind_of(n));
         let title = format!("{} number {n} of the test shop", name_of(n));
         let links = self.children(n);
-        if kind_of(n) == "/product/" && n / CHILDREN % 100 < self.options.js_percent {
+        // A scripted page hides its links from a plain crawl; on a mixed site only pages
+        // without links are scripted, so that every crawl reaches every page.
+        let hides = links.is_empty() || self.options.js_percent >= 100;
+        if hides && kind_of(n) == "/product/" && n / CHILDREN % 100 < self.options.js_percent {
             return self.scripted(&path, &title, &links);
         }
         let markup = format!(

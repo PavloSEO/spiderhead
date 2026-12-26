@@ -17,7 +17,7 @@ fn page(url: &str, rec: serde_json::Map<String, Value>) -> Page {
         status_code: Some(200),
         content_type: "text/html".into(),
         indexability: "Indexable".into(),
-        rec,
+        rec: rec.into(),
         ..Page::default()
     }
 }

@@ -27,10 +27,10 @@ fn chain(urls: &[&str]) -> Vec<Page> {
         .map(|(i, url)| {
             let mut p = page(url);
             if i + 1 < urls.len() {
-                p.rec.insert("rel_next".into(), Value::from(urls[i + 1]));
+                p.rec.insert("rel_next", Value::from(urls[i + 1]));
             }
-            p.rec.insert("inlinks".into(), json!(3));
-            p.rec.insert("crawl_depth".into(), json!(1));
+            p.rec.insert("inlinks", json!(3));
+            p.rec.insert("crawl_depth", json!(1));
             p
         })
         .collect()
@@ -71,7 +71,7 @@ fn a_21_page_cycle_fires_under_the_default_hop_cap() {
     let mut pages = chain(&urls.iter().map(String::as_str).collect::<Vec<_>>());
     pages[20]
         .rec
-        .insert("rel_next".into(), json!("https://example.com/page/1"));
+        .insert("rel_next", json!("https://example.com/page/1"));
     let mut ctx = AuditContext::new(pages);
     pagination::check_pagination_series(&mut ctx);
     let loops = fired(&ctx, "PAGINATION_LOOP");
@@ -303,7 +303,7 @@ fn a_two_page_series_is_not_a_run() {
 fn a_cycling_series_is_left_to_pagination_loop() {
     let urls = numbered(&[1, 2, 7], "https://example.com/blog/page/");
     let mut pages = chain(&urls.iter().map(String::as_str).collect::<Vec<_>>());
-    pages[2].rec.insert("rel_next".into(), json!(urls[1]));
+    pages[2].rec.insert("rel_next", json!(urls[1]));
     let mut ctx = AuditContext::new(pages);
     pagination::check_pagination_series(&mut ctx);
     pagination::check_pagination_sequence(&mut ctx);
@@ -324,9 +324,9 @@ fn a_crawl_whose_every_chain_cycles_has_no_series_to_walk() {
         "https://example.com/blog/page/2",
     );
     let mut pa = page(a);
-    pa.rec.insert("rel_next".into(), json!(b));
+    pa.rec.insert("rel_next", json!(b));
     let mut pb = page(b);
-    pb.rec.insert("rel_next".into(), json!(a));
+    pb.rec.insert("rel_next", json!(a));
     let mut ctx = AuditContext::new(vec![pa, pb]);
     pagination::check_pagination_sequence(&mut ctx);
     assert!(fired(&ctx, "PAGINATION_SEQUENCE_ERROR").is_empty());
@@ -435,14 +435,14 @@ fn target_status_ctx(
     target_indexability: &str,
 ) -> AuditContext {
     let mut source = page("https://example.com/page/1");
-    source.rec.insert("rel_next".into(), json!(source_next));
-    source.rec.insert("inlinks".into(), json!(2));
-    source.rec.insert("crawl_depth".into(), json!(0));
+    source.rec.insert("rel_next", json!(source_next));
+    source.rec.insert("inlinks", json!(2));
+    source.rec.insert("crawl_depth", json!(0));
     let mut target = page(source_next);
     target.status_code = Some(target_status);
     target.indexability = target_indexability.to_owned();
-    target.rec.insert("inlinks".into(), json!(1));
-    target.rec.insert("crawl_depth".into(), json!(1));
+    target.rec.insert("inlinks", json!(1));
+    target.rec.insert("crawl_depth", json!(1));
     AuditContext::new(vec![source, target])
 }
 
@@ -477,7 +477,7 @@ fn an_uncrawled_pagination_target_is_not_asserted_to_be_non_200() {
     let mut source = page("https://example.com/page/1");
     source
         .rec
-        .insert("rel_next".into(), json!("https://example.com/page/2"));
+        .insert("rel_next", json!("https://example.com/page/2"));
     let mut ctx = AuditContext::new(vec![source]);
     pagination::check_pagination(&mut ctx);
     assert!(fired(&ctx, "PAGINATION_NONINDEXABLE").is_empty());
@@ -496,7 +496,7 @@ fn the_original_self_indexability_check_still_fires() {
     source.indexability = "Non-Indexable".into();
     source
         .rec
-        .insert("rel_next".into(), json!("https://example.com/page/3"));
+        .insert("rel_next", json!("https://example.com/page/3"));
     let mut ctx = AuditContext::new(vec![source]);
     pagination::check_pagination(&mut ctx);
     assert_eq!(
@@ -509,11 +509,9 @@ fn the_original_self_indexability_check_still_fires() {
 fn a_second_rel_next_column_fires_multiple_without_all_inlinks() {
     let mut p1 = page("https://example.com/blog/page/1");
     p1.rec
-        .insert("rel_next".into(), json!("https://example.com/blog/page/2"));
-    p1.rec.insert(
-        "rel_next_2".into(),
-        json!("https://example.com/blog/page/3"),
-    );
+        .insert("rel_next", json!("https://example.com/blog/page/2"));
+    p1.rec
+        .insert("rel_next_2", json!("https://example.com/blog/page/3"));
     let mut ctx = AuditContext::new(vec![
         p1,
         page("https://example.com/blog/page/2"),
@@ -544,11 +542,9 @@ fn a_second_rel_next_column_fires_multiple_without_all_inlinks() {
 fn a_second_rel_next_column_the_same_url_stays_silent() {
     let mut p1 = page("https://example.com/blog/page/1");
     p1.rec
-        .insert("rel_next".into(), json!("https://example.com/blog/page/2"));
-    p1.rec.insert(
-        "rel_next_2".into(),
-        json!("https://example.com/blog/page/2"),
-    );
+        .insert("rel_next", json!("https://example.com/blog/page/2"));
+    p1.rec
+        .insert("rel_next_2", json!("https://example.com/blog/page/2"));
     let mut ctx = AuditContext::new(vec![p1, page("https://example.com/blog/page/2")]);
     ctx.fields.insert("rel_next_2".into());
     pagination::check_pagination_declarations(&mut ctx);
@@ -559,7 +555,7 @@ fn a_second_rel_next_column_the_same_url_stays_silent() {
 fn without_the_export_both_declare_themselves_absent() {
     let mut p1 = page("https://example.com/blog/page/1");
     p1.rec
-        .insert("rel_next".into(), json!("https://example.com/blog/page/2"));
+        .insert("rel_next", json!("https://example.com/blog/page/2"));
     let mut ctx = AuditContext::new(vec![p1, page("https://example.com/blog/page/2")]);
     pagination::check_pagination_declarations(&mut ctx);
     for check in ["PAGINATION_MULTIPLE", "PAGINATION_URL_NOT_IN_ANCHOR"] {
@@ -578,7 +574,7 @@ fn an_export_with_no_type_column_declares_itself_absent() {
     // exist yet carry no link type to tell a declaration from an anchor.
     let mut p1 = page("https://example.com/blog/page/1");
     p1.rec
-        .insert("rel_next".into(), json!("https://example.com/blog/page/2"));
+        .insert("rel_next", json!("https://example.com/blog/page/2"));
     let mut ctx = AuditContext::new(vec![p1, page("https://example.com/blog/page/2")]);
     ctx.exports.insert(
         "all_inlinks".into(),

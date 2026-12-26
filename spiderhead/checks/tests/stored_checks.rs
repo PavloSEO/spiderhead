@@ -511,7 +511,7 @@ fn add_page(
         } else {
             "Non-Indexable".into()
         },
-        rec,
+        rec: rec.into(),
         ..Page::default()
     });
     id
@@ -564,7 +564,7 @@ fn add_body(ctx: &mut AuditContext, con: &Connection, path: &str, html: &str) {
     )
     .unwrap();
     if let Some(page) = ctx.pages.iter_mut().find(|p| p.url == url) {
-        page.rec.insert("document_id".into(), json!(document_id));
+        page.rec.insert("document_id", json!(document_id));
     }
 }
 
