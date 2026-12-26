@@ -17,6 +17,7 @@
 - Logs: `Claude-User`, `Perplexity-User`, `Amzn-User` and other AI crawlers without "bot" in their names are no longer counted among people, in server logs and in Cloudflare data. Meta's AI crawlers are told from its link previews. Visits of Anthropic, Amazon, Mistral and DuckAssist crawlers are checked against the address lists their vendors publish.
 - Checks: `META_LANGUAGE_MISMATCH` also reads the paragraphs of a page and finds those left untranslated (#180), with a sample, the language and the share of the text. It tells 18 languages apart by their words, so English on a German page is found too. Quotes, code, menus and parts with their own `lang` are left alone. A page with several problems keeps them all: the first in the finding, the others in its `also`; before, only one was kept.
 - Checks: pages of one language for different regions that name each other through hreflang are no longer reported as `NEAR_DUPLICATE` or `DUPLICATE_BY_HASH`.
+- Checks: `HREFLANG_SHORTER_VERSION` compares pages that name each other as versions of one page and reports those with clearly fewer sections or images than the others, with the fullest version to compare with. Lists of cards are left out.
 
 ## 0.10.0
 

@@ -986,11 +986,24 @@ fn texts_are_compared_with_the_language_and_region_of_a_page() {
                 "<link rel=\"alternate\" hreflang=\"en-GB\" href=\"{base}/gb\">\
              <link rel=\"alternate\" hreflang=\"en-US\" href=\"{base}/us\">"
             );
+            let versions = ["fr", "es", "it"]
+                .map(|l| {
+                    format!("<link rel=\"alternate\" hreflang=\"{l}\" href=\"{base}/{l}/guide\">")
+                })
+                .concat();
+            let parts = |word: &str, count: usize| {
+                (0..count)
+                    .map(|n| format!("<h2>{word}{n}</h2><p>{word}a{n} {word}b{n} {word}c{n}</p>"))
+                    .collect::<String>()
+            };
             let (lang, head, body) = match path {
+            "/fr/guide" => ("fr", versions.as_str(), parts("fr", 8)),
+            "/es/guide" => ("es", versions.as_str(), parts("es", 7)),
+            "/it/guide" => ("it", versions.as_str(), parts("it", 3)),
                 "/" => (
                     "en",
                     "",
-                    ["gb", "us", "one", "two", "de"]
+                    ["gb", "us", "one", "two", "de", "fr/guide", "es/guide", "it/guide"]
                         .map(|p| format!("<a href=\"/{p}\">{p}</a>"))
                         .concat(),
                 ),
@@ -1044,6 +1057,21 @@ fn texts_are_compared_with_the_language_and_region_of_a_page() {
     assert_eq!(details["field"], "meta_description", "{details}");
     assert_eq!(details["also"][0]["field"], "text", "{details}");
     assert_eq!(details["also"][0]["text_language"], "en");
+    let shorter = of("HREFLANG_SHORTER_VERSION");
+    assert_eq!(shorter.len(), 1, "{shorter:?}");
+    let details = &shorter[0]["details"];
+    assert_eq!(
+        shorter[0]["target_url"],
+        json!(format!("{}/it/guide", site.base))
+    );
+    assert_eq!(
+        (&details["sections"], &details["sections_usual"]),
+        (&json!(3), &json!(7.0))
+    );
+    assert_eq!(
+        details["fullest_version"],
+        json!(format!("{}/fr/guide", site.base))
+    );
     let same: std::collections::BTreeSet<String> = ["NEAR_DUPLICATE", "DUPLICATE_BY_HASH"]
         .into_iter()
         .flat_map(of)

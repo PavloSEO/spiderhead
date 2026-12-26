@@ -936,7 +936,7 @@
     "checks_disabled": 0,
     "checks_disabled_ids": [],
     "checks_fired": 29,
-    "checks_silent": 151,
+    "checks_silent": 152,
     "checks_silent_ids": [
      "A11Y_FORM_LABEL_MISSING",
      "A11Y_HEADING_ORDER",
@@ -1004,6 +1004,7 @@
      "HREFLANG_NOINDEX_TARGET",
      "HREFLANG_NOT_CANONICAL",
      "HREFLANG_OUTSIDE_HEAD",
+     "HREFLANG_SHORTER_VERSION",
      "HTML_BLOAT",
      "HTML_OVER_2MB",
      "HTTP_REFRESH_REDIRECT",
@@ -1091,8 +1092,8 @@
      "YMYL_REVIEW_CANDIDATE"
     ],
     "checks_skipped": 120,
-    "checks_total": 300,
-    "coverage": 0.6
+    "checks_total": 301,
+    "coverage": 0.601
    },
    "evidence_contract": {
     "audit_schema_version": "2.0",
@@ -5261,6 +5262,37 @@
       },
       "reason": "",
       "source": "SF-derived",
+      "state": "measured"
+     },
+     {
+      "capability": "ran_without_finding",
+      "check": "HREFLANG_SHORTER_VERSION",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:heading_outline"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:heading_outline"
+      },
+      "reason": "",
+      "source": "crawl:heading_outline",
       "state": "measured"
      },
      {
@@ -11214,7 +11246,7 @@
     }
    },
    "health_score": 0,
-   "health_score_basis": "180 of 300 checks could run; the score is not comparable to a run with full evidence",
+   "health_score_basis": "181 of 301 checks could run; the score is not comparable to a run with full evidence",
    "implausible_checks": [
     {
      "check": "HTTP_URL",

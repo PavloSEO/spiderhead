@@ -39,7 +39,7 @@
    }
   },
   "checks": {
-   "coverage": 0.6,
+   "coverage": 0.601,
    "disabled": [],
    "ran": [
     "A11Y_FORM_LABEL_MISSING",
@@ -117,6 +117,7 @@
     "HREFLANG_NOINDEX_TARGET",
     "HREFLANG_NOT_CANONICAL",
     "HREFLANG_OUTSIDE_HEAD",
+    "HREFLANG_SHORTER_VERSION",
     "HTML_BLOAT",
     "HTML_OVER_2MB",
     "HTTP_REFRESH_REDIRECT",
@@ -710,9 +711,9 @@
    "totals": {
     "checks_disabled": 0,
     "checks_fired": 29,
-    "checks_silent": 151,
+    "checks_silent": 152,
     "checks_skipped": 120,
-    "checks_total": 300
+    "checks_total": 301
    },
    "unaccounted": []
   },

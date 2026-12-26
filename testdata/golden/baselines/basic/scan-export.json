@@ -39,7 +39,7 @@
    }
   },
   "checks": {
-   "coverage": 0.557,
+   "coverage": 0.555,
    "disabled": [],
    "ran": [
     "A11Y_FORM_LABEL_MISSING",
@@ -453,6 +453,10 @@
      "reason": "the native crawl retained no hreflang declarations"
     },
     {
+     "id": "HREFLANG_SHORTER_VERSION",
+     "reason": "no two stored pages name each other as versions of one page"
+    },
+    {
      "id": "HREFLANG_UNLINKED_TARGET",
      "reason": "the native crawl retained no hreflang declarations"
     },
@@ -750,8 +754,8 @@
     "checks_disabled": 0,
     "checks_fired": 39,
     "checks_silent": 128,
-    "checks_skipped": 133,
-    "checks_total": 300
+    "checks_skipped": 134,
+    "checks_total": 301
    },
    "unaccounted": []
   },

@@ -4,7 +4,7 @@
   "analyzer_version": "0.10.0",
   "created_at": "2026-12-26T09:21:40.164208Z",
   "schema_version": "2.0",
-  "sha256": "d0b24e16676fdf3dcbf018476a1006e16a0e51cde77fbc5558bd0907961473e2"
+  "sha256": "7422753c5333d41ece25c030f948661b4b4c174993cc5d5b43464eef76467a1c"
  },
  "by_url": {},
  "canonical_audit_sha256": null,
@@ -382,6 +382,10 @@
     {
      "id": "HREFLANG_INCONSISTENT_CONFIRMATION",
      "reason": "the native crawl retained no hreflang declarations"
+    },
+    {
+     "id": "HREFLANG_SHORTER_VERSION",
+     "reason": "no two stored pages name each other as versions of one page"
     },
     {
      "id": "INSECURE_SUBRESOURCE",
@@ -1106,9 +1110,9 @@
      "URL_UPPERCASE",
      "YMYL_REVIEW_CANDIDATE"
     ],
-    "checks_skipped": 133,
-    "checks_total": 300,
-    "coverage": 0.557
+    "checks_skipped": 134,
+    "checks_total": 301,
+    "coverage": 0.555
    },
    "evidence_contract": {
     "audit_schema_version": "2.0",
@@ -5278,6 +5282,37 @@
       "reason": "",
       "source": "SF-derived",
       "state": "measured"
+     },
+     {
+      "capability": "skipped",
+      "check": "HREFLANG_SHORTER_VERSION",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:heading_outline"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:heading_outline"
+      },
+      "reason": "no two stored pages name each other as versions of one page",
+      "source": "crawl:heading_outline",
+      "state": "unmeasured"
      },
      {
       "capability": "skipped",
@@ -11230,7 +11265,7 @@
     }
    },
    "health_score": 0,
-   "health_score_basis": "167 of 300 checks could run; the score is not comparable to a run with full evidence",
+   "health_score_basis": "167 of 301 checks could run; the score is not comparable to a run with full evidence",
    "implausible_checks": [
     {
      "check": "HTTP_URL",

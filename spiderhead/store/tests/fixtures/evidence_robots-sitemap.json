@@ -7178,6 +7178,37 @@
     "state": "measured"
    },
    {
+    "capability": "unaccounted",
+    "check": "HREFLANG_SHORTER_VERSION",
+    "prerequisites": {
+     "issue_map_refs": [],
+     "population": {
+      "reason": "",
+      "state": "derived",
+      "value": "native crawl evidence records"
+     },
+     "representation": {
+      "reason": "registry source does not declare this prerequisite",
+      "state": "unknown",
+      "value": null
+     },
+     "required_evidence": {
+      "items": [
+       {
+        "kind": "native_crawl_evidence",
+        "source": "crawl:heading_outline"
+       }
+      ],
+      "reason": "",
+      "state": "derived"
+     },
+     "source_tag": "crawl:heading_outline"
+    },
+    "reason": "the saved audit does not account for this check",
+    "source": "crawl:heading_outline",
+    "state": "unmeasured"
+   },
+   {
     "capability": "skipped",
     "check": "HREFLANG_UNLINKED_TARGET",
     "prerequisites": {

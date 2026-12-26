@@ -435,7 +435,7 @@ const HEADING_EVIDENCE_TEXTS: usize = 5;
 const CHROME_POSITIONS: [&str; 5] = ["nav", "header", "sidebar", "footer", "breadcrumbs"];
 
 /// The stored heading outline of a page, whether held as a value or as JSON text.
-fn heading_outline_of(page: &crate::audit::Page) -> Option<Vec<Value>> {
+pub(super) fn heading_outline_of(page: &crate::audit::Page) -> Option<Vec<Value>> {
     let value = page.rec.get("heading_outline").cloned().or_else(|| {
         page.rec
             .get("heading_outline_json")

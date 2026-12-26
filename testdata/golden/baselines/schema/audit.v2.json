@@ -394,6 +394,10 @@
      "reason": "the native crawl retained no hreflang declarations"
     },
     {
+     "id": "HREFLANG_SHORTER_VERSION",
+     "reason": "no two stored pages name each other as versions of one page"
+    },
+    {
      "id": "INSECURE_SUBRESOURCE",
      "reason": "a native scan reports insecure subresources as MIXED_CONTENT, which needs a crawl with --set storage.format_version=scan.v2"
     },
@@ -1107,9 +1111,9 @@
      "URL_UPPERCASE",
      "YMYL_REVIEW_CANDIDATE"
     ],
-    "checks_skipped": 130,
-    "checks_total": 300,
-    "coverage": 0.567
+    "checks_skipped": 131,
+    "checks_total": 301,
+    "coverage": 0.565
    },
    "evidence_contract": {
     "audit_schema_version": "2.0",
@@ -5279,6 +5283,37 @@
       "reason": "",
       "source": "SF-derived",
       "state": "measured"
+     },
+     {
+      "capability": "skipped",
+      "check": "HREFLANG_SHORTER_VERSION",
+      "prerequisites": {
+       "issue_map_refs": [],
+       "population": {
+        "reason": "",
+        "state": "derived",
+        "value": "native crawl evidence records"
+       },
+       "representation": {
+        "reason": "registry source does not declare this prerequisite",
+        "state": "unknown",
+        "value": null
+       },
+       "required_evidence": {
+        "items": [
+         {
+          "kind": "native_crawl_evidence",
+          "source": "crawl:heading_outline"
+         }
+        ],
+        "reason": "",
+        "state": "derived"
+       },
+       "source_tag": "crawl:heading_outline"
+      },
+      "reason": "no two stored pages name each other as versions of one page",
+      "source": "crawl:heading_outline",
+      "state": "unmeasured"
      },
      {
       "capability": "skipped",
@@ -11231,7 +11266,7 @@
     }
    },
    "health_score": 0,
-   "health_score_basis": "170 of 300 checks could run; the score is not comparable to a run with full evidence",
+   "health_score_basis": "170 of 301 checks could run; the score is not comparable to a run with full evidence",
    "implausible_checks": [
     {
      "check": "CANONICAL_MISSING",
