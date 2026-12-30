@@ -11,7 +11,7 @@ repository = "https://github.com/PavloSEO/spiderhead"
 [workspace.dependencies]
 chromiumoxide = "0.9"
 encoding_rs = "0.8"
-fancy-regex = "0.20"
+fancy-regex = "0.22"
 futures = "0.3"
 flate2 = { version = "1", default-features = false, features = ["zlib"] }
 icu_casemap = "2"
