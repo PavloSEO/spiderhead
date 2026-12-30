@@ -817,9 +817,9 @@ dependencies = [
 
 [[package]]
 name = "fancy-regex"
-version = "0.20.2"
+version = "0.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a2e16b9a584b602f1e0e5e22c30ca0906786088c27500653e432d086def8b53"
+checksum = "1996b6de38a7c9efb92dddfc0f5da1a909aa1bee8a91641da1372caa861157b7"
 dependencies = [
  "bit-set",
  "regex-automata",
@@ -2673,7 +2673,7 @@ dependencies = [
  "caseless",
  "csv",
  "ego-tree",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "indexmap",
  "regex",
  "rusqlite",
@@ -2701,7 +2701,7 @@ version = "0.10.0"
 dependencies = [
  "anyhow",
  "clap",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "regex",
  "rusqlite",
  "serde",
@@ -2726,7 +2726,7 @@ name = "spiderhead-core"
 version = "0.10.0"
 dependencies = [
  "base64 0.22.1",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "icu_normalizer",
  "jiff",
  "libc",
@@ -2749,7 +2749,7 @@ version = "0.10.0"
 dependencies = [
  "csv",
  "encoding_rs",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "flate2",
  "futures",
  "indexmap",
@@ -2778,7 +2778,7 @@ dependencies = [
 name = "spiderhead-fetch"
 version = "0.10.0"
 dependencies = [
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "reqwest 0.12.28",
  "serde_json",
  "spiderhead-core",
@@ -2839,7 +2839,7 @@ version = "0.10.0"
 dependencies = [
  "anyhow",
  "csv",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "flate2",
  "indexmap",
  "jiff",
@@ -2881,7 +2881,7 @@ dependencies = [
  "caseless",
  "ego-tree",
  "encoding_rs",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "html5ever",
  "icu_normalizer",
  "scraper",
@@ -2901,7 +2901,7 @@ dependencies = [
 name = "spiderhead-projects"
 version = "0.10.0"
 dependencies = [
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "flate2",
  "icu_casemap",
  "indexmap",
@@ -2933,7 +2933,7 @@ version = "0.10.0"
 dependencies = [
  "csv",
  "encoding_rs",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "idna",
  "indexmap",
  "regex",
@@ -3004,7 +3004,7 @@ version = "0.10.0"
 dependencies = [
  "calamine",
  "csv",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "indexmap",
  "libc",
  "regex",
@@ -3081,7 +3081,7 @@ dependencies = [
  "caseless",
  "csv",
  "encoding_rs",
- "fancy-regex 0.20.2",
+ "fancy-regex 0.22.0",
  "flate2",
  "icu_casemap",
  "indexmap",
